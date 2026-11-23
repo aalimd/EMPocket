@@ -371,8 +371,9 @@ test('the conduction readout mirrors the model chain and lights the active tier'
  const a=read('assets/cardiac-atlas.js'),c=read('assets/cardiac-atlas.css');
  assert.ok(a.includes('id="ca-conduction-chain"')&&a.includes('id="ca-conduction-step"'),'the electrical view needs a conduction readout');
  assert.ok(a.includes('M.conductionChain.map((s,i)=>'),'the readout list must be generated from the shared chain');
- assert.ok(a.includes('function updateConduction(progress)')&&a.includes('M.conductionAt(progress)'),'the readout must follow the model progress');
- assert.ok(a.includes("updateConduction(rhythm==='sinus'?conductionProgress:p.fraction)"),'the readout must be driven by the visible beat');
+ assert.ok(a.includes('function updateConduction(progress,phase)')&&a.includes('M.conductionAt(progress)'),'the readout must follow the model progress');
+ assert.ok(a.includes("updateConduction(rhythm==='sinus'?conductionProgress:p.fraction,phase)"),'the readout must be driven by the visible beat');
+ assert.ok(a.includes("repolarising?'Ventricular repolarisation':c.label")&&a.includes("const repolarising=phase==='st'||phase==='t'"),'the readout must name repolarisation during ST and T instead of mislabeling it as the SA node firing');
  assert.ok(a.includes("el.setAttribute('aria-current'"),'the active tier must be announced');
  assert.ok(c.includes('.ca-atlas .ca-conduction-tier[aria-current=true]'),'the active tier must be visually distinct');
  assert.ok(c.includes('@media(max-width:850px){.ca-atlas .ca-conduction-chain{grid-template-columns:minmax(0,1fr)}'),'the chain must stack on phones');
@@ -433,7 +434,7 @@ test('the atlas is gated by a passcode and the gate is honest about being a dete
  // in-app button both go through it.
  assert.ok(a.includes('window.CARDIAC_ATLAS=Object.freeze({open:guardedOpen'),'the exported open must be guarded');
  assert.ok(a.includes('function guardedOpen(trigger){if(atlasUnlocked()){open(trigger);return;}promptForPasscode(trigger);}'),'the guard must open directly only when already unlocked');
- assert.ok(a.includes("const ATLAS_PASSCODE='1525'"),'the atlas passcode must be set');
+ assert.ok(a.includes("const ATLAS_PASSCODE='1252'"),'the atlas passcode must be set');
  // A wrong code is rejected and a correct one unlocks for the session.
  assert.ok(a.includes("if(input.value.trim()!==ATLAS_PASSCODE){fail();return;}")&&a.includes('rememberUnlock();gate.close();open(trigger);'),'the gate must reject a wrong code and open on the right one');
  assert.ok(a.includes("sessionStorage.getItem(ATLAS_UNLOCK_KEY)==='1'")&&a.includes("sessionStorage.setItem(ATLAS_UNLOCK_KEY,'1')"),'the unlock must persist for the browser session only');
