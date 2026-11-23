@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EM Pocket · Cardiac Atlas preview</title>
+<script>
+/* Dev preview only. One unique token per load is appended to every asset URL so
+   the service worker and HTTP caches never serve a stale atlas while iterating. */
+window.__ATLAS_FRESH = String(Date.now());
+</script>
+<link rel="stylesheet" id="atlas-css" href="../assets/cardiac-atlas.css">
+<script>document.getElementById('atlas-css').href='../assets/cardiac-atlas.css?dev='+window.__ATLAS_FRESH;</script>
+<style>body{margin:0;background:#07141e;color:#ecf9ff;font:16px system-ui;padding:24px;text-align:center}</style>
+</head>
+<body><h1>ECG &amp; Cardiac Interactive Atlas</h1><p>Open this preview through the local web server with its adjacent assets, or <a style="color:#7de4ff" href="http://localhost/EM-CPs/#ecg~atlas">open the atlas directly in The EM Pocket</a>.</p><p id="preview-status" role="status">Loading atlas resources…</p><button class="ca-button" id="preview-open" disabled>Open atlas</button>
+<script>
+(function(){
+ var f=window.__ATLAS_FRESH, base='../assets/';
+ var files=['ecg-engine.js','cardiac-atlas-reference-data.js','cardiac-cycle.js','cardiac-atlas-model.js','cardiac-atlas.js'];
+ var i=0;
+ function fail(){document.getElementById('preview-status').textContent='Preview resources could not load. Use the app link above with XAMPP running.';}
+ function next(){
+   if(i>=files.length){start();return;}
+   var s=document.createElement('script');
+   s.src=base+files[i]+'?dev='+f;
+   s.onload=next; s.onerror=fail;
+   document.body.appendChild(s); i++;
+ }
+ function start(){var trigger=document.getElementById('preview-open'),status=document.getElementById('preview-status');if(window.CARDIAC_ATLAS){trigger.disabled=false;status.textContent='Atlas ready.';trigger.addEventListener('click',function(){CARDIAC_ATLAS.open(trigger);});trigger.click();}else{fail();}}
+ next();
+})();
+</script></body></html>

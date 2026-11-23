@@ -1,0 +1,224 @@
+/* Cardiac atlas — isolated, offline educational workbench. */
+.ca-entry{display:flex;align-items:center;gap:16px;padding:20px;margin-block:18px;border:1px solid #2c695f;border-radius:20px;background:linear-gradient(120deg,#102b34,#173b40);color:#f1fffc;box-shadow:0 10px 24px #071e2820}.ca-entry .ca-entry-icon{display:grid;place-items:center;width:56px;height:56px;flex:none;border-radius:17px;background:#236054;color:#a0ffe3;font-size:30px}.ca-entry-copy{flex:1;min-width:0}.ca-entry-copy strong{display:block;font-size:1.13rem}.ca-entry-copy small{display:block;color:#a8d5d1;margin-top:4px;line-height:1.5}.ca-entry button,.ca-button{border:1px solid #397263;border-radius:11px;background:#19473f;color:#d6fff0;font:600 13px/1.3 system-ui,sans-serif;padding:10px 13px;min-height:42px;cursor:pointer;white-space:normal}.ca-entry button:hover,.ca-button:hover{background:#285e52}.ca-entry button:focus-visible,.ca-button:focus-visible,.ca-atlas select:focus-visible,.ca-atlas input:focus-visible{outline:3px solid #ffe29d;outline-offset:3px}.ca-atlas{--ca-bg:#07141e;--ca-panel:#102633;--ca-line:#2b4654;--ca-text:#eef9fd;--ca-muted:#a6c0cc;--ca-accent:#6defcb;box-sizing:border-box;max-width:none;max-height:none;width:min(1440px,100vw);height:min(100dvh,1100px);padding:0;margin:auto;background:var(--ca-bg);color:var(--ca-text);border:1px solid #355566;border-radius:20px;overflow:auto;overscroll-behavior:contain;font:14px/1.5 system-ui,-apple-system,sans-serif}.ca-atlas *{box-sizing:border-box}.ca-atlas::backdrop{background:#031019d9}.ca-atlas [hidden]{display:none!important}.ca-atlas button{cursor:pointer;color:inherit;font-family:inherit}.ca-top{position:sticky;top:0;z-index:5;background:#0a1b27f7;border-bottom:1px solid var(--ca-line);padding:13px clamp(14px,3vw,26px);display:flex;align-items:center;gap:12px;justify-content:space-between}.ca-kicker{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;font-weight:800;color:var(--ca-accent)}.ca-top h1{font:750 clamp(19px,3vw,28px)/1.15 system-ui,sans-serif;margin:3px 0;color:var(--ca-text)}.ca-close{width:44px;height:44px;flex:none;border:1px solid var(--ca-line);border-radius:12px;background:#152c3a;font-size:24px}.ca-content{max-width:1340px;margin:auto;padding:18px clamp(10px,2.8vw,24px) 26px}.ca-intro{margin:0 0 13px;color:var(--ca-muted);line-height:1.5}.ca-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:15px}.ca-tab{min-height:52px;border:1px solid var(--ca-line);border-radius:13px;background:#112834;padding:9px 8px;text-align:left;line-height:1.2;font-size:14px;font-weight:700}.ca-tab small{display:block;color:var(--ca-muted);margin-top:4px;font-size:10px;font-weight:500}.ca-tab[aria-pressed=true],.ca-button[aria-pressed=true],.ca-chip[aria-pressed=true]{border-color:var(--ca-accent);background:#164b43;color:#d9fff3}.ca-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:14px;align-items:start}.ca-card{border:1px solid var(--ca-line);border-radius:18px;background:var(--ca-panel);overflow:hidden;min-width:0}.ca-card-head{padding:13px 15px;border-bottom:1px solid var(--ca-line);display:flex;align-items:center;justify-content:space-between;gap:9px}.ca-card-head strong{font-size:15px}.ca-badge{font-size:10px;font-weight:750;color:#c0f8e8;background:#1a4946;border-radius:999px;padding:5px 8px;white-space:nowrap}.ca-scene{position:relative;height:clamp(290px,40vh,460px);background:radial-gradient(ellipse at 50% 46%,#2b4650,#0a1a26 72%);overflow:hidden}.ca-scene canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}.ca-scene canvas:active{cursor:grabbing}.ca-view-label,.ca-scene-hint{position:absolute;background:#081925c9;color:#d3e3e9;border-radius:7px;padding:5px 8px;font-size:11px;pointer-events:none}.ca-view-label{top:10px;right:10px}.ca-scene-hint{left:10px;bottom:10px}.ca-pick-label{position:absolute;left:12px;top:12px;pointer-events:none;max-width:65%;font-size:12px;font-weight:750;color:#fff4cf;text-shadow:0 1px 4px #000;background:#0c202dd9;border-radius:7px;padding:5px 8px}.ca-scene-error{position:absolute;inset:0;display:grid;place-items:center;padding:28px;text-align:center;color:var(--ca-muted)}.ca-toolbar{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;border-top:1px solid var(--ca-line);align-items:center}.ca-toolbar .ca-button{min-height:38px;padding:7px 10px;min-width:38px}.ca-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--ca-muted);padding:0 13px 12px}.ca-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.ca-controls{padding:12px 14px;border-bottom:1px solid var(--ca-line);display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ca-controls label{color:var(--ca-muted);font-size:12px;display:flex;align-items:center;gap:6px}.ca-controls input[type=range]{min-width:65px;width:95px;accent-color:var(--ca-accent)}.ca-atlas select{max-width:100%;border:1px solid #40606e;background:#0c202d;color:#edfaff;padding:9px;border-radius:9px;font:inherit}.ca-timeline{padding:12px 14px 10px;border-bottom:1px solid var(--ca-line)}.ca-timeline input{width:100%;accent-color:var(--ca-accent)}.ca-timeline-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--ca-muted)}.ca-timeline-head output{font-size:14px;font-weight:750;color:var(--ca-accent)}.ca-phases{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:5px}.ca-chip{min-width:0;min-height:39px;padding:7px 5px;border:1px solid #355665;border-radius:9px;background:#112b38;font-size:11px;font-weight:650;line-height:1.2}.ca-info{padding:14px 15px;min-height:118px;border-bottom:1px solid var(--ca-line)}.ca-info h2,.ca-mode-box h2{font:750 19px/1.2 system-ui,sans-serif;margin:5px 0 6px;color:var(--ca-text)}.ca-info p,.ca-mode-box p{margin:4px 0;color:#bfdae4;line-height:1.5}.ca-info .ca-detail{font-size:12px;color:#e9c999}.ca-mode-box{padding:13px 14px;border-bottom:1px solid var(--ca-line)}.ca-anatomy-list{display:flex;gap:6px;flex-wrap:wrap;max-height:154px;overflow:auto;margin-top:10px}.ca-anatomy-list .ca-chip{padding:8px 10px}.ca-lead-select{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}.ca-lead-select .ca-chip{min-width:39px;padding:8px}.ca-traces{padding:13px 14px}.ca-atlas>.ca-content>.ca-traces{margin-top:14px;border:1px solid var(--ca-line);border-radius:18px;background:var(--ca-panel);padding:14px clamp(12px,2.4vw,18px) 16px}.ca-trace-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:8px}.ca-trace{position:relative;display:block;border:1px solid #db929f;border-radius:6px;overflow:hidden;background:#fff8f8;padding:0;min-width:0;text-align:left}.ca-trace[aria-pressed=true]{outline:3px solid #5ceace;outline-offset:-2px}.ca-trace svg{width:100%;height:auto;display:block;pointer-events:none}.ca-trace-label{position:absolute;top:3px;left:5px;font-size:10px;color:#243746;font-weight:800;pointer-events:none}.ca-cursor{stroke:#0d9c87;stroke-width:1.5;opacity:.9}.ca-trace-info{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--ca-muted);font-size:11px}.ca-focused-wrap{margin-top:8px;border:1px solid #dba7ad;border-radius:8px;overflow:hidden;position:relative;background:#fff7f7}.ca-focused-wrap svg{width:100%;display:block;touch-action:pan-y}.ca-focused-caption{color:#334155;font-weight:800;font-size:11px;position:absolute;top:4px;left:7px;pointer-events:none}.ca-body-map{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr);gap:10px;align-items:center;margin-top:9px}.ca-body-map svg{display:block;width:100%;height:min(240px,54vw);border-radius:12px;background:#091c28}.ca-body-map p{font-size:12px;margin:7px 0}.ca-body-map [data-electrode]{cursor:pointer}.ca-body-map [data-electrode]:focus{outline:none;stroke:#ffe096;stroke-width:4}.ca-body-map [data-electrode].ca-selected{fill:#fff698;stroke:#fff698}.ca-mode-box .ca-warning{border-left:3px solid #f5b65c;background:#332c24;color:#ffe5bb;padding:9px 10px;border-radius:6px;font-size:12px;margin-top:10px}.ca-footer{font-size:11px;color:var(--ca-muted);margin:15px 1px 0;line-height:1.6}.ca-footer a{color:var(--ca-accent)}.ca-segment{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}.ca-segment .ca-button{min-height:38px}.ca-atlas a:focus-visible,.ca-chip:focus-visible,.ca-tab:focus-visible,.ca-trace:focus-visible{outline:3px solid #ffe29d;outline-offset:2px}.ca-atlas .ca-muted{color:var(--ca-muted);font-size:12px}.ca-atlas .ca-metric{color:var(--ca-accent);font-weight:750}.ca-atlas .ca-pointer{fill:#ffed91;stroke:#cd7c39;stroke-width:1.5}.ca-atlas .ca-lead-vector{stroke:#79f2d1;stroke-width:2.5;stroke-linecap:round;opacity:.95}.ca-atlas .ca-pulse-key{font-size:10px;color:#a6c0cc}
+@media(max-width:850px){.ca-layout{grid-template-columns:minmax(0,1fr)}.ca-atlas{width:100vw;height:100dvh;border:0;border-radius:0}.ca-scene{height:clamp(285px,43vh,425px)}.ca-top{padding:10px 12px}.ca-content{padding:12px 10px 24px}.ca-trace-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.ca-entry{padding:14px;gap:10px;flex-wrap:wrap}.ca-entry .ca-entry-icon{width:44px;height:44px}.ca-entry button{margin-left:auto}.ca-tabs{gap:5px}.ca-tab{font-size:12px;padding:8px 6px;min-height:48px}.ca-tab small{font-size:9px}.ca-traces{padding:10px}.ca-info{min-height:0}}
+@media(max-width:375px){.ca-tab small{display:none}.ca-tab{min-height:44px}.ca-controls{gap:7px}.ca-controls input[type=range]{width:68px}.ca-phases{grid-template-columns:repeat(3,minmax(0,1fr))}.ca-trace-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ca-body-map{grid-template-columns:1fr}.ca-body-map svg{height:210px}}
+@media(prefers-reduced-motion:reduce){.ca-atlas *{scroll-behavior:auto!important;transition:none!important}}
+.ca-atlas{text-align:left}.ca-atlas>.ca-content{direction:ltr}.ca-focused-wrap{margin:10px 14px}.ca-focused-wrap svg{width:min(100%,390px);margin-inline:auto}.ca-focused-caption{z-index:1}.ca-atlas .ca-model-note{font-size:10px;line-height:1.4;color:var(--ca-muted);padding:0 13px 10px;margin:0}.ca-atlas .ca-trace:disabled,.ca-chip:disabled{opacity:.45;cursor:not-allowed}.ca-atlas .ca-trace-jump{font-size:11px;color:var(--ca-accent);border:0;background:none;text-decoration:underline;padding:6px;cursor:pointer}.ca-atlas .ca-focus-rail{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 14px 0;color:var(--ca-muted);font-size:11px}.ca-atlas .ca-focus-rail strong{color:var(--ca-text)}
+.ca-entry-icon svg{width:30px;height:30px}.ca-scenario-controls .ca-segment{margin:0;gap:7px}.ca-flow-status{padding:10px 14px;background:#16323f;border-bottom:1px solid var(--ca-line)}.ca-flow-status h2{font-size:15px;margin:0 0 4px;color:var(--ca-accent)}.ca-flow-status p{font-size:12px;margin:0;color:var(--ca-muted)}.ca-detail-jump{margin:0 8px 9px}.ca-mobile-details .ca-info{border-bottom:1px solid var(--ca-line)}
+@media(max-width:850px){.ca-scene{height:clamp(240px,34vh,340px)}.ca-model-note{display:none}.ca-legend{gap:7px;padding-bottom:8px}.ca-card-head{padding:11px 12px}.ca-top h1{font-size:18px}.ca-toolbar{padding:8px;gap:5px}.ca-toolbar .ca-button{padding:8px;font-size:11px}.ca-layout{gap:10px}.ca-intro{font-size:12px}.ca-scenario-controls .ca-segment{gap:6px}}
+.ca-model-switch{padding:10px 12px 8px;border-bottom:1px solid #284454;background:#112630}.ca-model-options{display:flex;flex-wrap:wrap;gap:7px}.ca-model-options .ca-button{min-height:37px;flex:1 1 auto;padding:7px 10px;font-size:12px}.ca-model-options .ca-button[aria-pressed=true]{background:#175349;border-color:#78e2cc;color:#effcf9}.ca-model-credit{margin:7px 0 0;color:#8fbab9;font-size:10px;letter-spacing:.02em}.ca-model-options .ca-button:disabled{opacity:.42;cursor:not-allowed}.ca-model-switch[hidden],.ca-model-options .ca-button[hidden],.ca-model-credit[hidden]{display:none!important}
+.ca-atlas .ca-cal-group{display:inline-flex;align-items:center;gap:8px}
+.ca-atlas .ca-cal-pulse{width:24px;height:46px;flex:none;color:#27363d;border-left:1px solid #d7b7bd;padding-left:6px}
+.ca-atlas .ca-trace-info{gap:10px}
+.ca-atlas .ca-baseline-trace{stroke:#3d8fa3;stroke-width:1;stroke-dasharray:3 2.5;opacity:.9}
+.ca-atlas .ca-metrics{font-size:11px;line-height:1.4;color:#a9cdd7;margin:5px 0 0}
+.ca-atlas .ca-context{font-size:11px;line-height:1.45;color:#d7e7ec;margin:8px 0 0;padding:7px 9px;border-left:2px solid var(--ca-accent);background:#123039;border-radius:0 7px 7px 0}
+.ca-atlas #ca-realism[aria-pressed=true],.ca-atlas #ca-compare[aria-pressed=true]{background:#1c5b52;border-color:#7de4c7;color:#f0fffb}
+@media(max-width:850px){.ca-atlas .ca-cal-pulse{height:38px;width:20px}.ca-atlas .ca-metrics{font-size:10px}}
+.ca-atlas .ca-cycle-strip{padding:0;border-bottom:0;background:transparent}
+.ca-atlas .ca-cycle-strip .cc-panel{margin:8px 0}
+.ca-atlas .ca-cycle-strip .cc-svg{height:64px}
+.ca-atlas .ca-change-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.ca-atlas .ca-change-col{background:#0b1f2a;border:1px solid var(--ca-line);border-radius:9px;padding:9px 10px}
+.ca-atlas .ca-change-col p{margin:6px 0 0;font-size:11.5px;line-height:1.45}
+.ca-atlas .ca-change-tag{display:inline-block;font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.9px;border-radius:999px;padding:3px 8px}
+.ca-atlas .ca-tag-normal{background:#154b3d;color:#8df3cd}
+.ca-atlas .ca-tag-abnormal{background:#4b2320;color:#ffb2a4}
+.ca-atlas .ca-ecgchange h3,#ca-change-title{font:750 15px/1.25 system-ui,sans-serif;margin:5px 0 0;color:var(--ca-text)}
+.ca-atlas #ca-ecgchange-box{border-left:3px solid var(--ca-accent)}
+.ca-atlas .cc-panel{margin:10px 0;padding:9px 10px;border:1px solid var(--ca-line);border-radius:10px;background:#0b1e2a;overflow-x:auto}
+.ca-atlas .cc-title{display:block;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--ca-accent);font-weight:800;margin-bottom:6px}
+.ca-atlas .cc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ca-atlas .cc-svg{width:100%;height:72px;display:block}
+.ca-atlas .cc-cursor{stroke:#0d9c87;stroke-width:1.4;opacity:1}
+.ca-atlas .cc-ecg{stroke:#eaf6ff;stroke-width:1.5;fill:none}
+.ca-atlas .cc-ecg-svg{height:46px}
+.ca-atlas .cc-rule{stroke:#30505e;stroke-width:.8}
+.ca-atlas .cc-row{fill:#9dc0ca;font-size:9px;font-weight:700}
+.ca-atlas .cc-axis{fill:#5d7d89;font-size:7px;font-weight:700;letter-spacing:.5px}
+.ca-atlas .cc-atrial{stroke:#ffd166;stroke-width:1.6;fill:none}
+.ca-atlas .cc-av{stroke:#ffe9a8;stroke-width:1.6;fill:none}
+.ca-atlas .cc-vent{stroke:#d9f5ff;stroke-width:2;fill:none}
+.ca-atlas .cc-vent-wide{stroke:#d9f5ff;stroke-width:2.4;fill:none}
+.ca-atlas .cc-repol{stroke:#7fa8ff;stroke-width:1.3;fill:none;stroke-dasharray:3 2}
+.ca-atlas .cc-fib{stroke:#ffd166;stroke-width:1.1;fill:none;opacity:.8}
+.ca-atlas .cc-block{stroke:#ff6b5e;stroke-width:2;fill:none}
+.ca-atlas .cc-note{fill:#ff9b8e;font-size:8px}
+.ca-atlas .cc-lv{stroke:#ff6b6b;stroke-width:1.6;fill:none}
+.ca-atlas .cc-ao{stroke:#ffb45c;stroke-width:1.6;fill:none}
+.ca-atlas .cc-la{stroke:#5fc8e8;stroke-width:1.4;fill:none}
+.ca-atlas .cc-valve-av{stroke:#6ee7a8;stroke-width:3}
+.ca-atlas .cc-valve-sl{stroke:#ff7b6b;stroke-width:3}
+.ca-atlas .cc-ap-a{stroke:#ffd166;stroke-width:1.5;fill:none}
+.ca-atlas .cc-ap-n{stroke:#ff9f6b;stroke-width:1.5;fill:none}
+.ca-atlas .cc-ap-v{stroke:#6ee7ff;stroke-width:1.5;fill:none}
+.ca-atlas .cc-key{font-size:10px;color:var(--ca-muted);margin:6px 0 0}
+.ca-atlas .cc-key i{display:inline-block;width:8px;height:8px;border-radius:2px;margin:0 3px 0 8px}
+.ca-atlas .cc-k-lv{background:#ff6b6b}.ca-atlas .cc-k-ao{background:#ffb45c}.ca-atlas .cc-k-la{background:#5fc8e8}.ca-atlas .cc-k-av{background:#6ee7a8}.ca-atlas .cc-k-sl{background:#ff7b6b}
+@media(max-width:850px){.ca-atlas .cc-grid{grid-template-columns:1fr}}
+/* Shared teaching panel: identical placement in every section. */
+.ca-atlas .ca-teach-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:9px}
+.ca-atlas .ca-teach-col{background:#0b1f2a;border:1px solid var(--ca-line);border-radius:10px;padding:10px 12px;min-width:0}
+.ca-atlas .ca-teach-col h4{margin:0 0 7px;font:750 12px/1.3 system-ui,sans-serif;color:var(--ca-accent);text-transform:uppercase;letter-spacing:.8px}
+.ca-atlas .ca-steps{margin:0;padding-left:20px;display:grid;gap:5px}
+.ca-atlas .ca-steps li,.ca-atlas .ca-points li{font-size:12px;line-height:1.45;color:#dbe9ee}
+.ca-atlas .ca-points{margin:0;padding-left:18px;display:grid;gap:5px;list-style:disc}
+.ca-atlas .ca-vector-wrap{display:flex;gap:8px;margin-top:11px;justify-content:center;flex-wrap:wrap}
+.ca-atlas .ca-vector-wrap>div{flex:1 1 120px;max-width:172px;min-width:0}
+.ca-atlas .hv-svg{width:100%;height:auto;display:block}
+.ca-atlas .hv-ring{fill:none;stroke:#2c4a58;stroke-width:1.2}
+.ca-atlas .hv-spoke{stroke:#33505d;stroke-width:.9}
+.ca-atlas .hv-label{fill:#9dc0ca;font-size:9.5px;font-weight:700}
+.ca-atlas .hv-title{fill:#7fd9c1;font-size:9.5px;font-weight:800;letter-spacing:.6px}
+.ca-atlas .hv-center{fill:#7fd9c1}
+.ca-atlas .hv-head{fill:#ffd166}
+.ca-atlas .hv-vector{stroke:#ffd166;stroke-width:2;stroke-dasharray:0}
+.ca-atlas .hv-vector-on{stroke:#fff0b3;stroke-width:3;filter:drop-shadow(0 0 4px #ffd16688)}
+.ca-atlas .ca-vector-note{font-size:11px;line-height:1.45;color:var(--ca-muted);margin:8px 0 0;text-align:center}
+.ca-atlas #ca-teach-box{border-left:3px solid #4aa3c7}
+@media(max-width:850px){.ca-atlas .ca-teach-grid{grid-template-columns:1fr}.ca-atlas .ca-teach-col{padding:9px 10px}.ca-atlas .ca-steps li,.ca-atlas .ca-points li{font-size:11.5px}.ca-atlas .ca-vector-wrap>div{max-width:150px}}
+.ca-atlas .ca-vector-fig{margin:0;flex:1 1 120px;max-width:172px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px}
+.ca-atlas .ca-vector-fig figcaption{font-size:9.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#7fd9c1}
+@media(max-width:850px){.ca-atlas .ca-vector-fig{max-width:150px}}
+/* Make the 3D heart obviously draggable and give it more room to move. */
+.ca-atlas .ca-scene canvas{cursor:grab;touch-action:none}
+.ca-atlas .ca-scene canvas.ca-grabbing{cursor:grabbing}
+.ca-atlas .ca-scene{height:clamp(320px,46vh,520px)}
+.ca-atlas .ca-scene-hint{pointer-events:none}
+@media(max-width:850px){.ca-atlas .ca-scene{height:clamp(250px,33vh,320px)}}
+/* Mobile polish: keep controls on tidy rows and shrink chrome so the heart and
+ * the teaching panel dominate small screens. */
+@media(max-width:850px){
+ .ca-atlas .ca-toolbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+ .ca-atlas .ca-toolbar .ca-button{padding:6px 4px;font-size:10px;min-width:0;text-align:center}
+ .ca-atlas .ca-legend{display:grid;grid-template-columns:1fr 1fr;gap:5px 10px;padding:9px 12px 12px;font-size:10.5px}
+ .ca-atlas .ca-tab{padding:8px 7px;font-size:12.5px;min-height:46px}
+ .ca-atlas .ca-tab small{font-size:9.5px;margin-top:3px}
+ .ca-atlas .ca-phases{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .ca-atlas .ca-change-grid{grid-template-columns:1fr}
+ .ca-atlas .ca-vector-wrap{justify-content:space-around}
+}
+@media(max-width:520px){
+ .ca-atlas .ca-tabs{grid-template-columns:1fr 1fr}
+ .ca-atlas .ca-tab{min-height:42px}
+ .ca-atlas .ca-toolbar{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .ca-atlas .ca-toolbar .ca-button{font-size:11px;padding:8px 6px}
+}
+/* Compact live-correlation panel: heart, ECG and conduction ladder on one screen.
+   Shown only on narrow screens and only in modes that have an ECG. */
+.ca-atlas .ca-live{padding:10px 12px 8px;border-top:1px solid var(--ca-line);background:#0a1f2b}
+.ca-atlas .ca-live-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.ca-atlas .ca-live-head strong{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--ca-accent);font-weight:800}
+.ca-atlas .ca-live-phase{font-size:12px;font-weight:800;color:#eafcff;background:#164b43;border:1px solid var(--ca-accent);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.ca-atlas .ca-live-ecg,.ca-atlas .ca-live-ladder{position:relative;border:1px solid var(--ca-line);border-radius:8px;background:#0b1e29;overflow:hidden}
+.ca-atlas .ca-live-ecg{margin-bottom:6px}
+.ca-atlas .ca-live-ecg svg,.ca-atlas .ca-live-ladder svg{display:block;width:100%;height:auto}
+.ca-atlas .ca-live .cc-rule{stroke:#2c4a58;stroke-width:1}
+.ca-atlas .ca-live .cc-ecg{fill:none;stroke:#7de4ff;stroke-width:1.6;vector-effect:non-scaling-stroke}
+.ca-atlas .ca-live .cc-cursor{stroke:#0d9c87;stroke-width:1.6}
+.ca-atlas .ca-live .cc-atrial{stroke:#ffd166;stroke-width:2}
+.ca-atlas .ca-live .cc-av{stroke:#ffe9a8;stroke-width:2}
+.ca-atlas .ca-live .cc-vent,.ca-atlas .ca-live .cc-vent-wide{stroke:#d9f5ff;stroke-width:2}
+.ca-atlas .ca-live .cc-repol{stroke:#7fa8ff;stroke-width:1.6}
+.ca-atlas .ca-live .cc-fib{fill:none;stroke:#ffd166;stroke-width:1.4}
+.ca-atlas .ca-live .cc-block{stroke:#ff6b5e;stroke-width:2}
+.ca-atlas .ca-live .cc-row{fill:#9dc0ca;font-size:9px;font-weight:700}
+.ca-atlas .ca-live .cc-note{fill:#ffd166;font-size:9px}
+.ca-atlas .ca-live-note{margin:7px 0 0;font-size:11px;line-height:1.45;color:var(--ca-muted)}
+.ca-atlas .ca-live-transport{display:flex;gap:6px;margin-top:8px}
+.ca-atlas .ca-live-transport .ca-button{flex:1;min-height:40px;padding:8px 6px;font-size:12px;font-weight:700}
+.ca-atlas .ca-live-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.ca-atlas .ca-live-chips .ca-chip{font-size:11px;padding:6px 9px;min-height:34px}
+.ca-atlas .ca-live-jump{display:block;width:100%;margin-top:9px;min-height:40px;border:1px dashed #3c6b7c;border-radius:10px;background:#0c2531;color:var(--ca-accent);font:700 12px/1.2 system-ui,sans-serif;cursor:pointer}
+.ca-atlas .ca-live-jump:hover{background:#123441}
+.ca-atlas .ca-live-jump:focus-visible{outline:3px solid #ffe29d;outline-offset:2px}
+
+/* Collapsible sections: a full-width head button that toggles the body. */
+.ca-atlas .ca-collapse-head{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:11px 14px;background:none;border:0;border-bottom:1px solid transparent;text-align:left;color:var(--ca-text);font:700 13.5px/1.25 system-ui,sans-serif}
+.ca-atlas .ca-collapse-head:hover{background:#0e2431}
+.ca-atlas .ca-collapse-head:focus-visible{outline:3px solid #ffe29d;outline-offset:-3px}
+.ca-atlas .ca-collapse-label{min-width:0}
+.ca-atlas .ca-collapse-chevron{flex:none;font-size:12px;color:var(--ca-accent);transition:transform .18s ease}
+.ca-atlas .ca-collapse-head[aria-expanded=false] .ca-collapse-chevron{transform:rotate(-90deg)}
+.ca-atlas .ca-collapse-head[aria-expanded=false]{border-bottom-color:var(--ca-line)}
+.ca-atlas .ca-collapse-body{padding:2px 0 0}
+.ca-atlas section.ca-traces>.ca-collapse-head{padding:13px clamp(12px,2.4vw,18px) 12px;font-size:14.5px}
+@media(max-width:850px){
+ .ca-atlas .ca-live{padding:9px 10px 7px}
+ .ca-atlas .ca-live-note{font-size:10.5px}
+}
+/* When collapsible, the section itself drops its padding so the head can span the
+   full width; the head and body carry consistent inset padding instead. */
+.ca-atlas [data-collapsible]{padding:0}
+.ca-atlas [data-collapsible]>.ca-collapse-body{padding:12px 14px 14px}
+.ca-atlas [data-collapsible].ca-traces>.ca-collapse-body,
+.ca-atlas [data-collapsible].ca-traces>.ca-collapse-head{padding-inline:clamp(12px,2.4vw,18px)}
+.ca-atlas [data-collapsible].ca-info>.ca-collapse-body{padding-top:0}
+@media(max-width:850px){.ca-atlas [data-collapsible]>.ca-collapse-body{padding:10px 12px 13px}}
+/* The heart and the live ECG/ladder panel are adjacent inside one card and fit a
+   single phone viewport together, so a small scroll position shows them at once. */
+
+/* Electrical conduction readout: the fixed impulse route, with the current tier lit. */
+.ca-atlas .ca-conduction{margin-top:11px;border:1px solid var(--ca-line);border-radius:12px;background:#0b1f2b;padding:11px 12px}
+.ca-atlas .ca-conduction-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.ca-atlas .ca-conduction-step{font-size:12px;font-weight:800;color:#eafcff;background:#164b43;border:1px solid var(--ca-accent);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.ca-atlas .ca-conduction-chain{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.ca-atlas .ca-conduction-tier{display:flex;align-items:center;gap:8px;padding:6px 9px;border:1px solid #2a4a58;border-radius:9px;background:#0c2330;font-size:11.5px;color:var(--ca-muted)}
+.ca-atlas .ca-tier-index{display:grid;place-items:center;flex:none;width:19px;height:19px;border-radius:50%;background:#173b49;color:#bfe6f2;font-size:10px;font-weight:800}
+.ca-atlas .ca-conduction-tier[aria-current=true]{border-color:var(--ca-accent);background:#15463f;color:#eafcff;font-weight:750}
+.ca-atlas .ca-conduction-tier[aria-current=true] .ca-tier-index{background:var(--ca-accent);color:#062029}
+.ca-atlas .ca-conduction-note{margin:9px 0 0;font-size:10.5px;line-height:1.5;color:var(--ca-muted)}
+@media(max-width:850px){.ca-atlas .ca-conduction-chain{grid-template-columns:minmax(0,1fr)}}
+
+/* Hover feedback: name the structure under the pointer before the user commits to a tap. */
+.ca-atlas .ca-hover-label{position:absolute;right:10px;bottom:10px;pointer-events:none;font-size:11px;font-weight:750;color:#08222c;background:#9ff0dc;border-radius:7px;padding:4px 9px;box-shadow:0 3px 10px #0006}
+@media(max-width:850px){.ca-atlas .ca-hover-label{display:none!important}}
+
+/* Abnormality lab: one persistent control that changes the ECG and the heart together,
+   with a three-column readout (ECG / heart / plain words) so the link is obvious. */
+.ca-atlas .ca-abnormal{margin:0 0 14px;border:1px solid var(--ca-line);border-radius:16px;background:linear-gradient(180deg,#0d2230,#0a1b26);padding:13px 14px}
+.ca-atlas .ca-abnormal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ca-atlas .ca-abnormal-head h2{font:750 16px/1.25 system-ui,sans-serif;margin:3px 0 0;color:var(--ca-text)}
+.ca-atlas .ca-abnormal-badge{font-size:11px;font-weight:800;border-radius:999px;padding:5px 10px;white-space:nowrap;background:#1a4946;color:#c0f8e8}
+.ca-atlas .ca-abnormal-badge.ca-grade-normal{background:#1a4946;color:#c0f8e8}
+.ca-atlas .ca-abnormal-badge.ca-grade-electrical{background:#26325c;color:#cdd8ff}
+.ca-atlas .ca-abnormal-badge.ca-grade-ischemia{background:#5a3520;color:#ffd7a8}
+.ca-atlas .ca-abnormal-badge.ca-grade-infarct{background:#562026;color:#ffb9b4}
+.ca-atlas .ca-abnormal-picker{margin-top:11px;border:1px solid var(--ca-line);border-radius:11px;background:#0b1f2a;overflow:hidden}
+.ca-atlas .ca-abnormal-picker>summary{cursor:pointer;padding:9px 12px;font-size:12px;font-weight:750;color:#cfe6ee;list-style:none}
+.ca-atlas .ca-abnormal-picker>summary::-webkit-details-marker{display:none}
+.ca-atlas .ca-abnormal-picker>summary::after{content:'▾';float:right;color:var(--ca-muted)}
+.ca-atlas .ca-abnormal-picker[open]>summary::after{content:'▴'}
+.ca-atlas .ca-abnormal-chips{padding:0 11px 11px;display:flex;flex-direction:column;gap:6px}
+/* One compact, horizontally scrollable row per system, so the whole lab stays short and
+   the ECG + heart + readout below it remain on screen instead of being pushed far down. */
+.ca-atlas .ca-abnormal-group{display:grid;grid-template-columns:82px minmax(0,1fr);gap:8px;align-items:center}
+.ca-atlas .ca-abnormal-glabel{min-width:0;font-size:10px;text-transform:uppercase;letter-spacing:1px;font-weight:800;color:var(--ca-muted)}
+.ca-atlas .ca-abnormal-row{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:3px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.ca-atlas .ca-abnormal-row::-webkit-scrollbar{height:6px}
+.ca-atlas .ca-abnormal-row::-webkit-scrollbar-thumb{background:#2f5563;border-radius:3px}
+.ca-atlas .ca-abnormal-chip{min-height:34px;padding:6px 10px;font-size:12px;white-space:nowrap;flex:none}
+.ca-atlas .ca-abnormal-readout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.ca-atlas .ca-abnormal-col{background:#0b1f2a;border:1px solid var(--ca-line);border-radius:10px;padding:10px 11px}
+.ca-atlas .ca-abnormal-col h3{margin:0 0 5px;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--ca-accent)}
+.ca-atlas .ca-abnormal-col p{margin:0;font-size:12.5px;line-height:1.5;color:#cfe6ee}
+.ca-atlas .ca-abnormal-ecg h3{color:#9ff0dc}
+.ca-atlas .ca-abnormal-heart h3{color:#ff9d8f}
+.ca-atlas .ca-abnormal-why h3{color:#ffe09a}
+.ca-atlas .ca-abnormal-note{margin:10px 0 0;font-size:11px;color:var(--ca-muted)}
+@media(max-width:850px){.ca-atlas .ca-abnormal-readout{grid-template-columns:1fr}.ca-atlas .ca-abnormal-group{grid-template-columns:1fr;gap:4px}.ca-atlas .ca-abnormal-row{flex-wrap:wrap;overflow-x:visible}}
+
+/* Atlas access gate. A deterrent only, not real security: the passcode lives in the
+   shipped script. Styled to match the atlas dialog. */
+.ca-atlas .ca-gate,.ca-gate{border:1px solid #355566;border-radius:16px;background:#07141e;color:#eef9fd;padding:0;max-width:min(360px,92vw);box-shadow:0 20px 60px #02080d99;font:14px/1.5 system-ui,-apple-system,sans-serif}
+.ca-gate::backdrop{background:#031019d9}
+.ca-gate .ca-gate-form{padding:20px;display:flex;flex-direction:column;gap:8px}
+.ca-gate .ca-gate-form h2{margin:0;font:750 19px/1.2 system-ui,sans-serif;color:#eef9fd}
+.ca-gate .ca-gate-form p{margin:0;color:#bfdae4}
+.ca-gate .ca-gate-form .ca-muted{color:#a6c0cc;font-size:12px;margin-top:4px}
+.ca-gate .ca-gate-input{width:100%;box-sizing:border-box;border:1px solid #40606e;background:#0c202d;color:#edfaff;padding:11px;border-radius:9px;font:inherit;letter-spacing:3px}
+.ca-gate .ca-gate-input:focus-visible{outline:3px solid #ffe29d;outline-offset:2px}
+.ca-gate .ca-gate-error{color:#ffb2a4;font-size:12px;margin:0}
+.ca-gate .ca-gate-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+.ca-gate .ca-button{border:1px solid #397263;border-radius:11px;background:#19473f;color:#d6fff0;font:600 13px/1.3 system-ui,sans-serif;padding:10px 14px;min-height:42px;cursor:pointer}
+.ca-gate .ca-button:hover{background:#285e52}
+.ca-gate .ca-gate-submit{background:#236054}

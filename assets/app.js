@@ -2298,6 +2298,7 @@
             '</div>' +
             stepNav +
             '<p class="student-safety">'+esc(ecg.firstPass[0])+'</p><details class="reference-firstpass"><summary>Urgent ECG assessment · reference checklist</summary>'+firstPassHtml+'</details>'+
+            '<section class="ca-entry" aria-label="Interactive cardiac atlas"><span class="ca-entry-icon" aria-hidden="true">' + semanticSvg(SEMANTIC_ICONS['ecg'], 'badge-svg') + '</span><div class="ca-entry-copy"><strong>ECG &amp; Cardiac Interactive Atlas</strong><small>Explore a rotatable heart, electrical activation, blood flow, ECG leads and coronary injury scenarios.</small></div><button type="button" id="openCardiacAtlas">Open atlas</button></section>' +
             ecgFoundationsHtml() + stepsHtml +
             killerHtml +
             '<div class="severity-slot" data-severity-slot></div>' +
@@ -2330,6 +2331,20 @@
 
         document.getElementById('backBtn').addEventListener('click', goBack);
         document.getElementById('openDynamicEcg').addEventListener('click', function () { openEcgLightbox('stemi-criteria', this); });
+        document.getElementById('openCardiacAtlas').addEventListener('click', async function () {
+            const trigger = this;
+            trigger.disabled = true;
+            trigger.textContent = 'Loading atlas…';
+            try {
+                await import('./cardiac-atlas-reference-data.js?v=20261123-atlas-v107');
+                await import('./cardiac-cycle.js?v=20261123-atlas-v107');
+                await import('./cardiac-atlas-model.js?v=20261123-atlas-v107');
+                await import('./cardiac-atlas.js?v=20261123-atlas-v107');
+                if (!window.CARDIAC_ATLAS) throw new Error('Cardiac atlas unavailable');
+                if (trigger.isConnected) window.CARDIAC_ATLAS.open(trigger);
+            } catch (error) { toast('Cardiac atlas could not load. Refresh and try again.'); }
+            finally { trigger.disabled = false; trigger.textContent = 'Open atlas'; }
+        });
         stage.querySelectorAll('[data-ecg-panel]').forEach(function (select) {
             function focusPanel() {
                 var svg = select.closest('.ecg-fig').querySelector('.ecg-media svg');
@@ -2367,10 +2382,11 @@
             });
         });
         bindEcgLearning();
-        if (!target) {
+        if (!target || target === 'atlas') {
             window.scrollTo({ top: 0 });
             stage.focus({ preventScroll: true });
             announce('Viewing emergency ECG Guide');
+            if (target === 'atlas') document.getElementById('openCardiacAtlas').click();
         } else {
             announce('Viewing emergency ECG — ' + stripTags(target));
             requestAnimationFrame(function () { if (jumpToSection(resolveEcgJump(ecg, target), true) === false) showSectionUnavailable('#ecg'); });
@@ -3519,7 +3535,7 @@
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 const hadController = isAppWorker(navigator.serviceWorker.controller);
-                navigator.serviceWorker.register('./sw.js?v=20261114-diagnoses-v89').then((registration) => {
+                navigator.serviceWorker.register('./sw.js?v=20261123-atlas-v107').then((registration) => {
                     navigator.serviceWorker.ready.then((ready) => {
                         if (ready.scope === new URL('./', location.href).href) setOfflineStatus('Ready for offline use');
                     });
