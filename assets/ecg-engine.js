@@ -300,6 +300,15 @@ function lbbbQrsAt(dt, width, positive) {
   }
   return 0;
 }
+/* RBBB: initial r, deep S, then a broad terminal R' in right precordial leads. */
+function rbbbQrsAt(dt, width) {
+  var points = [[0,0],[.18,.42],[.36,-.55],[.56,.18],[.76,1.0],[1,0]], u = dt / width;
+  if (u < 0 || u > 1) return 0;
+  for (var i=1;i<points.length;i++) if (u <= points[i][0]) {
+    var a=points[i-1],b=points[i];return a[1]+(b[1]-a[1])*(u-a[0])/(b[0]-a[0]);
+  }
+  return 0;
+}
 function baseTableForLead(lead) {
   if (PRECORDIAL_TABLE.hasOwnProperty(lead)) return PRECORDIAL_TABLE[lead];
   if (['V7', 'V8', 'V9'].indexOf(lead) >= 0) return { p: 0.04, pNeg: 0, q: -0.02, r: 0.30, s: -0.15, t: 0.25 };
@@ -316,6 +325,9 @@ function leadVoltageAt(lead, tMs, caseData, sampleIdx) {
   var angs = limbVectorAngles(caseData.axisDeg);
   var isLimb = LEAD_ANGLES.hasOwnProperty(lead);
   var ov = (caseData.leadOverrides && caseData.leadOverrides[lead]) || {};
+  // Per-lead T axis lets a repolarization vector become discordant with QRS
+  // (strain, LBBB, evolving injury) instead of being locked to axisDeg + 5.
+  var tAng = ov.tAng !== undefined ? ov.tAng : angs.tAng;
   var stMv = ov.stMv || 0;
   var tShape = ov.tShape || 'normal';
   var pMult = caseData.fibrillatory ? 0 : (ov.pMult !== undefined ? ov.pMult : 1);
@@ -343,7 +355,7 @@ function leadVoltageAt(lead, tMs, caseData, sampleIdx) {
     var scale = beatScale(b, caseData.seed, caseData.noise.beatVariation);
     // Slight per-beat timing jitter would blur intervals; keep timing exact.
     if (isLimb) {
-      var baseT = limbAmp(mags.tMag, angs.tAng, lead);
+      var baseT = limbAmp(mags.tMag, tAng, lead);
       var tAmpL = ov.tAmp !== undefined ? ov.tAmp : baseT;
       var tEnvL = tEnvelopeForShape(dtT, tAmpL, tShape, ov);
       v += scale * (
@@ -364,7 +376,7 @@ function leadVoltageAt(lead, tMs, caseData, sampleIdx) {
       var sA = ov.s !== undefined ? ov.s : tab.s;
       v += scale * (
         pPos + pNeg +
-        (ov.qrsShape ? lbbbQrsAt(dt, J_MS, ov.qrsShape === 'lbbb-positive') * (ov.qrsScale || 1) : qA * envQRS.q + rA * envQRS.r + sA * envQRS.s) + tEnvP
+        (ov.qrsShape ? (ov.qrsShape === 'rbbb' ? rbbbQrsAt(dt, J_MS) : lbbbQrsAt(dt, J_MS, ov.qrsShape === 'lbbb-positive')) * (ov.qrsScale || 1) : qA * envQRS.q + rA * envQRS.r + sA * envQRS.s) + tEnvP
       ) + stBump(dt, J_MS, stMv, ov.stShape);
     }
   }
@@ -739,6 +751,29 @@ function createPatternCase(patternId, opts) {
           aVR: { stMv: 0.10, tAmp: -0.10 },
           aVL: { stMv: -0.05, tAmp: 0.02 },
           aVF: { stMv: -0.05, tAmp: 0.08 }
+        }
+      });
+    case 'lbbb':
+      return basePatternCase({
+        kind: 'lbbb', rate: 72, prMs: 160, qrsMs: 150, qtMs: 480,
+        axisDeg: 45, seed: 2024, noise: opts.noise,
+        leadOverrides: {
+          V5: { qrsShape: 'lbbb-positive', q: 0, r: 1.20, s: -0.10, stMv: -0.10, tAmp: -0.22, tShape: 'normal' },
+          V6: { qrsShape: 'lbbb-positive', q: 0, r: 1.05, s: -0.10, stMv: -0.08, tAmp: -0.18, tShape: 'normal' },
+          V3: { qrsShape: 'lbbb-negative', qrsScale: 0.9, r: 0.25, s: -0.90, stMv: 0.10, tAmp: 0.26, tShape: 'normal' },
+          V1: { qrsShape: 'lbbb-negative', r: 0, s: -1.00, stMv: 0.16, tAmp: 0.30, tShape: 'normal' }
+        }
+      });
+    case 'rbbb':
+      return basePatternCase({
+        kind: 'rbbb', rate: 72, prMs: 160, qrsMs: 140, qtMs: 420,
+        axisDeg: 45, seed: 2025, noise: opts.noise,
+        leadOverrides: {
+          V1: { qrsShape: 'rbbb', stMv: -0.06, tAmp: -0.18, tShape: 'normal' },
+          V2: { qrsShape: 'rbbb', stMv: -0.06, tAmp: -0.20, tShape: 'normal' },
+          V5: { r: 0.85, s: -0.30, stMv: 0.04, tAmp: 0.22 },
+          V6: { r: 0.75, s: -0.25, stMv: 0.03, tAmp: 0.20 },
+          I: { sMv: -0.18, tAmp: 0.14 }
         }
       });
     case 'sgarbossa':

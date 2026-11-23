@@ -14,3 +14,14 @@ Thumbs.db
 *.tmp
 .backup-ui*
 .wrangler/
+
+# Secrets — never commit credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+!*.pub
+credentials.json
+service.json
+
