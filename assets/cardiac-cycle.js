@@ -218,5 +218,45 @@ function potentialsSvg(cd, from, dtMs, scaleX) {
     + '<line class="cc-cursor" x1="0" x2="0" y1="0" y2="' + H + '"/></svg>';
 }
 
-window.CARDIAC_CYCLE = Object.freeze({ SCENARIOS, NOISE, makeCase, phaseAt, pressuresAt, ecgSvg, ladderSvg, pressuresSvg, potentialsSvg });
+/* Phase timing within one beat, as a fraction of the beat, keyed by the same
+ * phase names the atlas uses. This is the single source of truth shared by the
+ * click-to-learn ECG and the measurement calipers, so both read the same
+ * boundaries as the waveform that is drawn. It mirrors phaseAt() exactly. */
+function phaseSegments(cd, rhythm) {
+  const qrs = cd.qrsMs || 88, qt = cd.qtMs || 380, pr = cd.prMs || 160;
+  const tStart = qrs + (qt - qrs) * .28;
+  const rr = cd.baseRR || 800;
+  const sinus = rhythm === 'sinus';
+  const seg = [];
+  if (sinus) {
+    seg.push({ key: 'p', start: 0, end: 84 });
+    seg.push({ key: 'pr', start: 84, end: pr });
+  }
+  seg.push({ key: 'qrs', start: pr, end: pr + qrs });
+  seg.push({ key: 'st', start: pr + qrs, end: pr + tStart });
+  seg.push({ key: 't', start: pr + tStart, end: pr + qt });
+  seg.push({ key: 'tp', start: pr + qt, end: rr });
+  return seg.filter(s => s.end > s.start).map(s => ({ key: s.key, startMs: s.start, endMs: s.end, midMs: (s.start + s.end) / 2 }));
+}
+/* The measured interval landmarks for the calipers, in milliseconds, for the
+ * current beat. These are the values the ECG engine actually used to build the
+ * case, so a measurement made on the trace matches the printed legend. */
+function intervals(cd) {
+  const rr = cd.baseRR || 800, qt = cd.qtMs || 380, pr = cd.prMs || 160, qrs = cd.qrsMs || 88;
+  return {
+    rr, pr, qrs, qt,
+    qtc: Math.round(qt / Math.sqrt(rr / 1000)),
+    normals: { pr: [120, 200], qrs: [70, 110], qt: [350, 450], rate: [60, 100] }
+  };
+}
+/* A short heading for the phase under a given time within a beat, used when the
+ * learner taps the ECG. Returns the same phase keys phaseAt() produces. */
+function phaseAtNormalized(cd, rhythm, fraction) {
+  const f = ((fraction % 1) + 1) % 1, rr = cd.baseRR || 800, ms = f * rr;
+  const segs = phaseSegments(cd, rhythm);
+  for (const s of segs) if (ms >= s.startMs && ms < s.endMs) return s.key;
+  return segs.length ? segs.at(-1).key : 'tp';
+}
+
+window.CARDIAC_CYCLE = Object.freeze({ SCENARIOS, NOISE, makeCase, phaseAt, phaseSegments, phaseAtNormalized, intervals, pressuresAt, ecgSvg, ladderSvg, pressuresSvg, potentialsSvg });
 })();

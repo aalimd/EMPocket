@@ -442,3 +442,79 @@ test('the atlas is gated by a passcode and the gate is honest about being a dete
  assert.ok(a.includes('It is a deterrent, not real security'),'the gate must be documented as a deterrent');
  assert.ok(c.includes('.ca-gate .ca-gate-input')&&c.includes('.ca-gate .ca-gate-submit'),'the gate must be styled');
 });
+
+test('the ECG can be tapped to learn what that part of the beat does, and the heart follows',()=>{
+ const a=read('assets/cardiac-atlas.js'),c=read('assets/cardiac-atlas.css'),cy=read('assets/cardiac-cycle.js');
+ // A popover anchored to the focused trace explains the phase under the pointer.
+ assert.ok(a.includes('id="ca-ecg-pop"')&&a.includes('id="ca-ecg-pop-title"')&&a.includes('id="ca-ecg-pop-body"')&&a.includes('id="ca-ecg-pop-heart"'),'the ECG popover must exist');
+ assert.ok(a.includes('function showEcgPop(phase,clientX,clientY)'),'the popover must be built from the tapped phase');
+ assert.ok(a.includes('const phase=phaseAt(caseData,time,rhythm).key;')&&a.includes('showEcgPop(phase,ev.clientX,ev.clientY)'),'tapping must resolve the phase under the pointer');
+ // The words come from the shared PHASES/CHANGES data, so they cannot drift.
+ assert.ok(a.includes('const info=PHASES[phase],ch=CHANGES[phase]')&&a.includes('$(\'#ca-ecg-pop-title\').textContent=regular?ch.title'),'the popover must reuse the phase teaching data');
+ assert.ok(a.includes('PHASES[phase]')&&a.includes('C.SCENARIOS[scenario].note'),'non-sinus rhythms must fall back to the rhythm note');
+ // Tapping also lights the matching structure on the heart, so ECG and heart agree.
+ assert.ok(a.includes('function selectStructureForPhase(key,orient)')&&a.includes('selectStructureForPhase(phase,false)'),'tapping must light the matching heart structure');
+ assert.ok(cy.includes('function phaseAtNormalized'),'the phase mapping must be model-level');
+ assert.ok(c.includes('.ca-atlas .ca-ecg-pop')&&c.includes('.ca-atlas .ca-focused-stage'),'the popover must be styled');
+});
+
+test('the focused lead carries draggable calipers that compare a measured interval with the normal range',()=>{
+ const a=read('assets/cardiac-atlas.js'),c=read('assets/cardiac-atlas.css'),cy=read('assets/cardiac-cycle.js');
+ // The measurement source of truth is the model, shared with the printed legend.
+ assert.ok(cy.includes('function intervals(cd)')&&cy.includes('normals: { pr: [120, 200], qrs: [70, 110], qt: [350, 450], rate: [60, 100] }'),'the normal ranges must be defined in the model');
+ assert.ok(a.includes('function measureWindow()')&&a.includes('C.intervals(caseData)'),'the caliper must measure against the model intervals');
+ // Two draggable markers, drawn in SVG user units so they lock to the trace and grid.
+ assert.ok(a.includes('function caliperMarkup(units,h)')&&a.includes('data-grip="a"')&&a.includes('data-grip="b"'),'two grippable markers must render');
+ assert.ok(a.includes('${focus&&CAL.active?caliperMarkup(units,h):\'\'}'),'the calipers must only draw on the focused lead');
+ assert.ok(a.includes("focusEl.addEventListener('pointerdown'")&&a.includes('function setCaliperGrip'),'the markers must be draggable');
+ // Preset targets measure the real intervals, and the readout names within/above/below range.
+ assert.ok(a.includes('function setCaliperTarget(key)')&&a.includes("if(key==='pr')")&&a.includes("else if(key==='qrs')")&&a.includes("else if(key==='qt')"),'presets must measure PR, QRS and QT');
+ assert.ok(a.includes('function updateMeasureReadout()')&&a.includes("'within-range'")&&a.includes('normal ${q.lo}')&&a.includes('ca-measure-status'),'the readout must compare with the normal range');
+ assert.ok(a.includes('id="ca-measure-toggle"')&&a.includes('function setMeasuring(on)'),'measuring must be toggleable');
+ assert.ok(c.includes('.ca-atlas .ca-caliper-grip')&&c.includes('.ca-atlas .ca-measure-readout'),'the calipers and readout must be styled');
+});
+
+test('the heart, the ECG and the live panel share one scrubbable clock that a tap seeks',()=>{
+ const a=read('assets/cardiac-atlas.js');
+ // The compact live panel and the full strip already use the shared cursor; the tap path
+ // must seek the same clock (not a second, private time), so all three views agree.
+ assert.ok(a.includes('function moveCycleCursor()')&&a.includes('$$(\'#ca-live .cc-cursor\')'),'the live cursor must move with the shared clock');
+ assert.ok(a.includes('setTime(rhythm===\'sinus\'?from+Math.max(0,(t-from)%caseData.baseRR):t)'),'the tap must seek the shared clock');
+ assert.ok(a.includes("$('#ca-scrub').addEventListener('input'")&&a.includes('setTime(from+Number(ev.target.value))'),'the scrubber must drive the same clock');
+ // The current phase is mirrored onto the live panel so the heart and the ECG show one instant.
+ assert.ok(a.includes("const lp=$('#ca-live-phase')")&&a.includes('lp.textContent=regular?name'),'the live phase tag must track the clock');
+});
+
+test('the abnormality lab offers a guided step-by-step tour for every abnormality',()=>{
+ const a=read('assets/cardiac-atlas.js'),c=read('assets/cardiac-atlas.css');
+ assert.ok(a.includes('const TOURS={'),'a guided-tour library must exist');
+ // Every abnormality the lab can select must have a tour, so the button is never dead.
+ const ids=['normal','af','vt','chb','stemi-inferior','hyperacute','wellens-a','wellens-b','dewinter','posterior-omi','sgarbossa','hyperk-early','hyperk-progressive','hyperk-advanced','hyperk-severe','lbbb','rbbb'];
+ for(const id of ids)assert.ok(new RegExp("[\\s,{']"+id.replace(/[-]/g,'\\-')+"'?:\\{intro:").test(a),id+' must have a guided tour');
+ assert.ok(a.includes('id="ca-tour"')&&a.includes('id="ca-tour-start"')&&a.includes('id="ca-tour-prev"')&&a.includes('id="ca-tour-next"'),'the tour controls must exist');
+ assert.ok(a.includes('function renderTour()')&&a.includes('function goToTourStep(i)')&&a.includes('function tourControl(id)'),'the tour controller must exist');
+ // Each step seeks the clock, focuses the lead and turns the heart, all from shared data.
+ assert.ok(a.includes('function tourSteps(){return (TOURS[scenario]||TOURS.normal).steps;}'),'the tour must follow the chosen abnormality');
+ assert.ok(a.includes("if(s.lead&&!caseData.supportedLeads){lead=s.lead;selectLead(s.lead);}")&&a.includes('if(s.seek&&rhythm===\'sinus\'){seekPhase(s.seek);}'),'a step must focus the lead and seek the phase');
+ assert.ok(a.includes('tourIndex=-1;clearCaliperOverlay();')&&a.includes('renderTour();'),'a new abnormality must reset the tour');
+ assert.ok(c.includes('.ca-atlas .ca-tour')&&c.includes('.ca-atlas .ca-tour-steps'),'the tour must be styled');
+});
+
+test('the model exposes phase segments and intervals that match the live phase and the case',()=>{
+ const c=A.createCase(E,72,'sinus','lad',false);
+ // The segments cover one beat exactly, in order, matching the phaseAt mapping.
+ const segs=C.phaseSegments(c,'sinus');
+ assert.equal(segs.map(s=>s.key).join(','),'p,pr,qrs,st,t,tp','sinus phases must be ordered P..TP');
+ assert.equal(segs[0].startMs,0);assert.equal(segs.at(-1).endMs,c.baseRR,'the segments must span the whole RR');
+ for(const s of segs)assert.ok(s.endMs>s.startMs,s.key+' must have positive width');
+ // A time sampled at a segment midpoint must resolve to that phase, so the tap and
+ // the animation cannot disagree about where the impulse is. Segment milliseconds are
+ // measured from P onset, which sits prMs before the QRS (beatTimes[0]).
+ const onset=c.beatTimes[0]-c.prMs;
+ for(const s of segs)assert.equal(C.phaseAtNormalized(c,'sinus',s.midMs/c.baseRR),s.key,'segment '+s.key+' must resolve to itself');
+ assert.equal(A.phaseAt(c,onset+25,'sinus').key,'p','the P onset anchor must land in the P segment');
+ for(let t=0;t<c.baseRR;t+=13)assert.equal(C.phaseAtNormalized(c,'sinus',t/c.baseRR),A.phaseAt(c,onset+t,'sinus').key,'the mapping must match the live phase at '+t+'ms');
+ // Intervals report the case's real values and a sensible normal range.
+ const i=C.intervals(c);assert.equal(i.pr,c.prMs);assert.equal(i.qrs,c.qrsMs);assert.equal(i.qt,c.qtMs);assert.equal(i.rr,c.baseRR);
+ assert.ok(i.qtc>0&&i.normals.pr[0]<i.normals.pr[1]&&i.normals.qrs[0]<i.normals.qrs[1]);
+});

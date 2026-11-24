@@ -2336,10 +2336,10 @@
             trigger.disabled = true;
             trigger.textContent = 'Loading atlas…';
             try {
-                await import('./cardiac-atlas-reference-data.js?v=20261123-atlas-v108');
-                await import('./cardiac-cycle.js?v=20261123-atlas-v108');
-                await import('./cardiac-atlas-model.js?v=20261123-atlas-v108');
-                await import('./cardiac-atlas.js?v=20261123-atlas-v108');
+                await import('./cardiac-atlas-reference-data.js?v=20261123-atlas-v109');
+                await import('./cardiac-cycle.js?v=20261123-atlas-v109');
+                await import('./cardiac-atlas-model.js?v=20261123-atlas-v109');
+                await import('./cardiac-atlas.js?v=20261123-atlas-v109');
                 if (!window.CARDIAC_ATLAS) throw new Error('Cardiac atlas unavailable');
                 if (trigger.isConnected) window.CARDIAC_ATLAS.open(trigger);
             } catch (error) { toast('Cardiac atlas could not load. Refresh and try again.'); }
@@ -3535,7 +3535,7 @@
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 const hadController = isAppWorker(navigator.serviceWorker.controller);
-                navigator.serviceWorker.register('./sw.js?v=20261123-atlas-v108').then((registration) => {
+                navigator.serviceWorker.register('./sw.js?v=20261123-atlas-v109').then((registration) => {
                     navigator.serviceWorker.ready.then((ready) => {
                         if (ready.scope === new URL('./', location.href).href) setOfflineStatus('Ready for offline use');
                     });
