@@ -375,7 +375,7 @@ test('the conduction readout mirrors the model chain and lights the active tier'
  assert.ok(a.includes("updateConduction(rhythm==='sinus'?conductionProgress:p.fraction,phase)"),'the readout must be driven by the visible beat');
  assert.ok(a.includes("repolarising?'Ventricular repolarisation':c.label")&&a.includes("const repolarising=phase==='st'||phase==='t'"),'the readout must name repolarisation during ST and T instead of mislabeling it as the SA node firing');
  assert.ok(a.includes("el.setAttribute('aria-current'"),'the active tier must be announced');
- assert.ok(c.includes('.ca-atlas .ca-conduction-tier[aria-current=true]'),'the active tier must be visually distinct');
+ assert.ok(c.includes('.ca-atlas .ca-tier-btn[aria-current=true]'),'the active tier must be visually distinct');
  assert.ok(c.includes('@media(max-width:850px){.ca-atlas .ca-conduction-chain{grid-template-columns:minmax(0,1fr)}'),'the chain must stack on phones');
 });
 
@@ -392,6 +392,34 @@ test('any structure can be chosen: canvas picking never returns a non-selectable
  assert.ok(a.includes('if(!drag&&renderer&&!narrow.matches)hoverAt('),'hover must run only when not dragging and not on phones');
  assert.ok(a.includes("label.textContent=M.info[id][0]"),'hover must name the structure under the pointer');
  assert.ok(read('assets/cardiac-atlas.css').includes('.ca-atlas .ca-hover-label'),'the hover label must be styled');
+ // Tapping a structure now shows a named card on the heart, so a selection explains
+ // itself where the user tapped instead of only in the panel far below.
+ assert.ok(a.includes('id="ca-pick-card"')&&a.includes('id="ca-pick-label"')&&a.includes('id="ca-pick-text"')&&a.includes('id="ca-pick-more"'),'the on-heart structure card must exist');
+ assert.ok(a.includes('function updatePickCard(id)'),'the card must be populated per selection');
+ assert.ok(a.includes('ca-pick-label')&&a.includes('.textContent=name'),'the card must name the selected structure');
+ assert.ok(a.includes('text.split(/(?<=')&&a.includes(')[0]'),'the card must show the first sentence of the description');
+ assert.ok(a.includes("ca-pick-more"),'the card must offer a jump to the full details');
+ assert.ok(read('assets/cardiac-atlas.css').includes('.ca-atlas .ca-pick-card'),'the card must be styled');
+ // A tap that changes nothing still explains itself instead of looking broken.
+ assert.ok(a.includes('function hintPick(msg)')&&a.includes('is not selectable in this view'),'an unselectable pick must give feedback');
+});
+
+test('every stage of the conduction system is directly selectable and seeks its own phase',()=>{
+ const a=read('assets/cardiac-atlas.js'),c=read('assets/cardiac-atlas.css');
+ // Each tier in the visible chain is a button that selects the structure it runs in.
+ assert.ok(a.includes('class="ca-tier-btn" data-tier='),'each conduction tier must be a button');
+ assert.ok(a.includes('data-phase-seek='),'each tier must carry the phase it happens in');
+ const map=a.includes('const map={sa:')&&a.includes('purkinjeL:');
+ assert.ok(map,'the tier-to-structure map must exist');
+ for(const pair of ["sa:['sa','p']","av:['av','pr']","his:['his','pr']","rbb:['rbb','qrs']","lbb:['lbb','qrs']","purkinje:['purkinje','qrs']"])assert.ok(a.includes(pair),'tier map must include '+pair);
+ // Selecting a tier must keep that exact structure instead of being overwritten by seekPhase.
+ assert.ok(a.includes('function seekPhase(key,keepStructure)')&&a.includes("if(mode==='electrical'&&!keepStructure)selectStructure("),'seekPhase must not clobber an explicit structure choice');
+ assert.ok(a.includes('seekPhase(b.dataset.phaseSeek,true)'),'a tier must keep its own structure');
+ // The reference model lumps the conduction system into the atria and wall, so choosing a
+ // conduction tier switches to the teaching model where the named structure is visible.
+ assert.ok(a.includes('GROUPS.Conduction.includes(b.dataset.structure)&&referenceActive)chooseModel(false)'),'a conduction tier must switch to the model that shows it');
+ assert.ok(a.includes("el.setAttribute('aria-current'")&&c.includes('.ca-atlas .ca-tier-btn[aria-current=true]'),'the active tier must be announced and styled');
+ assert.ok(c.includes('.ca-atlas .ca-tier-btn:hover'),'tiers must look clickable');
 });
 
 test('the abnormality lab changes the ECG and the heart together from one control',()=>{

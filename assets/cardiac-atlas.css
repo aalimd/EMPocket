@@ -162,15 +162,26 @@
 .ca-atlas .ca-conduction-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .ca-atlas .ca-conduction-step{font-size:12px;font-weight:800;color:#eafcff;background:#164b43;border:1px solid var(--ca-accent);border-radius:999px;padding:3px 10px;white-space:nowrap}
 .ca-atlas .ca-conduction-chain{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
-.ca-atlas .ca-conduction-tier{display:flex;align-items:center;gap:8px;padding:6px 9px;border:1px solid #2a4a58;border-radius:9px;background:#0c2330;font-size:11.5px;color:var(--ca-muted)}
+.ca-atlas .ca-conduction-tier{display:flex}
+.ca-atlas .ca-tier-btn{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:6px 9px;border:1px solid #2a4a58;border-radius:9px;background:#0c2330;font:inherit;font-size:11.5px;color:var(--ca-muted);cursor:pointer;min-height:34px}
+.ca-atlas .ca-tier-btn:hover{background:#12303d;color:#dff2f8}
 .ca-atlas .ca-tier-index{display:grid;place-items:center;flex:none;width:19px;height:19px;border-radius:50%;background:#173b49;color:#bfe6f2;font-size:10px;font-weight:800}
-.ca-atlas .ca-conduction-tier[aria-current=true]{border-color:var(--ca-accent);background:#15463f;color:#eafcff;font-weight:750}
-.ca-atlas .ca-conduction-tier[aria-current=true] .ca-tier-index{background:var(--ca-accent);color:#062029}
+.ca-atlas .ca-tier-btn[aria-current=true]{border-color:var(--ca-accent);background:#15463f;color:#eafcff;font-weight:750}
+.ca-atlas .ca-tier-btn[aria-current=true] .ca-tier-index{background:var(--ca-accent);color:#062029}
+.ca-atlas .ca-tier-btn:focus-visible{outline:3px solid #ffe29d;outline-offset:2px}
 .ca-atlas .ca-conduction-note{margin:9px 0 0;font-size:10.5px;line-height:1.5;color:var(--ca-muted)}
 @media(max-width:850px){.ca-atlas .ca-conduction-chain{grid-template-columns:minmax(0,1fr)}}
 
 /* Hover feedback: name the structure under the pointer before the user commits to a tap. */
 .ca-atlas .ca-hover-label{position:absolute;right:10px;bottom:10px;pointer-events:none;font-size:11px;font-weight:750;color:#08222c;background:#9ff0dc;border-radius:7px;padding:4px 9px;box-shadow:0 3px 10px #0006}
+/* On-heart structure card: selecting a structure names it and gives its first sentence
+   right over the heart, so a tap explains itself without scrolling to the panel below. */
+.ca-atlas .ca-pick-card{position:absolute;left:12px;top:12px;right:12px;max-width:min(300px,74%);pointer-events:none;background:#0c202df2;border:1px solid #2f6f64;border-radius:11px;padding:9px 11px;box-shadow:0 8px 22px #00000066}
+.ca-atlas .ca-pick-card[hidden]{display:none}
+.ca-atlas .ca-pick-label{position:static;display:block;max-width:none;font-size:13px;font-weight:800;color:#fff4cf;background:none;padding:0;text-shadow:none}
+.ca-atlas .ca-pick-text{margin:4px 0 0;font-size:11.5px;line-height:1.45;color:#cfe6ee}
+.ca-atlas .ca-pick-more{pointer-events:auto;margin-top:7px;min-height:32px;padding:5px 10px;border:1px solid #397263;border-radius:9px;background:#19473f;color:#d6fff0;font:650 12px/1.2 system-ui,sans-serif;cursor:pointer}
+.ca-atlas .ca-pick-more:hover{background:#285e52}
 @media(max-width:850px){.ca-atlas .ca-hover-label{display:none!important}}
 
 /* Abnormality lab: one persistent control that changes the ECG and the heart together,
