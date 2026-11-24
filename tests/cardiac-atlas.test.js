@@ -141,7 +141,7 @@ test('every mode keeps the same cardiac instruction panel in the same position',
  const a=read('assets/cardiac-atlas.js');
  assert.ok(a.includes('id="ca-phase-context"'));
  assert.ok(a.includes("$('#ca-phase-box').hidden=false"));
- assert.ok(a.includes("after($('#ca-phase-box'),$('#ca-ecgchange-box'))"));
+ assert.ok(a.includes("after($('#ca-phase-box'))"));
  assert.ok(!a.includes("$('#ca-phase-box').hidden=key==='anatomy'"));
  assert.ok(a.includes("regular?'Cardiac cycle event'"));
  assert.ok(read('assets/cardiac-atlas.css').includes('.ca-atlas .ca-context'));
@@ -213,7 +213,7 @@ test('every mode carries one shared teaching panel with ordered steps, ECG findi
  // One panel, placed once after the ECG-change box, so it appears in all four
  // modes rather than being rebuilt per tab.
  assert.ok(a.includes('id="ca-teach-box"'),'the shared teaching panel must exist');
- assert.ok(a.indexOf('id="ca-teach-box"')>a.indexOf('id="ca-ecgchange-box"'),'it follows the ECG-change box in reading order');
+ assert.ok(a.indexOf('id="ca-teach-box"')>a.indexOf('id="ca-phase-box"'),'it follows the cycle-event panel in reading order');
  assert.ok(a.includes('id="ca-teach-steps"')&&a.includes('id="ca-teach-ecg"'),'both the step list and the ECG list must exist');
  assert.ok(a.includes('id="ca-teach-kicker"')&&a.includes('id="ca-teach-title"')&&a.includes('id="ca-teach-caveat"'));
  // The teaching text is keyed by mode, so all four sections are covered and
@@ -324,14 +324,20 @@ test('the live panel carries its own transport and a jump to the full 12-lead',(
 });
 test('every teaching box and the ECG grid can be collapsed and expanded',()=>{
  const a=read('assets/cardiac-atlas.js'),c=read('assets/cardiac-atlas.css');
- assert.ok(a.includes('function makeCollapsible(section,label)'),'a collapsible helper must exist');
+ assert.ok(a.includes('function makeCollapsible(section,label,openByDefault)'),'a collapsible helper must exist');
  assert.ok(a.includes("head.setAttribute('aria-expanded'"),"the head must expose aria-expanded");
  assert.ok(a.includes("head.setAttribute('aria-controls',id)")&&a.includes('body.id=id'),'the head must point at the body for screen readers');
  // The header button is a real button, so it is keyboard operable for free.
  assert.ok(a.includes("head.type='button'"),'the head must be a button element');
- for(const box of ['#ca-electrical-box','#ca-flow-box','#ca-ischemia-box','#ca-phase-box','#ca-ecgchange-box','#ca-teach-box','.ca-info','#ca-directory','.ca-traces'])assert.ok(a.includes('makeCollapsible($(\''+box+'\')'),box+' must be collapsible');
+ for(const box of ['#ca-electrical-box','#ca-flow-box','#ca-ischemia-box','#ca-phase-box','#ca-teach-box','.ca-info','#ca-directory','.ca-traces'])assert.ok(a.includes('makeCollapsible($(\''+box+'\')'),box+' must be collapsible');
  assert.ok(c.includes('.ca-atlas .ca-collapse-head')&&c.includes('.ca-atlas .ca-collapse-chevron'),'the collapsible head must be styled');
  assert.ok(c.includes('.ca-collapse-head[aria-expanded=false]'),'the collapsed state must be visible');
+ // The atlas opens short: the deep-dive panels start closed so the heart is seen first,
+ // and only the current mode's panel opens when the learner switches modes.
+ assert.ok(a.includes("makeCollapsible($('#ca-teach-box'),'How it works \\u00b7 steps & ECG findings',false)")||/makeCollapsible\(\$\('#ca-teach-box'\),[^)]*false\)/.test(a),'the deep-dive panel must start closed');
+ assert.ok(a.includes('function setOpenPanels(key)'),'a per-mode panel opener must exist');
+ assert.ok(a.includes('setOpenPanels(key)'),'switching mode must open the matching panel');
+ assert.ok(a.includes('function setCollapsible(section,open)'),'a programmatic open/close helper must exist');
 });
 
 test('gaps are stitched: reduced motion is honoured and the live panel is honest',()=>{
@@ -424,15 +430,17 @@ test('every stage of the conduction system is directly selectable and seeks its 
 
 test('the abnormality lab changes the ECG and the heart together from one control',()=>{
  const a=read('assets/cardiac-atlas.js'),m=read('assets/cardiac-atlas-model.js'),c=read('assets/cardiac-atlas.css');
- // One persistent picker, reachable in every mode, above the layout.
+ // A compact picker below the heart, reachable in every mode.
  assert.ok(a.includes('id="ca-abnormal"')&&a.includes("aria-label=\"Abnormality lab\""),'an abnormality lab section must exist');
- assert.ok(a.includes('id="ca-abnormal-chips"')&&a.includes('id="ca-abnormal-ecg"')&&a.includes('id="ca-abnormal-heart"')&&a.includes('id="ca-abnormal-why"'),'the lab must show ECG, heart and a plain-language column');
- assert.ok(a.indexOf('id="ca-abnormal"')<a.indexOf('class="ca-layout"'),'the lab must sit above the layout so it is visible before the heart');
- // A chip applies both the ECG scenario and the heart finding at once.
- assert.ok(a.includes('function applyAbnormal(id)')&&a.includes('scenario=id;rhythm=C.SCENARIOS[id].rhythm'),'choosing a chip must set the ECG scenario');
+ assert.ok(a.includes('id="ca-abnormal-select"')&&a.includes('id="ca-abnormal-summary"')&&a.includes('id="ca-abnormal-ecg"')&&a.includes('id="ca-abnormal-heart"')&&a.includes('id="ca-abnormal-why"'),'the lab must offer a picker, a one-line summary and ECG/heart/plain-language detail');
+ assert.ok(a.includes('ca-abnormal-details')&&a.includes('ca-abnormal-compact'),'the lab must be compact with the detail folded into a disclosure');
+ // The heart now comes first and the lab sits after it, so the learner meets the heart before a wall of text.
+ assert.ok(a.indexOf('id="ca-abnormal"')>a.indexOf('class="ca-layout"'),'the lab must sit below the heart so the heart is seen first');
+ // Picking a scenario applies both the ECG scenario and the heart finding at once.
+ assert.ok(a.includes('function applyAbnormal(id)')&&a.includes('scenario=id;rhythm=C.SCENARIOS[id].rhythm'),'choosing a scenario must set the ECG scenario');
  assert.ok(a.includes('function renderAbnormal()')&&a.includes('C.SCENARIOS'),'the lab must render from the shared scenario library');
  assert.ok(a.includes('findingFor(scenario===\'sinus\'?\'normal\':scenario)'),'the heart column must be driven by the same finding the heart uses');
- assert.ok(a.includes("chips.addEventListener('click'")&&a.includes('b.dataset.abnormal'),'the chips must be tappable');
+ assert.ok(a.includes("sel.addEventListener('change'")&&a.includes('applyAbnormal(sel.value)'),'the picker must apply on change');
  // The heart finding is passed into the renderer and drives region + wall motion.
  assert.ok(a.includes('const finding=(mode===\'ischemia\'&&blocked)?')&&a.includes('renderer.draw({yaw,pitch,zoom,mode,phase,phaseFraction:p.fraction,conductionProgress,hovered,finding'),'the finding must be passed to the renderer');
  assert.ok(m.includes("const finding=state.finding||{region:0,stage:'normal'"),'the renderer must default the finding');
@@ -545,4 +553,23 @@ test('the model exposes phase segments and intervals that match the live phase a
  // Intervals report the case's real values and a sensible normal range.
  const i=C.intervals(c);assert.equal(i.pr,c.prMs);assert.equal(i.qrs,c.qrsMs);assert.equal(i.qt,c.qtMs);assert.equal(i.rr,c.baseRR);
  assert.ok(i.qtc>0&&i.normals.pr[0]<i.normals.pr[1]&&i.normals.qrs[0]<i.normals.qrs[1]);
+});
+
+test('the atlas opens simple: heart first, one explanation panel, quiet defaults',()=>{
+ const a=read('assets/cardiac-atlas.js'),c=read('assets/cardiac-atlas.css');
+ // The heart and its ECG come before the abnormality lab, which no longer opens the page.
+ const intro=a.indexOf('class="ca-intro"'),tabs=a.indexOf('class="ca-tabs"'),layout=a.indexOf('class="ca-layout"'),traces=a.indexOf('class="ca-traces"'),lab=a.indexOf('id="ca-abnormal"'),footer=a.indexOf('class="ca-footer"');
+ assert.ok(intro<tabs&&tabs<layout&&layout<traces&&traces<lab&&lab<footer,'reading order must be intro, tabs, heart, traces, lab, footer');
+ // The lab is one compact picker with a one-line summary, not a wall of chips and columns.
+ assert.ok(a.includes('class="ca-abnormal ca-abnormal-compact"'),'the lab must be the compact variant');
+ assert.ok(a.includes('id="ca-abnormal-summary"')&&a.includes("<select id=\"ca-abnormal-select\">"),'the lab must be a picker plus a one-line summary');
+ assert.ok(!a.includes('id="ca-abnormal-chips"'),'the old chip grid must be gone');
+ assert.ok(c.includes('.ca-atlas .ca-abnormal-summary')&&c.includes('.ca-atlas .ca-abnormal-controls select'),'the picker and summary must be styled');
+ // The duplicate ECG-change box is folded into the cycle-event panel.
+ assert.ok(!a.includes('id="ca-ecgchange-box"'),'the separate ECG-change box must be gone');
+ assert.ok(a.includes('class="ca-change-inline"')&&a.indexOf('id="ca-change-normal"')>a.indexOf('id="ca-phase-box"'),'the normal-vs-abnormal comparison must live inside the cycle-event panel');
+ assert.ok(c.includes('.ca-atlas .ca-change-inline'),'the folded comparison must be styled');
+ // Deep dives start closed; only the current mode panel opens.
+ assert.ok(a.includes("makeCollapsible($('#ca-teach-box'),'How it works \\u00b7 steps & ECG findings',false)")||/makeCollapsible\(\$\('#ca-teach-box'\),[^)]*false\)/.test(a),'the how-it-works panel must start closed');
+ assert.ok(a.includes('body.hidden=!open')&&a.includes("section.classList.add('ca-collapse')"),'closed sections must hide their body');
 });

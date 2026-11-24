@@ -306,7 +306,7 @@
     let recordingsPromise = null;
     function loadRecordings() {
         if (!recordingsPromise) {
-            recordingsPromise = import('./ecg-recordings.js?v=20261123-atlas-v110')
+            recordingsPromise = import('./ecg-recordings.js?v=20261123-atlas-v111')
                 .catch(function (error) { recordingsPromise = null; throw error; });
         }
         return recordingsPromise || Promise.resolve();
