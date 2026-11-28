@@ -105,4 +105,7 @@ test('actual presentation searches prioritize the pathway and metadata supports 
  const engine=core.createIndex(index);
  for(const [query,id] of [['chest pain','chest-pain'],['dyspnea','dyspnea'],['headache','headache'],['anaphylxis','anaphylaxis']])assert.equal(engine.search(query)[0].cpId,id,query);
  const doses=engine.search('epinephrine dose');assert.ok(doses.length>0);assert.match(doses[0].kind,/dose/);
+ for(const q of ['v7-v9','omi','south african flag','precordial swirl','aslanger','wraparound lad']){
+  assert.ok(engine.search(q).length>0,'expected ECG search hit for '+q);
+ }
 });

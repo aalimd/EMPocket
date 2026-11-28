@@ -14,7 +14,11 @@
   ];
   cases.push(
     {id:'anterior-stemi',name:'Anterior STEMI pattern',category:'Ischemia',guide:'stemi-criteria',summary:'ST elevation across contiguous anterior leads V2–V4. Use the appropriate V2–V3 thresholds, symptoms and serial recordings.',overrides:{V2:{stMv:.35},V3:{stMv:.40},V4:{stMv:.25}}},
-    {id:'lateral-stemi',name:'Lateral STEMI pattern',category:'Ischemia',guide:'stemi-criteria',summary:'ST elevation in I, aVL and V5–V6, with reciprocal inferior depression in this example.',overrides:{I:{stMv:.20},II:{stMv:0},III:{stMv:-.20},aVR:{stMv:-.10},aVL:{stMv:.20},aVF:{stMv:-.10},V5:{stMv:.20},V6:{stMv:.15}}}
+    {id:'lateral-stemi',name:'Lateral STEMI pattern',category:'Ischemia',guide:'stemi-criteria',summary:'ST elevation in I, aVL and V5–V6, with reciprocal inferior depression in this example.',overrides:{I:{stMv:.20},II:{stMv:0},III:{stMv:-.20},aVR:{stMv:-.10},aVL:{stMv:.20},aVF:{stMv:-.10},V5:{stMv:.20},V6:{stMv:.15}}},
+    {id:'south-african-flag',name:'South African flag pattern · D1',category:'Ischemia',guide:'step-omi-equivalents',summary:'High-lateral STE in I, aVL and V2 with reciprocal inferior depression maximal in III, classic for first-diagonal (D1) occlusion that can miss two-lead precordial rules.',overrides:{I:{stMv:.16,tAmp:.42,tShape:'broad'},II:{stMv:-.08,tAmp:.34,tShape:'broad'},III:{stMv:-.24,tAmp:-.08,tShape:'broad'},aVR:{stMv:-.04,tAmp:-.38,tShape:'broad'},aVL:{stMv:.20,tAmp:.25,tShape:'broad'},aVF:{stMv:-.16,tAmp:.13,tShape:'broad'},V2:{stMv:.22,tAmp:.58,tShape:'broad'},V3:{stMv:.04},V5:{stMv:.06}}},
+    {id:'wraparound-lad',name:'Wraparound LAD pattern',category:'Ischemia',guide:'step-omi-equivalents',summary:'Anterior STE (V2–V6) accompanied by inferior STE (II, III, aVF) without reciprocal aVL depression, seen when an apical wraparound LAD supplies both anterior and inferior apex.',overrides:{I:{stMv:.04,tAmp:.30,tShape:'broad'},II:{stMv:.14,tAmp:.45,tShape:'broad'},III:{stMv:.10,tAmp:.15,tShape:'broad'},aVR:{stMv:-.09,tAmp:-.375,tShape:'broad'},aVL:{stMv:-.03,tAmp:.075,tShape:'broad'},aVF:{stMv:.12,tAmp:.30,tShape:'broad'},V2:{stMv:.20,tAmp:.62,tShape:'broad'},V3:{stMv:.28,tAmp:.72,tShape:'broad'},V4:{stMv:.26,tAmp:.68,tShape:'broad'},V5:{stMv:.16,tAmp:.52,tShape:'broad'},V6:{stMv:.11,tAmp:.40,tShape:'broad'}}},
+    {id:'precordial-swirl',name:'Precordial swirl pattern',category:'Ischemia',guide:'step-omi-equivalents',summary:'STE in V1–V2 and aVR with reciprocal lateral precordial STD in V5–V6; correlates with proximal LAD occlusion and high-risk anterior injury despite muted V3–V4 STE.',overrides:{I:{stMv:-.10,tAmp:.14},II:{stMv:-.12,tAmp:.20},III:{stMv:-.02,tAmp:.06},aVR:{stMv:.11,tAmp:-.17},aVL:{stMv:-.04,tAmp:.04},aVF:{stMv:-.07,tAmp:.13},V1:{stMv:.16,tAmp:.36,tShape:'broad'},V2:{stMv:.14,tAmp:.42,tShape:'broad'},V4:{stMv:-.06,stShape:'horizontal',tAmp:.22},V5:{stMv:-.12,stShape:'horizontal',tAmp:.15},V6:{stMv:-.14,stShape:'horizontal',tAmp:.12}}},
+    {id:'aslanger',name:'Aslanger pattern · inferior OMI',category:'Ischemia',guide:'step-omi-equivalents',summary:'Isolated STE in III (not II or aVF) plus V4–V6 STD with upright terminal T waves and ST in V1 > V2, signaling inferior OMI alongside multivessel subendocardial ischemia.',overrides:{I:{stMv:-.17,tAmp:.19},II:{stMv:-.05,tAmp:.45},III:{stMv:.12,tAmp:.26},aVR:{stMv:.11,tAmp:-.32},aVL:{stMv:-.145,tAmp:-.035},aVF:{stMv:.035,tAmp:.355},V1:{stMv:.06,tAmp:.16},V2:{stMv:-.08,stShape:'horizontal',tAmp:.24},V4:{stMv:-.14,stShape:'horizontal',tAmp:.30},V5:{stMv:-.18,stShape:'horizontal',tAmp:.26},V6:{stMv:-.16,stShape:'horizontal',tAmp:.22}}}
   );
   const curriculum=window.ECG_CURRICULUM;
   cases.forEach(c=>{c.category=['normal','af'].includes(c.id)?'Rhythms':'Ischemia';c.source=c.category==='Ischemia'?'acs':'rhythm';});
@@ -93,6 +97,26 @@
       f('Lateral ST elevation','ST elevation is illustrated in the high-lateral views I and aVL and the lateral precordial views V5–V6.',seg('I aVL V5 V6','st')),
       f('Inferior reciprocal depression','Compare the depressed ST segments in III and aVF with the lateral elevation. Reciprocal changes support the territorial interpretation.',seg('III aVF','st')),
       f('Read limb and chest leads together','The limb and precordial views provide complementary evidence. A single lead or the tracing alone cannot identify an exact culprit artery.',seg('I V5','st'))
+    ];
+    if(record.id==='south-african-flag')return [
+      f('High-lateral + V2 STE (“flag” geometry)','STE in I, aVL and V2 forms a geometric flag across the standard 3×4 printout, typical of first-diagonal (D1) occlusion even when V3–V4 look nearly flat.',seg('I aVL V2','st')),
+      f('Reciprocal III and aVF depression','Look at the bottom-left inferior leads (III and aVF): reciprocal ST depression confirms an acute high-lateral injury vector rather than pericarditis.',seg('III aVF','st')),
+      f('Why standard contiguous criteria can miss D1','On a 3×4 sheet, I/aVL sit away from V2 and a single limb lead can fall near 1 mm; reading contiguous anatomical territories avoids false reassurance.',seg('aVL V2 III','st'))
+    ];
+    if(record.id==='wraparound-lad')return [
+      f('Combined anterior and inferior STE','ST elevation spans precordial leads V2–V6 and inferior leads II, III and aVF simultaneously when a long LAD wraps around the cardiac apex.',seg('V3 V4 II aVF','st')),
+      f('Absence of reciprocal aVL depression','Compare aVL with II/III/aVF: unlike typical RCA inferior STEMI, aVL is near isoelectric because the apical injury vector points inferior-anteriorly.',seg('aVL II','st')),
+      f('Distinguish from pericarditis','Assess the territorial V2–V5 gradient, hyperacute T symmetry and ischemic symptoms; diffuse concave appearance or lack of aVL STD does not favor pericarditis when anterior injury is dominant.',seg('V2 V3 V5','st'))
+    ];
+    if(record.id==='precordial-swirl')return [
+      f('Right-septal STE in V1–V2 and aVR','STE is maximal rightward/anteriorly in V1–V2 alongside aVR elevation while mid-precordial leads (V3–V4) stay below classic anterior cutoffs.',seg('V1 V2 aVR','st')),
+      f('Reciprocal lateral depression in V5–V6','Leads V5–V6 show horizontal ST depression, forming a clockwise precordial “swirl” from V1 STE down to V6 STD in proximal LAD ischemia.',seg('V5 V6','st')),
+      f('Recognize the urgent proximal signature','Do not dismiss isolated V1–V2 + aVR STE with lateral STD as nonspecific demand change when chest pain suggests ongoing coronary occlusion.',seg('V1 V6','st'))
+    ];
+    if(record.id==='aslanger')return [
+      f('Isolated ST elevation in lead III','Only lead III rises above 1 mm among inferior leads (II is mildly depressed and aVF stays below cutoff), missing the two-contiguous-lead inferior STEMI rule.',seg('III II aVF','st')),
+      f('Lateral STD with positive T terminal + aVR STE','V4–V6 show horizontal ST depression (with upright terminal T waves) and reciprocal STE in aVR, reflecting coexisting multivessel subendocardial ischemia.',seg('V4 V5 V6 aVR','st')),
+      f('V1 ST level exceeds V2','Compare V1 (+0.6 mm) against V2 (−0.8 mm): subendocardial ischemia pulls V2 down while acute inferior injury supports V1, leaving ST V1 > V2.',seg('V1 V2','st'))
     ];
     if(record.id==='af') return [
       f('Irregular R–R intervals','Compare successive QRS complexes along the continuous lead II strip. The intervals vary; the irregularity is part of the model, not recording artifact.',[region(rhythm)]),
@@ -207,14 +231,14 @@
     const progress=readProgress(),attempted=readPractice();let persisted=true,practicePersisted=!practiceVolatile;
     const chosen=cases.some(c=>c.id===requested)?requested:(appView?progress.last:'normal');
     const practicing=requested==='practice';
-    const state={id:chosen,practice:practicing,revealed:!practicing,finding:0,highlights:true,zoom:'1',answer:'',region:0,viewOptions:false,compare:false,locating:false,locationFeedback:'',path:null,pathOpen:false,learningToolsOpen:false,checklistOpen:false,findingMenu:false,observations:{},hint:false};
+    const state={id:chosen,practice:practicing,revealed:!practicing,finding:0,highlights:true,zoom:'1',answer:'',region:0,viewOptions:false,compare:false,locating:false,locationFeedback:'',path:null,pathOpen:false,learningToolsOpen:false,checklistOpen:false,findingMenu:false,observations:{},hint:false,stPred:{},stChecked:false,stQuizOpen:false};
     if(appView&&chosen===progress.last)state.finding=progress.finding;
     function save(){if(appView){progress.last=state.id;progress.finding=state.finding;persisted=saveProgress(progress);}}
     function remember(){if(!appView)return;save();try{history.replaceState(null,'','#ecg-explorer~'+(state.practice?'practice':state.id));}catch(e){}if(window.STUDENT_LEARNING&&!state.practice)window.STUDENT_LEARNING.remember('ecg-explorer~'+state.id);}
 
-    function resetReading(){state.answer='';state.observations={};state.hint=false;state.findingMenu=false;state.region=0;state.finding=0;state.zoom='1';state.locating=false;state.locationFeedback='';state.revealed=!state.practice;}
+    function resetReading(){state.answer='';state.observations={};state.hint=false;state.findingMenu=false;state.region=0;state.finding=0;state.zoom='1';state.locating=false;state.locationFeedback='';state.stPred={};state.stChecked=false;state.revealed=!state.practice;}
     function recordAttempt(){
-      if(!state.answer.trim()&&!Object.values(state.observations).some(v=>v.trim()))return;
+      if(!state.answer.trim()&&!Object.values(state.observations).some(v=>v.trim())&&!Object.keys(state.stPred).length&&!state.stChecked)return;
       if(!attempted.includes(state.id))attempted.push(state.id);
       if(appView)practicePersisted=savePractice(attempted);
     }
@@ -317,6 +341,20 @@
       const practiceButton=document.createElement('button');practiceButton.className='ex-button';practiceButton.dataset.action='mixed-practice';practiceButton.innerHTML='<span class="btn-icon btn-emoji" aria-hidden="true">' + ico('shuffle') + '</span><span>'+(state.practice?'Next practice case →':'Try mixed practice')+'</span>';progressBar.append(practiceButton);
       if(state.practice){
         const note=document.createElement('p');note.className='explorer-practice-status';note.textContent=attempted.length+' / '+cases.length+' interpretations attempted'+(practicePersisted?' on this device.':' — storage unavailable; this visit only.')+' Cases with no recorded attempt are chosen first. These are library examples, and written answers are not scored.';toolbar.after(note);
+        const stGrade=gradeStGrid(state.stPred,item);
+        if(stGrade){
+          const stBox=document.createElement('details');stBox.className='explorer-st-quiz';stBox.open=state.stQuizOpen;
+          const showScore=state.stChecked||(state.revealed&&Object.keys(state.stPred).length>0);
+          const cellsHtml=E.layout.LAYOUT_3X4.flat().map(lead=>{
+            const cur=state.stPred[lead]||'flat',res=stGrade.perLead[lead];
+            const sym=cur==='up'?'STE ▲':cur==='down'?'STD ▼':'—';
+            const cls=['st-pred-btn',cur==='up'?'st-pred-up':cur==='down'?'st-pred-down':'',showScore?(res.ok?'st-pred-ok':'st-pred-miss'):''].filter(Boolean).join(' ');
+            return '<button type="button" class="'+cls+'" data-st-lead="'+lead+'" aria-label="'+lead+': '+sym+'"><strong>'+lead+'</strong><span>'+sym+'</span></button>';
+          }).join('');
+          stBox.innerHTML='<summary><span class="ios-icon-badge ios-emoji-badge sec-badge-sm" aria-hidden="true">'+ico('target')+'</span><span>Predict ST deviations (3×4 grid)</span></summary><p>Tap a lead to cycle <strong>—</strong> → <strong>STE ▲</strong> → <strong>STD ▼</strong> before checking your localization.</p><div class="explorer-st-grid">'+cellsHtml+'</div><div class="explorer-st-actions"><button type="button" class="ex-button" data-action="check-st">Check ST map</button><button type="button" class="ex-button" data-action="clear-st">Clear grid</button></div>'+(showScore?'<p class="explorer-st-score" role="status">'+stGrade.matched+' / '+stGrade.total+' leads match the modeled J-point map.</p>':'');
+          stBox.addEventListener('toggle',()=>{if(stBox.isConnected)state.stQuizOpen=stBox.open;});
+          host.querySelector('.explorer-answer').before(stBox);
+        }
         const checklist=document.createElement('details');checklist.className='explorer-checklist';checklist.open=state.checklistOpen;
         checklist.innerHTML='<summary><span class="ios-icon-badge ios-emoji-badge sec-badge-sm" aria-hidden="true">' + ico('checklist') + '</span><span>Use a guided reading checklist (optional)</span></summary><p>Write what you can observe. Use “not assessable” when the necessary leads or features are unavailable. Notes last for this case only.</p>'+readingSteps.map(([key,label,hint])=>'<label>'+esc(label)+'<textarea rows="2" data-observation="'+key+'" placeholder="'+esc(hint)+'">'+esc(state.observations[key]||'')+'</textarea></label>').join('');
         checklist.addEventListener('toggle',()=>{if(checklist.isConnected)state.checklistOpen=checklist.open;});host.querySelector('.explorer-answer').before(checklist);
@@ -412,6 +450,8 @@
       host.addEventListener('click',event=>{
         const button=event.target.closest('button');if(!button)return;
         if(button.dataset.confidence&&window.STUDENT_LEARNING){const box=button.closest('[data-rating-key]');const saved=window.STUDENT_LEARNING.rate(box.dataset.ratingKey,button.dataset.confidence);box.querySelectorAll('[data-confidence]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));box.querySelector('.confidence-status').textContent='Self-assessment saved'+(saved?' on this device.':' for this session only.');event.stopPropagation();return;}
+        const stLead=button.dataset.stLead;
+        if(stLead){const next={flat:'up',up:'down',down:'flat'}[state.stPred[stLead]||'flat'];if(next==='flat')delete state.stPred[stLead];else state.stPred[stLead]=next;state.stChecked=false;render(host,expanded);const btn=host.querySelector('[data-st-lead="'+stLead+'"]');if(btn)btn.focus({preventScroll:true});return;}
         const action=button.dataset.action, index=button.dataset.finding;
         if(action==='enlarge'){
           expandedDialog=document.createElement('dialog');expandedDialog.className='explorer-dialog';expandedDialog.setAttribute('aria-label','ECG Explorer enlarged view');
@@ -446,6 +486,8 @@
 
         }
         else if(action==='locate-practice'){state.locating=!state.locating;state.locationFeedback='';}
+        else if(action==='check-st'){state.stChecked=true;state.stQuizOpen=true;}
+        else if(action==='clear-st'){state.stPred={};state.stChecked=false;state.stQuizOpen=true;}
         else if(action==='show-location'){state.locating=false;state.highlights=true;}
         else if(action==='highlights')state.highlights=!state.highlights;
         else if(action==='zoom-in')state.zoom='2';
@@ -465,5 +507,27 @@
     bind(root,false);render(root,false);
   }
   window.addEventListener('hashchange',close);
-  window.ECG_EXPLORER={mount,build,cases,close,comparison,containsPoint,readProgress,pathways,readPractice,savePractice,nextPractice};
+  function expectedStMap(item){
+    if(!item||!item.data||item.data.supportedLeads||(item.record&&item.record.kind&&!item.record.full))return null;
+    const d=item.data,leads=E.layout.LAYOUT_3X4.flat(),out={};
+    if(d.core){const b=(d.beats&&d.beats[1])||(d.beats&&d.beats[0]);if(!b||!d.voltageAt)return null;for(const l of leads)out[l]=d.voltageAt(l,b.on+b.qrs);return out;}
+    if(d.dissociated||d.fibrillatory)return null;
+    const q=d.beatTimes&&d.beatTimes[1];if(q===undefined)return null;
+    for(const l of leads)out[l]=E.leadVoltageAt(l,q+d.qrsMs,d);
+    return out;
+  }
+  function gradeStGrid(predictions,item){
+    const jMap=expectedStMap(item);if(!jMap)return null;
+    const perLead={};let matched=0;
+    for(const l of Object.keys(jMap)){
+      const mv=jMap[l],guess=(predictions&&predictions[l])||'flat';
+      const expected=mv>=0.08?'up':(mv<=-0.08?'down':'flat');
+      const borderline=Math.abs(mv)>0.04&&Math.abs(mv)<0.08;
+      const ok=guess===expected||(borderline&&(guess==='flat'||guess===(mv>0?'up':'down')));
+      if(ok)matched++;
+      perLead[l]={mv,expected,guess,ok};
+    }
+    return {matched,total:Object.keys(jMap).length,perLead};
+  }
+  window.ECG_EXPLORER={mount,build,cases,close,comparison,containsPoint,readProgress,pathways,readPractice,savePractice,nextPractice,expectedStMap,gradeStGrid};
 }());

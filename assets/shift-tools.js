@@ -851,15 +851,17 @@
         const parsed = parseWeightFilter(filter);
         const q = (parsed ? parsed.text : (filter || '')).trim().toLowerCase();
         const facet = facetByKey(facetKey);
+        const exactScore = !!q && SCORES.some(function (s) { return s.id.toLowerCase() === q; });
         const list = SCORES.filter(function (s) {
             if (facet.pedsOnly) return false;
             if (facet.ids.length && facet.ids.indexOf(s.id) === -1) return false;
             if (!q) return true;
+            if (exactScore) return s.id.toLowerCase() === q;
             return (s.name + ' ' + s.topic + ' ' + s.summary).toLowerCase().indexOf(q) !== -1;
         });
-        const showPeds = facet.pedsOnly || !!parsed || !q || /peds|paed|pediatr|weight|pals|dose|resuscitat|airway/.test(q);
+        const showPeds = facet.pedsOnly || !!parsed || (!exactScore && (!q || /peds|paed|pediatr|weight|pals|dose|resuscitat|airway/.test(q)));
         const pedsHtml = showPeds ? pedsCardHtml() : '';
-        const showCpr = !q || /cpr|arrest|compression|cycle|timer|acls|resuscitat|shock/.test(q);
+        const showCpr = !exactScore && (!q || /cpr|arrest|compression|cycle|timer|acls|resuscitat|shock/.test(q));
         const cprHtml = showCpr ? cprCardHtml() : '';
         const body = list.length ? list.map(scoreCardHtml).join('') : '';
         const facets = '<div class="chip-row" role="group" aria-label="Calculator categories">' +

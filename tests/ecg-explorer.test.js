@@ -69,3 +69,17 @@ test('practice keeps anatomical lead labels while removing teaching answers',()=
  assert.match(X.build('pea',true).svg,/>II<\/text>/);
  assert.doesNotMatch(X.build('hyperkalemia',true).svg,/peaked T|wide QRS|sine wave/);
 });
+test('new Culprit OMI cases satisfy limb identities, anatomical signatures and Predict-ST grading',()=>{
+ const checkId=(id,lead)=>E.leadVoltageAt(lead,X.build(id,false).data.beatTimes[1]+X.build(id,false).data.qrsMs,X.build(id,false).data);
+ for(const id of ['south-african-flag','wraparound-lad','precordial-swirl','aslanger']){
+  const d=X.build(id,false).data;
+  for(let t=0;t<1500;t+=11){const v=l=>E.leadVoltageAt(l,t,d);assert.ok(Math.abs(v('II')-v('I')-v('III'))<1e-9,id);assert.ok(Math.abs(v('aVR')+(v('I')+v('II'))/2)<1e-9,id);assert.ok(Math.abs(v('aVL')-(v('I')-v('II')/2))<1e-9,id);assert.ok(Math.abs(v('aVF')-(v('II')-v('I')/2))<1e-9,id);}
+ }
+ assert.ok(checkId('south-african-flag','I')>=.15&&checkId('south-african-flag','aVL')>=.18&&checkId('south-african-flag','V2')>=.20&&checkId('south-african-flag','III')<=-.20);
+ assert.ok(checkId('wraparound-lad','V3')>=.25&&checkId('wraparound-lad','II')>=.12&&checkId('wraparound-lad','aVF')>=.10&&checkId('wraparound-lad','aVL')>-.05);
+ assert.ok(checkId('precordial-swirl','V1')>=.14&&checkId('precordial-swirl','aVR')>=.10&&checkId('precordial-swirl','V6')<=-.12);
+ assert.ok(checkId('aslanger','III')>=.10&&checkId('aslanger','II')<=0&&checkId('aslanger','V1')>checkId('aslanger','V2')&&checkId('aslanger','V5')<=-.15);
+ assert.equal(X.gradeStGrid({},X.build('normal',true)).matched,12);
+ assert.equal(X.gradeStGrid({I:'up',II:'down',III:'down',aVL:'up',aVF:'down',V2:'up'},X.build('south-african-flag',true)).matched,12);
+ assert.ok(X.gradeStGrid({V2:'down'},X.build('anterior-stemi',true)).matched<12);
+});

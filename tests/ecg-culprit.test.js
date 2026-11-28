@@ -1,0 +1,284 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const root = path.join(__dirname, '..');
+const src = fs.readFileSync(path.join(root, 'assets/ecg-culprit.js'), 'utf8');
+const context = vm.createContext({
+    window: { devicePixelRatio: 1, addEventListener() {}, removeEventListener() {} },
+    document: { addEventListener() {}, removeEventListener() {} },
+    performance: { now: () => 0 }
+});
+vm.runInContext(src, context, { filename: 'assets/ecg-culprit.js' });
+const Culprit = context.window.ECG_CULPRIT;
+
+test('publishes 19 AHA+RV segments, 17 culprits, 29 clinical presets, 6 course modules, and 7 shift cases', () => {
+    assert.equal(Culprit.SEGMENTS.length, 19);
+    assert.equal(Object.keys(Culprit.CULPRITS).length, 17);
+    assert.equal(Culprit.PRESET_GROUPS.length, 4);
+    assert.equal(Culprit.ALL_PRESETS.length, 29);
+    assert.equal(Culprit.COURSE_MODULES.length, 6);
+    assert.equal(Culprit.SHIFT_CASES.length, 7);
+});
+
+test('Einthoven and Goldberger identities hold strictly across every preset, dominance, conduction, and reperfusion state', () => {
+    const dominances = ['right', 'co', 'left'];
+    const conductions = ['normal', 'rbbb', 'lbbb'];
+    const checkState = (st, label) => {
+        const m = Culprit.computeModel(st);
+        const ecg = Culprit.ecgForState(st, m);
+        const L = ecg.leads;
+        const stDiff = Math.abs(L.III.st - (L.II.st - L.I.st));
+        assert.ok(stDiff <= 0.004, `${label} Einthoven III != II - I: ${stDiff}`);
+        assert.ok(Math.abs(L.aVR.st + (L.I.st + L.II.st) / 2) <= 0.004, `${label} aVR`);
+        assert.ok(Math.abs(L.aVL.st - (L.I.st - L.II.st / 2)) <= 0.004, `${label} aVL`);
+        assert.ok(Math.abs(L.aVF.st - (L.II.st - L.I.st / 2)) <= 0.004, `${label} aVF`);
+        for (const t of [120, 260, 310, 420]) {
+            const sI = Culprit.leadWaveformSample(L.I, t, ecg, false);
+            const sII = Culprit.leadWaveformSample(L.II, t, ecg, false);
+            const sIII = Culprit.leadWaveformSample(L.III, t, ecg, false);
+            assert.ok(Math.abs(sIII - (sII - sI)) < 0.02, `${label} waveform III != II-I at ${t}ms`);
+        }
+    };
+
+    for (const p of Culprit.ALL_PRESETS) {
+        checkState({
+            culprit: p.culprit || 'lad-prox',
+            mimic: p.mimic || 'none',
+            phase: p.phase ?? 0.38,
+            reperfusion: p.reperfusion || 'occluded',
+            conduction: p.conduction || 'normal',
+            subendocardial: p.subendocardial || 0,
+            deWinter: !!p.deWinter,
+            swirl: !!p.swirl,
+            anatomy: { dominance: p.dominance || 'right', wraparound: p.wraparound !== false, ramus: !!p.ramus }
+        }, p.id);
+    }
+    for (const dominance of dominances) {
+        for (const conduction of conductions) {
+            checkState({
+                culprit: 'rca-prox',
+                mimic: 'none',
+                phase: 0.38,
+                reperfusion: 'occluded',
+                conduction,
+                subendocardial: 0.5,
+                anatomy: { dominance, wraparound: true, ramus: true }
+            }, `${dominance}-${conduction}`);
+        }
+    }
+});
+
+test('branch-level LAD, D1, RCA, LCx, dominance, and Aslanger patterns behave physiologically', () => {
+    const baseAnat = { dominance: 'right', wraparound: false, ramus: false };
+    const ecgOf = patch => {
+        const st = Object.assign({ phase: 0.38, reperfusion: 'occluded', mimic: 'none', conduction: 'normal', subendocardial: 0, anatomy: baseAnat }, patch);
+        return { model: Culprit.computeModel(st), ecg: Culprit.ecgForState(st, Culprit.computeModel(st)) };
+    };
+
+    // Proximal LAD vs Mid LAD after D1
+    const proxLad = ecgOf({ culprit: 'lad-prox' }).ecg.leads;
+    const midLad = ecgOf({ culprit: 'lad-mid' }).ecg.leads;
+    assert.ok(proxLad.V1.st > midLad.V1.st + 0.04, 'proximal LAD has higher V1 septal STE than mid LAD');
+    assert.ok(proxLad.aVL.st > 0.05 && proxLad.III.st < -0.04, 'proximal LAD shows high-lateral STE and inferior reciprocal STD');
+    assert.ok(midLad.V3.st > 0.14 && Math.abs(midLad.III.st) < 0.05, 'mid LAD focuses anteriorly without inferior STE');
+
+    // Type III wraparound distal LAD produces inferior + apical STE without aVL depression
+    const wrapDist = ecgOf({ culprit: 'lad-dist', anatomy: { dominance: 'right', wraparound: true, ramus: false } }).ecg.leads;
+    assert.ok(wrapDist.V4.st > 0.08 && wrapDist.II.st > 0.05 && wrapDist.aVF.st > 0.05, 'wraparound LAD elevates both apical and inferior leads');
+
+    // South African flag (D1): I, aVL, V2 elevate while III depresses
+    const d1 = ecgOf({ culprit: 'd1' }).ecg.leads;
+    assert.ok(d1.aVL.st > 0.06 && d1.V2.st > 0.06 && d1.III.st < -0.05, 'D1 produces South African flag distribution');
+
+    // Proximal RCA gives RV (V4R/V1) + III > II STE + AV nodal block vs Distal RCA spares V4R
+    const proxRca = ecgOf({ culprit: 'rca-prox' }).ecg;
+    const distRca = ecgOf({ culprit: 'rca-dist' }).ecg;
+    assert.ok(proxRca.leads.III.st > proxRca.leads.II.st, 'RCA shows III > II ST elevation');
+    assert.ok(proxRca.leads.V4R.st > distRca.leads.V4R.st + 0.05, 'proximal RCA elevates V4R more than distal RCA');
+    assert.equal(proxRca.prMs, 260, 'right-dominant proximal RCA flags AV nodal delay');
+
+    // LCx posterior OMI depresses V1-V3, elevates V7-V9, and flips inferolateral predominance by dominance
+    const lcxRight = ecgOf({ culprit: 'lcx-prox', anatomy: { dominance: 'right', wraparound: true, ramus: false } });
+    const lcxLeft = ecgOf({ culprit: 'lcx-prox', anatomy: { dominance: 'left', wraparound: true, ramus: false } });
+    assert.ok(lcxRight.ecg.leads.V8.st > 0.08 && lcxRight.ecg.leads.V2.st < -0.08, 'LCx causes posterior V8 STE with reciprocal V2 STD');
+    assert.ok(lcxLeft.model.totalLoss > lcxRight.model.totalLoss + 1.5, 'left dominance puts larger LCx territory at risk');
+
+    // Aslanger: PDA + multivessel subendocardial shows III STE > II with STD in V5 and V1 > V2
+    const aslanger = ecgOf({ culprit: 'pda', subendocardial: 0.75 }).ecg.leads;
+    assert.ok(aslanger.III.st > aslanger.II.st + 0.06, 'Aslanger raises III selectively relative to II');
+    assert.ok(aslanger.V5.st < -0.05 && aslanger.V1.st > aslanger.V2.st, 'Aslanger depresses V5 and has V1 ST > V2 ST');
+
+    // Reperfusion & de Winter modes
+    const repA = ecgOf({ culprit: 'lad-mid', reperfusion: 'rep-early' }).ecg;
+    assert.equal(repA.repPhaseMode, 'wellens-a');
+    assert.equal(repA.leads.V2.tShape, 'biphasic');
+    const dw = ecgOf({ culprit: 'lad-prox', deWinter: true }).ecg.leads;
+    assert.equal(dw.V3.stShape, 'upsloping');
+    assert.equal(dw.V3.tShape, 'dewinter');
+    assert.ok(dw.V3.st < -0.10 && dw.V3.tAmp > 0.8);
+});
+
+test('EM Pocket clinical alert detects STEMI-negative OMI traps and medication hazards', () => {
+    const base = { phase: 0.38, reperfusion: 'occluded', mimic: 'none', conduction: 'normal', subendocardial: 0, anatomy: { dominance: 'right', wraparound: true, ramus: false } };
+    const run = patch => {
+        const s = Object.assign({}, base, patch);
+        const m = Culprit.computeModel(s);
+        const e = Culprit.ecgForState(s, m);
+        return Culprit.evaluateClinicalAlert(s, m, e);
+    };
+    const d1Trap = run({ culprit: 'd1' });
+    assert.equal(d1Trap.cssClass, 'is-trap');
+    assert.match(d1Trap.stemiLabel, /OMI TRAP/);
+
+    const proxRca = run({ culprit: 'rca-prox' });
+    assert.equal(proxRca.cssClass, 'is-stemi');
+    assert.ok(proxRca.drugs.some(d => /HOLD Nitrates/.test(d.label) && d.warn));
+
+    const hyperk = run({ culprit: 'none', mimic: 'hyperk' });
+    assert.equal(hyperk.cssClass, 'is-mimic');
+    assert.ok(hyperk.drugs.some(d => /Calcium/.test(d.label) && d.warn));
+});
+
+test('computeOmiMetrics and LOOKALIKES provide accurate bedside differential metrics', () => {
+    const base = { phase: 0.38, reperfusion: 'occluded', mimic: 'none', conduction: 'normal', subendocardial: 0, anatomy: { dominance: 'right', wraparound: true, ramus: false } };
+    const ladState = Object.assign({}, base, { culprit: 'lad-prox' });
+    const ladEcg = Culprit.ecgForState(ladState, Culprit.computeModel(ladState));
+    const ladMetrics = Culprit.computeOmiMetrics(ladEcg, ladState);
+    assert.ok(ladMetrics.maxV1V4 >= 2.0, 'proximal LAD produces strong V1-V4 STE');
+    assert.ok(ladMetrics.maxTQrs >= 0.36, 'acute LAD meets acute T/QRS ratio threshold');
+
+    const rcaState = Object.assign({}, base, { culprit: 'rca-prox' });
+    const rcaEcg = Culprit.ecgForState(rcaState, Culprit.computeModel(rcaState));
+    const rcaMetrics = Culprit.computeOmiMetrics(rcaEcg, rcaState);
+    assert.ok(Number(rcaMetrics.iiiOverIi) > 1.0, 'RCA produces III/II ratio > 1');
+    assert.ok(rcaMetrics.avlSt < -0.5, 'RCA causes reciprocal aVL depression');
+
+    const lbbbState = Object.assign({}, base, { culprit: 'lad-prox', conduction: 'lbbb' });
+    const lbbbEcg = Culprit.ecgForState(lbbbState, Culprit.computeModel(lbbbState));
+    const lbbbMetrics = Culprit.computeOmiMetrics(lbbbEcg, lbbbState);
+    assert.ok(lbbbMetrics.sgarbossa !== null && lbbbMetrics.sgarbossa >= 0.25, 'LBBB acute OMI triggers Sgarbossa ratio');
+    assert.equal(lbbbMetrics.sgarbossaMet, true);
+    assert.ok(typeof ladMetrics.sumTQrs === 'number' && ladMetrics.sumTQrs > 0.22, 'Acute LAD summed T/QRS exceeds 0.22');
+
+    // Sex & age specific Fifth UDMI (2026) V2-V3 thresholds (Woman 1.5 vs Male >=40 2.0 vs Male <40 2.5)
+    const subtleAnt = Object.assign({}, base, { culprit: 'lad-mid-s1', phase: 0.22 });
+    const mSub = Culprit.computeModel(subtleAnt);
+    const eSub = Culprit.ecgForState(subtleAnt, mSub);
+    assert.ok(eSub.leads.V2.stMm >= 1.0, 'early anterior occlusion yields measurable precordial ST change');
+    const salvHyper = Culprit.computeSalvageInfo(Object.assign({}, base, { culprit: 'lad-prox', phase: 0.12 }), Culprit.computeModel(ladState));
+    const salvLate = Culprit.computeSalvageInfo(Object.assign({}, base, { culprit: 'lad-prox', phase: 0.90 }), Culprit.computeModel(ladState));
+    assert.ok(salvHyper.pct > salvLate.pct + 40, 'hyperacute salvageable penumbra vastly exceeds late presentation');
+
+    // Non-overlapping RV bullseye wedges 18 & 19
+    const rv18 = Culprit.SEGMENTS.find(s => s.id === 18);
+    const rv19 = Culprit.SEGMENTS.find(s => s.id === 19);
+    assert.ok(rv18.a0 >= -180 && rv18.a1 <= -90 && rv19.a0 >= 90 && rv19.a1 <= 180, 'RV bullseye arcs do not overlap');
+
+    assert.ok(Culprit.LOOKALIKES['lad-prox'] && Culprit.LOOKALIKES.pericarditis, 'Lookalike differential pairs published');
+    assert.ok(Culprit.PATIENT_PROFILES.female.v23Mm === 1.5 && Culprit.CAM_GANTRY_NOTES.spider, 'Guideline profiles and cath gantry guides published');
+});
+
+test('Physiological coupling refinements: LBBB baseline vs OMI, swirl, de Winter, wraparound, V4R, mimics, and Einthoven peaked T', () => {
+    const base = { phase: 0.38, reperfusion: 'occluded', mimic: 'none', conduction: 'normal', subendocardial: 0, anatomy: { dominance: 'right', wraparound: true, ramus: false } };
+    const evalState = patch => {
+        const s = Object.assign({}, base, patch, { anatomy: Object.assign({}, base.anatomy, patch.anatomy || {}) });
+        const m = Culprit.computeModel(s);
+        const e = Culprit.ecgForState(s, m);
+        const a = Culprit.evaluateClinicalAlert(s, m, e);
+        const o = Culprit.computeOmiMetrics(e, s);
+        return { s, m, e, a, o, L: e.leads };
+    };
+
+    // Baseline LBBB without culprit does NOT trigger false STEMI / Sgarbossa
+    const lbbbBase = evalState({ culprit: 'none', conduction: 'lbbb' });
+    assert.equal(lbbbBase.o.sgarbossaMet, false);
+    assert.notEqual(lbbbBase.a.cssClass, 'is-stemi');
+
+    // LBBB + proximal LAD triggers Sgarbossa OMI
+    const lbbbOmi = evalState({ culprit: 'lad-prox', conduction: 'lbbb' });
+    assert.equal(lbbbOmi.o.sgarbossaMet, true);
+    assert.equal(lbbbOmi.a.cssClass, 'is-stemi');
+
+    // Precordial swirl elevates V1-V2 while depressing lateral V5-V6
+    const swirl = evalState({ culprit: 'lad-prox', swirl: true });
+    assert.ok(swirl.L.V1.st >= 0.15 && swirl.L.V2.st >= 0.10, 'swirl elevates V1-V2');
+    assert.ok(swirl.L.V5.st <= -0.05 && swirl.L.V6.st <= -0.05, 'swirl produces reciprocal V5-V6 STD');
+
+    // de Winter keeps V1 subtle (<= 0.8 mm) instead of full anterior STEMI
+    const dw = evalState({ culprit: 'lad-prox', phase: 0.34, deWinter: true });
+    assert.ok(dw.L.V1.st <= 0.08 && dw.L.V2.st <= -0.10, 'de Winter V1 stays subtle alongside V2-V6 upsloping STD');
+    assert.equal(dw.L.V3.stShape, 'upsloping');
+
+    // Wraparound distal LAD elevates inferior leads II, III, aVF cleanly
+    const wrap = evalState({ culprit: 'lad-dist', anatomy: { wraparound: true } });
+    assert.ok(wrap.L.II.st >= 0.10 && wrap.L.aVF.st >= 0.08 && wrap.L.III.st >= 0.05);
+
+    // Distal RCA spares V4R (< 0.5 mm) while Proximal RCA elevates V4R (>= 1.0 mm)
+    const rcaDist = evalState({ culprit: 'rca-dist' });
+    const rcaProx = evalState({ culprit: 'rca-prox' });
+    assert.ok(rcaDist.L.V4R.st < 0.05 && rcaProx.L.V4R.st >= 0.10);
+
+    // Early repolarisation spares V1/V4R/V9 and uses concave ST; Pericarditis adds precordial PR shifts & concave ST
+    const ber = evalState({ culprit: 'none', mimic: 'earlyrep' });
+    assert.equal(ber.L.V4R.st, 0);
+    assert.equal(ber.L.V9.st, 0);
+    assert.equal(ber.L.V3.stShape, 'concave');
+
+    const peri = evalState({ culprit: 'none', mimic: 'pericarditis' });
+    assert.ok(peri.L.V3.pr < 0 && peri.L.V1.pr > 0 && peri.L.aVL.st > 0);
+    assert.equal(peri.L.V4.stShape, 'concave');
+
+    // Pure subendocardial ischemia elevates aVR and spares posterior V9
+    const sub = evalState({ culprit: 'none', subendocardial: 1.0 });
+    assert.ok(sub.L.aVR.st >= 0.10 && sub.L.V5.st <= -0.10 && sub.L.V9.st < 0.05);
+
+    // Hyperkalemia produces peaked limb & chest T waves while preserving exact Einthoven waveform identity (I + III = II)
+    const hk = evalState({ culprit: 'none', mimic: 'hyperk' });
+    assert.equal(hk.L.I.tShape, 'peaked');
+    assert.equal(hk.L.II.tShape, 'peaked');
+    for (let t = 0; t <= 800; t += 20) {
+        const sI = Culprit.leadWaveformSample(hk.L.I, t, hk.e);
+        const sII = Culprit.leadWaveformSample(hk.L.II, t, hk.e);
+        const sIII = Culprit.leadWaveformSample(hk.L.III, t, hk.e);
+        assert.ok(Math.abs((sI + sIII) - sII) < 1e-9, `Einthoven violated at t=${t}`);
+    }
+});
+
+test('dynamic heart rate override and systolic duty cycle adjust ECG R-R intervals and echo timing physiologically', () => {
+    const base = { culprit: 'lad-prox', phase: 0.38, reperfusion: 'occluded', mimic: 'none', conduction: 'normal', subendocardial: 0, anatomy: { dominance: 'right', wraparound: true, ramus: false } };
+    const autoModel = Culprit.computeModel(base);
+    const autoEcg = Culprit.ecgForState(base, autoModel);
+    assert.equal(autoEcg.autoRate, 104);
+    assert.equal(autoEcg.rate, 104);
+    assert.equal(autoEcg.isCustomRate, false);
+
+    const slowState = Object.assign({}, base, { rateOverride: 48 });
+    const fastState = Object.assign({}, base, { rateOverride: 145 });
+    const slowEcg = Culprit.ecgForState(slowState, autoModel);
+    const fastEcg = Culprit.ecgForState(fastState, autoModel);
+    assert.equal(slowEcg.rate, 48);
+    assert.equal(slowEcg.autoRate, 104);
+    assert.equal(slowEcg.isCustomRate, true);
+    assert.equal(fastEcg.rate, 145);
+
+    // Einthoven identity still holds strictly across overridden rates
+    for (const ecg of [slowEcg, fastEcg]) {
+        for (const t of [100, 220, 350, 500]) {
+            const sI = Culprit.leadWaveformSample(ecg.leads.I, t, ecg, false);
+            const sII = Culprit.leadWaveformSample(ecg.leads.II, t, ecg, false);
+            const sIII = Culprit.leadWaveformSample(ecg.leads.III, t, ecg, false);
+            assert.ok(Math.abs(sIII - (sII - sI)) < 1e-9, `Einthoven violated at rate ${ecg.rate}, t=${t}`);
+        }
+    }
+
+    // Systole occupies a larger share of R-R during tachycardia than bradycardia while keeping 0.38 at 74 bpm
+    assert.equal(Number(Culprit.systolicCutoff(74).toFixed(2)), 0.38);
+    assert.ok(Culprit.systolicCutoff(145) > Culprit.systolicCutoff(74));
+    assert.ok(Culprit.systolicCutoff(48) < Culprit.systolicCutoff(74));
+    assert.ok(Culprit.systolicFraction(0.19, 74) > 0.99);
+    assert.equal(Culprit.systolicFraction(0.7, 74), 0);
+});

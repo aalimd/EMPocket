@@ -115,3 +115,18 @@ test('every schematic tracing is connected and its SVG time coordinate never rev
 test('unknown anatomical leads cannot silently become a V3 clone', () => {
   assert.throws(() => E.leadVoltageAt('V9-unsupported', 600, clean('normal-sinus')), /Unsupported ECG lead/);
 });
+
+test('RBBB Lead I wide slurred S and AF fibrillatory limb leads preserve Einthoven and Goldberger identities', () => {
+  const rbbb = clean('rbbb');
+  let minLeadI = 0;
+  for (let dt = 70; dt <= 140; dt++) minLeadI = Math.min(minLeadI, voltage(rbbb, 'I', dt));
+  assert.ok(minLeadI <= -0.25, 'RBBB Lead I must render a deep wide slurred S wave');
+  for (const c of [rbbb, clean('atrial-fibrillation')]) {
+    for (let t = 0; t < 3000; t += 7) {
+      const v = name => E.leadVoltageAt(name, t, c);
+      for (const [name, actual, expected] of [['III', v('III'), v('II') - v('I')], ['aVR', v('aVR'), -(v('I') + v('II')) / 2], ['aVL', v('aVL'), v('I') - v('II') / 2], ['aVF', v('aVF'), v('II') - v('I') / 2]]) {
+        assert.ok(Math.abs(actual - expected) < 1e-9, `${c.kind}/${name}/${t}: ${actual} vs ${expected}`);
+      }
+    }
+  }
+});

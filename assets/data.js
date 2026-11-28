@@ -112,6 +112,11 @@ pearls: [
     "NIV requires a suitable patient and close monitoring: respiratory arrest, inability to protect the airway, significant aspiration risk or hemodynamic instability demand urgent airway assessment.",
     "After initial treatment, reassess respiratory rate, work of breathing, mentation, oxygen requirement and gas exchange when indicated; deterioration requires escalation even if saturation improves.",
     'POCUS (B-lines, sliding, RV) plus a focused history resolves most dyspnea faster than any single lab.', 'Normal SpO₂ excludes neither PE nor early CO — use the pathway and co-oximetry.', 'A fatiguing asthmatic with a \u201Cnormal\u201D CO₂ is pre-arrest, not improving.', 'Never discharge asthma on SABA alone: pair with ICS-containing therapy (≥6 y) or the preschool pathway (<6 y).'],
+doseScope: 'Adult acute cardiopulmonary dyspnea rapid stabilization; confirm weight, SpO₂ target (88–92% in COPD/hypercapnia), and perfusion.',
+doses: [
+    ['Acute asthma / bronchospasm', ['Albuterol/salbutamol 2.5–5 mg nebulized (or 4–8 puffs MDI + spacer) q20min ×3 + Ipratropium 500 mcg ×3 doses for severe exacerbations', 'Early systemic steroid: Prednisone 40–50 mg PO ×5 d or Methylprednisolone 40–80 mg IV (Dexamethasone 10–16 mg PO/IV option)', 'Severe / refractory to SABA: Magnesium sulfate 2 g IV over 20 min; discharge with ICS-formoterol/ICS controller plan']],
+    ['Acute heart failure / hypertensive pulmonary edema', ['Target NIV early for respiratory distress + Furosemide 40 mg IV (or ≥ baseline home daily IV dose) when congested', 'Marked hypertension (SBP >140–160 mmHg): high-dose IV Nitroglycerin bolus/infusion (start 10–20 mcg/min or protocolized bolus with frequent BP monitoring; avoid with sildenafil/RV failure/AS)']]
+],
 refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — dyspnea & respiratory distress', 'GINA 2026 (ICS-formoterol Track 1; no SABA-only therapy)', 'GOLD 2027', '2019 ESC/ERS PE Guidelines; 2026 AHA/ACC Acute PE Guideline']
 },
 {
@@ -202,6 +207,11 @@ pitfalls: [
 pearls: [
     "Explain the LP/CTA tradeoffs when considering the ACEP alternative pathway: LP may identify other CSF disease but can produce traumatic taps; CTA can reveal incidental aneurysms, adds contrast/radiation and does not directly test for subarachnoid blood. Follow local specialist pathways.",
     'The early CT pathway applies to eligible adults with a typical presentation, no new neurologic deficit and an expert read. At 6 h or later, with a new deficit or with persistent concern, follow the applicable additional testing pathway.', 'An all-negative Ottawa SAH rule avoids SAH testing only in eligible alert patients (peaking <1 h) without other red flags.', 'Start glucocorticoids immediately if cranial GCA with visual threat is suspected — do not wait for ESR or biopsy.', 'A first \u201Cmigraine\u201D after age 50 is a red flag, not a diagnosis.'],
+doseScope: 'Adult emergent headache pharmacotherapy after excluding hemorrhage/infection mimics as clinically appropriate; mind vascular contraindications.',
+doses: [
+    ['Suspected meningitis & temporal arteritis (do not delay)', ['Bacterial meningitis (within 1 h): Ceftriaxone 2 g IV q12h + Vancomycin 15–20 mg/kg IV (+ Ampicillin 2 g IV q4h if age ≥50/pregnant/immunocompromised) + Dexamethasone 0.15 mg/kg (typ 10 mg) IV q6h with or before first antibiotic', 'GCA with visual symptoms: Methylprednisolone 500–1000 mg IV daily ×3 days immediately (or Prednisone 40–60 mg PO if no visual loss) pending biopsy/ultrasound']],
+    ['Severe primary migraine (only after dangerous secondary headaches excluded)', ['Metoclopramide 10 mg IV or Prochlorperazine 10 mg IV over 2 min (+ Diphenhydramine 12.5–25 mg IV akathisia prophylaxis) ± Ketorolac 15 mg IV (if no AKI/GI bleed/pregnancy) ± Sumatriptan 6 mg SC (avoid in CAD/stroke/uncontrolled HTN)']]
+],
 refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — headache', 'ACEP 2019 Clinical Policy: Acute Headache (Ottawa SAH Rule; 6-hour CT rule; LP or CTA after negative CT)', 'AHA/ASA 2023 Guideline for Aneurysmal SAH', 'ACR/EULAR 2022 GCA classification (research criteria, not a diagnostic exclusion rule); EULAR GCA management recommendations']
 },
 {
@@ -247,6 +257,11 @@ pitfalls: ['\u201CUTI causing AMS\u201D is overcalled — keep looking for the t
 pearls: [
     "Support recovery with calm reorientation, reassurance, familiar carers when possible, and working hearing/visual aids; assess pain, hydration, constipation and medication contributors.",
     'Glucose and oxygen before the mnemonic.', 'Never delay dextrose for thiamine — give them together.', '\u201CUTI causing AMS\u201D is overcalled; asymptomatic bacteriuria does not establish symptomatic UTI (IDSA).', 'A changing elderly patient without a clear fall still has a subdural until you look.'],
+doseScope: 'Adult immediate reversible AMS/coma resuscitation; never delay emergency glucose pending thiamine or lab results.',
+doses: [
+    ['Hypoglycemia & Wernicke encephalopathy', ['Hypoglycemia with IV access (unsafe swallow): D10W 100–250 mL IV (10–25 g glucose; or 25–50 mL D50W) titrated until mental status clears and glucose ≥70–80 mg/dL', 'No IV access: Glucagon 1 mg IM/SC (less effective in alcohol/depleted glycogen stores)', 'Suspected Wernicke / malnourishment: Thiamine 300–500 mg IV over 30 min TID (100 mg IV/IM for prophylaxis); give without delaying emergency glucose']],
+    ['Opioid toxicity & hyperammonemia', ['Opioid hypoventilation: Naloxone 0.04–0.4 mg IV/IM titrated to adequate respiratory drive (higher doses 2–4 mg intranasal/IV in synthetic overdose)', 'Hepatic encephalopathy: Lactulose 20–30 g (30–45 mL) PO/NG q1–2h until bowel movements + evaluate/treat infection, GI bleed, or electrolyte precipitant']]
+],
 refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — altered mental status & delirium', 'Han JH, Wilber ST. Altered mental status in older patients in the emergency department. Clin Geriatr Med.', '2026 AHA/ASA acute ischemic stroke guideline; IDSA asymptomatic bacteriuria', 'Donnino et al., Ann Emerg Med 2007; Schabelman & Kuo, J Emerg Med 2012 — thiamine/glucose sequence']
 },
 {
@@ -379,6 +394,11 @@ pitfalls: [
     "Risk scores supplement clinical judgment. A low score does not override ongoing bleeding, unstable physiology, important comorbidity or an unsafe outpatient plan.",
     'Hemoglobin/hematocrit may initially be normal in acute hemorrhage and change with equilibration and fluids. Use perfusion, ongoing loss and serial measurements.', 'Melena can come from the right colon; hematochezia can be a brisk upper bleed.', 'Restrictive transfusion is usual in stable UGIB (Hb 7 g/dL; often 8 with CVD). Hemorrhagic shock and active ACS need individualized decisions rather than waiting for that threshold.', 'Over-transfusing variceal bleeding raises portal pressure and rebleeding (Baveno VII).', 'Pre-endoscopic PPI has no ACG recommendation for or against — do not let it delay endoscopy.', 'NG lavage does not reliably risk-stratify and is not required.'],
 pearls: ['An initially normal hemoglobin does not exclude major acute blood loss; reassess perfusion and serial hemoglobin.', 'Glasgow-Blatchford 0–1 may support outpatient endoscopy after assessment confirms clinical stability and reliable follow-up (ACG 2021).', 'Usual Hb triggers in stable bleeding: 7 g/dL (often 8 with CVD); do not apply a fixed trigger to hemorrhagic shock or active ACS.', 'Variceal bleed: vasoactive drug + ceftriaxone + endoscopy within 12 h; do not over-transfuse.'],
+doseScope: 'Adult acute upper GI bleeding adjuncts; resuscitation and airway protection precede endoscopy.',
+doses: [
+    ['Acute upper GI & variceal hemorrhage', ['Cirrhosis / suspected variceal bleed: Octreotide 50 mcg IV bolus then 50 mcg/h infusion (for 2–5 d) + Ceftriaxone 1 g IV q24h (or local prophylaxis)', 'Nonvariceal UGIB high-risk adjunct: IV Pantoprazole (or esomeprazole) bolus/infusion or q12h intermittent IV — never delay resuscitation or endoscopy for PPI', 'Pre-endoscopy prokinetic (massive clots): Erythromycin 250 mg IV over 20–30 min ~30 min pre-EGD (check QTc)']],
+    ['Anticoagulant reversal (life-threatening GI bleed)', ['Warfarin: 4-factor PCC (25–50 units/kg or INR-based) + Vitamin K 10 mg IV slow; dabigatran: Idarucizumab 5 g IV; avoid over-transfusion above Hb ~7–8 g/dL once stabilized']]
+],
 refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — GI bleeding', 'ACG 2021 Clinical Guideline: Upper GI and Ulcer Bleeding (Laine et al.) — GBS 0–1 discharge; Hb 7 g/dL', 'Baveno VII (2022) portal hypertension consensus; AASLD variceal hemorrhage guidance']
 },
 {
@@ -531,12 +551,12 @@ approach: [
     'CRAO is a stroke equivalent — call both pathways.'
 ],
 dontMiss: [
-['Chemical burn (alkali worse than acid)', 'critical', 'Immediate copious saline irrigation until conjunctival pH is 7.0–7.4 (often 30+ min / liters). Check pH after, then assess. Do not wait for a full exam.'],
+['Chemical burn (alkali worse than acid)', 'critical', 'Immediate copious saline irrigation until conjunctival pH is 7.0–7.4 (often 30+ min / liters). Check pH after, then assess. Do not wait for a full exam.', ['burns']],
 ['Acute angle-closure glaucoma', 'critical', 'Painful red eye, halos, mid-dilated fixed pupil, cloudy cornea, vision loss — lower IOP + ophthalmology NOW.'],
 ['Infectious keratitis (bacterial / herpetic)', 'critical', 'Contact lens + pain + white corneal infiltrate = ulcer; never patch, never start topical steroids, urgent ophthalmology.'],
 ['Orbital cellulitis', 'critical', 'Proptosis, painful eye movement, fever — CT orbits + IV antibiotics (preseptal is milder).'],
 ['Endophthalmitis', 'critical', 'Post-surgery/injection severe pain with hypopyon — emergency intraocular therapy.'],
-['Central retinal artery occlusion', 'critical', 'Sudden painless profound monocular vision loss; pale retina, cherry-red spot. Treat as a stroke equivalent (AHA) — emergency ophthalmology + stroke pathway. IV tPA evidence is mixed; do not delay the call.'],
+['Central retinal artery occlusion', 'critical', 'Sudden painless profound monocular vision loss; pale retina, cherry-red spot. Treat as a stroke equivalent (AHA) — emergency ophthalmology + stroke pathway. IV tPA evidence is mixed; do not delay the call.', ['acute-ischemic-stroke']],
 ['Retinal detachment', 'emergent', 'Curtain over vision, shower of floaters — urgent ophthalmology (hours, not days, if macula is threatened).'],
 ['Conjunctivitis / subconjunctival hemorrhage', 'common', 'Benign when acuity, pupils, and cornea are normal.']
 ],
@@ -562,6 +582,11 @@ pitfalls: [
     "A chemical exposure combined with suspected open-globe injury needs immediate ophthalmology-directed management; avoid pressure, lid manipulation or routine irrigation devices over a possibly ruptured globe.",
     'Never patch or give steroids over a possibly herpetic or ulcerated cornea.', 'Chemical burns: delayed irrigation means permanent damage — triage straight to eye-wash and keep going until pH normalizes.', 'Contact lens + painful red eye warrants urgent keratitis assessment. A negative fluorescein examination alone does not exclude early infection; assess infiltrates, acuity and the slit-lamp examination.', 'Skipping visual acuity is the universal red-eye pitfall.', 'Periorbital swelling + fever: test eye movement and proptosis to separate preseptal from orbital.', 'CRAO is a stroke until the workup says otherwise — look for GCA in patients ≥50 y with preceding headache/jaw claudication.'],
 pearls: ['Visual acuity in every red eye — after you finish irrigating a chemical burn.', 'Irrigate alkali/acid until conjunctival pH is 7.0–7.4, then examine.', 'Contact lens + pain + a white spot needs urgent keratitis assessment; negative fluorescein alone cannot exclude early infection.', 'CRAO is a stroke equivalent — call ophthalmology and the stroke pathway together.'],
+doseScope: 'Adult sight-threatening ophthalmic emergencies; exclude open-globe injury before topical drops or IOP manipulation.',
+doses: [
+    ['Acute angle-closure glaucoma (confirm open globe absent + ophthalmology NOW)', ['Topical pressure reduction (wait ~5 min between drops): Timolol 0.5% 1 drop (check asthma/bradycardia), Brimonidine 0.1–0.2% 1 drop, Dorzolamide 2% 1 drop', 'Systemic aqueous suppression: Acetazolamide 500 mg IV (or PO if tolerating; check severe sulfa allergy/renal status); Mannitol 1–2 g/kg IV over 30–60 min if refractory and no CHF/anuria', 'Pupil constriction once IOP starts falling: Pilocarpine 1–2% 1 drop q15min ×2 (ineffective while ischemic iris sphincter at very high IOP)']],
+    ['Orbital cellulitis & contact-lens keratitis', ['Orbital cellulitis: Vancomycin 15–20 mg/kg IV + Ceftriaxone 2 g IV q12–24h (or Ampicillin-sulbactam 3 g IV q6h) ± Metronidazole 500 mg IV q8h + urgent ophthalmology/ENT', 'Contact-lens corneal ulcer / pseudomonal keratitis risk: urgent ophthalmology-guided fortified fluoroquinolone drops (e.g., Moxifloxacin/Ofloxacin q15–60min); NEVER patch or use topical steroids']]
+],
 refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — ocular emergencies', 'AAO Preferred Practice Patterns (bacterial keratitis, primary angle closure, CRAO)', 'AHA: CRAO as a stroke equivalent; Tintinalli\u2019s 9th ed. — eye emergencies']
 },
 
@@ -577,17 +602,27 @@ approach: [
     'Prosthetic joints belong to orthopedics — do not tap through cellulitis.'
 ],
 dontMiss: [
-['Septic arthritis', 'critical', 'Fever + hot joint (or an immunosuppressed/diabetic patient without fever) — aspirate before antibiotics when safe; IV therapy + washout. Synovial WBC >50,000/µL is suggestive, not diagnostic; gonococcal and immunocompromised septic joints are often well below that.'],
+['Septic arthritis', 'critical', 'Fever + hot joint (or an immunosuppressed/diabetic patient without fever) — aspirate before antibiotics when safe; IV therapy + washout. Synovial WBC >50,000/µL is suggestive, not diagnostic; gonococcal and immunocompromised septic joints are often well below that.', ['sepsis-and-septic-shock']],
 ['Prosthetic joint infection', 'critical', 'Any prosthesis + joint symptoms — urgent orthopedics. They perform the aspiration; do not tap through overlying cellulitis.'],
-['Fracture / osteomyelitis', 'critical', 'Trauma, diabetic foot, sickle cell — X-ray first; MRI for deep infection.'],
+['Fracture / osteomyelitis', 'critical', 'Trauma, diabetic foot, sickle cell — X-ray first; MRI for deep infection.', ['limb-ischemia']],
 ['Hemarthrosis (anticoagulated, hemophilia)', 'emergent', 'Tense painful joint — reverse coagulopathy / factor replacement + ortho. Do not inject steroids into an uncultured joint.'],
 ['Lyme arthritis', 'emergent', 'Endemic area, often a large knee effusion weeks to months after the tick — serology per regional pathway.'],
 ['Gout / pseudogout flare', 'common', 'First MTP or knee; negatively birefringent needles = MSU (gout). Crystals do not exclude coexistent infection.'],
 ['Reactive / viral / gonococcal arthritis', 'common', 'Migratory polyarthralgia; pustules and tenosynovitis suggest disseminated gonococcus — culture/NAAT mucosa, not just the joint.'],
 ['Traumatic effusion / OA flare', 'common', 'Mechanical history, chronic pattern — image and conservative care.']
 ],
-history: ['Onset speed: minutes (trauma), hours–days (septic, crystal), weeks (inflammatory, Lyme)', 'Fever, chills, immunosuppression, diabetes, IVDU (septic risk)', 'Prior similar episodes and crystal disease; alcohol/diuretics (gout)', 'Prosthetic joint? Recent procedures or wounds?', 'Travel/ticks (Lyme), sexual history (gonococcal, reactive)'],
-exam: ['Single vs multiple joints; hot, swollen, painful range of motion (all three = septic until excluded)', 'Skin over the joint: entry wounds, cellulitis, pustules (gonococcal)', 'Systemic: rash, psoriasis plaques, urethritis, conjunctivitis', 'Weight-bearing ability; neurovascular status'],
+history: [
+    'Onset speed & joint count: minutes (trauma/hemarthrosis), hours–days (septic, crystal), migratory polyarthralgia (gonococcal, reactive, viral)',
+    'Septic & host risk: fever/chills, diabetes, immunosuppression, RA/damaged joint, IVDU, skin portals, sickle cell',
+    'Prosthetic & procedural clues: hip/knee arthroplasty, intra-articular steroid injection, recent arthroscopy/bacteremia',
+    'Crystal, Lyme & STI history: prior gout/pseudogout, alcohol/diuretics/CKD, tick/endemic exposure, urethritis/cervicitis/rash'
+],
+exam: [
+    'Localizing joint signs: warmth, erythema, effusion, pain on minimal passive micromotion/weight-bearing (hot swollen immobile joint = septic until excluded!)',
+    'Rule out extra-articular mimics: periarticular bursitis, cellulitis (allow passive full arc pain-free vs intra-articular!), tenosynovitis, proximal referred hip/knee pain',
+    'Systemic & disseminated clues: gonococcal pustules/tenosynovitis, psoriasis plaques, conjunctivitis, mucosal ulcers, cardiac murmur (endocarditis)',
+    'Distal neurovascular & compartment check in severe effusion or trauma'
+],
 workup: [
 ['Bedside', [
     "If synovial fluid is scarce, prioritize bacterial identification, then cell count/differential, then crystals; coordinate with the laboratory.",
@@ -608,6 +643,11 @@ pitfalls: ['Antibiotics before aspiration can sterilize the culture — tap firs
 pearls: [
     "Persistent pain, swelling, systemic illness or worsening function despite treatment suggests failure; reassess drainage, cultures and possible adjacent abscess or osteomyelitis with orthopedics.",
     'Aspirate a concerning hot joint before antibiotics when safe; negative Gram stain, low cell count or crystals do not exclude infection. Do not delay antibiotics in sepsis.', 'Crystals do not exclude infection; gout and septic arthritis coexist.', 'Synovial WBC >50,000/µL is suggestive, not diagnostic — gonococcal and immunocompromised joints run lower.', 'Do not tap a prosthesis through cellulitis; that aspiration belongs to orthopedics.'],
+doseScope: 'Empiric native septic arthritis antimicrobials AFTER aspiration (unless septic shock) and acute gout/crystal anti-inflammatory options once infection is excluded; adjust antibiotics for renal function and local MRSA/gonococcal patterns.',
+doses: [
+    ['Empiric native septic arthritis (start promptly after arthrocentesis & blood cultures)', ['Vancomycin 25–30 mg/kg IV loading dose then 15–20 mg/kg IV q8–12h (Gram-positive / MRSA coverage)', 'PLUS if gram-negative risk (elderly, immunocompromised, IVDU, UTI) or gonococcal risk: Ceftriaxone 2 g IV q24h (or Cefepime 2 g IV q8h if Pseudomonas/IVDU)']],
+    ['Acute gout flare ONLY AFTER infection excluded (avoid NSAIDs in CKD/GI bleed/anticoagulants)', ['Colchicine (acute <36 h): 1.2 mg PO once, then 0.6 mg 1 h later (reduce/avoid with strong CYP3A4/P-gp inhibitors or CKD)', 'OR Oral corticosteroid (if renal/GI NSAID limits): Prednisone 30–40 mg PO daily ×5 days', 'OR NSAID (healthy renal/GI): Indomethacin 50 mg PO TID or Naproxen 500 mg PO BID ×5–7 days']]
+],
 refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — arthritis & joint infection', 'IDSA guidance on native and prosthetic joint infection', 'EULAR crystal arthritis recommendations; Tintinalli\u2019s 9th ed. — musculoskeletal emergencies']
 },
 {
@@ -743,6 +783,11 @@ pitfalls: [
 pearls: [
     "Unexplained postmenopausal bleeding needs a documented gynecology/endometrial assessment pathway even when bleeding has stopped; use current local cancer-referral criteria, including HRT context.",
     'Two questions run the show: pregnant or not, stable or not.', 'Painless bright-red third-trimester bleeding = previa until US says otherwise — no digital exam.', 'TXA for diagnosed PPH reduces death from bleeding when given promptly within 3 hours of birth (WHO/WOMAN).', 'PALM-COEIN organizes non-pregnant AUB; coagulopathy (including vWD) hides in \u201Cheavy periods since menarche.\u201D'],
+doseScope: 'Postpartum and early-pregnancy bleeding medical protocols (ACOG/WOMAN); confirm Rh status and uterine tone/trauma/tissue.',
+doses: [
+    ['Postpartum hemorrhage (PPH — alongside bimanual massage & bladder emptying)', ['Oxytocin: 10 units IM OR 10–40 units in 1 L isotonic crystalloid IV infusion (first-line)', 'Tranexamic acid (TXA): 1 g IV over 10 min within 3 hours of birth (not 3 hours of PPH recognition; repeat 1 g after 30 min if bleeding persists)', 'Second-line uterotonics (check contraindications): Methylergonovine 0.2 mg IM (avoid in hypertension/preeclampsia), Carboprost 250 mcg IM (avoid in asthma), Misoprostol 800 mcg sublingual']],
+    ['RhD-negative sensitization prevention', ['Anti-D immune globulin (RhIG): 300 mcg IM/IV within 72 h (50–300 mcg per local gestational policy if <12 weeks) in eligible RhD-negative pregnancy bleeding/ectopic/trauma']]
+],
 refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — vaginal bleeding', 'ACOG Practice Bulletins (previa, abruption, PPH)', 'WOMAN trial (Lancet 2017) — TXA in PPH; FIGO PALM-COEIN; RCOG guidance']
 },
 {
@@ -830,6 +875,11 @@ pitfalls: ['Under-dosing benzodiazepines is the most common treatable error in s
 pearls: [
     "After a first suspected seizure, arrange urgent specialist assessment (NICE: within two weeks), with first-aid and safety advice, local driving guidance, and instructions for recurrence while awaiting review.",
     'Status starts at 5 minutes — do not wait for 20.', 'After benzos, ESETT: levetiracetam, valproate, and fosphenytoin are equivalent; pick one at a full dose and move on.', 'Eclampsia is magnesium and delivery, not phenytoin-first.', 'Glucose, sodium, pregnancy, and fever are the four checks that change the drug.'],
+doseScope: 'Adult and weight-based convulsive status epilepticus timeline (AES/ESETT); check capillary glucose and pregnancy status immediately.',
+doses: [
+    ['5–20 min: First-line benzodiazepine (single full weight-appropriate dose)', ['No IV access: Midazolam 10 mg IM (>40 kg; 5 mg IM if 13–40 kg; or 0.2 mg/kg up to 10 mg)', 'IV access available: Lorazepam 0.1 mg/kg IV (max 4 mg/dose; may repeat once in 5 min) OR Diazepam 0.15–0.2 mg/kg IV (max 10 mg/dose)']],
+    ['20–40 min: Second-line ESETT (benzodiazepine-refractory status)', ['Levetiracetam: 60 mg/kg IV (max 4500 mg) over 10 min', 'OR Fosphenytoin: 20 mg PE/kg IV (max 1500 mg PE) at ≤150 mg PE/min (cardiac/BP monitoring)', 'OR Valproate: 40 mg/kg IV (max 3000 mg) over 10 min (AVOID in pregnancy/hepatic disease/mitochondrial disease)', 'Special etiologies: Eclampsia → Magnesium sulfate 4–6 g IV over 15–20 min then 1–2 g/h; Isoniazid toxicity → Pyridoxine gram-for-gram (or 5 g IV if unknown); Symptomatic hyponatremia → 3% NaCl 100–150 mL IV']]
+],
 refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — seizures', 'AES 2016 evidence-based guideline for convulsive status epilepticus', 'ESETT (Kapur et al., NEJM 2019); RAMPART (Silbergleit et al., NEJM 2012)', 'ACOG / NICE eclampsia — magnesium sulfate']
 },
 {
@@ -961,6 +1011,11 @@ pearls: [
     "Start needed septic-shock vasopressors through a suitable monitored peripheral IV rather than waiting for central access; follow local safeguards.",
     "After each intervention, reassess mentation, capillary refill, urine output, pressure and respiratory status; reconsider mixed shock if the response is unexpected.",
     'Four boxes: empty tank, broken pump, leaky pipes, obstruction. POCUS can support the working diagnosis; mixed shock and nonspecific findings require reassessment.', 'Norepinephrine is the first-line vasopressor for septic shock (SSC).', 'Blood for blood loss; epinephrine for anaphylaxis; needle for tension; OR for the ruptured AAA — the drug follows the box.', 'Use serial lactate and capillary refill alongside pressure and other perfusion measures, not as replacements for the overall assessment.'],
+doseScope: 'Adult undifferentiated & distributive/cardiogenic shock vasoactive infusions; start peripherally under monitoring when hypotension threatens organs.',
+doses: [
+    ['Vasoactive & inotrope infusions (target MAP ≥65 mmHg)', ['Norepinephrine: 0.05–0.5 mcg/kg/min IV (first-line for septic, vasodilatory, and hypotensive cardiogenic shock; higher ranges with close titration)', 'Vasopressin (septic adjunct): fixed 0.03 units/min IV (never bolus; do not titrate up routinely)', 'Epinephrine infusion (refractory anaphylaxis / secondary septic or bradycardic shock): 0.05–0.5 mcg/kg/min IV', 'Dobutamine (low-output cardiogenic shock once SBP/MAP supported): 2–20 mcg/kg/min IV; watch for vasodilatory hypotension']],
+    ['Refractory shock fluids & adrenal stress dose', ['Crystalloid resuscitation: balanced crystalloids in 500 mL dynamic fluid challenges (do not flood cardiogenic/obstructive shock)', 'Refractory septic shock despite escalating vasopressors or suspected adrenal insufficiency: Hydrocortisone 50 mg IV q6h (200 mg/day continuous)']]
+],
 refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — shock', 'Surviving Sepsis Campaign 2021 and 2026 update', '2025 ACC/AHA ACS Guideline (cardiogenic shock); RUSH protocol literature']
 },
 {
@@ -1005,6 +1060,10 @@ pitfalls: [
 pearls: [
     "Explain that sustained cannabis abstinence prevents CHS recurrence; provide written information and practical cessation support rather than a symptom-only discharge plan.",
     'Pain before vomiting leans surgical; vomiting before pain leans medical — not a law, a nudge.', 'ECG and glucose are cheaper than a missed STEMI or DKA.', 'Bilious vomiting in a neonate or young child is surgical until imaging says otherwise.', 'Steroid-dependent + vomiting = stress-dose steroids, do not wait for a cortisol.'],
+doseScope: 'Adult antiemetic and CHS/adrenal acute rescue options; screen QTc and Parkinson/Lewy-body contraindications first.',
+doses: [
+    ['Targeted acute antiemetics (after dangerous causes excluded/treated alongside)', ['Ondansetron: 4 mg IV/IM/ODT q6–8h (check prolonged QTc risk before escalating cumulative dose)', 'Metoclopramide: 10 mg IV slow over 2–15 min (avoid in GI obstruction/perforation, Parkinson disease, Lewy body dementia, or prolonged QTc)', 'Cannabinoid hyperemesis (CHS) rescue: Haloperidol 2.5–5 mg IV/IM (or Droperidol 0.625–1.25 mg IV) + Capsaicin 0.025–0.075% topical cream to abdomen; hot-shower relief clue & cessation plan']]
+],
 refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — nausea and vomiting', '2025 ACC/AHA ACS Guideline (atypical symptoms)', 'ADA DKA/HHS guidance; Tintinalli\u2019s 9th ed.']
 },
 {
@@ -1104,8 +1163,8 @@ approach: [
     'A substantial right-to-left shunt may respond poorly to oxygen; support oxygenation and obtain urgent cause-directed assessment.'
 ],
 dontMiss: [
-['Methemoglobinemia', 'critical', 'A saturation gap and chocolate blood suggest MetHb; confirm by co-oximetry. For significant symptoms or levels typically 20–30%, use methylene blue 1–2 mg/kg IV per toxicology protocol. Avoid in G6PD deficiency; check serotonergic interactions. Severe cases need urgent specialist alternatives.'],
-['Hypoxemic respiratory failure (PE, pneumonia, shunt, high altitude)', 'critical', 'Support hypoxemia urgently; response to oxygen alone cannot establish shunt versus V/Q mismatch. Investigate and treat the underlying cause.'],
+['Methemoglobinemia', 'critical', 'A saturation gap and chocolate blood suggest MetHb; confirm by co-oximetry. For significant symptoms or levels typically 20–30%, use methylene blue 1–2 mg/kg IV per toxicology protocol. Avoid in G6PD deficiency; check serotonergic interactions. Severe cases need urgent specialist alternatives.', ['overdose']],
+['Hypoxemic respiratory failure (PE, pneumonia, shunt, high altitude)', 'critical', 'Support hypoxemia urgently; response to oxygen alone cannot establish shunt versus V/Q mismatch. Investigate and treat the underlying cause.', ['pulmonary-embolism', 'copd-exacerbation', 'acute-heart-failure']],
 ['Cyanotic congenital heart disease / Eisenmenger', 'critical', 'The crying infant or the adult with repaired CHD — do not over-oxygenate some mixing lesions; call cardiology. Urgent pediatric/cardiology assessment and echocardiography; do not delay escalation for a bedside hyperoxia test.'],
 ['Sulfhemoglobinemia', 'emergent', 'Similar picture to methemoglobin but does not correct with methylene blue — phenazopyridine, sulfonamides; supportive care.'],
 ['Carbon monoxide is NOT cyanosis', 'emergent', 'CO skin color is unreliable; cherry-red appearance is uncommon; SpO₂ is falsely normal — CO-oximetry. Listed here because it is the classic mis-association.'],
@@ -1149,12 +1208,12 @@ approach: [
 dontMiss: [
 ['Acetaminophen (paracetamol)', 'critical', 'Silent early killer. Plot a level drawn ≥4 h post-ingestion on the Rumack-Matthew nomogram (150 µg/mL at 4 h); start NAC empirically if results will not return before 8 h. Unknown timing or repeated supratherapeutic ingestion (>24 h) uses serum concentration + AST/ALT rather than the nomogram. Massive ingestions (≥30 g or above the high-risk line) need toxicology input; continue NAC until clinical and lab stopping criteria are met (US/Canada 2023 consensus and ACMT 2026 stopping guidance).'],
 ['Opioids', 'critical', 'Pinpoint pupils + respiratory depression → titrate naloxone to ventilation, not wakefulness.'],
-['Tricyclic antidepressants / sodium-channel blockers', 'critical', 'In suspected TCA toxicity, QRS widening beyond 100 ms, ventricular arrhythmia or hypotension calls for prompt bicarbonate and toxicology input.'],
+['Tricyclic antidepressants / sodium-channel blockers', 'critical', 'In suspected TCA toxicity, QRS widening beyond 100 ms, ventricular arrhythmia or hypotension calls for prompt bicarbonate and toxicology input.', ['cardiac-arrest']],
 ['Salicylates', 'critical', 'Tinnitus, hyperventilation, mixed acid-base picture — alkalinize serum/urine, prepare for hemodialysis.'],
 ['Carbon monoxide', 'critical', 'Whole household, headache, normal SpO₂ — CO-oximetry, high-flow O₂ ± hyperbaric per criteria.'],
 ['Organophosphates / nerve agents', 'critical', 'SLUDGE, pinpoint pupils — atropine (lots) + pralidoxime; protect staff.'],
-['Sympathomimetics / serotonin syndrome', 'emergent', 'Hyperthermia + agitation + clonus — benzodiazepines, active cooling. Avoid physical restraint as the only strategy.'],
-['Toxic alcohols (methanol / ethylene glycol) / alcohol withdrawal', 'emergent', 'Anion-gap acidosis, visual change (methanol) — fomepizole, dialysis planning.']
+['Sympathomimetics / serotonin syndrome', 'emergent', 'Hyperthermia + agitation + clonus — benzodiazepines, active cooling. Avoid physical restraint as the only strategy.', ['seizures']],
+['Toxic alcohols (methanol / ethylene glycol) / alcohol withdrawal', 'emergent', 'Anion-gap acidosis, visual change (methanol) — fomepizole, dialysis planning.', ['alcohol-withdrawal']]
 ],
 history: ['What, when, how much, why (suicidal vs accidental vs recreational)', 'Co-ingestants — always ask; ethanol and polypharmacy dominate', 'Empty containers, notes, access to others\u2019 medications; extended-release products', 'Chronic medications and occupational exposures'],
 exam: ['ABCDE with airway priority; GCS and pupils', 'Vital-sign fingerprint: sympathomimetic vs cholinergic vs sedative-hypnotic vs anticholinergic vs opioid', 'Skin: sweating, dry (anticholinergic), needle tracks', 'Odor: bitter almond, garlic (organophosphate), acetone', 'Seizure activity, temperature (hyperthermia = emergency)'],
@@ -1194,13 +1253,13 @@ approach: [
     'Hunt the hidden source — catheter/SPA urine in young children; consider Kawasaki disease when fever lasts ≥5 days.'
 ],
 dontMiss: [
-['Neonatal / young-infant sepsis', 'critical', 'Ill-appearing at any age or 0–7 days = urine, blood, LP, and parenteral antibiotics. Well-appearing AAP 2021 bands: 8–21 d (full workup + LP + parenteral antibiotics); 22–28 d (urine, blood, inflammatory markers [IMs], and LP if any IM is abnormal); 29–60 d (LP may be omitted if well-appearing with normal IMs).'],
-['Meningitis / bacteremia', 'critical', 'Toxic appearance, petechiae, bulging fontanelle — antibiotics and LP pathway.'],
-['UTI (hidden source)', 'critical', 'Especially girls <24 months and uncircumcised boys <12 months — catheterized specimen (or SPA); bag urine is a screen only.'],
+['Neonatal / young-infant sepsis', 'critical', 'Ill-appearing at any age or 0–7 days = urine, blood, LP, and parenteral antibiotics. Well-appearing AAP 2021 bands: 8–21 d (full workup + LP + parenteral antibiotics); 22–28 d (urine, blood, inflammatory markers [IMs], and LP if any IM is abnormal); 29–60 d (LP may be omitted if well-appearing with normal IMs).', ['sepsis-and-septic-shock']],
+['Meningitis / bacteremia', 'critical', 'Toxic appearance, petechiae, bulging fontanelle — antibiotics and LP pathway.', ['acute-bacterial-meningitis']],
+['UTI (hidden source)', 'critical', 'Especially girls <24 months and uncircumcised boys <12 months — catheterized specimen (or SPA); bag urine is a screen only.', ['acute-pyelonephritis']],
 ['Kawasaki disease', 'critical', '≥5 days of fever + ≥4 of: bilateral nonexudative conjunctivitis, rash, mucositis, extremity changes, cervical nodes — or incomplete Kawasaki with labs/echo. Do not wait for day 5 when the clinical picture is convincing; seek pediatric/cardiology assessment (AHA 2024).'],
 ['HSV in the young infant', 'critical', 'Vesicles, seizures, CSF RBC/pleocytosis, hepatitis in the neonate — empiric acyclovir.'],
 ['Intussusception', 'emergent', 'Colicky pain, red-currant stool, drawing-up legs — US then air/contrast enema. Fever is not required.'],
-['Bronchiolitis / croup / viral URIs', 'common', 'Supportive care; know the deterioration signs (apnea in young infants).'],
+['Bronchiolitis / croup / viral URIs', 'common', 'Supportive care; know the deterioration signs (apnea in young infants).', ['pediatric-respiratory-distress']],
 ['Post-vaccination fever', 'common', 'Recent immunization does not exclude bacterial infection. Infants immunized within 48 h are outside the AAP 8–60-day algorithm: use age, examination and the local infant pathway; do not default to comfort care.']
 ],
 history: [
@@ -1224,6 +1283,11 @@ pearls: [
     "Use antipyretics for distress, not simply to normalize temperature; they do not prevent febrile seizures.",
     "Give caregivers written and verbal return advice for worsening appearance, breathing, hydration or a nonblanching rash, and specify how to obtain reassessment.",
     'Age in days, immunizations, and appearance decide the workup — in that order.', 'AAP 2021 well-appearing term infants: 8–21 d full sepsis workup; 22–28 d LP if IMs elevated; 29–60 d may omit LP when IMs are normal.', 'Urine is the most common hidden bacterial source in the young febrile infant.', 'Suspect Kawasaki with persistent fever and mucocutaneous signs; incomplete presentations need the laboratory/echo pathway.'],
+doseScope: 'Febrile neonate/young infant parenteral empiric regimens pending cultures (AAP 2021 / NICE NG143); verify age in days, weight, CSF concern, and renal function.',
+doses: [
+    ['Ill-appearing or neonate (0–28 days) empiric IV antibiotics', ['0–21 days (or CSF pleocytosis / ill-appearing): Ampicillin 50 mg/kg IV q6h (meningitis dosing) + Gentamicin 4–5 mg/kg IV q24h (or Cefotaxime 50 mg/kg IV q6–8h per neonatal age/protocol; avoid ceftriaxone <28 d due to bilirubin displacement)', '22–28 days without CSF pleocytosis / well-appearing option per local AAP pathway: Ceftriaxone 50 mg/kg IV q24h if hepatic/bilirubin safe and bacterial meningitis not suspected', 'HSV risk factors (vesicles, maternal lesions, seizures, CSF pleocytosis, hypothermia, elevated ALT): add Acyclovir 20 mg/kg IV q8h immediately']],
+    ['Infant 29–60 days (if parenteral therapy indicated) & Kawasaki reference', ['Age ≥29–60 days (no meningitis): Ceftriaxone 50 mg/kg IV/IM once daily (100 mg/kg/day div q12h if meningitis suspected + Vancomycin 15 mg/kg IV q6h)', 'Kawasaki disease (peds cardiology-guided): IVIG 2 g/kg IV over 10–12 h + Aspirin per AHA 2024 statement']]
+],
 refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — pediatric fever', 'AAP 2021 CPG: Evaluation and Management of Well-Appearing Febrile Infants 8 to 60 Days Old', 'NICE NG143 Fever in under 5s', 'AHA 2024 Kawasaki disease scientific statement']
 },
 {
@@ -1238,8 +1302,8 @@ approach: [
 ],
 dontMiss: [
 ['Active suicidal intent with a plan and access to means', 'critical', 'Constant observation now; remove means; do not leave alone for imaging, the toilet, or a smoke break.'],
-['Recent attempt', 'critical', 'Medical stabilization first (acetaminophen/salicylate levels in every intentional overdose). The repeat-attempt window is highest in the following weeks to months, and after psychiatric discharge.'],
-['Agitation from a medical cause', 'critical', 'Hypoxia, hypoglycemia, encephalitis, serotonin syndrome, sympathomimetics, DTs, head injury, thyrotoxicosis — treat these before a psychiatric label. Verbal de-escalation, then medication; restraint only per protocol with monitoring.'],
+['Recent attempt', 'critical', 'Medical stabilization first (acetaminophen/salicylate levels in every intentional overdose). The repeat-attempt window is highest in the following weeks to months, and after psychiatric discharge.', ['overdose']],
+['Agitation from a medical cause', 'critical', 'Hypoxia, hypoglycemia, encephalitis, serotonin syndrome, sympathomimetics, DTs, head injury, thyrotoxicosis — treat these before a psychiatric label. Verbal de-escalation, then medication; restraint only per protocol with monitoring.', ['ams', 'alcohol-withdrawal', 'thyroid-storm']],
 ['Agitation with violence risk', 'critical', 'Safety of staff and patient; medical workup proceeds in parallel, not after the patient is \u201Cmedically cleared\u201D as a checkbox.'],
 ['Adolescent disclosure', 'emergent', 'Screen every young person (ASQ); explain confidentiality limits before the interview.'],
 ['Depression / anxiety / psychosis without acute intent', 'common', 'Treat, ask about suicidality in every psychiatric presentation, and arrange close follow-up.']
@@ -1266,6 +1330,10 @@ pearls: [
     "Build a collaborative safety plan covering warning signs, coping strategies, supportive contacts and reducing access to lethal means; involve carers when appropriate.",
     "After self-harm, agree who provides aftercare and how to access urgent help; ongoing safety concerns require initial aftercare within 48 hours of psychosocial assessment (NICE).",
     'Agitation is medical first: glucose, oxygen, temperature, toxidrome — then psychiatry.', 'Ask directly. Asking does not plant the idea.', 'Acetaminophen and salicylate in every intentional overdose.', 'The highest-risk window is the days after an attempt and the month after psychiatric discharge.'],
+doseScope: 'Acute behavioral emergency calming ONLY after verbal de-escalation fails and medical triggers (hypoglycemia/hypoxia/withdrawal/toxidrome) are addressed (BETA consensus); check QTc and airway monitoring.',
+doses: [
+    ['Acute mild–severe agitation medication (use PO first when willing)', ['Withdrawal / stimulant / undifferentiated agitation: Lorazepam 1–2 mg PO/IM/IV (or Midazolam 2.5–5 mg IM for rapid IM control with pulse ox/airway ready)', 'Psychosis / primary psychiatric agitation: Olanzapine 5–10 mg ODT/IM (DO NOT co-administer IM olanzapine + parenteral benzodiazepine within 1–2 h -> severe respiratory depression/hypotension!)', 'Alternative antipsychotic (verify QTc!): Haloperidol 5 mg PO/IM ± Lorazepam 2 mg IM (avoid IM if anticholinergic toxidrome!) or Droperidol 2.5–5 mg IM/IV with cardiac monitor']]
+],
 refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — behavioral & psychiatric emergencies', 'Columbia Suicide Severity Rating Scale; ASQ Toolkit (NIMH)', 'Joint Commission NPSG 15.01.01; Zero Suicide framework']
 },
 {
@@ -1397,6 +1465,10 @@ pitfalls: [
 pearls: [
     "After revascularization, continue serial limb and compartment assessments; reperfusion can produce compartment syndrome even after blood flow has returned.",
     'Six Ps are a clock, not a checklist to complete before calling vascular.', 'Pulse deficit + chest or back pain = aorta, not a femoral embolus in isolation.', 'Heparin unless contraindicated (including bleeding, suspected dissection or HIT); imaging must not delay a threatened limb.', 'Passive stretch pain after crush or reperfusion is compartment syndrome.'],
+doseScope: 'Adult acute limb ischemia anticoagulation (confirm no aortic dissection, active bleeding, or HIT); revascularization timing drives salvage.',
+doses: [
+    ['Systemic unfractionated heparin (once dissection/bleeding/HIT excluded)', ['Bolus: 80 units/kg IV (typ ~5000 units), then continuous infusion 18 units/kg/h titrated to local therapeutic aPTT target while preparing emergent vascular intervention']]
+],
 refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — peripheral vascular and aortic disease', '2024 ACC/AHA multisociety PAD guideline; 2022 ACC/AHA aortic disease guideline', 'SVS acute limb ischemia recommendations']
 },
 {
@@ -1461,8 +1533,8 @@ approach: [
 ],
 dontMiss: [
 ['Classic or exertional heat stroke', 'critical', 'Altered mentation + high core temperature — cool immediately to ~39°C. Ice-water immersion is first-line for exertional heat stroke (ACSM/NATA). Antipyretics do not work.'],
-['Heat exhaustion vs sepsis vs NMS / serotonin syndrome / sympathomimetic storm', 'critical', 'Not every hot altered patient is environmental — toxidrome, rigidity, meds, and infection still apply. Cooling proceeds while you sort.'],
-['Accidental hypothermia with cardiac arrest', 'critical', 'Prolonged CPR and extracorporeal rewarming when available; use a validated prognostic approach such as HOPE and specialist assessment; no single temperature determines when resuscitation stops. Gentle handling to avoid VF.'],
+['Heat exhaustion vs sepsis vs NMS / serotonin syndrome / sympathomimetic storm', 'critical', 'Not every hot altered patient is environmental — toxidrome, rigidity, meds, and infection still apply. Cooling proceeds while you sort.', ['sepsis-and-septic-shock', 'overdose']],
+['Accidental hypothermia with cardiac arrest', 'critical', 'Prolonged CPR and extracorporeal rewarming when available; use a validated prognostic approach such as HOPE and specialist assessment; no single temperature determines when resuscitation stops. Gentle handling to avoid VF.', ['cardiac-arrest']],
 ['Submersion / drowning', 'critical', 'Hypoxia is the disease. Rescue breaths, intubation as needed, delayed pulmonary edema. C-spine if diving or trauma mechanism.'],
 ['Rhabdomyolysis / DIC / acute liver failure after heat stroke', 'critical', 'The cooling is not the end — watch CK, coagulation, glucose, and mental status for 24 h.'],
 ['Severe envenomation (region-specific)', 'emergent', 'Snake, scorpion, marine — antivenom when indicated, pressure immobilization per local protocol, poison center. Do not cut, suck, or tourniquet.'],
@@ -1489,6 +1561,11 @@ pearls: [
     "Use continuous rhythm and perfusion monitoring in significant hypothermia; handle gently and escalate instability to an ECLS-capable service early.",
     "Treat heat-stroke cooling and airway/circulatory support in parallel; neither should wait for completion of the other.",
     'Hot and altered: cool now. Cold and lifeless: warm before you stop.', 'Ice-water immersion is the treatment of exertional heat stroke, not a last resort.', 'Antipyretics do not treat environmental hyperthermia.', 'Core temperature, not the forehead thermometer, decides the pathway.'],
+doseScope: 'Environmental temperature emergency resuscitation targets (AHA hypothermia / NATA-WMS exertional heat stroke); avoid antipyretics for heat stroke.',
+doses: [
+    ['Heat stroke cooling & shivering control', ['Target cooling: continuous cold/ice-water immersion (first-line exertional) or evaporative mist + ice packs until core temp reaches ~38.6–39°C (stop to avoid overshoot hypothermia)', 'Suppress shivering if impairing cooling/agitation: Lorazepam 1–2 mg IV or Midazolam 1–2 mg IV (never substitute acetaminophen/NSAIDs)']],
+    ['Moderate–severe hypothermia ACLS modification (core temp <30°C)', ['Core temp <30°C: typically hold IV epinephrine/antiarrhythmics until rewarming >30°C (or space doubled intervals at 30–34.9°C per AHA); limit defibrillation shocks (<30°C give up to 1–3 shocks then rewarm) and prioritize ECLS rewarming']]
+],
 refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — heat, cold, submersion, envenomation', 'Wilderness Medical Society & NATA/ACSM exertional heat-stroke statements', 'AHA hypothermia and drowning resuscitation guidance']
 },
 {
@@ -1496,20 +1573,42 @@ id: 'palpitations', name: 'Palpitations & Dysrhythmia', icon: '💓',
 tag: 'Capture the rhythm, then decide whether the patient or the ECG is unstable.',
 overview: 'Palpitations range from benign ectopy to a rhythm causing shock, ischemia, heart failure, or syncope. The first ECG and a strip during symptoms are more valuable than retrospective labels.',
 approach: ['ABCs, monitor, IV access, and 12-lead ECG; treat hemodynamic instability immediately.', 'Classify rate, regularity, and QRS width only after checking the patient\u2019s perfusion.', 'Assume regular wide-complex tachycardia is VT until proven otherwise; never give AV-nodal blockers to an irregular wide rhythm.', 'Search for reversible drivers: ischemia, electrolytes (K⁺, Mg²⁺), thyroid disease, stimulants, structural disease, and inherited channelopathies.'],
-dontMiss: [['Unstable tachyarrhythmia or bradyarrhythmia', 'critical', 'Hypotension, shock, ischemic pain, pulmonary edema, or altered mentation means immediate resuscitation per local ACLS protocol.'], ['Ventricular tachycardia', 'critical', 'Assume wide-complex tachycardia is VT until expert review proves otherwise.'], ['Pre-excited atrial fibrillation', 'critical', 'Irregular wide-complex rhythm may deteriorate rapidly; avoid AV-nodal blockers and IV amiodarone; unstable patients need cardioversion, stable patients need expert procainamide/ibutilide or cardioversion assessment.'], ['ACS, PE, dissection, or toxicologic cause', 'emergent', 'Palpitations may be the presenting symptom of another time-critical illness.'], ['Sinus tachycardia / ectopy', 'common', 'A diagnosis of exclusion; explain and treat the driver rather than only the rate.']],
-history: ['Onset/offset (abrupt vs gradual), regularity, duration, exertional or supine symptoms', 'Syncope, chest pain, dyspnea, neurologic symptoms, family history of sudden death <40 y', 'Stimulants, alcohol, supplements, QT-prolonging medications, thyroid disease, prior ECG/device'],
-exam: ['Perfusion, blood pressure, mental status, heart-failure signs (JVP, crackles)', 'Pulse regularity and rate; pathologic murmurs (AS, HCM); volume status', 'Look for toxidrome, fever, anemia, or thyrotoxicosis clues'],
+dontMiss: [
+    ['Unstable tachyarrhythmia or bradyarrhythmia', 'critical', 'Hypotension, shock, ischemic pain, pulmonary edema, or altered mentation means immediate resuscitation per local ACLS protocol.', ['cardiac-arrest', 'shock']],
+    ['Ventricular tachycardia', 'critical', 'Assume wide-complex tachycardia is VT until expert review proves otherwise.'],
+    ['Pre-excited atrial fibrillation', 'critical', 'Irregular wide-complex rhythm may deteriorate rapidly; avoid AV-nodal blockers and IV amiodarone; unstable patients need cardioversion, stable patients need expert procainamide/ibutilide or cardioversion assessment.'],
+    ['ACS, PE, thyroid storm, or toxicologic cause', 'emergent', 'Palpitations may be the presenting symptom of another time-critical illness.', ['acute-coronary-syndrome', 'pulmonary-embolism', 'thyroid-storm']],
+    ['Sinus tachycardia / ectopy', 'common', 'A diagnosis of exclusion; explain and treat the driver rather than only the rate.']
+],
+history: [
+    'Onset, offset & tempo: abrupt on/off switch and neck pounding favor AVNRT/AVRT; gradual acceleration suggests sinus tachycardia or systemic driver',
+    'Red-flag associated symptoms: syncope, presyncope, angina, dyspnea, or exertional palpitations point toward dangerous arrhythmia or structural disease',
+    'Precipitants & substrates: stimulants, caffeine, alcohol, QT-prolonging drugs, thyrotoxicosis, electrolytes, ischemia, and family history of sudden cardiac death <40 y',
+    'Devices & prior tracings: ICD shocks, pacemaker magnet/interrogation history, prior ablation, or baseline accessory pathway'
+],
+exam: [
+    'Hemodynamics & perfusion: pulse pressure, blood pressure, capillary refill, skin temperature, and mental status',
+    'Volume & heart failure: JVP height, bibasilar crackles, dependent edema, or S3 gallop',
+    'Rhythm & structural clues: pulse regularity vs deficit, A-V dissociation cannon A waves, and systolic outflow murmurs (HCM/AS)',
+    'Secondary drivers: fever, anemia pallor, tremor/lid lag, or anticholinergic/sympathomimetic toxidrome'
+],
 workup: [['Bedside', ['12-lead ECG and continuous rhythm strip during symptoms; compare with prior ECGs and device interrogation', 'Bedside glucose and POCUS/echo when structural disease, heart failure, or pericardial effusion is suspected']], ['Labs', ['Electrolytes (K⁺, Mg²⁺, Ca²⁺), CBC, renal function, pregnancy test when relevant', 'hs-cTn when ischemia is possible; TSH when clinically indicated']], ['Imaging', [
     "Choose ambulatory monitoring by symptom frequency: a short Holter suits frequent episodes; infrequent unpredictable symptoms usually need longer event/loop monitoring.",
     'CXR if heart failure or pulmonary driver suspected; formal echo or ambulatory monitor after dangerous rhythms are excluded']]],
 redFlags: ['Syncope, presyncope, or persistent hypotension', 'Wide-complex or very rapid irregular rhythm', 'Chest pain, ischemic ECG changes, or acute heart failure', 'Known structural heart disease, QTc ≥500 ms, Brugada, WPW, or family sudden death', 'Palpitations during exertion or with stimulant/toxin exposure'],
 disposition: [['Discharge', 'Resolved low-risk symptoms, normal ECG/QTc, no syncope or structural risk features, and arranged ambulatory follow-up.'], ['Observation / telemetry', 'Uncaptured recurrent symptoms, abnormal baseline ECG, electrolyte correction, new AF, or uncertain cause.'], ['Resuscitation / ICU / cardiology', 'Unstable rhythm, VT, pre-excitation concern, high-grade AV block, ischemia, or decompensated heart failure.']],
-pitfalls: ['Calling every fast rhythm anxiety before obtaining an ECG.', 'Treating a wide rhythm as SVT with calcium-channel or beta blockers without excluding VT or pre-excitation.', 'Slowing compensatory sinus tachycardia with nodal blockers instead of treating sepsis, bleeding, or PE.'],
+pitfalls: ['Calling every fast rhythm anxiety before obtaining an ECG.', 'Treating a wide rhythm as SVT with calcium-channel or beta blockers without excluding VT or pre-excitation.', 'Slowing compensatory sinus tachycardia with nodal blockers instead of treating sepsis, bleeding, or PE.', 'Missing pre-excited AF when QRS morphology varies beat-to-beat at >200 bpm.'],
 pearls: [
     "Ask the patient to record symptom times and activity so captured rhythms can be correlated with the actual episodes.",
     "Preserve available ECG recordings from symptomatic episodes; a normal tracing between episodes does not exclude an intermittent arrhythmia.",
     "Outpatient monitoring is a diagnostic plan, not a substitute for urgent assessment of syncope, instability or significant structural/inherited cardiac risk.",
     'The patient\u2019s perfusion determines urgency; the ECG defines the next branch.', 'Capture an ECG during symptoms. Adenosine is reserved for appropriate regular rhythms through the ALS pathway; it is not a general diagnostic trial for palpitations.', 'Irregular + wide + fast is pre-excited AF until proven otherwise — avoid AV-nodal blockers and IV amiodarone.'],
+doseScope: 'Adult dysrhythmia acute management targets; match drug or energy to QRS width, regularity, stability, and local ACLS policy.',
+doses: [
+    ['Unstable / Synchronized cardioversion', ['Regular narrow SVT / atrial flutter / regular monomorphic VT with pulse: start 100 J biphasic synchronized (escalate per device)', 'Atrial fibrillation: start 200 J biphasic synchronized', 'Polymorphic VT with instability: unsynchronized defibrillation dose (200 J) — never delay for sync']],
+    ['Stable narrow regular (SVT)', ['Modified Valsalva maneuver first while preparing vascular access', 'Adenosine: 6 mg rapid IV push in large proximal vein + 20 mL NS flush; if ineffective in 1–2 min, give 12 mg (exclude asthma/pre-excited AF/transplant heart first)', 'Nodal rate control if refractory/AF: Diltiazem 0.25 mg/kg IV (max 20–25 mg) over 2 min or Metoprolol 2.5–5 mg IV q5min up to 15 mg if HFrEF absent']],
+    ['Stable wide regular / Pre-excited AF', ['Stable regular monomorphic VT: Procainamide 20–50 mg/min IV (up to 17 mg/kg; stop for hypotension or >50% QRS widening) or Amiodarone 150 mg IV over 10 min', 'Pre-excited AF (irregular wide): Procainamide or Ibutilide (1 mg IV over 10 min) or synchronized cardioversion — avoid adenosine, CCBs, beta-blockers, digoxin, and IV amiodarone', 'Torsades de pointes (polymorphic VT + long QTc): Magnesium sulfate 2 g IV over 2–15 min']]
+],
 refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — dysrhythmias', 'AHA ACLS and ACC/AHA/HRS arrhythmia guidance; apply local protocols']
 },
 {
@@ -1527,12 +1626,22 @@ dontMiss: [
     ['Transient focal deficit / possible TIA', 'emergent', 'Resolved focal symptoms still require urgent brain and vascular assessment. Recurrent or persistent deficits need acute stroke activation.', ['transient-ischemic-attack']],
     ['Hypoglycemia, seizure/Todd paralysis, migraine', 'common', 'Treat mimics promptly, but do not delay stroke imaging when uncertainty remains.']
 ],
-history: ['Last known well vs wake-up symptoms, exact deficit onset and progression', 'Anticoagulants (last dose), recent surgery/bleeding, prior stroke, seizure, headache/neck trauma', 'Baseline disability, pregnancy/postpartum status, vascular risk factors (AF, hypertension)'],
-exam: ['Bedside glucose, NIHSS, gaze deviation, visual fields, language, and neglect', 'Posterior signs: truncal ataxia/gait, dysarthria, diplopia, crossed cranial-nerve/motor findings', 'Blood pressure, cardiac rhythm, airway protection, and dysphagia screen before oral intake'],
+history: [
+    'Onset & time last known well: exact LKW vs wake-up timing, rapid vs stepwise progression, and preceding trauma/neck pain',
+    'Anticoagulants & reperfusion exclusions: DOAC/warfarin last dose, heparin, recent major surgery/bleed, prior stroke, or active hemorrhage',
+    'Vascular & dissection clues: atrial fibrillation, carotid disease, migraine/seizure history, or tearing chest/neck pain',
+    'Functional baseline & systemic clues: premorbid independence, fever, IV drug use/endocarditis, or malignancy'
+],
+exam: [
+    'Bedside glucose & airway: immediate capillary blood glucose plus swallow/cough/airway protection assessment (keep NPO until screened)',
+    'Stroke scale & functional impact: formal NIHSS plus disabling deficits often underweighted by scores (aphasia, hemianopia, gait inability)',
+    'Posterior-circulation screen: truncal ataxia/standing balance, diplopia, nystagmus, dysarthria, crossed motor/sensory signs, and Horner syndrome',
+    'Cardiovascular telemetry: bilateral BP (dissection), cardiac rhythm (AFib), murmurs, and continuous monitoring'
+],
 workup: [['Bedside', ['Capillary glucose immediately; 12-lead ECG and continuous rhythm monitoring (do not delay CT)', 'Focused NIHSS + posterior-circulation screen']], ['Labs', ['CBC, electrolytes, creatinine, coagulation (INR/aPTT/anti-Xa), type & screen, troponin', 'Pregnancy test when relevant; do not delay imaging or thrombolysis for routine labs unless coagulopathy is suspected']], ['Imaging', ['Immediate noncontrast head CT + CTA head/neck; CT perfusion or MRI per extended-window/wake-up protocol']]],
 redFlags: ['Disabling aphasia, neglect, hemiparesis, or visual field loss', 'Reduced consciousness or brainstem/posterior-circulation signs (diplopia, dysarthria, ataxia)', 'Thunderclap headache, vomiting, meningismus, or seizure at onset', 'Neck pain after minor trauma or new Horner syndrome', 'Anticoagulation or severe hypertension with acute neurologic change'],
 disposition: [['Discharge', 'Only after a confirmed low-risk mimic or specialist-directed TIA pathway with completed neurovascular imaging and rapid follow-up.'], ['Stroke unit', 'Confirmed stroke or high-risk TIA, persistent deficit, or incomplete etiologic/cardiac assessment.'], ['Resuscitation / neuro-ICU / thrombectomy center', 'Thrombolysis or EVT candidate, intracranial hemorrhage, large-vessel occlusion, declining GCS, or airway risk.']],
-pitfalls: ['Using ED arrival time rather than last-known-well time to judge the reperfusion window.', 'Calling a low NIHSS \u201Cminor\u201D when isolated aphasia, hemianopia, or hand/gait loss is disabling for the patient.', 'Missing posterior-circulation stroke because standard NIHSS underweights truncal ataxia and cranial-nerve signs.'],
+pitfalls: ['Using ED arrival time rather than last-known-well time to judge the reperfusion window.', 'Calling a low NIHSS \u201Cminor\u201D when isolated aphasia, hemianopia, or hand/gait loss is disabling for the patient.', 'Missing posterior-circulation stroke because standard NIHSS underweights truncal ataxia and cranial-nerve signs.', 'Giving oral aspirin or water before a formal swallow screen clears dysphagia.'],
 pearls: [
     "Keep the patient nil by mouth, including oral medicines, until an appropriate swallowing screen has been completed.",
     "When eligible for both IV thrombolysis and thrombectomy, do not delay EVT to wait for a response to the IV treatment.",
@@ -1551,11 +1660,25 @@ id: 'airway-stridor', name: 'Airway Symptoms & Stridor', icon: '🗣️',
 tag: 'Recognize a threatened airway early; call help before the airway becomes impossible.',
 overview: 'Stridor, drooling, muffled voice, rapidly changing voice, or escalating work of breathing can signal upper-airway failure. Do not agitate, lie flat, or repeatedly instrument a patient who is maintaining a precarious airway.',
 approach: ['Assess ability to speak, swallow secretions, oxygenate, and sit upright while calling senior airway/ENT/anesthesia help early.', 'Keep the patient in a position of comfort; never force a patient with upper-airway obstruction to lie flat.', 'Treat reversible airway edema early (IM epinephrine for anaphylaxis; nebulized epinephrine + dexamethasone for croup/edema).', 'Prepare a shared double-setup airway plan: video/fiberoptic primary approach, supraglottic backup, and marked cricothyrotomy landmark before any sedative/paralytic.'],
-dontMiss: [['Impending upper-airway obstruction', 'critical', 'Stridor at rest, drooling, muffled voice, exhaustion, or altered mentation requires immediate expert airway management.'], ['Anaphylaxis / angioedema', 'critical', 'Treat as anaphylaxis when systemic allergic features or airway progression are present; do not wait for rash.'], ['Epiglottitis / deep-neck-space infection', 'critical', 'Toxic appearance, odynophagia out of proportion, trismus, neck swelling, or voice change; avoid forceful examination.'], ['Foreign body aspiration', 'critical', 'Sudden onset, unilateral findings, choking, or persistent symptoms after a choking event.'], ['Croup, laryngitis, vocal-cord dysfunction', 'common', 'Still reassess after therapy; a quiet or tiring patient is not reassuring.']],
-history: ['Tempo, choking event, allergen/ACE-inhibitor exposure, fever and odynophagia', 'Voice change, drooling, dysphagia, recent neck surgery/intubation/radiation, immunosuppression', 'Prior difficult airway, hereditary angioedema history, inhalation/burn injury'],
+dontMiss: [
+    ['Impending upper-airway obstruction', 'critical', 'Stridor at rest, drooling, muffled voice, exhaustion, or altered mentation requires immediate expert airway management.'],
+    ['Anaphylaxis / angioedema', 'critical', 'Treat as anaphylaxis when systemic allergic features or airway progression are present; do not wait for rash.', ['anaphylaxis']],
+    ['Epiglottitis / deep-neck-space infection', 'critical', 'Toxic appearance, odynophagia out of proportion, trismus, neck swelling, or voice change; avoid forceful examination.'],
+    ['Foreign body aspiration / inhalation burn', 'critical', 'Sudden onset, unilateral findings, choking, or carbonaceous airway burn demands immediate expert intervention.', ['burns']],
+    ['Croup, laryngitis, vocal-cord dysfunction', 'common', 'Still reassess after therapy; a quiet or tiring patient is not reassuring.']
+],
+history: [
+    'Tempo & trigger: choking event, new food/drug allergen, ACE-inhibitor use (can begin years after starting), or thermal/smoke exposure',
+    'Infectious & functional clues: fever, odynophagia out of proportion, muffled voice, drooling, dysphagia, or prior neck surgery/radiation',
+    'Pediatrics vs adult: barking cough in toddler (croup), toxic drooling, prior difficult intubation, or hereditary C1-inhibitor angioedema',
+    'Comorbidities: anticoagulation, subglottic stenosis, tracheostomy dependence, or COPD/neuromuscular baseline'
+],
 exam: [
-    "In a child with croup, quieter stridor plus fatigue, reduced air entry or declining consciousness can indicate impending failure rather than improvement.",
-    'Work of breathing, stridor at rest, ability to phonate and manage secretions', 'Anterior neck/floor-of-mouth swelling, tracheal position, trismus, tongue elevation, urticaria', 'Avoid tongue-depressor provocation in a child with suspected epiglottitis; keep upright in caregiver\u2019s arms'],
+    "Quiet vs loud failure: in a child with croup, quieter stridor plus fatigue, reduced air entry or declining consciousness can indicate impending failure rather than improvement.",
+    'Phonation & secretions: voice quality, drooling, tripod posture, and ability to swallow saliva comfortably',
+    'Airway anatomy & neck: anterior neck/floor-of-mouth induration (Ludwig angina), tracheal shift, trismus, tongue elevation, or urticaria',
+    'Gentle handling: avoid tongue-depressor provocation in suspected epiglottitis; keep the child upright in a caregiver\u2019s arms'
+],
 workup: [['Bedside', ['Continuous pulse oximetry, waveform capnography, and double-setup airway cart at bedside', 'Awake flexible nasolaryngoscopy only by experienced operator when stable']], ['Labs', ['Blood cultures and CBC/lactate only after the airway is stable or secured', 'Avoid venipuncture in an agitated child with threatened upper airway']], ['Imaging', ['CT neck with IV contrast only in stable patients able to lie flat; never send an unstable stridulous airway to the scanner', 'Portable soft-tissue neck/chest radiograph at bedside only if it will not delay definitive care']]],
 redFlags: ['Stridor at rest or a quiet/fatiguing airway', 'Drooling, tripod posture, or inability to lie flat', 'Rapidly progressive face, tongue, or floor-of-mouth swelling', 'Muffled \u201Chot-potato\u201D voice, severe trismus, or toxic appearance', 'Facial burns, carbonaceous sputum, or enclosed-space smoke inhalation'],
 disposition: [['Discharge', 'For croup treated with dexamethasone and nebulized epinephrine: no recurrent symptoms during 2–4 h observation, no stridor at rest or significant distress, and reliable return precautions. Other causes require their own disposition criteria.'], ['Admit / ENT / step-down', 'Persistent stridor, deep-neck infection with stable airway, recurrent angioedema, or recurrent symptoms after nebulized epinephrine.'], ['Resuscitation / OR / ICU', 'Threatened airway, progressive tongue/laryngeal edema, epiglottitis, inhalation injury, or obstructing foreign body.']],
@@ -1566,6 +1689,12 @@ pearls: [
     "After dexamethasone and nebulized epinephrine for croup, CPS supports discharge only when symptoms do not recur during 2–4 hours of observation; follow local criteria and escalate persistent or recurrent distress.",
     "Recurrent, prolonged, unusually severe or very early-age croup warrants assessment for an underlying airway problem rather than repeated treatment under the same label.",
     'A calm, upright patient is compensating — protect their posture and call anesthesia/ENT early.', 'Mark the cricothyroid membrane before giving any sedative in a threatened upper airway.', 'Stridor is an airway warning; do not treat it like simple bronchospasm.'],
+doseScope: 'Targeted upper-airway edema, croup, and RSI pharmacotherapy; adjust to weight and double-setup airway plan.',
+doses: [
+    ['Croup / subglottic edema', ['Dexamethasone: 0.6 mg/kg PO/IM/IV (max 16 mg once); mild cases may use 0.15 mg/kg per local pathway', 'Nebulized epinephrine (for stridor at rest): L-epinephrine 1:1000 0.5 mL/kg up to 5 mL nebulized OR racemic epinephrine 2.25% 0.5 mL in 2.5–3 mL NS']],
+    ['Deep neck infection / epiglottitis (after airway plan)', ['Ceftriaxone 2 g IV + Vancomycin 15–20 mg/kg IV ± Clindamycin 600–900 mg IV q8h or Ampicillin-sulbactam 3 g IV q6h (avoid IV manipulation until airway secured)']],
+    ['RSI induction & paralysis (when indicated)', ['Induction: Ketamine 1–2 mg/kg IV or Etomidate 0.3 mg/kg IV (avoid apnoeic paralysis in distorted upper airway unless double-setup surgical airway ready)', 'Paralysis: Rocuronium 1.2 mg/kg IV or Succinylcholine 1.5 mg/kg IV (avoid succinylcholine in hyperkalemia, burns/denervation >48–72 h, or neuromuscular disease)']]
+],
 refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — airway and upper-respiratory emergencies', 'ACEP difficult-airway guidance; local ENT and anesthesia airway pathways']
 },
 {
@@ -1573,22 +1702,39 @@ id: 'rash', name: 'Rash, Purpura & Dermatologic Emergencies', icon: '🩹',
 tag: 'Rash is skin until it is sepsis, necrosis, mucosal disease, or anaphylaxis.',
 overview: 'Most rashes are benign, but the dangerous minority declare themselves through toxicity, nonblanching purpura, pain out of proportion, mucosal involvement, skin failure, or rapid progression.',
 approach: ['Assess systemic toxicity, vital signs, mucosal surfaces (eyes, mouth, genitals), palms/soles, and whether lesions blanch.', 'Separate purpuric/septic, necrotizing soft-tissue, blistering drug-induced (SJS/TEN/DRESS), and anaphylactic patterns.', 'Stop suspected culprit drugs immediately and involve surgery, burn/dermatology, or ophthalmology early when red flags appear.', 'Outline lesion borders with a skin marker and reassess progression rather than relying on a single snapshot exam.'],
-dontMiss: [['Meningococcemia / purpura fulminans', 'critical', 'Toxic patient with nonblanching petechiae or purpura: resuscitate, cultures/antibiotics per sepsis protocol, and escalate.'], ['Necrotizing soft-tissue infection', 'critical', 'Pain out of proportion, rapid progression, bullae, anesthesia, or systemic toxicity; urgent surgical review.'], ['SJS/TEN or severe drug reaction', 'critical', 'Mucosal erosions, targetoid/blistering rash, skin pain, or detachment after a medication exposure.'], ['Anaphylaxis / angioedema', 'critical', 'Skin findings plus airway, breathing, circulation, or severe GI involvement is anaphylaxis.'], ['Cellulitis, urticaria, viral exanthem', 'common', 'Treat the patient and disposition according to systemic features and progression.']],
+dontMiss: [
+    ['Meningococcemia / purpura fulminans', 'critical', 'Toxic patient with nonblanching petechiae or purpura: resuscitate, cultures/antibiotics per sepsis protocol, and escalate.', ['sepsis-and-septic-shock']],
+    ['Necrotizing soft-tissue infection', 'critical', 'Pain out of proportion, rapid progression, bullae, anesthesia, or systemic toxicity; urgent surgical review.'],
+    ['SJS/TEN or severe drug reaction', 'critical', 'Mucosal erosions, targetoid/blistering rash, skin pain, or detachment after a medication exposure.'],
+    ['Anaphylaxis / angioedema', 'critical', 'Skin findings plus airway, breathing, circulation, or severe GI involvement is anaphylaxis.', ['anaphylaxis']],
+    ['Cellulitis, urticaria, viral exanthem', 'common', 'Treat the patient and disposition according to systemic features and progression.']
+],
 history: [
-    "Ask about bites, water exposure, penetrating injuries and immune compromise; these change likely pathogens and the need for cultures or broader assessment.",
-    'New medications in the past 1–8 weeks (anticonvulsants, sulfonamides, allopurinol, NSAIDs, antibiotics)', 'Fever, skin pain out of proportion, mucosal/ocular irritation, pruritus, speed of spread', 'Immunosuppression, diabetes, cirrhotic/marine/tick exposure, vaccination status'],
+    "Exposures & host risk: Ask about bites, water exposure, penetrating injuries and immune compromise; these change likely pathogens and the need for cultures or broader assessment.",
+    'Drug timeline: new medications in the past 1–8 weeks (anticonvulsants, sulfonamides, allopurinol, NSAIDs, beta-lactams, checkpoint inhibitors)',
+    'Symptom trajectory: fever, skin pain out of proportion, mucosal or ocular irritation, blistering, pruritus, and hour-by-hour border spread',
+    'Vaccination & vulnerabilities: diabetes, cirrhosis/Vibrio marine exposure, splenectomy, HIV, or incomplete meningococcal immunization'
+],
 exam: [
-    "Distinguish a drainable purulent abscess from nonpurulent cellulitis; drainage/source control and antibiotic decisions depend on the pattern and systemic illness.",
-    'Vitals and toxic appearance; diascopy/glass test for blanching vs nonblanching purpura', 'Inspect conjunctivae, oral cavity, and urogenital mucosa; check Nikolsky sign, bullae, crepitus, and wooden induration', 'Mark borders of erythema/tenderness and re-examine within 30–60 minutes when progression is suspected'],
+    "Purulence & source control: Distinguish a drainable purulent abscess from nonpurulent cellulitis; drainage/source control and antibiotic decisions depend on the pattern and systemic illness.",
+    'Perfusion & blanching: vitals and toxic appearance; diascopy/glass test for blanching vs nonblanching petechiae/purpura',
+    'Mucosal & detachment signs: inspect conjunctivae, oral cavity, and urogenital mucosa; check Nikolsky sign, bullae, crepitus, and wooden subcutaneous induration',
+    'Dynamic tracking: outline erythema/tenderness margins with a skin marker and re-examine within 30–60 minutes when progression is suspected'
+],
 workup: [['Bedside', ['Vital signs, glass/blanch test, marked skin borders, and bedside glucose', 'POCUS for subcutaneous gas/fluid collection (never use a negative scan to exclude NSTI)']], ['Labs', [
     "Routine blood or skin cultures are unnecessary in typical uncomplicated cellulitis; consider them with severe systemic illness, neutropenia, major immune compromise, bites or immersion injury.",
     'CBC with differential (eosinophilia in DRESS), BMP, lactate, CK, CRP, LFTs, coagulation/DIC panel, blood cultures when toxic', 'Urinalysis and organ-injury screen in suspected systemic drug reaction or vasculitis']], ['Imaging', ['CT or plain radiograph may show fascial gas in NSTI, but never delay surgical exploration of high-suspicion NSTI for imaging']]],
 redFlags: ['Nonblanching petechiae/purpura with fever, tachycardia, or hypotension', 'Pain out of proportion, rapid spread, violaceous bullae, skin anesthesia, or crepitus', 'Mucosal erosions (≥2 sites), conjunctival injection, or epidermal detachment (Nikolsky positive)', 'Facial/tongue swelling, stridor, wheeze, or hypotension', 'Fever + rash + facial edema/eosinophilia/transaminitis 2–8 weeks after starting a high-risk drug (DRESS)'],
 disposition: [['Discharge', 'Systemically well patient with benign blanching exanthem, uncomplicated urticaria, or localized cellulitis and clear return precautions.'], ['Admit / specialty consult', 'Extensive cellulitis, immunocompromised host, DRESS without organ failure, or early mucosal drug reaction needing dermatology/ophthalmology review.'], ['Resuscitation / OR / burn unit', 'Meningococcemia/purpura fulminans, necrotizing soft-tissue infection (immediate debridement), anaphylaxis, or SJS/TEN.']],
-pitfalls: ['Labeling severe pain out of proportion as \u201Csimple cellulitis\u201D while necrotizing fasciitis spreads beneath the skin.', 'Missing ocular involvement in SJS/TEN and risking permanent corneal scarring.', 'Waiting for laboratory scores (LRINEC) or CT before calling surgery for clinically obvious NSTI.'],
+pitfalls: ['Labeling severe pain out of proportion as \u201Csimple cellulitis\u201D while necrotizing fasciitis spreads beneath the skin.', 'Missing ocular involvement in SJS/TEN and risking permanent corneal scarring.', 'Waiting for laboratory scores (LRINEC) or CT before calling surgery for clinically obvious NSTI.', 'Overlooking non-cutaneous sepsis clues or drug-exposure timelines during a brief skin check.'],
 pearls: [
     "For uncomplicated limb cellulitis, elevate the affected area and address edema, eczema and interdigital fissures or fungal disease to reduce recurrence.",
     'Nonblanching purpura + fever/toxicity = empiric IV ceftriaxone/sepsis resuscitation immediately.', 'Skin pain is a red flag; itching does not establish a benign cause or exclude a serious drug reaction.', 'Always examine the eyes, mouth, and genitals in any blistering or febrile drug rash.'],
+doseScope: 'Adult high-acuity dermatologic infection regimens; never delay surgical debridement in NSTI or cultures/isolation in purpura fulminans.',
+doses: [
+    ['Meningococcemia / purpura fulminans', ['Ceftriaxone 2 g IV q12h immediately alongside droplet isolation and sepsis resuscitation']],
+    ['Suspected necrotizing soft-tissue infection (emergent OR + antibiotics)', ['Vancomycin 15–20 mg/kg IV (25–30 mg/kg load in shock) + Piperacillin-tazobactam 4.5 g IV q6h (or Meropenem 1 g IV q8h) + Clindamycin 900 mg IV q8h (or Linezolid 600 mg IV q12h) for antitoxin effect']]
+],
 refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — dermatologic presentations', 'IDSA skin and soft-tissue infection guidelines; UK/US SJS/TEN and burn-center pathways']
 },
 {
@@ -1597,19 +1743,34 @@ tag: 'Confirm the stone—but first exclude infected obstruction, AAA, and the s
 overview: 'Renal colic is common, but flank pain can be vascular, infectious, gynecologic, gastrointestinal, or spinal. A stone with sepsis, solitary kidney, anuria, or refractory symptoms is not a routine discharge.',
 approach: ['Give prompt analgesia (NSAID + IV opioid if severe) while checking vitals, pregnancy status, urinalysis, and creatinine.', 'Screen older or hypotensive patients with flank/back pain for ruptured AAA by bedside aorta ultrasound before calling it a first stone.', 'Rule out infected ureteral obstruction (fever/SIRS/pyuria + hydronephrosis/stone) — that requires emergency urologic decompression.', 'Choose imaging wisely: POCUS/ultrasound first in young recurrent stone formers and pregnancy; low-dose noncontrast CT for first episode, older age, or diagnostic uncertainty.'],
 dontMiss: [['Infected obstructed urinary system', 'critical', 'Fever/systemic illness plus obstruction requires urgent urology drainage and antibiotics—not outpatient stone management.', ['infected-obstructed-kidney']], ['Ruptured AAA / aortic dissection', 'critical', 'Older patient, hypotension, vascular risk, abdominal/back pain, or pulse deficit: image the aorta.', ['ruptured-abdominal-aortic-aneurysm', 'acute-aortic-syndrome']], ['Pyelonephritis with sepsis', 'critical', 'Fever, flank tenderness, shock, or vomiting warrants sepsis treatment and source-control assessment.', ['acute-pyelonephritis', 'sepsis-and-septic-shock']], ['Ectopic pregnancy / ovarian torsion', 'emergent', 'Pregnancy test and pelvic consideration remain essential when anatomy and symptoms fit.', ['ectopic-pregnancy', 'ovarian-torsion']], ['Uncomplicated ureteral stone', 'common', 'Analgesia, hydration advice, urine straining where used, and follow-up depend on size, location, renal function, and symptoms.']],
-history: ['Abrupt colicky vs constant tearing pain, radiation to groin/testicle/labia, gross hematuria, dysuria', 'Fever, rigors, intractable vomiting, anuria, solitary or transplant kidney, prior stones/stents', 'Pregnancy possibility, age >60 with smoking/hypertension (AAA mimic), anticoagulation, AFib (renal infarct)'],
-exam: ['Vitals (fever, tachycardia, hypotension); abdominal tenderness vs benign soft belly of classic colic', 'CVA tenderness, palpation for pulsatile abdominal mass, femoral pulses', 'Testicular/inguinal exam in males and pelvic consideration in females with lower-quadrant/groin radiation'],
+history: [
+    'Pain quality & migration: abrupt colicky flank-to-groin pain (ureteral calculus) vs constant tearing abdominal/back pain (AAA or dissection)',
+    'Infection & renal risk factors: fever, rigors, dysuria, intractable vomiting, anuria, solitary or transplanted kidney, or prior stents',
+    'Vascular & thromboembolic clues: age >60 with smoking/hypertension (AAA), atrial fibrillation without anticoagulation (renal infarct)',
+    'Pelvic & testicular mimics: last menstrual period, pregnancy possibility, unilateral testicular pain, or GI radiation'
+],
+exam: [
+    'Perfusion & temperature: check fever, tachycardia, orthostasis, or hypotension carefully before diagnosing benign colic',
+    'Abdominal & aorta palpation: soft vs peritoneal belly, CVA tenderness, and midline pulsatile abdominal mass with femoral pulse check',
+    'Urogenital & pelvic screen: inguinal canal and testicular exam in males; consider pelvic exam/ultrasound in females with lower-quadrant radiation',
+    'Comfort vs restlessness: writhing patients favor visceral colic, whereas pale still hypotensive patients favor rupture/peritonitis'
+],
 workup: [['Bedside', ['Urinalysis, urine hCG in childbearing potential, and POCUS (hydronephrosis + abdominal aorta <3 cm)', '12-lead ECG if older or AFib/renal-infarct mimic suspected']], ['Labs', ['BMP/creatinine, CBC; add blood/urine cultures and lactate if febrile or SIRS-positive', 'Absence of microscopic hematuria (~10–15% of stones) does not exclude ureterolithiasis']], ['Imaging', [
     "Fever, a solitary kidney or diagnostic uncertainty requires immediate evaluation; ultrasound can miss ureteral stones, so a negative scan cannot settle a concerning presentation.",
     'Low-dose noncontrast CT abdomen/pelvis for first stone, older patients, febrile obstruction, or uncertain diagnosis', 'Renal/pelvic ultrasound (or MRI) first-line in pregnancy; CT with IV contrast if renal infarct or vascular mimic suspected']]],
 redFlags: ['Fever, rigors, hypotension, or elevated lactate with flank pain', 'Solitary or transplant kidney, bilateral obstruction, anuria, or acute kidney injury', 'Age >60 with first-ever \u201Crenal colic\u201D (AAA until aorta imaged)', 'Refractory pain or persistent vomiting despite ED analgesia/antiemetics', 'Positive hCG with flank or unilateral lower abdominal pain'],
 disposition: [['Discharge', 'Uncomplicated stone (typically <10 mm, especially ≤5 mm) with oral pain/nausea control, normal renal function, no infection, and urology follow-up.'], ['Admit / urology consult', 'Refractory pain/vomiting, significant AKI, solitary kidney with obstruction, proximal stone >10 mm, or uncomplicated pyelonephritis needing IV therapy.'], ['Urgent decompression / OR / ICU', 'Obstructed infected kidney (stent or percutaneous nephrostomy + broad IV antibiotics), ruptured AAA, or septic shock.']],
-pitfalls: ['Calling flank pain in an older adult a \u201Cfirst kidney stone\u201D without checking the abdominal aorta.', 'Discharging a febrile or leukocytotic patient with an obstructing stone on oral antibiotics instead of urgent drainage.', 'Assuming a normal urinalysis without hematuria rules out a ureteral stone or AAA.'],
+pitfalls: ['Calling flank pain in an older adult a \u201Cfirst kidney stone\u201D without checking the abdominal aorta.', 'Discharging a febrile or leukocytotic patient with an obstructing stone on oral antibiotics instead of urgent drainage.', 'Assuming a normal urinalysis without hematuria rules out a ureteral stone or AAA.', 'Forgetting pregnancy testing or scrotal exam when pain radiates anteriorly into the pelvis or groin.'],
 pearls: [
     "Ask the patient to strain urine and retain a recovered stone for analysis; arrange confirmation of stone passage and recovery of baseline renal function.",
     "Observation is appropriate only while uncomplicated: infection, refractory pain, persistent obstruction or worsening renal function requires reassessment for active treatment.",
     "Spontaneous passage depends on both stone size and location; a small distal stone is more likely to pass than a similar proximal stone. Explain the follow-up plan and reasons to return.",
     'An obstructed infected kidney is surgical pus under pressure — antibiotics alone cannot cure it without drainage.', 'NSAIDs (e.g., IV ketorolac) reduce ureteral spasm and renal capsule pressure when renal function and bleeding risk allow.', 'At the bedside, ultrasound the aorta first in anyone over 60 with new flank or back pain.'],
+doseScope: 'Adult renal colic analgesia and obstructed urosepsis initial antimicrobial coverage; verify renal function before NSAIDs.',
+doses: [
+    ['Uncomplicated renal colic analgesia (confirm no AKI, GI bleed, or pregnancy)', ['Ketorolac 15–30 mg IV (15 mg adequate for most adults; avoid if Cr elevated/AKI/volume depleted/pregnancy)', 'Adjunct/alternative: Acetaminophen 1000 mg IV/PO + titrated IV morphine/fentanyl if severe', 'Medical expulsive therapy: Tamsulosin 0.4 mg PO daily (consider for distal ureteral stones 5–10 mm with patient counseling)']],
+    ['Infected obstructed kidney / pyelonephritis (with urgent urology drainage)', ['Cefepime 2 g IV q8h or Piperacillin-tazobactam 4.5 g IV q6h (or Ceftriaxone 1–2 g IV q24h if uncomplicated mild risk without ESBL/sepsis; add Vancomycin if MRSA/enterococcal risk)']]
+],
 refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — renal and genitourinary emergencies', 'EAU/AUA urolithiasis guidelines; ACR Appropriateness Criteria for acute flank pain']
 },
 {
@@ -1618,19 +1779,33 @@ tag: 'Measure the bladder, relieve obstruction safely, and never miss cord compr
 overview: 'Dysuria and retention are often straightforward, but retention can be the first sign of cauda equina, spinal cord disease, medication toxicity, obstructed infection, or a neurologic emergency.',
 approach: ['Screen every retention patient for cauda equina/cord compression (back pain, saddle sensory change, bilateral sciatica, leg weakness) before assuming BPH.', 'Confirm bladder volume on bedside ultrasound and decompress promptly with a Foley catheter (or coudé/urology escalation if resistance is met).', 'Check renal function and electrolytes in high-volume or chronic retention, and monitor for post-obstructive diuresis (>200 mL/h for ≥2 consecutive hours).', 'Review culprit medications (anticholinergics, antihistamines, opioids, sympathomimetics, TCAs) and stop offending agents.'],
 dontMiss: [['Cauda equina syndrome / spinal cord compression', 'critical', 'Back pain with saddle sensory change, new retention/incontinence, bilateral symptoms, or weakness needs urgent MRI and spine review.', ['cauda-equina-syndrome', 'metastatic-spinal-cord-compression']], ['Urosepsis / infected obstruction', 'critical', 'Systemic illness with urinary source needs sepsis treatment and source-control assessment.', ['infected-obstructed-kidney', 'sepsis-and-septic-shock']], ['Acute kidney injury from obstruction', 'emergent', 'Bilateral obstruction, solitary kidney, anuria, or rising creatinine requires urgent decompression planning.'], ['Prostatitis with retention', 'emergent', 'Fever, pelvic pain, toxic appearance; avoid traumatic repeated instrumentation and involve urology.'], ['UTI / medication-related / BPH-related symptoms', 'common', 'Use targeted therapy and follow-up after excluding high-risk features.']],
-history: ['Last void, suprapubic pain vs painless overflow incontinence, weak stream/hesitancy, gross hematuria/clots', 'Back pain, saddle numbness, bilateral leg pain/weakness, fecal incontinence, malignancy history', 'New anticholinergics, opioids, cold remedies, spinal anesthesia/surgery, urethral trauma or stricture history'],
-exam: ['Vitals, suprapubic palpation, CVA tenderness, external meatus (blood, phimosis/paraphimosis, stricture)', 'Lower-extremity motor/reflexes, perineal/saddle pinprick sensation, and rectal tone when neurologic cause is plausible', 'Gently assess prostate only when indicated; avoid vigorous prostatic massage in suspected acute bacterial prostatitis'],
+history: [
+    'Voiding & obstruction tempo: last void, painless overflow dribbling vs painful suprapubic pressure, weak stream, or clot passage',
+    'Neurologic & malignant red flags: acute back pain, saddle paresthesias, bilateral sciatica, leg weakness, bowel incontinence, or known cancer',
+    'Medication & anticholinergic culprits: opioids, first-generation antihistamines, tricyclics, decongestants, antipsychotics, or spinal anesthesia',
+    'Urethral & surgical risks: prior strictures, urologic instrumentation, pelvic trauma, or indwelling catheter malfunction'
+],
+exam: [
+    'Suprapubic & renal palpation: bladder percussion/palpation, CVA tenderness, and signs of peritonism or pelvic fracture',
+    'Genital & urethral check: meatal blood (trauma warning), severe phimosis, paraphimosis, or obstructing meatal stricture',
+    'Mandatory neuro screen: lower-limb motor power, ankle/knee reflexes, perineal/saddle pinprick sensation, and rectal tone if cord/cauda concern',
+    'Prostate caution: gentle rectal assessment only when indicated; avoid vigorous prostatic massage in suspected acute bacterial prostatitis'
+],
 workup: [['Bedside', [
     "Blood at the urethral meatus after pelvic trauma needs a urethral-injury pathway, usually retrograde urethrography before catheter passage; avoid blind instrumentation and involve urology.",
     'Bladder ultrasound/scan before catheterization; record immediate drained residual volume', 'Urinalysis + urine culture; 12-lead ECG if hyperkalemia from obstructive AKI is suspected']], ['Labs', ['BMP (creatinine, K⁺), CBC; blood cultures and lactate if febrile or septic', 'PSA is rarely helpful acutely and is falsely elevated in retention/prostatitis']], ['Imaging', ['Renal ultrasound for bilateral hydronephrosis when creatinine is elevated or retention is chronic', 'Emergent lumbar/spine MRI when cauda equina or cord compression is suspected']]],
 redFlags: ['Back pain with saddle anesthesia, bilateral radiculopathy, or lower-limb weakness', 'Fever, rigors, hypotension, or acute bacterial prostatitis with retention', 'Post-obstructive AKI, hyperkalemia, or diuresis >200 mL/h for ≥2 hours', 'Gross hematuria with clot retention or urethral blood after trauma', 'Failed Foley/coudé placement or severe urethral pain during attempt'],
 disposition: [['Discharge', 'Uncomplicated BPH or drug-induced retention after smooth decompression, normal creatinine, no diuresis, alpha-blocker (e.g., tamsulosin) started when appropriate, and leg-bag/trial-without-catheter follow-up in 3–7 days.'], ['Admit / urology consult', 'Obstructive AKI, pathologically brisk post-obstructive diuresis, clot retention needing continuous bladder irrigation, febrile UTI/prostatitis, or difficult/suprapubic catheterization.'], ['Emergent MRI / spine / ICU', 'Suspected cauda equina/spinal cord compression or septic shock from urinary obstruction.']],
-pitfalls: ['Attributing new urinary retention (or overflow incontinence) to BPH or UTI without checking saddle sensation and leg strength.', 'Forcing a standard Foley catheter through a stricture, false passage, or traumatic urethra instead of using a coudé or calling urology.', 'Clamping a draining catheter intermittently — drain completely and monitor for post-obstructive diuresis and transient hypotension.'],
+pitfalls: ['Attributing new urinary retention (or overflow incontinence) to BPH or UTI without checking saddle sensation and leg strength.', 'Forcing a standard Foley catheter through a stricture, false passage, or traumatic urethra instead of using a coudé or calling urology.', 'Clamping a draining catheter intermittently — drain completely and monitor for post-obstructive diuresis and transient hypotension.', 'Neglecting urinary catheter education and trial-without-catheter planning before ED discharge.'],
 pearls: [
     "Before discharge with a catheter, demonstrate hand hygiene, bag emptying, securement and keeping the bag below bladder level with tubing free of kinks.",
     "Give a contact plan for a blocked or displaced catheter, fever/rigors, new lower abdominal pain or significant bleeding; leakage can indicate blockage rather than simple incontinence.",
     "Confirm the catheter review/removal appointment, required supplies and who to contact after hours; a functioning drainage bag alone is not a complete discharge plan.",
     'Painless retention with overflow incontinence + back pain is cauda equina until MRI says otherwise.', 'Drain acute retention completely; intermittent clamping does not prevent hematuria or hypotension and delays decompression.', 'Start an alpha-1 blocker (e.g., tamsulosin) at catheter placement in BPH retention to improve trial-without-catheter success.'],
+doseScope: 'Adult benign prostatic hyperplasia acute retention adjunct; exclude severe orthostasis, sulfa allergy caveats by formulation, or surgical contraindication.',
+doses: [
+    ['Acute BPH retention medical therapy & urosepsis', ['Tamsulosin: 0.4 mg PO once daily started at catheter placement for ≥3–7 days before trial without catheter (counsel on orthostasis)', 'Post-obstructive pyelonephritis/prostatitis: Ceftriaxone 1–2 g IV or Cefepime/Piperacillin-tazobactam + fluoroquinolone/TMP-SMX step-down per culture (enterococci/Gram-negatives)']]
+],
 refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — genitourinary and spinal emergencies', 'AUA acute urinary retention and urethral catheterization guidance; local cauda-equina pathways']
 },
 {
@@ -1638,11 +1813,19 @@ id: 'edema', name: 'Peripheral Edema', icon: '🦶',
 tag: 'Bilateral or unilateral? Volume overload, venous disease, thrombosis, or a systemic cause?',
 overview: 'Edema is a finding, not a diagnosis. The high-risk split is acute unilateral swelling that may be DVT or infection versus bilateral edema with heart, renal, hepatic, medication, or low-protein causes.',
 approach: ['Split first by symmetry and tempo: acute unilateral swelling is a vascular/infectious problem (DVT, cellulitis, compartment); bilateral swelling is a systemic/hydrostatic/oncotic problem.', 'Check oxygenation, work of breathing, JVP, and lung ultrasound before prescribing diuretics.', 'Use one validated DVT pathway consistently. NICE uses the two-level Wells score: DVT likely → proximal ultrasound first; DVT unlikely → D-dimer first, then ultrasound if positive.', 'Look for preeclampsia/peripartum cardiomyopathy in any pregnant or postpartum patient with new edema plus hypertension, headache, or dyspnea.'],
-dontMiss: [['Acute heart failure / pulmonary edema', 'critical', 'Dyspnea, hypoxia, JVP elevation, crackles, or diffuse B-lines require an acute-heart-failure assessment.', ['acute-heart-failure']], ['DVT with pulmonary embolism', 'critical', 'Unilateral swelling plus chest symptoms, syncope, or hypoxia needs VTE pathway assessment.'], ['Necrotizing infection / compartment syndrome', 'critical', 'Pain out of proportion, rapid progression, bullae, anesthesia, or systemic toxicity.'], ['Acute kidney injury / nephrotic syndrome / hepatic decompensation', 'emergent', 'Generalized edema with oliguria, severe hypertension, ascites, or biochemical derangement.'], ['Chronic venous insufficiency / medication-related edema', 'common', 'Consider after dangerous vascular and systemic causes are excluded.']],
+dontMiss: [['Acute heart failure / pulmonary edema', 'critical', 'Dyspnea, hypoxia, JVP elevation, crackles, or diffuse B-lines require an acute-heart-failure assessment.', ['acute-heart-failure']], ['DVT with pulmonary embolism', 'critical', 'Unilateral swelling plus chest symptoms, syncope, or hypoxia needs VTE pathway assessment.', ['pulmonary-embolism']], ['Necrotizing infection / compartment syndrome', 'critical', 'Pain out of proportion, rapid progression, bullae, anesthesia, or systemic toxicity.'], ['Acute kidney injury / nephrotic syndrome / hepatic decompensation', 'emergent', 'Generalized edema with oliguria, severe hypertension, ascites, or biochemical derangement.'], ['Chronic venous insufficiency / medication-related edema', 'common', 'Consider after dangerous vascular and systemic causes are excluded.']],
 history: [
-    "For suspected DVT, record previous DVT, active cancer, recent surgery/immobility and whether another diagnosis explains the swelling; use these findings in the validated probability pathway.",
-    'Unilateral vs bilateral onset, calf/thigh pain, erythema, rapid weight gain, orthopnea, PND', 'VTE risks: recent surgery/trauma, immobilization, active cancer, estrogen/pregnancy, prior DVT/PE', 'Heart failure, CKD/nephrotic history, cirrhosis, dihydropyridine CCBs (amlodipine), NSAIDs, steroids'],
-exam: ['Vitals, SpO₂, JVP, lung auscultation, cardiac S3/murmurs, ascites', 'Measure calf circumference 10 cm below tibial tuberosity (≥3 cm asymmetry = +1 Wells DVT); check warmth, pitting, and distal pulses', 'Screen for phlegmasia cerulea dolens (massive painful cyanotic limb swelling with arterial compromise) and skin breakdown'],
+    "Wells DVT probability items: For suspected DVT, record previous DVT, active cancer, recent surgery/immobility and whether another diagnosis explains the swelling; use these findings in the validated probability pathway.",
+    'Distribution & tempo: acute unilateral leg swelling/pain vs progressive bilateral symmetric weight gain, orthopnea, and PND',
+    'Systemic organ clues: known HFrEF/HFpEF, cirrhosis, nephrotic syndrome, foamy urine, or oliguria',
+    'Medication culprits & pregnancy: dihydropyridine calcium-channel blockers (amlodipine), NSAIDs, systemic corticosteroids, thiazolidinediones, pregnancy/postpartum'
+],
+exam: [
+    'Cardiopulmonary congestion: SpO₂, respiratory effort, JVP distension, bibasilar lung crackles, S3 gallop, and ascites',
+    'Limb measurement & symmetry: measure calf circumference 10 cm below tibial tuberosity (≥3 cm asymmetry = +1 Wells DVT); inspect pitting, erythema, warmth, and tendon cords',
+    'Vascular & compartment compromise: assess distal arterial pulses, skin tension, and paresthesias for phlegmasia cerulea dolens or infection',
+    'Obstetric screen: blood pressure, clonus, and headache/RUQ symptoms in any pregnant or postpartum patient with acute swelling'
+],
 workup: [['Bedside', ['POCUS: 2-region/3-point lower-extremity compression ultrasound, lung B-lines, IVC/cardiac contractility', '12-lead ECG and urine dipstick (proteinuria screen for nephrotic syndrome)']], ['Labs', ['BMP (creatinine, electrolytes), LFTs, albumin, urinalysis with protein/creatinine ratio when generalized', 'D-dimer according to the selected DVT probability pathway; BNP/NT-proBNP and troponin if heart failure suspected']], ['Imaging', [
     "NICE DVT-likely pathway: a negative proximal scan with a positive D-dimer needs a repeat proximal scan in 6–8 days; document the appointment and return precautions.",
     'Formal duplex venous ultrasound for high-probability DVT or positive D-dimer; CXR if dyspnea/HF suspected']]],
@@ -1654,6 +1837,10 @@ pitfalls: [
 pearls: [
     "If definitive DVT testing is delayed, follow a timed local pathway for interim therapeutic anticoagulation after contraindication/bleeding-risk assessment; make the scan and result-review plan explicit.",
     'Unilateral swelling is DVT, ruptured Baker cyst, or cellulitis first; bilateral swelling is heart, kidneys, liver, or drugs first.', 'Amlodipine/nifedipine ankle edema comes from precapillary arteriolar vasodilation, not sodium overload — diuretics rarely fix it.', 'In low-risk proximal DVT, outpatient direct oral anticoagulation (apixaban or rivaroxaban) is safe and effective without bridging.'],
+doseScope: 'Adult uncomplicated acute DVT anticoagulation options; assess CrCl, liver function, bleeding risk, pregnancy (LMWH only), and cancer status.',
+doses: [
+    ['Confirmed / interim outpatient proximal DVT (non-pregnant, CrCl adequate)', ['Apixaban: 10 mg PO twice daily for 7 days, then 5 mg PO twice daily', 'Rivaroxaban: 15 mg PO twice daily with food for 21 days, then 20 mg PO once daily with food', 'LMWH (pregnancy, severe renal adjustment, or interim bridging): Enoxaparin 1 mg/kg SC q12h (adjust to 1 mg/kg q24h if CrCl <30 mL/min) or UFH if severe AKI/bleed risk']]
+],
 refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — peripheral edema, VTE, and heart failure', 'ASH / ACCP VTE guidelines; ACEP acute heart-failure clinical policy']
 },
 {
@@ -1661,9 +1848,25 @@ id: 'anaphylaxis', name: 'Anaphylaxis & Angioedema', icon: '🆘',
 tag: 'Airway, breathing, circulation: epinephrine first when anaphylaxis is suspected.',
 overview: 'Anaphylaxis is a clinical diagnosis. Skin findings may be absent; progression of airway, breathing, circulation, or severe gastrointestinal symptoms after an exposure is enough to act. Angioedema may be histamine-mediated or bradykinin-mediated and airway progression matters more than the label.',
 approach: ['Give IM epinephrine immediately when anaphylaxis is suspected, into the mid-anterolateral thigh (1 mg/mL). Adults: 0.3–0.5 mg. Children: follow one published standard and state it — US practice parameter (JTFPP): 0.01 mg/kg, max 0.3 mg (use a 0.15 mg device for 7.5–25 kg, a 0.3 mg device for ≥25 kg); UK (RCUK) age bands: 6 months–6 years 0.15 mg, 6–12 years 0.3 mg, >12 years 0.5 mg, <6 months 0.1–0.15 mg. Repeat q5–15 min if needed.', 'Call senior airway help early if voice hoarseness, stridor, drooling, or tongue/floor-of-mouth swelling is present.', 'Keep cardiovascularly unstable patients flat, with legs elevated when appropriate. A semi-recumbent position may help predominantly respiratory symptoms only without cardiovascular instability. Give IV crystalloid boluses and repeat IM epinephrine q5–15 min, or use an expert-led infusion if refractory.', 'Distinguish histamine-mediated angioedema (urticaria, pruritus, allergen) from bradykinin-mediated angioedema (ACE inhibitor, C1-inhibitor deficiency, no hives/itch).'],
-dontMiss: [['Anaphylaxis with airway/breathing/circulation involvement', 'critical', 'IM epinephrine and resuscitation per local protocol; prepare for a difficult airway.'], ['Rapidly progressive tongue/laryngeal angioedema', 'critical', 'Voice change, drooling, stridor, or inability to manage secretions requires immediate expert airway planning.'], ['Refractory shock', 'critical', 'Escalate to monitored resuscitation and vasopressor/critical-care pathway after repeated IM treatment and fluids per protocol.'], ['Bradykinin-mediated angioedema', 'emergent', 'ACE-inhibitor or hereditary pattern may lack urticaria and respond poorly to antihistamines; airway management remains central.'], ['Isolated urticaria', 'common', 'No airway, breathing, circulation, or severe GI involvement; still give explicit escalation advice.']],
-history: ['Trigger and timing: food, medication, insect venom, IV contrast, exercise cofactor, or ACE inhibitor (can occur years after starting)', 'Prior anaphylaxis, poorly controlled asthma, mastocytosis, beta-blocker use (blunts epinephrine response)', 'Hoarseness, dysphagia, throat tightness, wheeze, repetitive vomiting/cramps, dizziness/syncope'],
-exam: ['Voice quality, ability to swallow saliva, stridor, uvular/tongue/floor-of-mouth vs isolated lip edema', 'Work of breathing, bronchospasm/wheeze, capillary refill, and blood pressure', 'Inspect skin for urticaria/flushing — remember 10–20% of anaphylaxis has no skin findings initially'],
+dontMiss: [
+    ['Anaphylaxis with airway/breathing/circulation involvement', 'critical', 'IM epinephrine and resuscitation per local protocol; prepare for a difficult airway.', ['airway-stridor', 'shock']],
+    ['Rapidly progressive tongue/laryngeal angioedema', 'critical', 'Voice change, drooling, stridor, or inability to manage secretions requires immediate expert airway planning.', ['airway-stridor']],
+    ['Refractory shock / severe bronchospasm', 'critical', 'Escalate to monitored resuscitation and vasopressor/critical-care pathway after repeated IM treatment and fluids per protocol.', ['acute-asthma-exacerbation']],
+    ['Bradykinin-mediated angioedema', 'emergent', 'ACE-inhibitor or hereditary pattern may lack urticaria and respond poorly to antihistamines; airway management remains central.'],
+    ['Isolated urticaria', 'common', 'No airway, breathing, circulation, or severe GI involvement; still give explicit escalation advice.']
+],
+history: [
+    'Exposure & timeline: trigger and onset lag (food, venom, medication, contrast, exercise cofactor, or ACE inhibitor started even years earlier)',
+    'Severity modifiers: prior anaphylaxis, poorly controlled asthma, mastocytosis, or beta-blocker therapy blunting epinephrine responsiveness',
+    'Organ involvement: hoarseness, throat tightness, dysphagia, wheeze, repetitive vomiting/cramps, dizziness, or collapse',
+    'Bradykinin clues: family history of C1-inhibitor deficiency, ACE-inhibitor/ARB exposure without urticaria or pruritus'
+],
+exam: [
+    'Airway & phonation: voice hoarseness, stridor, drooling, swallowing comfort, and tongue/floor-of-mouth/uvular vs anterior-lip swelling',
+    'Breathing & mechanics: work of breathing, diffuse wheeze, silent chest, or rising oxygen needs',
+    'Circulation: blood pressure, capillary refill, orthostatic intolerance (keep unstable patients supine), and perfusion',
+    'Cutaneous assessment: look for urticaria and flushing while remembering 10–20% of anaphylaxis lacks skin signs initially'
+],
 workup: [['Bedside', ['Continuous SpO₂ and cardiac/BP monitoring with frequent airway reassessment; prepare expert airway support if lingual/laryngeal swelling develops', 'Treat clinically first — never delay IM epinephrine for blood tests or IV access']], ['Labs', ['Serum tryptase within 1–3 hours only if diagnostic uncertainty exists later; blood gas/lactate in shock', 'C4 and C1-esterase inhibitor levels if hereditary angioedema is suspected (send, do not wait for results)']], ['Imaging', ['Not indicated acutely; use flexible nasolaryngoscopy by an experienced operator if laryngeal involvement is uncertain in a stable patient']]],
 redFlags: ['Stridor, hoarseness, drooling, or tongue/floor-of-mouth/uvular swelling', 'Hypotension, syncope, cyanosis, or silent/severe bronchospasm', 'Need for ≥2 doses of epinephrine or fluid-refractory shock', 'Severe baseline asthma or beta-blocker therapy (consider glucagon 1–5 mg IV if refractory)', 'ACE-inhibitor or hereditary angioedema progressing beyond the anterior lips'],
 disposition: [['Discharge', 'Complete symptom resolution after risk-stratified observation (often 4–6 h, or shorter if single-dose rapid resolution without risk factors per guidelines), 2 epinephrine autoinjectors, written action plan, and allergy referral.'], ['Admit / monitored observation', 'Protracted or biphasic risk (≥2 epinephrine doses, severe asthma, hypotension at presentation, late-night presentation alone), or palatal/mild tongue angioedema.'], ['Resuscitation / ICU / OR airway', 'Airway compromise, lingual/laryngeal progression, epinephrine infusion requirement, or refractory shock.']],
@@ -1675,6 +1878,11 @@ pearls: [
     "Persistent airway, breathing or circulation problems after two appropriate IM epinephrine doses need expert-led refractory-anaphylaxis care; use a monitored IV infusion pathway, not routine IV boluses.",
     "Before discharge, check autoinjector technique with a trainer, provide an action plan, explain when to use it and seek emergency care, and arrange allergy follow-up.",
     'IM epinephrine into the vastus lateralis is the only first-line life-saving medication in anaphylaxis; steroids do not reliably prevent biphasic reactions.', 'Absence of hives does not rule out anaphylaxis — hypotension or bronchospasm after a likely allergen is enough.', 'In angioedema, anterior lip swelling is usually lower risk, whereas tongue, floor-of-mouth, or voice change demands early awake airway planning.'],
+doseScope: 'First-line epinephrine standards (WAO/JTFPP and RCUK); never delay IM epinephrine for IV access, antihistamines, or steroids.',
+doses: [
+    ['First-line IM epinephrine (1 mg/mL, mid-anterolateral thigh)', ['Adults: 0.3–0.5 mg IM; repeat every 5–15 min if airway, breathing, or circulation compromise persists', 'Children (US JTFPP): 0.01 mg/kg IM, max 0.3 mg (0.15 mg autoinjector for 7.5–25 kg; 0.3 mg for ≥25 kg)', 'Children (UK RCUK age bands): <6 months 0.1–0.15 mg; 6 months–6 years 0.15 mg; 6–12 years 0.3 mg; >12 years 0.5 mg']],
+    ['Fluids, refractory care & adjuncts', ['Fluid resuscitation (shock): Adults 500–1000 mL isotonic crystalloid bolus; Children 10 mL/kg bolus, reassess perfusion', 'Refractory anaphylaxis (after ≥2 IM doses): expert-led monitored IV epinephrine infusion (e.g., 0.05–0.5 mcg/kg/min) rather than unmonitored IV boluses', 'Beta-blocker refractory hypotension: consider Glucagon 1–5 mg IV slow over 5 min then 5–15 mcg/min infusion; adjuncts (H1/H2/steroids/albuterol) are second-line only']]
+],
 refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — allergy, anaphylaxis, and angioedema', 'WAO / AAAAI 2020–2023 Anaphylaxis Practice Parameter (biphasic observation & epinephrine first); ACEP angioedema guidance']
 },
 {
@@ -1682,9 +1890,25 @@ id: 'multiple-trauma', name: 'Multiple Trauma / Primary Survey', icon: '🚑',
 tag: 'Treat immediate threats in order; reassess after every intervention.',
 overview: 'Major trauma is a time-critical systems problem. A structured primary survey prevents fixation on a visible injury while airway obstruction, tension physiology, hemorrhage, brain injury, or pelvic bleeding progresses.',
 approach: ['Activate the trauma team and follow xABCDE: control catastrophic external bleeding first, then Airway + C-spine, Breathing, Circulation, Disability, and Exposure/environment.', 'Decompress tension pneumothorax clinically, apply a pelvic binder at the greater trochanters for suspected pelvic hemorrhage, and keep the patient warm.', 'Activate the local major hemorrhage protocol for suspected life-threatening bleeding. Give blood components per protocol, monitor ionized calcium and give TXA promptly when indicated within 3 hours of injury.', 'If suspected hemorrhage causes persistent instability despite resuscitation, limit imaging to what directs immediate bleeding control. Stable patients and sustained responders can proceed to indicated CT.'],
-dontMiss: [['Catastrophic hemorrhage', 'critical', 'Tourniquet/pressure/pelvic stabilization and massive-transfusion pathway per local protocol; definitive control is surgical/IR.'], ['Tension pneumothorax / massive hemothorax', 'critical', 'Treat clinically in an unstable patient; do not wait for imaging.', ['tension-pneumothorax']], ['Traumatic brain injury with herniation risk', 'critical', 'Prevent hypoxia and hypotension; urgent neuro/trauma input.'], ['Unstable pelvic, abdominal, or vascular injury', 'critical', 'Shock after blunt/penetrating trauma needs rapid source-control decisions.'], ['Spinal cord injury / airway burn', 'emergent', 'Immobilize selectively by mechanism and examination; plan early airway support for inhalation injury.']],
-history: ['AMPLE history, exact time of injury (3-h TXA window), mechanism (high-speed MVC, ejection, fall height, penetrating weapon)', 'Prehospital vital trends, GCS trajectory, tourniquet application time, blood/fluids given', 'Anticoagulants/antiplatelets, beta-blockers (mask tachycardia), pregnancy status, tetanus status'],
-exam: ['Primary survey (xABCDE) with continuous vital reassessment after every maneuver', 'Chest wall symmetry, breath sounds, subcutaneous emphysema; abdomen and single gentle pelvic stability check (do not rock the pelvis)', 'GCS + pupils, four-limb motor/sensory, hard signs of vascular injury, full exposure + log-roll with normothermia protection'],
+dontMiss: [
+    ['Catastrophic hemorrhage', 'critical', 'Tourniquet/pressure/pelvic stabilization and massive-transfusion pathway per local protocol; definitive control is surgical/IR.', ['ruptured-abdominal-aortic-aneurysm']],
+    ['Tension pneumothorax / cardiac tamponade / massive hemothorax', 'critical', 'Treat clinically in an unstable patient; do not wait for imaging.', ['tension-pneumothorax', 'cardiac-tamponade']],
+    ['Traumatic brain injury with herniation risk', 'critical', 'Prevent hypoxia and hypotension; urgent neuro/trauma input.', ['head-injury', 'spontaneous-intracerebral-hemorrhage']],
+    ['Unstable pelvic, abdominal, or aortic injury', 'critical', 'Shock after blunt/penetrating trauma needs rapid source-control decisions.', ['acute-aortic-syndrome']],
+    ['Spinal cord injury / airway burn', 'emergent', 'Immobilize selectively by mechanism and examination; plan early airway support for inhalation injury.', ['burns']]
+],
+history: [
+    'Injury clock & AMPLE: exact time of injury (3-h TXA window), Allergies, Medications, Past history, Last meal, Events',
+    'Mechanism & energy: MVC intrusion/ejection, fall height, penetrating weapon/trajectory, blast or crush duration',
+    'Prehospital trajectory: field vitals, GCS trend, tourniquet/pelvic-binder times, fluids or blood products administered',
+    'Physiologic modifiers: anticoagulants/antiplatelets, beta-blockers masking tachycardia, pregnancy status, tetanus immunization'
+],
+exam: [
+    'xABCDE resuscitation sequence: control external hemorrhage first, re-checking vitals and waveform capnography after every intervention',
+    'Thorax & pelvis: chest symmetry, breath sounds, subcutaneous emphysema; abdomen tenderness; gentle single pelvic stability assessment without rocking',
+    'Disability: GCS score, pupil reactivity, lateralizing signs, and four-limb motor/sensory screen before sedation/paralysis',
+    'Exposure & vascular: hard signs of vascular injury, tourniquet efficacy, back/axilla/perineal inspection on log-roll, active warming'
+],
 workup: [['Bedside', ['eFAST (pericardial, RUQ, LUQ, pelvis, bilateral anterior pleura), bedside glucose, and core temperature', 'Use portable chest or pelvic imaging in unstable blunt trauma when the result will direct immediate intervention']], ['Labs', ['Type & crossmatch (activate MTP early), VBG/ABG with base deficit and lactate, ionized calcium, CBC, coagulation/TEG/ROTEM', 'Urine/serum hCG in all females of childbearing potential; urinalysis for gross hematuria']], ['Imaging', ['Consider whole-body CT for adults with blunt major trauma and suspected multiple injuries when physiology permits. Select imaging by suspected injuries in children.']]],
 redFlags: ['Shock index (HR/SBP) ≥1.0, SBP <90 mmHg, base deficit >6 mEq/L, or rising lactate', 'Penetrating injury to neck, thorax, abdomen, or junctional groin/axilla', 'Unilateral absent breath sounds, subcutaneous emphysema, or pericardial fluid on eFAST', 'GCS ≤8, drop in GCS ≥2 points, or asymmetric/dilated pupil', 'Hard signs of vascular injury (pulsatile bleeding, expanding hematoma, absent distal pulse, thrill/bruit)'],
 disposition: [['Discharge', 'Isolated low-energy injury with negative validated clinical decision rules (NEXUS/CCR, Canadian CT Head), normal serial exams, and safe home observation.'], ['Admit / trauma service', 'Rib/sternal fractures, solid-organ injury managed nonoperatively, observation for hollow-viscus injury, anticoagulated head strike, or geriatric frailty.'], ['OR / IR / trauma ICU', 'Hemodynamic instability with positive eFAST/peritonitis, massive hemothorax (>1500 mL initial or >200 mL/h × 2–4 h), unstable pelvic hemorrhage, TBI needing neurosurgery, or hard vascular signs.']],
@@ -1696,6 +1920,11 @@ pearls: [
     "When immediate CT is indicated and the patient is ready, avoid delaying it for a screening FAST or routine plain films.",
     "After initial empiric blood components, tailor transfusion to ongoing bleeding and available coagulation or viscoelastic results.",
     'Any change in status (intubation, transport, hypotension) resets you to the top of the primary survey (ABCDE).', 'During massive transfusion, check and replace ionized calcium frequently — citrate in blood products chelates calcium and worsens shock and coagulopathy.', 'In suspected severe TBI, protect oxygenation and cerebral perfusion during resuscitation and transfer.'],
+doseScope: 'Adult major-trauma hemorrhage resuscitation; exclude pediatric weight calculations unless using a pediatric trauma protocol.',
+doses: [
+    ['Hemorrhage & antifibrinolytic therapy', ['Tranexamic acid (TXA, adult trauma): 1 g IV over 10 min as soon as possible and within 3 h of injury, then 1 g IV infusion over 8 h (do not start >3 h after injury)', 'Balanced massive transfusion: 1:1:1 RBC : plasma : platelets (or whole blood per local MTP) through blood warmer; minimize cold crystalloid']],
+    ['Hypocalcemia & reversal', ['Ionized calcium replacement: Calcium chloride 10% 1 g (10 mL) central/large-bore IV or Calcium gluconate 10% 2–3 g (20–30 mL) IV over 10 min for hypocalcemia during MTP', 'Warfarin-associated major trauma bleeding: 4-factor PCC + Vitamin K 10 mg IV slow; dabigatran: Idarucizumab 5 g IV']]
+],
 refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — multiple trauma and trauma systems', 'ACS ATLS 10th ed. principles; CRASH-2 / CRASH-3 trials; local trauma and massive-transfusion protocols']
 },
 {
@@ -1703,8 +1932,19 @@ id: 'falls-geriatric-trauma', name: 'Falls & Geriatric Trauma', icon: '🧓',
 tag: 'A fall may be injury, syncope, medication harm, infection, or a sentinel loss of function.',
 overview: 'Older adults can have major injury and serious medical precipitants after low-energy mechanisms. Pain and examination may be muted; anticoagulation, frailty, baseline cognition, and safe disposition matter as much as the initial radiograph.',
 approach: ['Always ask two parallel questions: (1) What injuries did the fall cause? and (2) What medical emergency caused the fall?', 'Have a low threshold for head CT and C-spine CT in older adults, especially with anticoagulants/antiplatelets, cognitive change, or supra-clavicular trauma.', 'Persistent suspicion of hip fracture after adequate negative X-rays: NICE prefers MRI; if unavailable within 24 h or contraindicated, consider CT. Maintain injury precautions.', 'Assess safe mobility with the usual aid once injury precautions allow, alongside medication/delirium review and the support available at discharge; do not force weight-bearing when fracture remains suspected.'],
-dontMiss: [['Intracranial hemorrhage', 'critical', 'Head strike, anticoagulation, altered baseline, vomiting, or new neurologic symptom warrants a low imaging threshold and local pathway.'], ['Hip/pelvic fracture', 'critical', 'Persistent hip/groin pain or inability to bear weight can be occult despite normal initial radiographs.'], ['Syncope/arrhythmia/ACS/stroke as precipitant', 'critical', 'An unexplained fall may be transient loss of consciousness or neurologic event.'], ['Cervical-spine injury', 'emergent', 'Neck pain, neurologic symptoms, distracting injury, or unreliable assessment needs imaging per local rule/pathway.'], ['Delirium, infection, medication toxicity, dehydration', 'emergent', 'Often the cause of the fall and a marker of unsafe discharge.']],
-history: ['Exact mechanics (trip vs sudden legs giving way/syncope), witnesses, prodrome, head strike, and total time on the floor (rhabdomyolysis risk)', 'Baseline cognition and mobility (cane/walker), living situation, and high-risk meds (DOACs, warfarin, dual antiplatelets, antihypertensives, sedatives)', 'Preceding chest pain, palpitations, dyspnea, melena, focal weakness, or acute confusion'],
+dontMiss: [
+    ['Intracranial hemorrhage', 'critical', 'Head strike, anticoagulation, altered baseline, vomiting, or new neurologic symptom warrants a low imaging threshold and local pathway.', ['head-injury', 'spontaneous-intracerebral-hemorrhage']],
+    ['Hip/pelvic fracture', 'critical', 'Persistent hip/groin pain or inability to bear weight can be occult despite normal initial radiographs.'],
+    ['Syncope / arrhythmia / ACS / stroke as precipitant', 'critical', 'An unexplained fall may be transient loss of consciousness or neurologic event.', ['syncope', 'acute-coronary-syndrome', 'acute-ischemic-stroke']],
+    ['Cervical-spine injury', 'emergent', 'Neck pain, neurologic symptoms, distracting injury, or unreliable assessment needs imaging per local rule/pathway.'],
+    ['Delirium, infection, medication toxicity, dehydration', 'emergent', 'Often the cause of the fall and a marker of unsafe discharge.']
+],
+history: [
+    'Mechanics & prodrome: trip vs legs suddenly buckling/syncope, witness account, head impact, and time down on the floor (rhabdomyolysis risk)',
+    'Anticoagulation & bleed risk: DOAC, warfarin, dual antiplatelet timing, hemophilia/thrombocytopenia, or supradiaphragmatic trauma clues',
+    'Medical precipitants: chest pain, palpitations, dyspnea, melena, visual change, acute confusion, or recent dose escalations (antihypertensives, sedatives, hypoglycemia)',
+    'Baseline function: cognition, gait aid (cane/walker), living environment, stairs, and caregiver support'
+],
 exam: [
     "When safe, include lying/standing BP, vision, footwear, cognition, nutrition and gait/balance in the falls assessment; tailor examination to pain and injury precautions.",
     'Head-to-toe trauma survey: scalp hematomas, C-spine tenderness, rib/chest wall pain, pelvis/hip rotation and axial-loading pain', 'Compare cognition against baseline (4AT/bCAM delirium screen); full focal neurologic exam', 'Supervised ambulation trial once spine/hip injury is excluded — inability to walk safely is an admission criterion until resolved'],
@@ -1725,11 +1965,25 @@ id: 'pregnancy-emergency', name: 'Pregnancy-Related Emergency', icon: '🤰',
 tag: 'Pregnancy status changes the differential, imaging, medications, destination, and team.',
 overview: 'Pregnant and postpartum patients can present with the same emergencies as anyone else plus pregnancy-specific catastrophes. The ED must stabilize first, establish gestational/postpartum context, and involve obstetric expertise early under local pathways.',
 approach: ['Confirm pregnancy status and gestational age or time since delivery. Consider postpartum preeclampsia, VTE and cardiomyopathy based on symptoms and timing.', 'Stabilize the mother first: left uterine displacement at ≥20 weeks, oxygen to keep SpO₂ ≥95%, and early obstetrics/anesthesia/neonatology activation.', 'Repeat severe BP promptly. Treat confirmed persistent SBP ≥160 or DBP ≥110 mmHg as soon as possible within 30–60 minutes using the obstetric pathway (IV labetalol, IV hydralazine or immediate-release oral nifedipine). Use IV magnesium sulfate for eclampsia or seizure prophylaxis in preeclampsia with severe features.', 'Never withhold indicated maternal life-saving imaging (CTA, head CT, trauma CT) or resuscitation because the patient is pregnant.'],
-dontMiss: [['Ruptured ectopic pregnancy', 'critical', 'Pain/bleeding with positive pregnancy test and instability is a surgical emergency.', ['ectopic-pregnancy']], ['Severe preeclampsia / eclampsia', 'critical', 'Severe hypertension, headache, visual symptoms, RUQ pain, dyspnea, seizure, or postpartum presentation needs immediate obstetric protocol.'], ['Obstetric hemorrhage / placental abruption', 'critical', 'Bleeding, pain, uterine tenderness, shock, or trauma requires resuscitation and obstetric escalation.'], ['Pulmonary embolism / peripartum cardiomyopathy', 'critical', 'Dyspnea, chest symptoms, syncope, hypoxia, or new heart-failure signs require urgent evaluation.'], ['Hyperemesis, UTI, uncomplicated early-pregnancy symptoms', 'common', 'Assess oral intake, hydration, electrolytes, infection and obstetric context; ketonuria does not grade hyperemesis severity. Give thiamine in prolonged vomiting/poor intake, especially before planned dextrose; never delay correction of hypoglycemia.']],
+dontMiss: [
+    ['Ruptured ectopic pregnancy', 'critical', 'Pain/bleeding with positive pregnancy test and instability is a surgical emergency.', ['ectopic-pregnancy']],
+    ['Severe preeclampsia / eclampsia', 'critical', 'Severe hypertension, headache, visual symptoms, RUQ pain, dyspnea, seizure, or postpartum presentation needs immediate obstetric protocol.'],
+    ['Obstetric hemorrhage / placental abruption', 'critical', 'Bleeding, pain, uterine tenderness, shock, or trauma requires resuscitation and obstetric escalation.', ['vaginal-bleeding']],
+    ['Pulmonary embolism / peripartum cardiomyopathy', 'critical', 'Dyspnea, chest symptoms, syncope, hypoxia, or new heart-failure signs require urgent evaluation.', ['pulmonary-embolism', 'acute-heart-failure']],
+    ['Hyperemesis, UTI, uncomplicated early-pregnancy symptoms', 'common', 'Assess oral intake, hydration, electrolytes, infection and obstetric context; ketonuria does not grade hyperemesis severity. Give thiamine in prolonged vomiting/poor intake, especially before planned dextrose; never delay correction of hypoglycemia.']
+],
 history: [
-    "Ask about hypertension in pregnancy, antihypertensives and the last BP check. New postpartum headache or visual symptoms need prompt BP measurement.",
-    'Gestational age (LMP vs dating ultrasound), gravidity/parity, days/weeks postpartum, prior ectopic/cesarean/placenta previa', 'Vaginal bleeding, abdominal/pelvic/shoulder-tip pain, contractions, gush of fluid, fetal movement (≥20 weeks)', 'Headache, scotomata, RUQ/epigastric pain, orthopnea/dyspnea, unilateral leg swelling, minor or major trauma'],
-exam: ['Maternal vitals (normal pregnancy lowers BP; \u201Cnormal\u201D BP may mask early shock; BP ≥140/90 is abnormal) with left uterine displacement if ≥20 weeks', 'Fundal height (umbilicus ≈ 20 weeks), uterine tone/tenderness; avoid digital vaginal exam in 2nd/3rd-trimester bleeding until placenta previa is excluded by ultrasound', 'Clonus/hyperreflexia, pulmonary rales/JVP, calf asymmetry, and fetal heart rate after maternal stabilization'],
+    "Hypertension & postpartum timing: Ask about hypertension in pregnancy, antihypertensives and the last BP check. New postpartum headache or visual symptoms need prompt BP measurement.",
+    'Gestational clock & prior OB risks: LMP vs dating ultrasound, gravidity/parity, weeks postpartum, prior ectopic, cesarean scar, or placenta previa',
+    'Bleeding & pain: vaginal blood loss, gush of fluid, abdominal/pelvic/shoulder-tip pain, uterine contractions, or decreased fetal movement (≥20 weeks)',
+    'Preeclampsia & VTE screen: persistent headache, scotomata, RUQ/epigastric pain, orthopnea/dyspnea, unilateral leg swelling, or any maternal trauma'
+],
+exam: [
+    'Maternal vitals & positioning: normal pregnancy lowers resting BP (so borderline hypotension may mask shock); BP ≥140/90 is abnormal; apply left uterine displacement at ≥20 weeks',
+    'Abdominal & obstetric exam: fundal height (umbilicus ≈ 20 weeks), uterine tenderness/woody tone; avoid digital vaginal exam in ≥2nd-trimester bleeding until ultrasound excludes previa',
+    'Neurologic & cardiopulmonary: clonus, brisk deep-tendon reflexes, pulmonary crackles/JVP (pulmonary edema/peripartum cardiomyopathy)',
+    'Peripheral VTE & fetal assessment: calf circumference asymmetry, unilateral erythema/edema, and fetal heart tones once maternal ABCs are controlled'
+],
 workup: [['Bedside', ['Urine/serum hCG, bedside glucose, 12-lead ECG, and POCUS (free peritoneal fluid + intrauterine pregnancy / fetal heart activity)', 'Continuous cardiotocographic monitoring at viable gestational age (typically ≥20–24 weeks) per OB protocol']], ['Labs', ['CBC, type & screen + Rh status, coagulation/fibrinogen (low fibrinogen <200 mg/dL warns of severe obstetric hemorrhage/DIC)', 'BMP, AST/ALT, LDH, uric acid, and urine protein/creatinine ratio when preeclampsia/HELLP is suspected']], ['Imaging', ['Pelvic/transvaginal ultrasound for early pregnancy bleeding/pain or placental localization', 'Compression venous ultrasound, V/Q or low-dose CTPA for suspected PE, and head CT/MRI for eclampsia/stroke — do not withhold critical maternal scans']]],
 redFlags: ['Positive hCG with hypotension, syncope, shoulder-tip pain, or free fluid on RUQ/pelvic ultrasound', 'SBP ≥160 or DBP ≥110 mmHg, seizure, persistent headache, visual change, RUQ pain, or pulmonary edema (up to 6 weeks postpartum)', 'Second/third-trimester bleeding, painful woody uterus (abruption), or fibrinogen <200 mg/dL', 'Any trauma at ≥20 weeks (abruption risk even with minor maternal findings)', 'Postpartum dyspnea, orthopnea, chest pain, or hypoxia (PE or peripartum cardiomyopathy)'],
 disposition: [['Discharge', 'Discharge depends on the diagnosis, clinical stability, symptom control and reliable follow-up. For stable pregnancy of unknown location, arrange serial hCG and reassessment through the local early-pregnancy pathway with written emergency return instructions.'], ['Admit / L&D / obstetric unit', 'Preeclampsia, 2nd/3rd-trimester bleeding, trauma needing obstetric observation and fetal monitoring based on viability and findings, pyelonephritis in pregnancy, or severe hyperemesis with electrolyte derangement.'], ['Resuscitation / OR / ICU', 'Ruptured ectopic pregnancy, eclampsia/HELLP, massive obstetric hemorrhage, amniotic fluid embolism, peripartum cardiomyopathy, or maternal cardiac arrest. For an in-hospital arrest, perform indicated resuscitative delivery where the arrest occurs.']],
@@ -1740,6 +1994,11 @@ pearls: [
     "For viable pregnancy after trauma, EAST conditionally recommends at least 4–6 hours of formal observation. Coordinate duration and fetal assessment with obstetrics based on symptoms and monitoring findings.",
     "Remove fetal monitors during maternal cardiac arrest and focus on maternal CPR, airway management and preparation for indicated delivery.",
     'Never do a digital vaginal exam in late-pregnancy bleeding until placenta previa is ruled out on ultrasound.', 'In maternal cardiac arrest with the fundus at or above the umbilicus, provide manual left uterine displacement during supine CPR. Prepare for resuscitative delivery at recognition, aiming to complete it by 5 minutes if ROSC is absent.', 'Postpartum eclampsia and peripartum cardiomyopathy frequently present days to weeks after hospital discharge.'],
+doseScope: 'Obstetric emergency acute targets (ACOG); confirm gestational age, maternal perfusion, and obstetrics input.',
+doses: [
+    ['Severe hypertension in pregnancy / postpartum (persistent ≥160/110 mmHg)', ['Treat promptly within 30–60 min toward SBP 140–150 / DBP 90–100 mmHg (avoid precipitous hypotension)', 'Labetalol: 20 mg IV over 2 min, then 40 mg -> 80 mg q10min (max 300 mg total; avoid in asthma/bradycardia/heart failure)', 'Hydralazine: 5–10 mg IV q20min; OR Immediate-release oral Nifedipine: 10 mg PO, repeat 20 mg q20min if needed']],
+    ['Eclampsia / severe preeclampsia prophylaxis & PPH', ['Magnesium sulfate: 4–6 g IV loading dose over 15–20 min, then 1–2 g/h IV infusion (reduce/hold in oliguria/renal impairment; check reflexes/respirations; keep calcium gluconate 1 g IV available)', 'Postpartum hemorrhage: Oxytocin 10 units IM or 10–40 units/L IV infusion + Tranexamic acid 1 g IV over 10 min within 3 h of birth (second dose 1 g after 30 min if bleeding continues/recurs)', 'Hyperemesis / malnutrition: Thiamine 100 mg IV before/with planned dextrose (never delay treating hypoglycemia); RhD-negative bleeding/trauma → RhIG 300 mcg IM/IV within 72 h per gestational pathway']]
+],
 refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — emergencies in pregnancy', 'ACOG Practice Bulletins (ectopic pregnancy, gestational hypertension/preeclampsia, obstetric hemorrhage); AHA maternal resuscitation guidance']
 },
 {
@@ -1747,20 +2006,41 @@ id: 'pediatric-respiratory-distress', name: 'Child with Respiratory Distress', i
 tag: 'Appearance and work of breathing matter more than the first saturation.',
 overview: 'Children compensate until they do not. Recognize respiratory distress early, distinguish upper from lower airway disease, and prepare for failure when fatigue, altered mental status, or poor air entry appears.',
 approach: ['Start at the doorway with the Pediatric Assessment Triangle (PAT): Appearance, Work of breathing, and Circulation to skin.', 'Keep the distressed child calm in the caregiver\u2019s arms — agitation dramatically increases oxygen demand and dynamic airway collapse.', 'Localize by sound: inspiratory stridor = upper airway (croup, foreign body, anaphylaxis); expiratory wheeze = lower airway (asthma, bronchiolitis); grunting = alveolar disease (pneumonia, edema); tachypnea without lung findings = metabolic acidosis (DKA, sepsis, myocarditis).', 'Escalate early to HFNC, NIV, or weight-based airway intervention before exhaustion, silent chest, or bradypnea occurs.'],
-dontMiss: [['Impending respiratory failure', 'critical', 'Exhaustion, altered responsiveness, apnea, cyanosis, poor air entry, or a normalizing respiratory rate after severe distress.'], ['Upper-airway obstruction / epiglottitis / bacterial tracheitis', 'critical', 'Stridor at rest, drooling, toxic appearance, tripod position, or voice change needs expert airway planning.'], ['Foreign body aspiration', 'critical', 'Sudden onset or focal unilateral findings after choking can have a normal initial radiograph.'], ['Anaphylaxis', 'critical', 'Airway/breathing/circulation symptoms after exposure require immediate local anaphylaxis protocol.'], ['Asthma, bronchiolitis, pneumonia', 'common', 'Treat and reassess work of breathing, feeding, hydration, and oxygen requirement objectively.']],
-history: ['Age, prematurity/chronic lung disease, immunization status, and current feeding/wet-diaper output (<50% normal intake signals moderate–severe distress)', 'Sudden choking/coughing episode (foreign body), barking cough (croup), allergen exposure, or fever', 'Apneic pauses (especially infants <2 months with RSV/bronchiolitis), lethargy, prior PICU admissions'],
-exam: ['PAT: tone, interactiveness, consolability, gaze, cry; nasal flaring, subcostal/suprasternal/head-bobbing retractions, grunting', 'Auscultate air entry and symmetry: stridor vs wheeze vs focal crackles vs silent chest', 'Check liver edge/gallop (myocarditis/CHD mimic of bronchiolitis), capillary refill, and hydration'],
+dontMiss: [
+    ['Impending respiratory failure', 'critical', 'Exhaustion, altered responsiveness, apnea, cyanosis, poor air entry, or a normalizing respiratory rate after severe distress.'],
+    ['Upper-airway obstruction / epiglottitis / bacterial tracheitis', 'critical', 'Stridor at rest, drooling, toxic appearance, tripod position, or voice change needs expert airway planning.', ['airway-stridor']],
+    ['Foreign body aspiration', 'critical', 'Sudden onset or focal unilateral findings after choking can have a normal initial radiograph.'],
+    ['Anaphylaxis', 'critical', 'Airway/breathing/circulation symptoms after exposure require immediate local anaphylaxis protocol.', ['anaphylaxis']],
+    ['Asthma, bronchiolitis, pneumonia', 'common', 'Treat and reassess work of breathing, feeding, hydration, and oxygen requirement objectively.', ['acute-asthma-exacerbation']]
+],
+history: [
+    'Child risk baseline: age (<6–8 weeks highest apnea risk), gestational prematurity (<32 weeks), bronchopulmonary dysplasia, CHD, and vaccination status',
+    'Exposure & sound progression: acute choking episode, allergen ingestion, barking nocturnal cough, or fever curve',
+    'Feeding & hydration marker: wet diapers and fluid/breastfeeding intake (<50% normal intake indicates moderate-to-severe distress)',
+    'Trajectory: apneic pauses, lethargy, poor response to home inhalers, or prior PICU/intubation history'
+],
+exam: [
+    'Pediatric Assessment Triangle (PAT): Appearance (tone, interactiveness, consolability, look/gaze, cry), Work of breathing, and Circulation to skin',
+    'Work-of-breathing mechanics: nasal flaring, head bobbing, suprasternal/intercostal/subcostal retractions, grunting, and seesaw abdominal breathing',
+    'Acoustic localization: inspiratory stridor (upper airway), expiratory wheeze/prolonged phase (lower airway), focal crackles, or silent chest',
+    'Extrapulmonary & cardiac check: capillary refill, hepatomegaly/gallop rhythm (myocarditis mimic of bronchiolitis), urticaria, and hydration status'
+],
 workup: [['Bedside', [
     "In bronchiolitis, consider suction for secretions impairing feeding or breathing; avoid routine suction.",
     "Assess feeding, hydration, apnea risk and respiratory effort alongside saturation before discharge.",
     'Continuous pulse oximetry, respiratory-score reassessment after suctioning/bronchodilators, and bedside glucose in any lethargic or tachypneic child', 'Selective nasal suctioning when secretions impair feeding/breathing; weight-based therapy for the diagnosed condition (dexamethasone ± nebulized epinephrine for croup; SABA + ipratropium + steroid for asthma)']], ['Labs', ['Routine labs/blood gases are rarely needed in typical bronchiolitis or mild–moderate croup/asthma', 'Obtain VBG, glucose/ketones, lactate, and sepsis workup if lethargic, toxic, or Kussmaul breathing without lung findings']], ['Imaging', ['Avoid routine CXR in classic bronchiolitis or mild croup', 'Obtain CXR (including bilateral decubitus/expiratory views if cooperative) for suspected foreign body, focal asymmetry, toxic pneumonia, or cardiomegaly']]],
 redFlags: ['Lethargy, hypotonia, poor eye contact, or inconsolable agitation (hypoxia/hypercapnia)', 'Apnea, cyanosis, grunting, head bobbing, silent chest, or slowing respiratory rate', 'Stridor at rest, drooling, tripod posture, or inability to drink/breastfeed (<50% usual intake)', 'Sudden-onset distress after a choking episode or unilateral decreased breath sounds', 'Infant <6–8 weeks, history of prematurity <32 weeks, congenital heart disease, or SpO₂ <90–92%'],
 disposition: [['Discharge', 'Stable child with adequate intake, condition-specific oxygen/observation criteria met and reliable caregivers. Use age/risk-specific bronchiolitis criteria; observe 2–4 h after nebulized epinephrine for croup per local protocol.'], ['Admit (pediatric ward)', 'Persistent hypoxemia, moderate retractions, inability to maintain oral hydration, high-risk infant (apnea risk), or incomplete asthma response.'], ['Resuscitation / PICU / OR bronchoscopy', 'Impending respiratory failure, HFNC/NIV/intubation need, bacterial tracheitis/epiglottitis, severe status asthmaticus, or airway foreign body.']],
-pitfalls: ['Being reassured by a slowing respiratory rate and quieter chest in an exhausted child.', 'Ordering routine chest X-rays, albuterol, or steroids for uncomplicated infant viral bronchiolitis when nasal suctioning, hydration, and oxygen/HFNC are what help.', 'Missing DKA or myocarditis in a tachypneic child with clear lungs (or hepatomegaly/gallop).'],
+pitfalls: ['Being reassured by a slowing respiratory rate and quieter chest in an exhausted child.', 'Ordering routine chest X-rays, albuterol, or steroids for uncomplicated infant viral bronchiolitis when nasal suctioning, hydration, and oxygen/HFNC are what help.', 'Missing DKA or myocarditis in a tachypneic child with clear lungs (or hepatomegaly/gallop).', 'Sending a child with stridor home too soon after nebulized epinephrine before confirming absence of rebound obstruction.'],
 pearls: [
     "NICE bronchiolitis discharge: clinically stable, adequate intake and room-air SpO₂ over 90% at ≥6 weeks, or over 92% under 6 weeks/with underlying conditions, for 4 hours including sleep.",
     "Explain return signs: apnea, cyanosis, exhaustion, worsening recession or poor intake; confirm caregivers can obtain help.",
     'In pediatrics, tachypnea with clear lungs is DKA, sepsis, salicylates, or myocarditis until glucose and exam prove otherwise.', 'In bronchiolitis, consider nasal suction for obstructing secretions affecting feeding or breathing; avoid routine suction in every infant.', 'Bradypnea in a distressed child is an ominous pre-arrest sign — bag-mask ventilate and call for senior airway help immediately.'],
+doseScope: 'Weight-based pediatric upper/lower airway therapy; confirm age/condition (bronchiolitis is supportive care without routine SABA/steroids).',
+doses: [
+    ['Croup (laryngotracheobronchitis)', ['Dexamethasone: 0.6 mg/kg PO/IM/IV once (max 16 mg); observe 2–4 h if nebulized epinephrine given', 'Nebulized epinephrine (moderate–severe / stridor at rest): L-epinephrine 1:1000 0.5 mL/kg (max 5 mL) or racemic epi 2.25% 0.5 mL in 2.5–3 mL NS']],
+    ['Pediatric acute asthma (≥2 years; avoid routine bronchodilators in viral bronchiolitis)', ['Albuterol/salbutamol: MDI 4–8 puffs with spacer q20min ×3 or nebulized 2.5 mg (<20 kg) / 5 mg (≥20 kg) q20min ×3 + Ipratropium bromide 250–500 mcg ×3 doses for moderate–severe exacerbations', 'Systemic steroid: Dexamethasone 0.6 mg/kg PO/IV (max 16 mg) or Prednisolone 1–2 mg/kg PO (max 40–50 mg)', 'Severe refractory asthma: Magnesium sulfate 50 mg/kg IV (max 2 g) over 20 min while monitoring BP']]
+],
 refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — pediatric respiratory emergencies', 'AAP Bronchiolitis Clinical Practice Guideline; PALS guidelines; GINA 2026 pediatric asthma']
 },
 {
@@ -1817,11 +2097,11 @@ approach: [
     'Every electrolyte emergency: check glucose, magnesium, renal function and an ECG, and treat the cause.'
 ],
 dontMiss: [
-    ['Hyperkalaemia with ECG changes', 'critical', 'Peaked T waves, PR prolongation, loss of P waves, QRS widening → sine wave. Give calcium first if there are ECG changes, then shift and remove potassium. Never give calcium and bicarbonate in the same line.'],
-    ['Severe hyponatraemia with neurological symptoms', 'critical', 'Seizure, coma or vomiting from brain oedema. Use hypertonic (3%) saline for symptomatic hyponatraemia and correct slowly once the seizure is controlled; over-rapid correction risks osmotic demyelination.'],
+    ['Hyperkalaemia with ECG changes', 'critical', 'Peaked T waves, PR prolongation, loss of P waves, QRS widening → sine wave. Give calcium first if there are ECG changes, then shift and remove potassium. Never give calcium and bicarbonate in the same line.', ['cardiac-arrest']],
+    ['Severe hyponatraemia with neurological symptoms', 'critical', 'Seizure, coma or vomiting from brain oedema. Use hypertonic (3%) saline for symptomatic hyponatraemia and correct slowly once the seizure is controlled; over-rapid correction risks osmotic demyelination.', ['seizures', 'adrenal-crisis']],
     ['Severe hypernatraemia', 'critical', 'Profound free-water deficit, often from inadequate access to water (infants, elderly, impaired thirst). Correct slowly to avoid cerebral oedema; do not drop the sodium faster than ~0.5 mmol/L/h.'],
     ['Hypocalcaemia / hypomagnesaemia', 'critical', 'Tetany, carpopedal spasm, seizures, prolonged QTc, refractory arrhythmia. Replace calcium and magnesium together — hypomagnesaemia makes hypocalcaemia refractory.'],
-    ['Severe hypercalcaemia', 'critical', 'Corrected calcium >14 mg/dL (3.5 mmol/L) with confusion, dehydration, constipation or arrhythmia. Rehydrate with isotonic fluid, then treat the underlying cause (malignancy, hyperparathyroidism).'],
+    ['Severe hypercalcaemia', 'critical', 'Corrected calcium >14 mg/dL (3.5 mmol/L) with confusion, dehydration, constipation or arrhythmia. Rehydrate with isotonic fluid, then treat the underlying cause (malignancy, hyperparathyroidism).', ['hypercalcemia-of-malignancy']],
     ['Refeeding syndrome', 'emergent', 'Falling phosphate, potassium and magnesium after refeeding a malnourished patient — replace electrolytes and give thiamine before glucose.']
 ],
 history: ['Vomiting, diarrhoea, diuretics, laxatives, dialysis, poor intake', 'Polyuria and polydipsia (hypercalcaemia, diabetes insipidus)', 'Weakness, cramps, palpitations, syncope (potassium, calcium, magnesium)', 'Confusion and seizures (sodium extremes)', 'Medications: ACE inhibitors, ARBs, spironolactone, NSAIDs, potassium supplements, lithium, digoxin', 'Malignancy, bone pain, recent weight loss; access to water in the elderly and infants'],
@@ -1859,11 +2139,11 @@ approach: [
 ],
 dontMiss: [
     ['Extradural haematoma', 'critical', 'Classically a lucid interval then deterioration, often temporal with a biconvex lens on CT. A surgical emergency — neurosurgery must be called as soon as it is seen.'],
-    ['Acute subdural haematoma', 'critical', 'Crescentic bleed, common in the elderly, anticoagulated and alcohol-dependent. Can expand rapidly; a thin film can look benign and still need surgery.'],
+    ['Acute subdural haematoma', 'critical', 'Crescentic bleed, common in the elderly, anticoagulated and alcohol-dependent. Can expand rapidly; a thin film can look benign and still need surgery.', ['spontaneous-intracerebral-hemorrhage']],
     ['Diffuse axonal injury / cerebral oedema', 'critical', 'Impaired consciousness out of proportion to the CT, or diffuse swelling with lost cisterns. Manage intracranial pressure and avoid hypotension and hypoxia.'],
     ['Skull base or open fracture', 'critical', 'Skull-base signs or an open fracture need urgent specialist assessment; avoid nasal instrumentation. Basilar fracture/CSF leak alone does not justify prophylactic antibiotics; open or penetrating injury has separate antibiotic indications.'],
-    ['Anticoagulation-related haemorrhage', 'critical', 'Warfarin: 4F-PCC + vitamin K. Dabigatran: idarucizumab. Oral factor Xa inhibitor-associated traumatic intracranial hemorrhage: use the local 4-factor PCC reversal pathway. Antithrombotic use changes the imaging assessment; aspirin monotherapy is not an automatic CT indication. After a reassuring adult minor-injury assessment, admission is not automatic.'],
-    ['Cervical spine injury', 'critical', 'Distracting injuries and intoxication mask it. Keep the collar until clinical or imaging clearance per NEXUS/Canadian C-spine rules.']
+    ['Anticoagulation-related haemorrhage', 'critical', 'Warfarin: 4F-PCC + vitamin K. Dabigatran: idarucizumab. Oral factor Xa inhibitor-associated traumatic intracranial hemorrhage: use the local 4-factor PCC reversal pathway. Antithrombotic use changes the imaging assessment; aspirin monotherapy is not an automatic CT indication. After a reassuring adult minor-injury assessment, admission is not automatic.', ['spontaneous-intracerebral-hemorrhage']],
+    ['Cervical spine injury', 'critical', 'Distracting injuries and intoxication mask it. Keep the collar until clinical or imaging clearance per NEXUS/Canadian C-spine rules.', ['multiple-trauma']]
 ],
 history: [
     "Establish baseline cognition and neurological function with a carer when possible; interpret post-injury change against that baseline.",
@@ -1943,12 +2223,12 @@ approach: [
     'Cover with clean, non-adherent dressings and keep the patient warm; refer burns needing specialist care.'
 ],
 dontMiss: [
-    ['Inhalation injury / airway oedema', 'critical', 'Enclosed-space fire, soot, singed hair, hoarseness or stridor — intubate early with a large tube. Airway oedema progresses over hours and can make later intubation impossible.'],
-    ['Carbon monoxide poisoning', 'critical', 'Headache, confusion, syncope; pulse oximetry reads falsely normal. Treat with high-flow oxygen; hyperbaric oxygen for severe poisoning, neurological signs or pregnancy, where available.'],
-    ['Cyanide toxicity', 'critical', 'Smoke inhalation with unexplained severe lactic acidosis or cardiovascular collapse after cyanide-containing combustion. Give hydroxocobalamin empirically in the crashing smoke-inhalation patient.'],
+    ['Inhalation injury / airway oedema', 'critical', 'Enclosed-space fire, soot, singed hair, hoarseness or stridor — intubate early with a large tube. Airway oedema progresses over hours and can make later intubation impossible.', ['airway-stridor']],
+    ['Carbon monoxide poisoning', 'critical', 'Headache, confusion, syncope; pulse oximetry reads falsely normal. Treat with high-flow oxygen; hyperbaric oxygen for severe poisoning, neurological signs or pregnancy, where available.', ['overdose']],
+    ['Cyanide toxicity', 'critical', 'Smoke inhalation with unexplained severe lactic acidosis or cardiovascular collapse after cyanide-containing combustion. Give hydroxocobalamin empirically in the crashing smoke-inhalation patient.', ['shock']],
     ['Circumferential burn / compartment syndrome', 'critical', 'Chest wall restriction impairs ventilation; limb constriction impairs perfusion. Escharotomy or fasciotomy may be required.'],
-    ['Electrical injury', 'critical', 'The surface burn underestimates deep injury — cardiac arrhythmia, rhabdomyolysis, fracture and neurological injury. Obtain an ECG and check creatine kinase.'],
-    ['Chemical burns', 'critical', 'Ocular burns need immediate copious irrigation before anything else; alkali, hydrofluoric acid (needs calcium) and white phosphorus have specific measures.']
+    ['Electrical injury', 'critical', 'The surface burn underestimates deep injury — cardiac arrhythmia, rhabdomyolysis, fracture and neurological injury. Obtain an ECG and check creatine kinase.', ['cardiac-arrest']],
+    ['Chemical burns', 'critical', 'Ocular burns need immediate copious irrigation before anything else; alkali, hydrofluoric acid (needs calcium) and white phosphorus have specific measures.', ['red-eye']]
 ],
 history: ['Time and mechanism: flame, scald, contact, chemical, electrical, explosion', 'Enclosed space, inhalational exposure, duration trapped; loss of consciousness', 'Airway symptoms: hoarseness, cough, stridor, dysphagia', 'Tetanus status and premorbid illness', 'Child: consider non-accidental injury and the pattern of the burn'],
 exam: ['Primary survey with the airway assessed first: mouth, oropharynx, soot, voice', 'Percentage TBSA by rule of nines / Lund–Browder; exclude simple erythema', 'Depth: superficial (painful, red) vs partial (blisters, moist) vs full thickness (leathery, painless)', 'Eyes: fluorescein after chemical/thermal exposure', 'ECG in electrical injury; neurovascular status of circumferential burns', 'Temperature: keep warm, this is a co-injury with major burns'],
@@ -1983,12 +2263,12 @@ approach: [
     'Delirium tremens needs higher benzodiazepine doses in a monitored setting and a search for precipitating illness.'
 ],
 dontMiss: [
-    ['Delirium tremens', 'critical', 'Confusion, agitation, hallucinations, marked tremor, fever, tachycardia and hypertension, typically 48–96 h after the last drink. A medical emergency requiring high-dose benzodiazepines and monitoring.'],
-    ['Alcohol withdrawal seizure', 'critical', 'A generalised tonic–clonic seizure 6–48 h after cessation; multiple or focal seizures should prompt investigation for another cause.'],
+    ['Delirium tremens', 'critical', 'Confusion, agitation, hallucinations, marked tremor, fever, tachycardia and hypertension, typically 48–96 h after the last drink. A medical emergency requiring high-dose benzodiazepines and monitoring.', ['ams']],
+    ['Alcohol withdrawal seizure', 'critical', 'A generalised tonic–clonic seizure 6–48 h after cessation; multiple or focal seizures should prompt investigation for another cause.', ['convulsive-status-epilepticus', 'seizures']],
     ['Wernicke encephalopathy', 'critical', 'Confusion, ophthalmoplegia and ataxia from thiamine deficiency — treat immediately with parenteral thiamine; do not wait for confirmation. Untreated it progresses to Korsakoff syndrome.'],
     ['Hypoglycaemia', 'critical', 'Alcohol blocks gluconeogenesis, especially in the malnourished patient. Treat hypoglycemia immediately and give thiamine promptly.'],
-    ['Head injury / intracranial bleed', 'critical', 'Alcohol and falls go together — a normal examination does not exclude a subdural haematoma, especially with anticoagulation.'],
-    ['Hepatic encephalopathy / GI bleed / pancreatitis', 'critical', 'Alcohol-related illnesses that mimic or complicate withdrawal — examine for chronic liver disease signs, melaena, and epigastric pain.']
+    ['Head injury / intracranial bleed', 'critical', 'Alcohol and falls go together — a normal examination does not exclude a subdural haematoma, especially with anticoagulation.', ['head-injury']],
+    ['Hepatic encephalopathy / GI bleed / pancreatitis', 'critical', 'Alcohol-related illnesses that mimic or complicate withdrawal — examine for chronic liver disease signs, melaena, and epigastric pain.', ['acute-variceal-hemorrhage', 'acute-pancreatitis']]
 ],
 history: ['Last drink and the drinking pattern; prior withdrawal seizures or delirium tremens', 'Current medications, benzodiazepine use, other substance use', 'Nutrition, weight loss, vomiting, access to food', 'Falls, head injury, melaena, abdominal pain, fever', 'Comorbid psychiatric illness and suicide risk'],
 exam: ['Conscious level, orientation, and CIWA-Ar score components (tremor, sweating, agitation, hallucinations)', 'Vital signs: fever, tachycardia, hypertension, tachypnoea', 'Neurological: ataxia, ophthalmoplegia, focal signs, seizure markers', 'Chronic liver disease signs: jaundice, spider naevi, ascites, encephalopathy (asterixis)', 'Trauma survey for head injury and other injuries', 'Glucose, and temperature (infection)'],
@@ -2024,11 +2304,11 @@ approach: [
     'Supportive care is shared: cardiac monitoring, careful fluid balance, and a warm (not overheated) environment in myxoedema.'
 ],
 dontMiss: [
-    ['High-output heart failure / AF', 'critical', 'Assess perfusion and ventricular function before selecting rate control. Beta blockade can precipitate collapse in low-output heart failure or shock.'],
-    ['Hypotension after thyroid hormone', 'critical', 'Starting thyroid hormone before steroids in coexisting adrenal insufficiency can precipitate vascular collapse — cover with hydrocortisone.'],
-    ['Precipitating illness', 'critical', 'Infection, DKA, ACS, stroke, pulmonary embolism, trauma or surgery are the triggers that kill. Treat the trigger, not just the thyroid.'],
+    ['High-output heart failure / AF', 'critical', 'Assess perfusion and ventricular function before selecting rate control. Beta blockade can precipitate collapse in low-output heart failure or shock.', ['acute-heart-failure', 'palpitations']],
+    ['Hypotension after thyroid hormone', 'critical', 'Starting thyroid hormone before steroids in coexisting adrenal insufficiency can precipitate vascular collapse — cover with hydrocortisone.', ['adrenal-crisis']],
+    ['Precipitating illness', 'critical', 'Infection, DKA, ACS, stroke, pulmonary embolism, trauma or surgery are the triggers that kill. Treat the trigger, not just the thyroid.', ['sepsis-and-septic-shock', 'diabetic-ketoacidosis', 'acute-coronary-syndrome']],
     ['Myxoedema coma hypoventilation', 'critical', 'Depressed consciousness, CO₂ retention and respiratory failure; be ready to support ventilation and expect a slow recovery.'],
-    ['Severe hyponatraemia (myxoedema)', 'emergent', 'Common and often dilutional; correct cautiously and reassess thyroid status.'],
+    ['Severe hyponatraemia (myxoedema)', 'emergent', 'Common and often dilutional; correct cautiously and reassess thyroid status.', ['electrolytes']],
     ['Drug and iodine effects', 'emergent', 'Amiodarone, contrast and iodinated drugs can precipitate storm; pregnancy has its own considerations (PTU in the first trimester).']
 ],
 history: ['Known thyroid disease, treatment adherence, recent thyroid surgery or radioiodine', 'Recent infection, trauma, surgery, MI, stroke or pregnancy', 'Weight change, heat or cold intolerance, palpitations, tremor, mood change', 'Medications: amiodarone, contrast, thyroxine dose changes, lithium', 'Cold exposure and a reduced level of consciousness in myxoedema'],
@@ -2065,23 +2345,40 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
         'Draw blood cultures promptly if this can be done without delaying antibiotics. Start sepsis resuscitation and escalate organ dysfunction or shock.'
     ],
     dontMiss: [
-        ['Afebrile neutropenic sepsis', 'critical', 'Hypotension, rigors, confusion or unexplained deterioration after anticancer therapy can be the presenting clues.'],
-        ['Neutropenic enterocolitis', 'critical', 'New abdominal pain, distension, diarrhea or bleeding warrants urgent assessment and consideration of CT when safe.'],
-        ['Central line infection', 'emergent', 'Inspect the line and consider paired peripheral and line cultures when feasible. A central line alone is insufficient reason for routine empiric glycopeptide coverage.']
+        ['Afebrile neutropenic sepsis', 'critical', 'Hypotension, rigors, confusion or unexplained deterioration after anticancer therapy can be the presenting clues.', ['sepsis-and-septic-shock']],
+        ['Neutropenic enterocolitis (typhlitis)', 'critical', 'New abdominal pain, distension, diarrhea or bleeding warrants urgent assessment and consideration of CT when safe.'],
+        ['Central line / pulmonary / meningitis source', 'emergent', 'Inspect the line and consider paired peripheral and line cultures when feasible. A central line alone is insufficient reason for routine empiric glycopeptide coverage.', ['community-acquired-pneumonia']]
     ],
-    history: ['Document the cancer, regimen, last treatment date, prior neutrophil count and any transplant.', 'Ask about fever at home, rigors, focal symptoms, antibiotics, allergies and prior culture results.'],
-    exam: ['Reassess perfusion, mentation and respiratory effort. Inspect oral mucosa, skin and vascular access sites.', 'Assess abdominal tenderness, distension and signs of peritonitis.'],
+    history: [
+        'Oncology timeline: cancer diagnosis, exact chemotherapy/targeted regimen, date of last cycle (nadir typically 7–14 days), and any hematopoietic transplant',
+        'Symptom screen: Ask about fever at home, rigors, oral mucositis, cough, dysuria, perianal pain, diarrhea, or abdominal cramps',
+        'Microbiologic history: prior MDR/ESBL/MRSA colonizations, prophylactic antibiotics, and beta-lactam allergies',
+        'Devices & comorbidities: central venous ports/PICC lines, urinary catheters, corticosteroids, and baseline renal/hepatic function'
+    ],
+    exam: [
+        'Hemodynamics & perfusion: reassess blood pressure, heart rate, temperature curve, respiratory rate, mentation, and lactate trajectory',
+        'Focused portals: inspect oral cavity/mucositis, chest auscultation, catheter exit site/tunnel (erythema/tenderness), and skin lesions (ecthyma gangrenosum)',
+        'Abdominal caution: assess tenderness, guarding, and distension gently for neutropenic enterocolitis without aggressive palpation',
+        'Perianal inspection: inspect visually for induration, fissure, or cellulitis — avoid routine digital rectal examination in neutropenia'
+    ],
     workup: [
-        ['Initial tests', ['Obtain CBC with differential, renal and liver function, lactate and blood cultures. NICE defines confirmed neutropenic sepsis during anticancer treatment as ANC ≤0.5 × 10⁹/L with temperature above 38°C or other signs of clinically significant sepsis. Begin treatment on suspicion while results are pending.']],
-        ['Directed tests', ['Select imaging and further cultures by the clinical presentation. Obtain chest imaging when respiratory findings or another indication warrants it.']]
+        ['Bedside', ['Vitals every 15–30 min in sepsis, continuous pulse oximetry, and immediate IV/central access preparation']],
+        ['Initial tests', ['Obtain CBC with differential, renal and liver function, lactate and blood cultures (paired peripheral + catheter lumen if line present). NICE defines confirmed neutropenic sepsis during anticancer treatment as ANC ≤0.5 × 10⁹/L with temperature above 38°C or other signs of clinically significant sepsis. Begin treatment on suspicion while results are pending.']],
+        ['Directed tests', ['Select imaging and further cultures by the clinical presentation. Obtain chest imaging when respiratory findings or another indication warrants it; CT abdomen with contrast when safe for suspected typhlitis.']]
     ],
-    redFlags: ['Shock, new oxygen requirement or altered mental status.', 'New abdominal pain with tenderness, distension or bleeding.', 'Unwell after anticancer treatment despite a normal temperature.'],
+    redFlags: ['Shock, new oxygen requirement or altered mental status.', 'New abdominal pain with tenderness, distension or bleeding.', 'Unwell after anticancer treatment despite a normal temperature.', 'Erythema/purulence along vascular catheter tunnel or perianal abscess pain.'],
     disposition: [
-        ['Admit / critical care as indicated', 'Organ dysfunction, instability, high-risk neutropenia, uncontrolled symptoms or unreliable follow-up.'],
-        ['Selected outpatient pathway', 'Consider only after treatment, clinical observation and specialist-led validated risk assessment, with reliable access to medications, follow-up and urgent reassessment. ASCO/IDSA calls for at least 4 hours of monitoring before discharge.']
+        ['Admit / ICU escalation', 'Organ dysfunction, septic shock, hypoxemia, or altered mentation requires critical-care resuscitation and antipseudomonal therapy.'],
+        ['Admit (inpatient hematology/oncology)', 'ANC ≤0.5 × 10⁹/L with high-risk solid/hematologic malignancy, mucositis, GI instability, unreliable follow-up, or uncontrolled symptoms.'],
+        ['Selected outpatient pathway', 'Consider only after treatment, clinical observation and specialist-led validated risk assessment (e.g., MASCC/CISNE), with reliable access to medications, follow-up and urgent reassessment. ASCO/IDSA calls for at least 4 hours of monitoring before discharge.']
     ],
-    pitfalls: ['Waiting for a neutrophil count or culture result before treating suspected neutropenic sepsis.', 'Using a risk score alone to justify discharge.'],
-    pearls: ['Record the triage and first antibiotic times, then reassess perfusion and response.'],
+    pitfalls: ['Waiting for a neutrophil count or culture result before treating suspected neutropenic sepsis.', 'Using a risk score alone to justify discharge.', 'Performing routine digital rectal examination or rectal thermometry in severely neutropenic patients.', 'Omitting anaerobic/enterocolitis coverage when acute abdominal pain develops after chemotherapy.'],
+    pearls: ['Record the triage and first antibiotic times, then reassess perfusion and response.', 'In neutropenia, absence of pyuria on urinalysis or clear CXR does NOT exclude UTI or early pneumonia (few neutrophils to create pus/infiltrate).', 'Add vancomycin selectively (hemodynamic instability, catheter tunnel infection, MRSA, pneumonia, or mucositis risk) rather than reflexively.', 'Treat afebrile hypotensive post-chemotherapy patients as septic until proven otherwise.'],
+    doseScope: 'Adult initial empiric antipseudomonal β-lactam regimens (verify renal function, penicillin allergy, and local antibiogram); target door-to-antibiotic <60 min.',
+    doses: [
+        ['Empiric antipseudomonal β-lactam monotherapy (within 1 hour)', ['Piperacillin-tazobactam: 4.5 g IV q6h (adjust for CrCl)', 'OR Cefepime: 2 g IV q8h', 'OR Meropenem: 1 g IV q8h (preferred if ESBL history or abdominal typhlitis concern)']],
+        ['Targeted additions (specific indications only)', ['Hemodynamic shock / catheter infection / SSTI: add Vancomycin 15–20 mg/kg IV (25–30 mg/kg loading in sepsis)', 'Severe penicillin anaphylaxis history: Aztreonam 2 g IV q8h + Vancomycin (with oncology/ID consultation)']]
+    ],
     refs: ['NICE CG151 neutropenic sepsis', 'ASCO/IDSA adult fever and neutropenia guideline', 'AGIHO/DGHO adult gastrointestinal complications guideline']
 },
 {
@@ -2097,23 +2394,40 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
         'Discuss urgent rasburicase for established TLS with the treating team. It is contraindicated in G6PD deficiency. Establish G6PD status and involve pharmacy and hematology promptly when the result is unknown.'
     ],
     dontMiss: [
-        ['Hyperkalemic arrhythmia', 'critical', 'Treat immediately through the emergency hyperkalemia pathway when the ECG or clinical state warrants it.'],
+        ['Hyperkalemic arrhythmia', 'critical', 'Treat immediately through the emergency hyperkalemia pathway when the ECG or clinical state warrants it.', ['electrolytes', 'cardiac-arrest']],
         ['Phosphate-driven hypocalcemia', 'critical', 'Seizure, tetany or arrhythmia requires urgent specialist-directed treatment. Routine replacement for asymptomatic hypocalcemia can promote calcium-phosphate deposition.'],
         ['Progressive acute kidney injury', 'critical', 'Oliguria, refractory electrolyte disturbance or fluid overload warrants urgent assessment for renal replacement therapy.']
     ],
-    history: ['Ask about recent systemic therapy, including targeted agents, and about high tumor burden or baseline renal disease.', 'Review urine output, vomiting, muscle cramps, palpitations and previous TLS prophylaxis.'],
-    exam: ['Check perfusion and volume status, including pulmonary congestion.', 'Assess for tetany, weakness, seizure or altered mental status.'],
+    history: [
+        'Oncology burden & therapy: recent chemotherapy, steroids, venetoclax/targeted therapy, or high-burden acute leukemia/Burkitt/lymphoma (including spontaneous TLS before therapy)',
+        'Symptoms of electrolyte crisis: muscle weakness, cramps, paresthesias, carpopedal spasm, palpitations, syncope, or confusion',
+        'Fluid & renal status: urine output drop, vomiting, baseline CKD, and prior allopurinol or rasburicase prophylaxis',
+        'Contraindication screen: personal or family ancestry/history suggesting G6PD deficiency before rasburicase'
+    ],
+    exam: [
+        'Cardiac & neuromuscular excitability: continuous rhythm strip, Trousseau/Chvostek signs, hyperreflexia, weakness, or seizures',
+        'Volume status carefully balanced: JVP, crackles, peripheral edema, and strict hourly Foley/urine output tracking',
+        'Perfusion & organ load: blood pressure, hepatosplenomegaly/lymphadenopathy burden, and mental status',
+        'Serial trend awareness: normal vital signs early do not predict stability if potassium rises rapidly over 2–4 hours'
+    ],
     workup: [
-        ['Initial and repeat labs', ['Measure potassium, phosphate, calcium, uric acid, creatinine and LDH. Follow trends at intervals set by severity and the TLS protocol.']],
-        ['Bedside', ['Obtain ECG, monitor rhythm and chart strict intake and output. Tell the laboratory if rasburicase was given so uric acid specimens are handled correctly.']]
+        ['Bedside', ['12-lead ECG immediately, continuous telemetry, strict intake/output charting, and bedside K⁺ on VBG if hyperkalemia urgent']],
+        ['Initial and repeat labs', ['Measure potassium, phosphate, calcium (ionized if hypoalbuminemic), uric acid, creatinine, BUN, and LDH every 4–6 hours initially. Keep uric acid samples chilled on ice after rasburicase and alert the lab so ex vivo degradation does not falsify levels.']],
+        ['Imaging', ['Renal ultrasound if obstructive uropathy or tumor-compressed ureters coexist; CXR if volume overload suspected']]
     ],
-    redFlags: ['ECG changes, arrhythmia or severe hyperkalemia.', 'Seizure, tetany, oliguria or pulmonary edema.', 'Rapidly changing electrolytes or rising creatinine after anticancer treatment.'],
+    redFlags: ['ECG changes (peaked T waves, widened QRS, sine wave), arrhythmia or severe hyperkalemia.', 'Seizure, tetany, oliguria (<0.5 mL/kg/h) or pulmonary edema.', 'Rapidly rising potassium/phosphate or worsening creatinine after anticancer treatment.', 'Suspected G6PD deficiency requiring urgent hematology alternative to rasburicase.'],
     disposition: [
-        ['Monitored admission', 'Suspected or established TLS requires serial labs and specialist treatment.'],
-        ['Critical care / nephrology', 'Escalate unstable patients and those with severe electrolyte disturbance, worsening kidney injury or fluid overload.']
+        ['Monitored admission', 'Suspected or established TLS requires Q4–6h serial labs, telemetry, and hematology/oncology management.'],
+        ['Critical care / nephrology', 'Escalate unstable patients and those with severe hyperkalemia, worsening AKI, oliguria, or refractory fluid overload for urgent RRT/dialysis.'],
+        ['No routine low-risk discharge', 'Active laboratory or clinical TLS is an inpatient emergency; coordinate with oncology before considering any preventive observation plan.']
     ],
-    pitfalls: ['Excluding TLS because anticancer treatment has not yet started.', 'Relying on allopurinol alone to remove uric acid that is already elevated.'],
-    pearls: ['Compare with pretreatment results when available, and treat dangerous abnormalities while confirming the diagnosis.'],
+    pitfalls: ['Excluding TLS because anticancer treatment has not yet started (spontaneous TLS occurs in high-turnover tumors).', 'Relying on allopurinol alone to remove uric acid that is already elevated — allopurinol only blocks new synthesis.', 'Correcting mild asymptomatic hypocalcemia aggressively with IV calcium and precipitating calcium-phosphate nephrocalcinosis.', 'Administering rasburicase to a G6PD-deficient patient (risk of severe methemoglobinemia and hemolytic anemia).'],
+    pearls: ['Compare with pretreatment results when available, and treat dangerous abnormalities while confirming the diagnosis.', 'Hyperkalemia (not uric acid) is the most rapidly fatal electrolyte driver in TLS — stabilize cardiac membrane first.', 'Never add potassium or phosphate to maintenance IV fluids during active TLS risk.', 'If rasburicase is given, send uric acid specimens chilled on ice immediately so room-temperature breakdown is avoided.'],
+    doseScope: 'Adult TLS hydration, uric-acid lowering, and hyperkalemia emergency targets (UKKA/BSH 2025); screen G6PD status before rasburicase.',
+    doses: [
+        ['Hyperkalemia membrane stabilization (ECG changes) & TLS fluids', ['IV Calcium gluconate 10% 30 mL over 10 min (or Calcium chloride 10% 10 mL over 5 min) + Insulin–glucose shift — see Electrolyte Emergencies', 'Hydration: Isotonic crystalloid (0.9% NaCl) ~2–3 L/m²/day targeting urine output ≥100 mL/h in euvolemic adults (avoid potassium; monitor closely for overload/oliguria)', 'Symptomatic hypocalcemia ONLY (tetany/seizure/arrhythmia): Calcium gluconate 10% 10–20 mL (1–2 g) IV slowly with ECG monitoring']],
+        ['Urate-lowering therapy (hematology-guided)', ['Rasburicase (established TLS / high risk; CONTRAINDICATED in G6PD deficiency): typical fixed adult dose 3–6 mg IV (or weight-based 0.15–0.2 mg/kg IV over 30 min per protocol)', 'Allopurinol (prophylaxis / mild elevation without established severe TLS): 100 mg/m² q8h (typical 300 mg PO daily; reduce by ≥50% in CKD)']]
+    ],
     refs: ['BSH tumor lysis syndrome guideline (2025)', 'MD Anderson adult TLS algorithm', 'eviQ TLS prevention and rasburicase safety']
 },
 {
@@ -2131,21 +2445,34 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
     dontMiss: [
         ['Motor deficit or new gait change', 'critical', 'New weakness, difficulty walking, or neurological deterioration requires immediate MSCC assessment.'],
         ['Cauda equina compression', 'critical', 'New urinary retention or incontinence, saddle sensory change or bowel dysfunction requires urgent evaluation.', ['cauda-equina-syndrome']],
+        ['Spinal instability / mechanical collapse pain', 'critical', 'Pain worsened by movement, standing, or axial load with neurologic findings needs flat/neutral spinal care pending specialist assessment.'],
         ['Pain suggesting spinal metastases', 'emergent', 'With a cancer history, severe unremitting, progressive, nocturnal or mechanical spinal pain warrants MSCC pathway advice within 24 hours even without neurological findings.']
     ],
-    history: ['Ask about prior cancer, known spinal lesions, escalating pain, radicular symptoms and pain with movement or straining.', 'Establish the onset and trajectory of weakness, gait change, sensory symptoms and bladder or bowel dysfunction.'],
-    exam: ['Document limb strength, sensation and any sensory level. Assess gait only if safe.', 'Reassess neurological function while awaiting imaging and treatment.'],
-    workup: [
-        ['Imaging', ['Arrange whole-spine MRI for suspected MSCC. Discuss CT with radiology if MRI is contraindicated. Plain radiographs cannot exclude MSCC.']],
-        ['Bedside', ['Assess bladder symptoms and consider a bladder scan when retention is suspected. Imaging urgency depends on the full neurological presentation.']]
+    history: [
+        'Cancer history & spinal baseline: prior breast, prostate, lung, renal, myeloma, or lymphoma diagnosis; known bone metastases; prior spine radiation',
+        'Pain signature: severe unremitting band-like radicular pain (thoracic girdle pain), nocturnal/recumbent worsening, or mechanical pain on movement/straining',
+        'Neurologic trajectory: exact onset and progression of leg heaviness, tripping/ataxia, numbness ascending from feet/perineum',
+        'Autonomic screen: hesitancy, painless overflow retention, inability to feel urine pass, saddle anesthesia, or fecal incontinence'
     ],
-    redFlags: ['New weakness, gait difficulty or sensory loss.', 'Bladder or bowel dysfunction or saddle sensory change.', 'Progressive spinal pain with new radicular symptoms in a patient with cancer.'],
+    exam: [
+        'Focused motor & reflexes: hip flexion, knee extension, dorsiflexion/plantarflexion, clonus, Babinski upgoing toes, and gait only if safe without spinal instability',
+        'Sensory level & saddle check: anterior/posterior dermatome pinprick looking for truncal sensory level plus perineal/saddle sensation when cauda equina possible',
+        'Spinal stability & bladder: percussion tenderness over thoracic/lumbar spine; log-roll precautions if instability suspected',
+        'Serial checks: document time-stamped motor grade while awaiting MRI so acute deterioration triggers emergent surgical escalation'
+    ],
+    workup: [
+        ['Bedside', ['Assess bladder symptoms and obtain post-void bladder ultrasound when retention is suspected (do not wait for incontinence)']],
+        ['Labs', ['CBC, BMP/creatinine, calcium (screen concomitant malignant hypercalcemia), coagulation profile if urgent surgery/biopsy needed']],
+        ['Imaging', ['Arrange whole-spine MRI (sagittal T1/T2 + axial cuts at compressed levels) urgently. Discuss CT myelogram/CT with radiology if MRI is contraindicated. Plain radiographs cannot exclude MSCC.']]
+    ],
+    redFlags: ['New weakness, gait difficulty or sensory loss.', 'Bladder or bowel dysfunction or saddle sensory change.', 'Progressive spinal pain with new radicular symptoms in a patient with cancer.', 'Band-like thoracic radicular pain — often precedes paraplegia in thoracic cord compression.'],
     disposition: [
-        ['Urgent admission or coordinated transfer', 'Suspected MSCC needs timely imaging and specialist management. Arrange supported transfer if the required imaging or care is unavailable locally.'],
+        ['Urgent admission or coordinated transfer', 'Suspected MSCC needs timely whole-spine MRI and neurosurgical/radiation-oncology management. Arrange supported transfer if unavailable locally.'],
+        ['Spine immobilization / ICU if high cervical', 'High cervical cord lesions carry respiratory compromise and neurogenic shock risk; protect airway/ventilation.'],
         ['Spinal metastasis concern without neurological signs', 'Seek specialist advice within 24 hours and provide explicit instructions for neurological deterioration.']
     ],
-    pitfalls: ['Waiting for paralysis or retention before escalating.', 'Starting corticosteroids in radiologically suspected lymphoma or myeloma with spinal lesions and no neurological symptoms or signs before seeking hematology advice.'],
-    pearls: ['Record baseline mobility and the time symptoms changed to help the receiving team prioritize treatment.'],
+    pitfalls: ['Waiting for paralysis or retention before escalating — ambulatory patients retain function far better than non-ambulatory patients after decompression.', 'Starting corticosteroids in radiologically suspected lymphoma or myeloma with spinal lesions and no neurological symptoms or signs before seeking hematology advice.', 'Imaging only the lumbar spine when compression frequently sits in the thoracic cord.', 'Forcing an unstable painful patient to ambulate to test gait.'],
+    pearls: ['Record baseline mobility and the time symptoms changed to help the receiving team prioritize treatment.', 'Thoracic spinal metastases cause >60% of MSCC cases; order WHOLE-spine MRI because multifocal epidural lesions occur in ~20–30%.', 'Give dexamethasone immediately when neurologic deficits are present — preserve ambulatory function ("legs walked in, legs walk out").'],
     doseScope: 'NICE NG234 regimen for neurological symptoms or signs of metastatic spinal cord compression.',
     doses: [
         ['Dexamethasone', ['Give 16 mg orally or an equivalent parenteral dose as soon as possible. Continue 16 mg daily while awaiting surgery or radiotherapy, then taper according to specialist guidance. Stop dexamethasone given for suspected MSCC if imaging rules out both spinal metastases and MSCC. Account for other indications or prior steroid exposure. Monitor glucose and provide gastric protection.']]
@@ -2165,23 +2492,41 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
         'For severe hypercalcemia of malignancy above 14 mg/dL (3.5 mmol/L), the Endocrine Society suggests adding calcitonin initially to an antiresorptive. Limit calcitonin to 48–72 hours.'
     ],
     dontMiss: [
-        ['Severe symptomatic hypercalcemia', 'critical', 'Marked confusion, arrhythmia, dehydration or kidney injury warrants monitored treatment and early specialist involvement.'],
+        ['Severe symptomatic hypercalcemia', 'critical', 'Marked confusion, arrhythmia, dehydration or kidney injury warrants monitored treatment and early specialist involvement.', ['electrolytes']],
         ['Calcitriol-mediated hypercalcemia', 'emergent', 'Consider this mechanism in lymphoma. Glucocorticoids may be indicated with specialist guidance.'],
+        ['Concomitant renal failure or cardiac dysrhythmia', 'emergent', 'Marked volume depletion and nephrogenic diabetes insipidus worsen AKI rapidly; monitor ECG QTc shortening and heart failure risk.'],
         ['Another cause of elevated calcium', 'emergent', 'Cancer can coexist with primary hyperparathyroidism or medication-related hypercalcemia. Use PTH and clinical context to investigate the mechanism.']
     ],
-    history: ['Ask about symptom onset, intake, polyuria, constipation and previous calcium results.', 'Review supplements, thiazides, lithium, cardiac or kidney disease and prior antiresorptive therapy.'],
-    exam: ['Assess hydration, mental status and strength. Look for congestion before and during IV fluids.'],
-    workup: [
-        ['Initial tests', ['Total calcium and albumin or ionized calcium, creatinine, electrolytes, phosphate and magnesium. Check ECG when symptomatic or severely elevated.']],
-        ['Cause and response', ['Measure PTH when the mechanism is uncertain and trend calcium, renal function and fluid balance after treatment.']]
+    history: [
+        'Oncology & symptoms: timing of thirst, polyuria, constipation, nausea/vomiting, proximal weakness, bone pain, and altered cognition ("bones, stones, abdominal groans, psychic moans")',
+        'Prior baseline & treatment: known squamous lung, breast, myeloma, renal, or lymphoma malignancy; previous calcium values; prior zoledronic acid/denosumab doses',
+        'Contributors & drugs: oral intake failure, thiazide diuretics, lithium, vitamin D/calcium supplements',
+        'Cardiorenal vulnerability: known heart failure, chronic kidney disease, or baseline oliguria limiting rapid fluid boluses'
     ],
-    redFlags: ['Altered mental status, arrhythmia or severe dehydration.', 'Oliguria or acute kidney injury.', 'Severe calcium elevation or rapid rise with symptoms.'],
+    exam: [
+        'Volume & perfusion: mucous membranes, skin turgor, orthostatic BP/tachycardia, capillary refill, and baseline mental status',
+        'Congestion check: lung crackles, JVP, and peripheral edema checked before and after each fluid bolus',
+        'Neurologic & neuromuscular: generalized hypotonia, hyporeflexia, somnolence, or delirium',
+        'Cardiac telemetry: screen for shortened QT interval, bradyarrhythmia, or atrial/ventricular ectopy'
+    ],
+    workup: [
+        ['Bedside', ['12-lead ECG (short QT interval, prolonged PR/QRS), capillary glucose, and POCUS IVC/lung screen if heart failure uncertain']],
+        ['Initial tests', ['Total calcium and albumin or ionized calcium, creatinine, electrolytes (K⁺, Mg²⁺), phosphate. Remember hypercalcemia induces natriuresis and hypokalemia.']],
+        ['Cause and response', ['Measure intact PTH (and PTHrP / 1,25-(OH)₂D with oncology if mechanism unclear) BEFORE bisphosphonate alters calcium; trend calcium and renal function over 24–72 hours.']]
+    ],
+    redFlags: ['Altered mental status, arrhythmia (short QT, conduction block) or severe dehydration.', 'Oliguria or acute kidney injury.', 'Severe calcium elevation (>14 mg/dL / >3.5 mmol/L) or rapid symptomatic rise.', 'Pulmonary edema during aggressive crystalloid rehydration.'],
     disposition: [
-        ['Admit', 'Severe or symptomatic disease, kidney injury, inability to maintain hydration, or a need for monitored treatment.'],
+        ['Admit / monitored medical/oncology bed', 'Severe (>3.5 mmol/L) or symptomatic disease, AKI, inability to maintain oral hydration, or IV bisphosphonate + calcitonin monitoring.'],
+        ['ICU escalation', 'Coma, malignant arrhythmia, refractory hypercalcemia needing dialysis, or severe cardiorenal fluid intolerance.'],
         ['Selected outpatient follow-up', 'For mild, asymptomatic disease with a reliable oncology plan, arrange repeat labs and clear return instructions.']
     ],
-    pitfalls: ['Using calcitonin alone as definitive treatment or continuing it beyond the short initial window.', 'Giving large fluid volumes without reassessing for overload.'],
-    pearls: ['Plan calcium reassessment after antiresorptive treatment because the effect evolves over days.'],
+    pitfalls: ['Using calcitonin alone as definitive treatment or continuing it beyond 48–72 hours (tachyphylaxis develops rapidly).', 'Giving large fluid volumes or routine loop diuretics (furosemide) before correcting intravascular depletion — loop diuretics worsen dehydration and AKI unless true volume overload is present.', 'Injecting full-dose IV zoledronic acid without checking baseline creatinine/eGFR.', 'Misinterpreting myeloma paraproteinemia or severe hypoalbuminemia without measuring ionized calcium.'],
+    pearls: ['Plan calcium reassessment after antiresorptive treatment because bisphosphonate effect starts at ~48 h and peaks at 4–7 days.', 'Correct volume depletion first with isotonic saline to restore GFR and calciuresis.', 'Reserve calcitonin for the first 48–72 hours in severe (>14 mg/dL / 3.5 mmol/L) hypercalcemia while antiresorptives take effect.', 'Remember lymphoma/granulomatous calcitriol excess responds poorly to saline alone and often needs steroids per hematology.'],
+    doseScope: 'Adult malignant hypercalcemia targets (Endocrine Society / UKONS); adjust fluids to cardiac/renal status and verify eGFR before bisphosphonates.',
+    doses: [
+        ['Initial resuscitation & bridge therapy', ['Isotonic 0.9% NaCl: initial bolus 500–1000 mL if depleted, then 200–300 mL/h titrated to urine output 100–150 mL/h (avoid furosemide unless clinical volume overload develops)', 'Calcitonin (for severe Ca >14 mg/dL / 3.5 mmol/L): 4 units/kg SC/IM q12h (up to 8 units/kg q6h if suboptimal) for MAX 48–72 h due to tachyphylaxis']],
+        ['Definitive antiresorptive & steroid adjunct (oncology-guided)', ['Zoledronic acid: 4 mg IV over ≥15 min (check renal function; dose-adjust CrCl 30–60 or hold/prefer denosumab if CrCl <30 mL/min)', 'OR Denosumab: 120 mg SC (useful in bisphosphonate-refractory disease or severe renal impairment; check vitamin D/calcium rebound)', 'Lymphoma / calcitriol-mediated: Prednisone 40–60 mg PO daily (or equivalent IV hydrocortisone) with oncology input']]
+    ],
     refs: ['Endocrine Society guideline on treatment of hypercalcemia of malignancy in adults', 'UKONS acute oncology initial management']
 },
 {
@@ -2191,29 +2536,46 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
     tag: 'Identify airway or neurological compromise in a patient with upper-body venous congestion.',
     overview: 'Superior vena cava obstruction can result from tumor compression or invasion, thrombosis, or both. Face, neck or arm swelling with prominent chest veins and dyspnea can be the first sign of malignancy.',
     approach: [
-        'Assess airway, oxygenation, mental status and perfusion immediately. Keep the patient in a position that maintains breathing.',
+        'Assess airway, oxygenation, mental status and perfusion immediately. Keep the patient upright in a position that maintains breathing and elevates venous drainage.',
         'Call airway and critical-care teams for stridor, severe respiratory distress, altered consciousness or hemodynamic compromise.',
         'Discuss contrast-enhanced chest CT with radiology when safe to define the obstruction, assess thrombus and guide management.',
-        'Involve oncology and interventional radiology early. Urgent endovascular treatment may be needed for severe compromise. In stable patients coordinate diagnosis, including tissue sampling when needed, and cause-directed therapy.'
+        'Involve oncology and interventional radiology early. Urgent endovascular stenting/thrombolysis may be needed for severe compromise. In stable patients coordinate diagnosis, including tissue sampling before steroids/radiation when safe, and cause-directed therapy.'
     ],
     dontMiss: [
-        ['Laryngeal edema or central airway obstruction', 'critical', 'Stridor, rapidly worsening dyspnea or inability to tolerate lying flat requires an expert airway plan.'],
-        ['Neurological or circulatory compromise', 'critical', 'New confusion, syncope or hypotension requires immediate escalation.'],
-        ['Catheter-associated thrombosis', 'emergent', 'Ask about venous devices and evaluate for thrombus. Choose anticoagulation with specialist advice and bleeding-risk assessment.']
+        ['Laryngeal edema or central airway obstruction', 'critical', 'Stridor, rapidly worsening dyspnea or inability to tolerate lying flat requires an expert airway plan.', ['airway-stridor']],
+        ['Cerebral venous edema or circulatory compromise', 'critical', 'New confusion, syncope or hypotension (impaired venous return/tamponade) requires immediate escalation.', ['cardiac-tamponade']],
+        ['Catheter-associated thrombosis or PE', 'emergent', 'Ask about venous devices and evaluate for thrombus. Choose anticoagulation with specialist advice and bleeding-risk assessment.', ['pulmonary-embolism']]
     ],
-    history: ['Ask about the timing of swelling and breathlessness, positional symptoms, cancer history and central venous devices.'],
-    exam: ['Look for face, neck and arm swelling, distended neck or chest wall veins, stridor and altered mental status.'],
+    history: [
+        'Oncology & device history: known lung cancer, lymphoma, mediastinal mass, or indwelling central venous catheters, PICCs, ports, or pacemaker leads',
+        'Positional exacerbation: head fullness, facial flushing, headache, or dyspnea specifically worsening when lying supine or bending forward',
+        'Airway & neuro progression: hoarseness, dysphagia, cough, visual changes, somnolence, or syncope',
+        'Biopsy status: whether tissue diagnosis is already established (crucial before empirical corticosteroids or radiotherapy that can mask lymphoma histology)'
+    ],
+    exam: [
+        'Airway & positioning: stridor, voice quality, SpO₂, inability to lie flat, and Pemberton sign (facial plethora/distress raising arms)',
+        'Venous congestion distribution: facial/periorbital edema, bilateral upper-limb swelling, non-pulsatile neck vein distension, and dilated chest-wall collateral veins',
+        'Neurologic & perfusion: papilledema/visual blurring, confusion, blood pressure (check for coexisting pericardial tamponade), and heart sounds',
+        'Catheter site & peripheral IV placement: place IV access in lower extremity or non-obstructed vein when upper-body venous pressure is very high'
+    ],
     workup: [
-        ['Imaging', ['Use contrast-enhanced chest CT or a venous-phase study selected with radiology. Escalate stabilization before transport when the airway or circulation is threatened.']],
-        ['Before intervention', ['Check renal function and obtain blood counts and coagulation studies when relevant to contrast or procedural planning.']]
+        ['Bedside', ['Pulse oximetry, ECG, cardiac POCUS if coexisting malignant pericardial effusion/tamponade is possible, and upright chest positioning']],
+        ['Labs', ['CBC, BMP/creatinine (contrast planning), coagulation (INR/aPTT) before intervention or anticoagulation, LDH']],
+        ['Imaging', ['Contrast-enhanced CT chest / CT venogram once airway is secure to define obstruction level, tumor vs thrombus, and airway compression; avoid sending supine-intolerant patients to CT without airway plan']]
     ],
-    redFlags: ['Stridor or rapidly progressive respiratory symptoms.', 'Altered consciousness, syncope or hypotension.'],
+    redFlags: ['Stridor, hoarseness, or rapidly progressive respiratory distress.', 'Altered consciousness, syncope, headache with papilledema, or hypotension.', 'Inability to lie flat (positional airway obstruction).', 'Coexisting malignant pericardial effusion / tamponade.'],
     disposition: [
-        ['Resuscitation / critical care', 'Threatened airway or neurological or circulatory compromise needs immediate coordinated care.'],
-        ['Urgent specialist assessment', 'New symptomatic obstruction needs a plan for monitoring, imaging and definitive treatment.']
+        ['Resuscitation / critical care / IR', 'Threatened airway, cerebral edema/confusion, or circulatory compromise needs immediate stabilization, airway/IR stenting, and ICU monitoring.'],
+        ['Admit / urgent oncology & thoracic assessment', 'New symptomatic SVCS requires inpatient monitoring, tissue diagnosis planning, thrombosis evaluation, and head-of-bed elevation.'],
+        ['Ambulatory specialty follow-up only after workup', 'Mild chronic collateralized SVC narrowing with established plan and explicit return warnings is occasionally managed by specialist oncology outpatient teams.']
     ],
-    pitfalls: ['Assuming every obstruction is caused by tumor compression and overlooking catheter-related thrombus.', 'Sending a patient with positional airway compromise to lie flat without an airway plan.'],
-    pearls: ['Include airway symptoms, time course, ability to lie flat and venous access history in the specialist handover.'],
+    pitfalls: ['Assuming every obstruction is caused by tumor compression and overlooking catheter-related thrombus.', 'Sending a patient with positional airway compromise to lie flat on a CT table without an airway plan.', 'Reflexively giving high-dose steroids before biopsy in an undiagnosed mediastinal mass (can obscure lymphoma diagnosis) when airway/neuro status is stable.', 'Placing central lines or infusing caustic drugs into high-pressure obstructed upper-extremity veins.'],
+    pearls: ['Include airway symptoms, time course, ability to lie flat and venous access history in the specialist handover.', 'Elevate head of bed 45–60° and avoid tight neck clothing immediately to reduce cerebral venous pressure.', 'Endovascular SVC stenting provides the fastest relief (often within 24–72 h) in severe/life-threatening obstruction regardless of tumor histology.', 'Keep corticosteroids and radiotherapy for life-threatening airway/CNS compromise OR after biopsy confirmation when possible.'],
+    doseScope: 'Acute symptomatic SVCS stabilization, catheter-thrombus anticoagulation, and severe life-threatening steroid bridge (confirm biopsy status first when stable).',
+    doses: [
+        ['Airway / cerebral edema bridge (severe life-threatening distress only if stable biopsy unsafe)', ['Dexamethasone 4 mg IV q6h (or 8–16 mg initial IV bolus) ONLY when acute airway/CNS compromise or confirmed steroid-responsive tumor requires immediate edema reduction — consult oncology/hematology early if lymphoma is undiagnosed']],
+        ['Catheter-associated or malignant SVC thrombosis', ['Therapeutic anticoagulation (e.g., Enoxaparin 1 mg/kg SC q12h or unfractionated heparin IV infusion if stenting/procedure imminent) after excluding high bleeding risk/CNS mets']]
+    ],
     refs: ['ACR Appropriateness Criteria for suspected SVC syndrome', 'NHS Ayrshire & Arran initial management of superior vena cava obstruction']
 },
 {
@@ -2229,24 +2591,41 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
         'After a checkpoint inhibitor, investigate the affected organ and competing causes. Coordinate urgent organ-specific therapy with the treating team.'
     ],
     dontMiss: [
-        ['Cytokine release syndrome (CRS)', 'critical', 'Fever with hypotension or hypoxia after immune effector therapy needs monitored resuscitation and urgent treatment-center guidance.'],
-        ['Immune effector cell-associated neurotoxicity (ICANS)', 'critical', 'Aphasia, encephalopathy or seizure can develop during or after CRS. Evaluate neurological mimics and escalate promptly.'],
-        ['Checkpoint inhibitor myocarditis', 'critical', 'New cardiac symptoms, troponin elevation or conduction abnormalities need ECG, monitoring and urgent cardiology and oncology input. Screen for overlapping myositis or myasthenia when weakness is present.'],
-        ['Pneumonitis, colitis or endocrine crisis', 'emergent', 'New dyspnea, diarrhea, or unexplained hypotension after checkpoint blockade warrants targeted assessment for toxicity and alternative diagnoses.']
+        ['Cytokine release syndrome (CRS)', 'critical', 'Fever with hypotension or hypoxia after immune effector therapy needs monitored resuscitation and urgent treatment-center guidance.', ['shock', 'sepsis-and-septic-shock']],
+        ['Immune effector cell-associated neurotoxicity (ICANS)', 'critical', 'Aphasia, encephalopathy or seizure can develop during or after CRS. Evaluate neurological mimics and escalate promptly.', ['convulsive-status-epilepticus']],
+        ['Checkpoint inhibitor myocarditis / myasthenia', 'critical', 'New cardiac symptoms, troponin elevation or conduction abnormalities need ECG, monitoring and urgent cardiology and oncology input. Screen for overlapping myositis or myasthenia when weakness is present.', ['myasthenic-crisis']],
+        ['Pneumonitis, colitis or endocrine crisis', 'emergent', 'New dyspnea, diarrhea, or unexplained hypotension after checkpoint blockade warrants targeted assessment for toxicity and alternative diagnoses.', ['adrenal-crisis']]
     ],
-    history: ['Ask about immunotherapy, infusion timing, prior toxicity, immunosuppression and recent infection.', 'Clarify baseline bowel frequency, exercise tolerance, cognition and strength.'],
-    exam: ['Assess oxygen requirement, perfusion, speech and mentation. Look for ptosis, bulbar weakness or respiratory muscle involvement.'],
+    history: [
+        'Agent & timeline: CAR-T / bispecific / checkpoint inhibitor (PD-1, PD-L1, CTLA-4, LAG-3), infusion dates (irAEs can occur months after stopping therapy), and patient alert card',
+        'Infection & CRS screen: fever, rigors, recent neutropenia, antimicrobial prophylaxis, and hemodynamic symptoms',
+        'Neuro & ICE cues: word-finding hesitation, altered handwriting, confusion, headache, or focal seizure following CAR-T',
+        'Organ-specific irAEs: exertional dyspnea/cough (pneumonitis), stool frequency/blood (colitis), polyuria/fatigue/hypotension (hypophysitis, adrenalitis, DKA), chest pain/ptosis/diplopia (myocarditis-myositis-myasthenia triad)'
+    ],
+    exam: [
+        'CRS vitals & perfusion: temperature, SpO₂, blood pressure, capillary refill, and lung crackles/effusion',
+        'Neurologic / ICE scoring: orientation, naming objects, following commands, writing a standard sentence, and counting backwards from 100 by 10s',
+        'Myocarditis–myositis–myasthenia triad screen: cardiac rhythm/S3, ocular ptosis, diplopia, bulbar dysarthria, neck flexion weakness, and proximal myopathy',
+        'Volume & endocrine: orthostatic hypotension, abdominal tenderness/peritonism (severe colitis perforation risk), and skin/mucosa'
+    ],
     workup: [
-        ['Fever or instability after CAR-T', ['Obtain cultures and initial sepsis studies. Repeat respiratory, hemodynamic and neurological assessments during treatment.']],
-        ['Suspected checkpoint inhibitor toxicity', ['Order organ-specific investigations. For suspected myocarditis obtain ECG and troponin, and consider CK when muscle involvement is suspected.']]
+        ['Bedside', ['12-lead ECG immediately in ANY symptomatic immunotherapy patient, continuous telemetry, bedside glucose/ketones (autoimmune type 1 DKA!), and NIF/VC if neuromuscular weakness']],
+        ['Initial labs', ['CBC, CMP (LFTs, creatinine), lactate, blood cultures, CRP, ferritin (CAR-T CRS tracking), troponin, CK, TSH/free T4, morning/random cortisol + ACTH if adrenal/hypophysitis possible']],
+        ['Imaging', ['Chest CT (diffuse ground-glass/pneumonitis vs infection/PE) for dyspnea; brain CT/MRI (and LP if safe) for ICANS/meningoencephalitis mimics; echocardiogram for suspected myocarditis']]
     ],
-    redFlags: ['Hypotension, hypoxia or rapidly rising oxygen needs.', 'New aphasia, confusion, seizure or reduced consciousness.', 'New heart block, arrhythmia, troponin rise or bulbar weakness.'],
+    redFlags: ['Hypotension, hypoxia or rapidly rising oxygen needs.', 'New aphasia, confusion, seizure or reduced consciousness.', 'New heart block, arrhythmia, troponin rise, elevated CK or bulbar/diaphragmatic weakness.', 'Severe bloody diarrhea (≥6–7 stools/day above baseline) or adrenal-crisis hypotension.'],
     disposition: [
-        ['Monitored admission / critical care', 'Escalate suspected myocarditis, significant CRS, neurotoxicity, or respiratory or circulatory compromise.'],
-        ['Specialist-directed disposition', 'Discuss even mild suspected toxicity with the treating team, using the exact product and clinical course to guide monitoring.']
+        ['Monitored admission / ICU escalation', 'Escalate suspected myocarditis, grade ≥2 CRS (hypotension/hypoxia), ICANS, severe pneumonitis/colitis, or adrenal/DKA crisis to critical care + treating oncology/cell-therapy center.'],
+        ['Specialist-directed admission', 'Grade 1 CRS fever after CAR-T generally requires monitored inpatient observation and empiric sepsis coverage pending cultures.'],
+        ['Specialist-directed outpatient follow-up', 'Mild grade 1 irAEs only after excluding serious organ mimics (myocarditis, pneumonitis, adrenal crisis) and confirming direct oncology follow-up within 24–48 hours.']
     ],
-    pitfalls: ['Attributing fever after CAR-T to CRS and missing sepsis.', 'Treating CAR-T neurotoxicity as isolated CRS. Grade and treat both syndromes through the cell therapy protocol.'],
-    pearls: ['Aphasia or a change in handwriting can be an early neurotoxicity clue after CAR-T.'],
+    pitfalls: ['Attributing fever after CAR-T to CRS and missing neutropenic sepsis.', 'Treating CAR-T neurotoxicity (ICANS) solely with tocilizumab without corticosteroids — tocilizumab crosses the BBB poorly and does not treat ICANS.', 'Missing overlapping myocarditis, myositis, and myasthenia gravis ("3M syndrome", high fatality) in a checkpoint-treated patient with mild ptosis or fatigue.', 'Forgetting autoimmune hypophysitis/adrenal crisis or fulminant type 1 diabetes (DKA) when an immunotherapy patient presents hypotensive or vomiting.'],
+    pearls: ['Aphasia or a change in handwriting (ICE dysgraphia) is often the earliest bedside clue to ICANS after CAR-T.', 'Treat CRS + fever empirically with antipseudomonal antibiotics alongside cell-therapy escalation until cultures clear.', 'When checkpoint myocarditis is suspected, obtain ECG, troponin, and CK together — isolated "transaminitis" can actually be skeletal myositis.', 'Always ask about stopped immunotherapy: delayed checkpoint irAEs can present months after the final infusion.'],
+    doseScope: 'Adult emergency immunotherapy toxicity initial targets (SITC / cell-therapy team coordination); confirm infection exclusion & cell-therapy center approval.',
+    doses: [
+        ['CAR-T CRS & ICANS (with treating cell-therapy center + empiric sepsis antibiotics)', ['Grade ≥2 CRS (hypotension/hypoxia): Tocilizumab 8 mg/kg IV over 1 h (max 800 mg; q8h up to 3 doses in 24 h per center) + Dexamethasone 10 mg IV q6h if refractory or Grade ≥3', 'ICANS (Grade ≥2 neurotoxicity / seizure): Dexamethasone 10 mg IV q6h (escalate to Methylprednisolone 1 g IV daily for Grade 4/cerebral edema) + Levetiracetam seizure prophylaxis/treatment', 'Empiric infection coverage: Antipseudomonal β-lactam within 1 hour whenever febrile neutropenia or sepsis cannot be excluded']],
+        ['Checkpoint inhibitor severe (Grade 3–4) irAEs & fulminant myocarditis', ['Suspected ICI myocarditis: Methylprednisolone 500–1000 mg IV pulse once daily ×3 days immediately with cardiology/oncology approval', 'Grade 3–4 pneumonitis / colitis / hepatitis / myasthenia: Methylprednisolone 1–2 mg/kg/day IV (note hydrocortisone 100 mg IV for suspected adrenal crisis/hypophysitis)']]
+    ],
     refs: ['SITC immune effector cell-related adverse events guideline', 'SITC immune checkpoint inhibitor-related adverse events guideline']
 },
 {
@@ -2264,20 +2643,36 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
         ['Acute aortic syndrome with coronary malperfusion', 'critical', 'Abrupt chest or back pain with pulse deficit, neurologic signs or new aortic regurgitation changes the immediate pathway.', ['acute-aortic-syndrome']],
         ['Mechanical complication of MI', 'critical', 'New murmur, pulmonary edema or shock after MI needs urgent echo and cardiology assessment.']
     ],
-    history: ['Establish onset, ongoing or recurrent symptoms, exertional pattern, previous coronary disease and antithrombotic use. Ask about recent bleeding.'],
-    exam: ['Assess perfusion, heart failure, new murmur and pulse asymmetry. A reassuring exam can occur in ACS.'],
+    history: [
+        'Symptom signature & timing: onset, ongoing or recurrent chest pressure, exertion/rest cadence, diaphoresis, dyspnea, or atypical epigastric pain',
+        'Ischemic modifiers & history: prior CAD/stents/CABG, diabetes, CKD, cocaine/sympathomimetics, and dynamic evolution vs prior presentations',
+        'Antithrombotic & bleed screen: current aspirin, P2Y12 inhibitor, anticoagulants, recent GI bleed, intracranial hemorrhage, or recent surgery',
+        'Aortic & alternative mimics: tearing back pain, syncope, fever, or recent immobilization/VTE risk'
+    ],
+    exam: [
+        'Hemodynamics & perfusion: bilateral arm BP, pulse symmetry, capillary refill, diaphoresis, and mentation (normal exam never excludes ACS)',
+        'Heart failure & mechanical complications: crackles, elevated JVP, S3 gallop, or new systolic murmur (papillary muscle rupture / VSD)',
+        'Vascular & pulse check: unequal peripheral pulses, cold limb, or new diastolic decrescendo murmur (type A dissection)',
+        'Chest-wall trap: focal tenderness does not exclude ACS when history or ECG carries risk'
+    ],
     workup: [
-        ['ECG', ['Repeat during symptoms. ST depression maximal in V1–V3 may reflect posterior occlusion even with negative supplemental leads.']],
-        ['Biomarkers', ['Acute MI requires acute myocardial injury, usually a rise or fall in troponin with a value above the assay’s sex-specific 99th percentile upper reference limit, and evidence of ischemia. An elevated troponin alone indicates injury.']]
+        ['Bedside', ['12-lead ECG within 10 min; repeat every 15–30 min with persistent pain; add V7–V9 for V1–V3 STD and V4R for inferior STE', 'Point-of-care echo for regional wall-motion loss, RV strain, aortic flap, or pericardial effusion when diagnostic uncertainty persists']],
+        ['ECG & Biomarkers', ['Repeat ECG during symptoms. ST depression maximal in V1–V3 may reflect posterior occlusion even with negative supplemental leads.', 'Acute MI requires acute myocardial injury, usually a rise or fall in troponin with a value above the assay’s sex-specific 99th percentile upper reference limit, and evidence of ischemia. An elevated troponin alone indicates injury. Use a validated hs-cTn 0/1-h or 0/2-h pathway.']],
+        ['Imaging', ['Portable CXR for pulmonary edema, widened mediastinum, or pneumothorax; delay neither cath activation nor CTA for plain chest film']]
     ],
-    redFlags: ['STEMI or suspected acute coronary occlusion.', 'Ongoing ischemia, shock, acute heart failure or a life-threatening arrhythmia.'],
+    redFlags: ['STEMI, de Winter, posterior V7–V9, hyperacute T-wave progression, or Smith-modified Sgarbossa OMI criteria.', 'Ongoing refractory angina despite anti-ischemic therapy.', 'Cardiogenic shock, new pulmonary edema, hypotension, or new structural murmur.', 'Sustained ventricular arrhythmia or high-grade AV block (Mobitz II / CHB).'],
     disposition: [
-        ['Immediate invasive assessment', 'STEMI or very-high-risk ACS needs emergency cardiology and the appropriate reperfusion or transfer pathway.'],
-        ['Monitored evaluation', 'Confirmed or suspected ACS with unresolved risk requires continued observation or admission and a documented management plan.'],
-        ['Discharge', 'Use a completed validated low-risk pathway, reassess symptoms and alternative diagnoses, and arrange follow-up and return precautions.']
+        ['Immediate invasive assessment', 'STEMI or very-high-risk ACS (refractory pain, shock, malignant arrhythmia, acute HF) needs emergency cardiology and primary PCI or transfer pathway.'],
+        ['Monitored evaluation', 'Confirmed NSTEMI or unresolved risk requires telemetry admission, serial hs-cTn/ECG, and ischemia-guided antithrombotic/invasive timing.'],
+        ['Discharge', 'Use a completed validated low-risk pathway (e.g., HEART ≤3 + negative serial hs-cTn), reassess symptoms and alternative diagnoses, and arrange 72-h follow-up and return precautions.']
     ],
-    pitfalls: ['Ruling out ACS with a single reference-range troponin or a nondiagnostic ECG.', 'Equating an isolated troponin rise with primary MI. Use evidence of ischemia and the clinical mechanism to classify the event.'],
-    pearls: ['Document symptom onset, serial ECG and troponin times, and the reason for escalation or discharge.'],
+    pitfalls: ['Ruling out ACS with a single reference-range troponin or a nondiagnostic ECG.', 'Equating an isolated troponin rise with primary MI. Use evidence of ischemia and the clinical mechanism to classify the event.', 'Giving nitrates in inferior/RV MI or within 24–48 h of PDE5 inhibitors and triggering profound hypotension.', 'Loading dual antiplatelets and heparin before considering aortic dissection in tearing chest/back pain.'],
+    pearls: ['Document symptom onset, serial ECG and troponin times, and the reason for escalation or discharge.', 'Up to a quarter of acute LCx/posterior occlusions present without classic ≥1 mm precordial STE — check V7–V9 and reciprocal aVL/V1–V3 clues.', 'Never use nitroglycerin relief as a diagnostic test for cardiac ischemia vs esophageal spasm.'],
+    doseScope: 'Adult 2025 ACC/AHA ACS initial medical therapy; exclude acute aortic dissection and major bleeding before antiplatelets/anticoagulation.',
+    doses: [
+        ['Antiplatelet & anticoagulation (after excluding dissection/major bleed)', ['Aspirin: 162–325 mg PO chewed immediately (non-enteric coated)', 'P2Y12 & UFH/enoxaparin: coordinate Prasugrel 60 mg / Ticagrelor 180 mg / Clopidogrel 300–600 mg and UFH (60 units/kg IV bolus, max 4000 U; 12 units/kg/h) with interventional cardiology/local STEMI pathway']],
+        ['Symptom & hemodynamic support (strict caveats)', ['Oxygen: ONLY if SpO₂ <90% or respiratory distress', 'Nitroglycerin (ongoing ischemic pain without hypotension, RV infarct, severe AS, or PDE5 inhibitor use): 0.4 mg SL q5min ×3 or IV infusion starting 5–10 mcg/min']]
+    ],
     refs: ['2025 ACC/AHA multisociety ACS guideline', '2022 ACC ED chest pain pathway', 'Fifth Universal Definition of MI']
 },
 {
@@ -2293,21 +2688,39 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
     dontMiss: [
         ['Type A dissection', 'critical', 'Any ascending aortic involvement requires emergency surgical evaluation.'],
         ['Complicated type B dissection', 'critical', 'Rupture, malperfusion, extension or refractory pain or hypertension needs urgent aortic intervention assessment.'],
-        ['Tamponade or coronary malperfusion', 'critical', 'Shock or ischemic ECG changes can be caused by dissection and require cause-directed treatment.', ['cardiac-tamponade', 'acute-coronary-syndrome']]
+        ['Tamponade or coronary malperfusion', 'critical', 'Shock or ischemic ECG changes can be caused by dissection and require cause-directed treatment.', ['cardiac-tamponade', 'acute-coronary-syndrome']],
+        ['Mesenteric or limb malperfusion', 'emergent', 'Severe abdominal pain or pulse-less extremity may be aortic branch occlusion rather than primary embolus.', ['acute-mesenteric-ischemia', 'limb-ischemia']]
     ],
-    history: ['Ask about abrupt pain maximal at onset, syncope, prior aortic disease or surgery, connective-tissue disease and family history.'],
-    exam: ['Check pulses, limb perfusion, both arm pressures when feasible, focused neurologic findings and a new diastolic murmur.'],
+    history: [
+        'Pain character & tempo: abrupt, maximal at onset ("ripping/tearing"), migrating from chest to interscapular back, neck, or abdomen',
+        'Predisposing aorta substrates: hypertension, bicuspid aortic valve, Marfan/Loeys–Dietz/vascular Ehlers–Danlos, known aneurysm, or recent cardiac catheterization/surgery',
+        'Malperfusion clues: transient syncope, stroke-like weakness/vision change, paraplegia (spinal artery), oligoanuria, or acute cold painful limb',
+        'Pregnancy & stimulant links: late pregnancy/postpartum connective-tissue vulnerability or cocaine/methamphetamine hypertension'
+    ],
+    exam: [
+        'Bilateral hemodynamics: measure BP in BOTH arms (>20 mmHg differential is supportive, not required) and assess radial/femoral pulse symmetry',
+        'Cardiac & tamponade clues: new early diastolic decrescendo murmur of aortic regurgitation, JVP distension, muffled heart sounds, or hypotension',
+        'End-organ malperfusion: focal neurologic deficits, altered consciousness, abdominal tenderness, or pale cool pulseless extremities',
+        'Dynamic reassessment: fluctuating neurologic signs or worsening pain demand immediate repeat imaging/surgical contact'
+    ],
     workup: [
-        ['Imaging', ['Coordinate an aortic protocol with radiology to define the full extent and branch-vessel involvement. Use bedside echo to identify complications while definitive assessment proceeds.']],
-        ['Parallel tests', ['Obtain ECG, blood counts, renal function and type and crossmatch when indicated. Keep imaging and surgical contact moving.']]
+        ['Bedside', ['12-lead ECG (may show inferior STE from RCA ostial involvement!), POCUS (pericardial effusion, dilated aortic root >4 cm, intimal flap, AR)']],
+        ['Parallel labs', ['CBC, BMP/creatinine, lactate, troponin, coagulation panel, and immediate type and crossmatch for ≥4–6 units PRBCs. A low D-dimer (<500 ng/mL) supports very-low probability only within validated pathways — never rely on it in moderate/high suspicion.']],
+        ['Imaging', ['Coordinate an ECG-gated CT angiogram of the ENTIRE aorta (chest/abdomen/pelvis) with radiology to define entry tear and branch malperfusion; bedside TEE in unstable patients unsafe for CT']]
     ],
-    redFlags: ['Shock, syncope, focal neurologic deficit or a painful ischemic limb.', 'Abrupt severe chest, back or abdominal pain with an aortic risk feature.'],
+    redFlags: ['Shock, syncope, focal neurologic deficit or a painful ischemic limb.', 'Abrupt severe chest, back or abdominal pain with an aortic risk feature.', 'Pericardial effusion or new diastolic murmur with abrupt chest pain.', 'Refractory hypertension or severe pain despite initial analgesia/beta-blockade.'],
     disposition: [
-        ['Emergency surgery / transfer', 'Suspected or confirmed type A dissection or complicated type B disease requires immediate specialist coordination.'],
-        ['Monitored admission', 'Uncomplicated type B disease starts with specialist-led medical management and surveillance.']
+        ['Emergency cardiothoracic surgery / transfer', 'Suspected or confirmed type A dissection (including ascending intramural hematoma) or complicated type B dissection needs immediate surgical repair and aortic-center transfer.'],
+        ['ICU / vascular surgery (complicated Type B)', 'Malperfusion, refractory pain/BP, rupture, or rapid aortic expansion warrants emergent TEVAR/vascular intervention.'],
+        ['Monitored admission (uncomplicated Type B)', 'Uncomplicated type B disease starts in ICU with IV anti-impulse control and specialist transition planning.']
     ],
-    pitfalls: ['Using a normal chest radiograph, symmetric pulses or a negative bedside echo to exclude dissection.', 'Giving a vasodilator before rate control or lowering BP in a poorly perfused patient.'],
-    pearls: ['Chest pain with a new neurologic deficit or ischemic limb may be one aortic diagnosis.'],
+    pitfalls: ['Using a normal chest radiograph, symmetric pulses or a negative bedside echo to exclude dissection.', 'Giving a vasodilator (nicardipine/nitroprusside) before beta-blocker rate control (reflex tachycardia increases dP/dt wall shear stress), or lowering BP in a shocked/tamponade patient.', 'Performing pericardiocentesis for Type A hemopericardium unless peri-arrest (can raise BP and trigger fatal re-rupture); surgery is definitive.', 'Giving heparin/thrombolytics to a dissection presenting as inferior STEMI or acute stroke.'],
+    pearls: ['Chest pain with a new neurologic deficit or ischemic limb may be one aortic diagnosis.', 'Reduce shear stress (dP/dt) with IV beta-blocker FIRST (HR 60–80 bpm), THEN add nicardipine/clevidipine if SBP stays >120 mmHg — provided end-organ perfusion remains adequate.', 'Use IV fentanyl promptly because sympathetic pain surge spikes heart rate and blood pressure.'],
+    doseScope: 'Adult hypertensive acute aortic syndrome anti-impulse targets (2022 ACC/AHA); contraindicated in hypotension/tamponade where surgical repair/volume takes priority.',
+    doses: [
+        ['Step 1 — Heart rate & impulse control FIRST (target HR 60–80 bpm)', ['Esmolol: 500 mcg/kg IV load over 1 min, then 50–200 mcg/kg/min continuous infusion (preferred ultra-short acting)', 'OR Labetalol: 10–20 mg IV bolus over 2 min, then 0.5–2 mg/min infusion (combined alpha/beta; avoid in severe asthma/bradycardia/acute HF)', 'Analgesia to blunt sympathetic surge: Fentanyl 25–100 mcg IV titrated carefully']],
+        ['Step 2 — Add vasodilator ONLY after HR ≤60–80 bpm (target SBP 100–120 mmHg if perfusing)', ['Nicardipine: start 5 mg/h IV, titrate by 2.5 mg/h q5–15min up to 15 mg/h (preserve cerebral/renal/coronary perfusion)', 'OR Clevidipine: start 1–2 mg/h IV, double q90sec initially then titrate slowly up to max 16–21 mg/h']]
+    ],
     refs: ['2022 ACC/AHA aortic disease guideline']
 },
 {
@@ -2323,22 +2736,39 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
     dontMiss: [
         ['PE with cardiopulmonary failure', 'critical', 'Persistent hypotension, shock or arrest needs immediate resuscitation and consideration of advanced therapy.'],
         ['Impending deterioration', 'critical', 'Escalating oxygen needs or signs of hypoperfusion call for monitored reassessment and early team involvement.'],
-        ['Other causes of obstructive shock', 'critical', 'Assess for tension pneumothorax and tamponade while evaluating a crashing patient.', ['tension-pneumothorax', 'cardiac-tamponade']]
+        ['Other causes of obstructive shock', 'critical', 'Assess for tension pneumothorax and tamponade while evaluating a crashing patient.', ['tension-pneumothorax', 'cardiac-tamponade']],
+        ['Submassive / intermediate-high risk RV strain', 'emergent', 'Normal BP with tachycardia, RV/LV ratio >0.9–1.0, and elevated troponin/BNP requires close monitoring for sudden decompensation.']
     ],
-    history: ['Ask about prior VTE, surgery, immobilization, cancer, estrogen, bleeding and current anticoagulation.'],
-    exam: ['Assess oxygenation, perfusion, work of breathing and unilateral leg swelling.'],
+    history: [
+        'Symptom triggers & VTE risks: acute dyspnea, pleuritic pain, syncope, or hemoptysis; surgery/trauma <4 weeks, immobilization, active cancer, estrogen/pregnancy, prior DVT/PE',
+        'Pretest probability drivers: whether an alternative diagnosis is equally or more likely than PE (Wells / YEARS)',
+        'Anticoagulation & bleed screen: active GI/CNS bleeding, recent surgery/stroke, thrombocytopenia, severe renal impairment, and current anticoagulants',
+        'Cardiopulmonary reserve: baseline heart failure, COPD, pulmonary hypertension, and exertional syncope'
+    ],
+    exam: [
+        'Perfusion & shock screen: BP, pulse pressure, persistent tachycardia, tachypnea, SpO₂, and peripheral perfusion (normal SpO₂ does not exclude PE)',
+        'Right-heart & DVT clues: JVP distension, loud P2/tricuspid murmur, asymmetric calf circumference ≥3 cm, unilateral leg warmth/swelling',
+        'Lung exam & competing causes: clear lungs favor PE, whereas unilateral absent sounds suggest pneumothorax and diffuse crackles suggest pulmonary edema',
+        'Reassessment during exertion/ambulation: sudden exertional desaturation or lightheadedness is a classic subtle red flag'
+    ],
     workup: [
-        ['Imaging', ['CT pulmonary angiography is the usual definitive study. Consider ventilation-perfusion imaging when CTPA is unsuitable.']],
-        ['Severity assessment', ['Use hemodynamics, oxygen needs, RV imaging and biomarkers as appropriate to determine monitoring and treatment. RV strain alone does not establish a reperfusion indication.']]
+        ['Bedside', ['12-lead ECG (sinus tachycardia, S1Q3T3, new RBBB, anterior TWI V1–V4 = RV strain!), POCUS (RV dilation/D-sign, McConnell sign, proximal leg compression US)']],
+        ['Labs & Severity', ['Validated D-dimer pathway (PERC -> Wells/age-adjusted or YEARS). Once diagnosed, obtain hs-cTn, BNP/NT-proBNP, lactate, BMP/creatinine, CBC, and coagulation to stratify RV injury and bleeding risk. RV strain alone does not establish a reperfusion indication.']],
+        ['Imaging', ['CT pulmonary angiography is the usual definitive study. Consider ventilation-perfusion imaging (or lower-extremity US in pregnancy) when CTPA is unsuitable.']]
     ],
-    redFlags: ['Persistent hypotension, hypoperfusion, syncope with instability or rising oxygen needs.'],
+    redFlags: ['Persistent hypotension (SBP <90 mmHg or ≥40 mmHg drop), hypoperfusion, syncope with instability or rising oxygen needs.', 'Combined RV dilation on CT/echo + elevated troponin/BNP (intermediate-high risk).', 'Mobile right-heart thrombus ("clot in transit") on bedside echo.', 'Contraindication to anticoagulation (active hemorrhage, recent neurosurgery/ICH) requiring immediate PERT/IVC filter plan.'],
     disposition: [
-        ['Critical care', 'Shock, clinical deterioration or advanced therapy needs critical care and specialty input.'],
-        ['Admission', 'Elevated clinical severity or barriers to safe outpatient care require inpatient treatment.'],
-        ['Selected outpatient care', 'Use a validated low-risk assessment such as Hestia or PESI-based criteria plus bleeding risk, medication access and reliable follow-up.']
+        ['Critical care / PERT activation', 'Shock, persistent hypotension, or clinical deterioration requires ICU care, cautious fluid avoidance, and systemic thrombolysis/catheter-directed/surgical reperfusion assessment.'],
+        ['Admission (monitored / step-down)', 'Intermediate-high/low-severity PE with RV strain, oxygen need, significant pain, high bleeding risk, or poor home support.'],
+        ['Selected outpatient care', 'Use a validated low-risk assessment such as Hestia or PESI-based criteria plus low bleeding risk, immediate DOAC access, and reliable follow-up.']
     ],
-    pitfalls: ['Using PERC outside the very-low-risk group or mixing D-dimer thresholds from different pathways.', 'Ruling out PE because oxygen saturation is normal.'],
-    pearls: ['Diagnostic probability and severity after diagnosis answer different questions. Document both.'],
+    pitfalls: ['Using PERC outside the very-low-risk group or mixing D-dimer thresholds from different pathways.', 'Ruling out PE because oxygen saturation is normal.', 'Giving large IV fluid boluses to an overstretched failing right ventricle and precipitating obstructive arrest.', 'Forgetting that an initially stable patient with large saddle/RV strain + troponin elevation can crash suddenly in the bathroom or CT scanner.'],
+    pearls: ['Diagnostic probability and severity after diagnosis answer different questions. Document both.', 'Before rushing to CTPA in an unstable patient, perform bedside echo: absent RV dilation makes massive PE unlikely as the sole cause of shock.', 'Wait neither for D-dimer nor radiology in high pretest probability with low bleeding risk if CTPA is delayed — discuss empiric anticoagulation.'],
+    doseScope: 'Adult acute nonpregnant PE anticoagulation and high-risk systemic thrombolysis options (2026 AHA/ACC); confirm CrCl and bleeding exclusions.',
+    doses: [
+        ['Initial therapeutic anticoagulation (hemodynamically stable / intermediate risk)', ['Apixaban: 10 mg PO twice daily ×7 d, then 5 mg BID (OR Rivaroxaban 15 mg PO BID ×21 d, then 20 mg daily; check CrCl)', 'Parenteral (if unstable, high bleed risk, procedure/thrombolysis possible, or pregnancy): Enoxaparin 1 mg/kg SC q12h OR Unfractionated heparin IV (80 units/kg bolus, then 18 units/kg/h)']],
+        ['High-risk PE with persistent shock / peri-arrest (no absolute bleed contraindication)', ['Alteplase (tPA): 100 mg IV over 2 h (or 50 mg / 0.6 mg/kg rapid bolus in cardiac arrest/peri-arrest per local PERT/AHA guidance); Tenecteplase weight-based options per local PERT protocol']]
+    ],
     refs: ['2026 AHA/ACC multisociety acute PE guideline']
 },
 {
@@ -2352,18 +2782,38 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
     ],
     dontMiss: [
         ['Persistent or recurrent tension', 'critical', 'If the patient fails to improve or deteriorates again, reassess the side, decompression effectiveness and drain patency while searching for other causes.'],
-        ['Major hemothorax or tamponade after trauma', 'critical', 'Persistent shock may reflect bleeding or tamponade even when pleural decompression has succeeded.', ['cardiac-tamponade']]
+        ['Major hemothorax or tamponade after trauma', 'critical', 'Persistent shock may reflect bleeding or tamponade even when pleural decompression has succeeded.', ['cardiac-tamponade', 'multiple-trauma']],
+        ['Tracheobronchial disruption', 'critical', 'Massive continuous air leak or persistent lung collapse despite functioning chest tube demands immediate surgical/bronchoscopy escalation.']
     ],
-    history: ['Ask about trauma, recent central access or pleural procedures, lung disease and ventilator changes.'],
-    exam: ['Assess asymmetric air entry or chest movement, work of breathing, perfusion and ventilator pressures. Tracheal deviation and distended neck veins may be absent.'],
+    history: [
+        'Precipitants & procedures: blunt/penetrating chest trauma, central venous catheterization, thoracentesis, nerve block, or recent initiation of positive-pressure ventilation',
+        'Underlying lung substrate: COPD/bullous emphysema, asthma exacerbation, cystic fibrosis, PCP pneumonia, or Marfan habitus',
+        'Symptom progression: sudden pleuritic pain, escalating air hunger, syncope, or sudden peak-pressure alarm rise on ventilator',
+        'Anticoagulation & coagulopathy: raises coexisting massive hemothorax risk after trauma or invasive procedures'
+    ],
+    exam: [
+        'Hemodynamics & airway: abrupt hypotension, tachycardia, rising respiratory distress, cyanosis, or PEA cardiac arrest (tracheal shift and JVD are late/inconsistent)',
+        'Thoracic asymmetry: unilateral decreased/absent breath sounds, hyperresonance to percussion, impaired hemithorax excursion, or subcutaneous emphysema',
+        'Ventilator mechanics: sudden jump in peak inspiratory and plateau pressures with abrupt drop in end-tidal CO₂ (obstructive shock)',
+        'Immediate post-decompression check: verify air hiss/gush, return of blood pressure, improved oxygenation, and water-seal bubbling'
+    ],
     workup: [
-        ['Unstable', ['Clinical assessment drives emergency action. Use bedside ultrasound only if it does not delay decompression.']],
-        ['Stable or after stabilization', ['Use lung ultrasound or chest imaging as appropriate to define pneumothorax and assess drainage and other injuries.']]
+        ['Unstable (Do NOT delay)', ['Clinical assessment drives emergency decompression immediately — never wait for chest radiograph in shock/arrest.']],
+        ['Bedside POCUS (when instant)', ['Absent lung sliding + absent B-lines/lung pulse with shock supports pneumothorax, though absent sliding alone also occurs with mainstem intubation, apnea, or pleurodesis.']],
+        ['Post-decompression / stable', ['Confirm tube position and re-expansion on portable CXR or CT trauma survey; inspect initial blood output (>1500 mL indicates massive hemothorax/surgical bleed).']]
     ],
-    redFlags: ['Shock, arrest or severe respiratory compromise with plausible tension pneumothorax.', 'Sudden desaturation or high airway pressures after intubation, trauma or a procedure.'],
-    disposition: [['Monitored admission / critical care', 'Continue monitoring and definitive pleural drainage. Involve trauma, thoracic or critical-care teams as appropriate.']],
-    pitfalls: ['Waiting for classic signs or a chest radiograph in a crashing patient.', 'Treating absent lung sliding alone as proof of tension.'],
-    pearls: ['Reassessment after decompression can reveal a blocked drain, ongoing air leak or another cause of shock.'],
+    redFlags: ['Shock, arrest (PEA) or severe respiratory compromise with plausible tension pneumothorax.', 'Sudden desaturation, hypotension, or high airway pressures after intubation, trauma or central-line placement.', 'Failure of needle decompression due to kinked catheter or thick anterior chest wall (>5 cm).', 'Continuous high-volume air leak or persistent shock after decompression (hemothorax/tamponade/bronchial tear).'],
+    disposition: [
+        ['Critical care / Trauma OR', 'All tension pneumothoraces require definitive chest-tube thoracostomy connected to suction/water seal and close monitoring for recurrent air leak, hemothorax, or tracheobronchial injury.'],
+        ['Surgical / thoracic consultation', 'Large (>1500 mL initial or >200 mL/h × 2–4 h) hemothorax, persistent non-re-expanding lung, or continuous massive air leak requires emergent thoracotomy/VATS.']
+    ],
+    pitfalls: ['Waiting for classic signs (tracheal deviation, JVD) or a chest radiograph in a crashing patient.', 'Treating absent lung sliding on ultrasound alone as proof of tension without clinical correlation (check ETT depth first in newly intubated patients!).', 'Using an under-sized short IV angiocatheter (<5 cm) in the 2nd ICS anterior chest on large adults — leads to mechanical decompression failure.'],
+    pearls: ['Reassessment after decompression can reveal a blocked drain, ongoing air leak or another cause of shock.', 'In traumatic arrest or peri-arrest with thick chest wall, finger thoracostomy at the 4th–5th ICS anterior/mid-axillary line avoids catheter kinking and simultaneously decompresses any hemothorax.', 'For tube thoracostomy in traumatic tension, follow definitive chest drain insertion (14F–28F depending on blood vs pure air) with local anesthesia once stabilized.'],
+    doseScope: 'Adult emergency decompression depth/anatomic landmarks & procedural analgesia once hemodynamically stabilized (NICE NG39 / ERC 2025); do not delay decompression in peri-arrest.',
+    doses: [
+        ['Emergency decompression options (immediate when unstable)', ['Needle decompression: long ≥8 cm, 14G over-the-needle angiocatheter perpendicular at 4th–5th ICS anterior/mid-axillary line (preferred over 2nd ICS MCL in larger adults due to lower chest-wall thickness)', 'Finger thoracostomy (traumatic cardiac arrest / trained operator): 4th–5th ICS just anterior to mid-axillary line directly above superior rib border -> insert definitive chest tube']],
+        ['Analgesia & sedation (only if awake and hemodynamically stabilized during tube insertion)', ['Lidocaine 1% local infiltration (up to 4–5 mg/kg without epinephrine; inject skin, intercostal muscle, and parietal pleura above rib) + carefully titrated IV Fentanyl 25–100 mcg (avoid hypotension)']]
+    ],
     refs: ['NICE NG39 major trauma recommendations', 'ERC 2025 traumatic cardiac arrest guidance', 'ACEP lung ultrasound Sonoguide']
 },
 {
@@ -2378,21 +2828,38 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
     ],
     dontMiss: [
         ['Free perforation or mediastinitis', 'critical', 'Sepsis, shock or extensive pleural or mediastinal contamination needs urgent source control.'],
-        ['Competing chest pain emergencies', 'critical', 'Continue parallel assessment for ACS and aortic emergencies when the presentation supports them.', ['acute-coronary-syndrome', 'acute-aortic-syndrome']]
+        ['Competing chest pain emergencies', 'critical', 'Continue parallel assessment for ACS and aortic emergencies when the presentation supports them.', ['acute-coronary-syndrome', 'acute-aortic-syndrome']],
+        ['Tension pneumothorax / empyema', 'critical', 'Rapidly accumulating pleural fluid/air can compress the lung and heart; prepare early pleural drainage with surgical coordination.']
     ],
-    history: ['Ask about forceful emesis, endoscopy, foreign body, severe pain with swallowing and symptom timing.'],
-    exam: ['Assess for chest or epigastric tenderness, subcutaneous crepitus, respiratory distress and shock. Early findings can be subtle.'],
+    history: [
+        'Classic & iatrogenic triggers: forceful retching/emesis (Mackler triad uncommon), esophageal foreign body, endoscopic dilation/TEE, caustic ingestion, or penetrating trauma',
+        'Location clues: cervical neck pain/dysphagia/crepitus vs retrosternal chest/back pain (thoracic) vs epigastric/shoulder pain (intra-abdominal)',
+        'Timing clock: presentation within 24 hours preserves lower morbidity and primary surgical repair options compared with delayed mediastinitis (>24 h)',
+        'Host status & antithrombotics: malignancy, prior esophageal stricture, immunocompromised status, anticoagulants, and allergies'
+    ],
+    exam: [
+        'Vitals & systemic toxicity: fever, disproportionate tachycardia, tachypnea, hypotension, or sepsis progression',
+        'Crepitus & Hamman sign: palpate supraclavicular fossae and anterior neck for subcutaneous emphysema; auscultate precordial mediastinal crunch synchronous with heartbeat',
+        'Chest & abdominal exam: left-sided decreased breath sounds/dullness (left pleural effusion common due to distal left posterolateral esophagus weakness) or epigastric guarding',
+        'Avoid blind instrumentation: keep NPO and never force an NG tube before surgical/endoscopic discussion'
+    ],
     workup: [
-        ['Imaging', ['Look for extraluminal air or contrast, pleural fluid and mediastinal collections. Discuss persistent suspicion after nondiagnostic imaging with the specialist team.']],
-        ['Labs', ['Blood count, metabolic profile and lactate help assess organ dysfunction and support resuscitation.']]
+        ['Bedside', ['12-lead ECG (exclude inferior/anterior MI before chest CT), bedside lung ultrasound for rapid pleural effusion, keep NPO immediately']],
+        ['Labs', ['CBC, CMP, venous lactate, blood cultures ×2 before antibiotics when feasible, type & crossmatch, coagulation profile']],
+        ['Imaging', ['Contrast-enhanced CT chest/abdomen/pelvis with water-soluble oral contrast / CT esophagography protocol agreed with radiology (avoid barium initially if free pleural leak suspected). Portable CXR can show pneumomediastinum or left pleural effusion if CT delayed, but normal CXR never rules it out.']]
     ],
-    redFlags: ['Severe chest or epigastric pain after vomiting or instrumentation.', 'Pleural effusion, subcutaneous air or sepsis in that setting.'],
+    redFlags: ['Severe chest, neck, or epigastric pain after forceful vomiting, choking, or endoscopy.', 'Subcutaneous emphysema, pneumomediastinum, or left pleural effusion with fever/tachycardia.', 'Sepsis, hypotension, or worsening respiratory distress.', 'Delay >24 hours from perforation onset with mediastinitis signs.'],
     disposition: [
-        ['Urgent surgery or transfer', 'Unstable patients or uncontrolled leaks require emergency source-control assessment.'],
-        ['Specialist monitored admission', 'A stable patient with a contained leak may qualify for nonoperative management under close expert surveillance.']
+        ['Urgent surgery or transfer', 'Unstable patients, pleural contamination, or free mediastinal leaks require emergency thoracic/GI surgical source control, pleural drainage, and ICU care.'],
+        ['Specialist monitored admission', 'A stable patient with an early small contained cervical/intramural leak may qualify for nonoperative management under close surgical surveillance, NPO, IV antibiotics, and IV PPI.']
     ],
-    pitfalls: ['Waiting for vomiting, chest pain and subcutaneous emphysema to all be present.', 'Blindly passing a nasogastric tube when perforation is suspected.'],
-    pearls: ['Distinguish full-thickness rupture from a mucosal Mallory–Weiss tear. Their treatment and risks differ.'],
+    pitfalls: ['Waiting for Mackler triad (vomiting, chest pain, subcutaneous emphysema) — present in <50% of cases.', 'Blindly passing a nasogastric tube when perforation is suspected and enlarging the tear.', 'Misdiagnosing left pleural effusion + high pleural amylase/food particles as pancreatitis or pneumonia alone.'],
+    pearls: ['Distinguish full-thickness rupture from a mucosal Mallory–Weiss tear. Their treatment and risks differ.', 'Distal thoracic esophageal perforation ruptures most commonly into the left pleural cavity — pleural fluid with low pH and high salivary amylase suggests esophageal leak.', 'Keep strictly NPO and give broad IV aerobic + anaerobic antibiotics (plus antifungal in ICU/high-risk) immediately upon strong suspicion.'],
+    doseScope: 'Adult suspected esophageal perforation NPO resuscitation, IV PPI, and broad-spectrum aerobic/anaerobic coverage (WSES); adapt to allergy/local antibiogram.',
+    doses: [
+        ['Empiric broad-spectrum IV antimicrobials (aerobic + anaerobic)', ['Piperacillin-tazobactam 4.5 g IV q6h OR Meropenem 1 g IV q8h (or Cefepime 2 g IV q8h + Metronidazole 500 mg IV q8h)', 'Consider adding IV Fluconazole (e.g., 400–800 mg IV load) or echinocandin if immunocompromised, ICU/septic shock, or prolonged acid-suppression/instrumentation per surgery/ID']],
+        ['Gastric acid suppression & resuscitation', ['Pantoprazole 40 mg IV q12h (or esomeprazole) + Analgesia (IV fentanyl) + Isotonic balanced crystalloid resuscitation (strict NPO)']]
+    ],
     refs: ['WSES esophageal emergencies guideline']
 },
 {
@@ -2407,18 +2874,37 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
     ],
     dontMiss: [
         ['Hemopericardium from type A dissection', 'critical', 'Abrupt pain, aortic findings and an effusion with shock require emergency aortic surgical evaluation.', ['acute-aortic-syndrome']],
-        ['Traumatic or post-procedure tamponade', 'critical', 'Notify the relevant procedural or trauma team promptly and plan definitive treatment based on mechanism.']
+        ['Traumatic or post-procedure tamponade', 'critical', 'Notify the relevant procedural or trauma team promptly and plan definitive treatment based on mechanism.', ['multiple-trauma']],
+        ['Myocardial free-wall rupture post-MI', 'critical', 'Sudden PEA or hypotension days after acute MI with pericardial clot requires emergency cardiac surgery.', ['acute-coronary-syndrome']]
     ],
-    history: ['Ask about trauma, recent cardiac procedures, cancer, renal failure, infection and anticoagulant use.'],
-    exam: ['Look for tachycardia, low BP, elevated venous pressure and impaired perfusion. The full Beck triad is often absent.'],
+    history: [
+        'Mechanism & speed of onset: recent cardiac catheterization/ablation/pacemaker, penetrating/blunt chest trauma, or subacute malignancy/uremia/pericarditis progression',
+        'Cardiopulmonary clues: progressive dyspnea, orthopnea, chest fullness, presyncope/syncope on positional change',
+        'Systemic drivers & drugs: active cancer, tuberculosis, autoimmune disease, dialysis/CKD, recent viral illness, or anticoagulants (hemopericardium risk)',
+        'Post-op loculated caveat: prior cardiac surgery can produce focal compression over the LA/RV without circumferential fluid'
+    ],
+    exam: [
+        'Perfusion & Beck triad limits: tachycardia, narrow pulse pressure, hypotension, cool extremities, and oliguria (classic muffled sounds + JVD + hypotension often incomplete)',
+        'Pulsus paradoxus: >10 mmHg inspiratory drop in systolic BP during quiet breathing (blunted in severe hypotension, AI, or ASD)',
+        'Venous congestion: elevated non-collapsing JVP with prominent x descent and absent y descent',
+        'Post-intubation peril: any sudden drop in BP when PPV starts confirms preload/intrathoracic pressure sensitivity'
+    ],
     workup: [
-        ['Echo', ['Perform focused bedside echo in shock and obtain formal imaging when feasible. Postoperative collections may be loculated and difficult to see.']],
-        ['ECG', ['Low voltage or electrical alternans may support suspicion. A normal ECG does not exclude tamponade.']]
+        ['Bedside Echo (Diagnostic cornerstone)', ['Perform focused bedside echo immediately: assess pericardial effusion, late diastolic RA inversion, early diastolic RV free-wall collapse, plethoric non-collapsing IVC, and mitral/tricuspid respiratory inflow variation (>25% MV / >40% TV). Postoperative collections may be loculated and difficult to see.']],
+        ['ECG & Chest Imaging', ['ECG: sinus tachycardia, low QRS voltage (<5 mm limb / <10 mm chest), and beat-to-beat electrical alternans (never exclude tamponade with normal voltage!). CXR enlarged water-bottle heart only in large chronic effusions.']],
+        ['Labs', ['CBC, BMP/creatinine, coagulation/INR + type & crossmatch before drainage, lactate, troponin; pericardial fluid studies (cell count, cytology, cultures, AFB) once drained']]
     ],
-    redFlags: ['Hypoperfusion, persistent hypotension or PEA with a plausible pericardial cause.', 'New effusion with deterioration after trauma or a cardiac procedure.'],
-    disposition: [['Emergency intervention / critical care', 'Unstable tamponade needs immediate intervention and monitoring for recurrence and the underlying cause.']],
-    pitfalls: ['Equating any effusion with tamponade or excluding it because an effusion looks small.', 'Delaying definitive drainage while waiting for a complete workup in a deteriorating patient.'],
-    pearls: ['The mechanism determines the drainage strategy. State it explicitly in the handover.'],
+    redFlags: ['Hypoperfusion, persistent hypotension or PEA with a plausible pericardial cause.', 'New effusion with deterioration after trauma or a cardiac procedure.', 'pulsus paradoxus >10–12 mmHg with tachycardia and dyspnea even before overt hypotension.', 'Post-MI collapse with echo-dense intrapericardial clot (free-wall rupture / Type A dissection until excluded).'],
+    disposition: [
+        ['Emergency drainage / cardiac surgery / ICU', 'Unstable tamponade needs immediate ultrasound-guided pericardiocentesis (medical/malignant/iatrogenic) or emergency surgical pericardiotomy/repair (trauma, Type A dissection, free-wall rupture, purulent/loculated clot) and ICU monitoring.'],
+        ['Monitored cardiology / inpatient bed', 'Large pericardial effusion with early echo chamber collapse or stable hemodynamics awaiting urgent scheduled drainage and etiology workup.']
+    ],
+    pitfalls: ['Equating any effusion with tamponade or excluding it because an effusion looks small — rapid 150 mL hemopericardium causes lethal tamponade while chronic 1000 mL myxedema may not.', 'Delaying definitive drainage while waiting for a complete workup in a deteriorating patient.', 'Intubating before drainage without preparing vasopressors and urgent pericardiocentesis (PPV drops venous return and triggers cardiac arrest).', 'Draining Type A dissection hemopericardium aggressively in non-arrest patients when immediate cardiothoracic surgery is available.'],
+    pearls: ['The mechanism determines the drainage strategy. State it explicitly in the handover.', 'If a patient is euvolemic/congested, huge fluid boluses can over-distend the RV and worsen tamponade — give only modest cautious boluses (250–500 mL if hypovolemic) as a bridge to drainage.', 'Removing even the first 50–100 mL of pericardial fluid dramatically drops intrapericardial pressure and restores cardiac output.'],
+    doseScope: 'Peri-arrest tamponade hemodynamic bridge only; urgent decompression (ultrasound pericardiocentesis or surgical window) is definitive — avoid aggressive diuretics or vasodilators.',
+    doses: [
+        ['Bridge resuscitation while preparing urgent drainage / OR', ['Cautious IV crystalloid bolus: 250–500 mL ONLY if hypovolemic or low-filling tamponade (avoid fluid overload in high JVP/congested tamponade)', 'Vasoactive bridge (if persistent peri-arrest hypotension): Norepinephrine 0.05–0.3 mcg/kg/min IV (maintains perfusion pressure while preserving SVR); avoid vasodilators/diuretics', 'Procedure anticoagulation reversal if severe hemopericardium/bleeding (outside Type A OR urgency): local reversal pathway (protamine / PCC / idarucizumab)']]
+    ],
     refs: ['2025 ESC myocarditis and pericarditis guideline', 'ERC 2025 traumatic cardiac arrest guidance', '2022 ACC/AHA aortic disease guideline']
 },
 {
@@ -2437,16 +2923,50 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
         ['Mesenteric venous thrombosis', 'critical', 'Consider in prothrombotic states. Anticoagulation is generally first-line when there is no peritonitis and bleeding risk permits.'],
         ['Bowel necrosis', 'critical', 'Peritonitis or shock with suspected infarction requires immediate surgical escalation.']
     ],
-    history: ['Ask about AF, recent embolic events, prior postprandial pain or weight loss, low-flow illness and venous thrombotic risks.'],
-    exam: ['Repeat perfusion and abdominal examinations. Pain may be out of proportion early. Guarding or rigidity raises concern for infarction.'],
-    workup: [
-        ['CTA', ['Tell radiology the specific concern so the scan includes the required vascular phases. A routine portal-venous CT alone may miss an arterial lesion.']],
-        ['Parallel labs', ['Obtain blood counts, metabolic and coagulation studies, lactate and type and screen as indicated. A normal lactate cannot exclude early ischemia.']]
+    history: [
+        'Pain-to-exam mismatch: abrupt, agonizing diffuse or periumbilical pain lasting >2–3 hours with minimal initial tenderness',
+        'Mechanism clues: atrial fibrillation/anticoagulation gaps (embolism ~50%), postprandial "intestinal angina"/weight loss/smoking/atherosclerosis (thrombosis), shock/vasopressors/dialysis (NOMI)',
+        'Hypercoagulable & venous risk: prior DVT/PE, MPN/JAK2, malignancy, cirrhosis/portal hypertension, OCP/estrogen use (mesenteric venous thrombosis)',
+        'GI emptying / ischemia progress: sudden forceful bowel evacuation or vomiting at onset; hematochezia or fever signals late mucosal necrosis'
     ],
-    redFlags: ['Severe unexplained pain with embolic or vascular risk.', 'Peritonitis, shock or unexplained deterioration in a low-flow state.'],
-    disposition: [['Emergency surgery / vascular care', 'Arrange immediate specialty evaluation and early transfer if revascularization or surgery is unavailable.']],
-    pitfalls: ['Waiting for lactate elevation, bloody stool or peritonitis to request CTA.', 'Using improvement after analgesia to rule out bowel ischemia.'],
-    pearls: ['Name the suspected mechanism in the handover and report whether peritonitis is present.'],
+    exam: [
+        'Early vs late abdomen: soft, minimally tender abdomen early despite severe distress ("pain out of proportion"); distention, absent bowel sounds, or guarding signals bowel infarction',
+        'Cardiovascular rhythm & perfusion: irregular pulse (AF), hypotension, mottled extremities, cool skin, delayed capillary refill',
+        'Vascular exam: abdominal bruits, peripheral arterial disease signs, asymmetric pulses',
+        'Serial re-evaluation: repeat abdominal exam every 30–60 minutes while awaiting CTA/surgery — sudden relief or guarding signals perforation/necrosis'
+    ],
+    workup: [
+        ['Bedside', ['12-lead ECG (occult AF or inferior MI), POCUS (IVC collapse, free fluid, dilated aperistaltic fluid-filled loops, exclude AAA/cholecystitis)']],
+        ['CTA', ['Tell radiology the specific concern so the scan includes arterial and portal venous phases without oral contrast. Suspected ischemia justifies CTA even with AKI; a routine portal-venous CT alone may miss an arterial lesion.']],
+        ['Parallel labs', ['CBC, BMP (high anion gap metabolic acidosis), coagulation studies, type & screen, and serial lactate (D-dimer <500 ng/mL has high NPV when pretest low). A normal lactate cannot exclude early ischemia.']]
+    ],
+    redFlags: [
+        'Severe unexplained pain with embolic (AF) or vascular risk — pain out of proportion to exam.',
+        'Peritonitis, shock, metabolic acidosis, or unexplained deterioration in a low-flow state (NOMI).',
+        'New hematochezia, melena, or pneumatosis intestinalis / portal venous gas on CT.',
+        'Subacute progressive abdominal pain over days with portal/mesenteric venous thrombosis risk.'
+    ],
+    disposition: [
+        ['Emergency surgery / vascular care', 'Immediate general + vascular surgery activation for peritonitis or arterial occlusion (open embolectomy/bypass vs endovascular thrombectomy); transfer early if unavailable.'],
+        ['ICU / anticoagulation pathway', 'ICU resuscitation and therapeutic unfractionated heparin for stable MVT or arterial ischemia without bleeding contraindication/peritonitis (coordinate with surgeon).']
+    ],
+    pitfalls: [
+        'Waiting for lactate elevation, bloody stool or peritonitis to request CTA.',
+        'Using improvement after analgesia to rule out bowel ischemia.',
+        'Ordering oral contrast or venous-phase-only CT, which obscures mucosal enhancement and SMA emboli.',
+        'Withholding CTA over baseline creatinine or AKI when bowel viability is at stake.'
+    ],
+    pearls: [
+        'Name the suspected mechanism (embolus, thrombosis, NOMI, MVT) in the handover and report whether peritonitis is present.',
+        'An explosive bowel movement ("gut emptying") at pain onset in an AF patient is a classic SMA embolus clue.',
+        'Second-look laparotomy within 24–48 h is often planned after ischemic bowel resection to reassess borderline segments.'
+    ],
+    doseScope: 'Adjunctive hemodynamic, antimicrobial, and anticoagulation resuscitation pending urgent surgical or endovascular revascularization (WSES 2022 / ESVS 2025).',
+    doses: [
+        ['Resuscitation & GI decompression', ['Isotonic crystalloid balanced resuscitation (Lactated Ringer’s 500 mL boluses titrated to perfusion) + NPO + NG tube if vomiting/ileus', 'Analgesia without masking surgery: Fentanyl 25–50 mcg IV (0.5–1 mcg/kg) titrated']],
+        ['Broad-spectrum empiric IV antibiotics (translocation)', ['Piperacillin-tazobactam 4.5 g IV q6h (or Cefepime 2 g IV q8h + Metronidazole 500 mg IV q8h; penicillin allergy: Ciprofloxacin 400 mg IV q12h + Metronidazole 500 mg IV q8h)']],
+        ['Anticoagulation (discuss with surgeon FIRST if imminent OR / bleeding risk)', ['Unfractionated heparin (preferred for short half-life/reversibility): 80 units/kg IV bolus (max ~5000–10,000 units per institutional weight cap) then 18 units/kg/h infusion']]
+    ],
     refs: ['WSES acute mesenteric ischemia guideline (2022)', 'ESVS mesenteric and renal vessel disease guideline (2025)', 'Emergency General Surgery Algorithms working group: acute mesenteric ischemia (2025)']
 },
 {
@@ -2463,16 +2983,38 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
         ['Contained rupture', 'critical', 'Transient improvement in BP or pain does not establish stability. Maintain vascular involvement.'],
         ['Acute aortic syndrome', 'critical', 'Chest pain, pulse deficits or new neurologic signs raise concern for dissection with malperfusion.', ['acute-aortic-syndrome']]
     ],
-    history: ['Ask about known aneurysm or prior repair, smoking and vascular disease. Clarify pain onset and any syncope.'],
-    exam: ['Assess perfusion and mental status. Look for abdominal tenderness, pulsatile mass and limb ischemia, which may be absent.'],
-    workup: [
-        ['Bedside ultrasound', ['An aneurysm in a compatible presentation raises suspicion. A nondiagnostic scan or absent intraperitoneal free fluid cannot rule out rupture.']],
-        ['CTA and labs', ['Coordinate the aortic imaging protocol and send blood count, coagulation studies and type and crossmatch in parallel.']]
+    history: [
+        'Pain & syncope onset: sudden tearing abdominal, back, flank, or groin pain, especially with collapse or transient hypotension',
+        'Aneurysm & vascular background: known AAA surveillance/size, prior EVAR or open aortic graft (endoleak/graft rupture risk), smoking, hypertension, PVD',
+        'Misleading mimics: "first-time kidney stone" over age 55–60, testicular/groin radiation (retroperitoneal irritation), or GI bleeding with aortic graft',
+        'Coagulation & surgical modifiers: DOACs/warfarin, antiplatelets, baseline cardiac/renal function, and blood allergies'
     ],
-    redFlags: ['New abdominal, flank or back pain in a patient with known AAA.', 'Unexplained hypotension, syncope or transient shock with a plausible aortic cause.'],
-    disposition: [['Emergency vascular intervention / transfer', 'Suspected rupture requires urgent care at a center capable of definitive repair.']],
-    pitfalls: ['Anchoring on renal colic in an older or vascular-risk patient with new flank pain.', 'Waiting for persistent hypotension or a palpable mass before consulting vascular surgery.'],
-    pearls: ['Share the lowest BP, current perfusion, prior aortic repair and imaging availability when arranging transfer.'],
+    exam: [
+        'Perfusion & permissive balance: check mentation, BP, tachycardia (may be absent on beta-blockers), and peripheral mottling',
+        'Abdominal & flank inspection: tenderness, pulsatile expansile epigastric mass (absent in many obese patients or contained rupture), flank ecchymosis (late)',
+        'Lower-limb perfusion: symmetric femoral pulses and warm feet vs acute blue-toe emboli or cold ischemic limb',
+        'Repeat vitals continuously: transient normotension from retroperitoneal tamponade can collapse abruptly'
+    ],
+    workup: [
+        ['Bedside ultrasound', ['An aneurysm (aorta ≥3 cm) in a compatible presentation raises suspicion. A nondiagnostic scan or absent intraperitoneal free fluid cannot rule out retroperitoneal rupture.']],
+        ['Labs & ECG', ['Type & crossmatch ≥6 units immediately (activate MTP), CBC, BMP, coagulation panel, lactate, and 12-lead ECG (exclude concurrent inferior STEMI mimic).']],
+        ['CTA Imaging', ['Coordinate urgent aortic CTA for EVAR vs open repair planning when stable enough; crashing non-responders proceed directly to vascular OR/hybrid suite.']]
+    ],
+    redFlags: ['New abdominal, flank or back pain in a patient with known AAA or prior EVAR.', 'Unexplained hypotension, syncope or transient shock with a plausible aortic cause.', 'First-ever "renal colic" over age 55–60 with vascular risk factors.', 'Pulsatile abdominal mass or acute ischemic foot with abdominal/back pain.'],
+    disposition: [
+        ['Emergency vascular intervention / transfer', 'Suspected rupture requires immediate endovascular or open aortic repair at a center capable of definitive repair (or immediate transfer once stabilized).'],
+        ['ICU perioperative management', 'Activate massive transfusion protocol and strict permissive-hypotension anesthesia handover; monitor post-repair abdominal compartment and renal perfusion.']
+    ],
+    pitfalls: [
+        'Anchoring on renal colic in an older or vascular-risk patient with new flank pain.',
+        'Waiting for persistent hypotension or a palpable mass before consulting vascular surgery.',
+        'Over-resuscitating hypotension to SBP 130+ mmHg with crystalloids and blowing off the retroperitoneal tamponade clot.'
+    ],
+    pearls: ['Share the lowest BP, current perfusion, prior aortic repair and imaging availability when arranging transfer.', 'Every patient with prior abdominal aortic graft presenting with GI bleeding has an aortoenteric fistula until CTA/vascular excludes it.', 'Beta-blockers and pacemakers can hide compensatory tachycardia during active retroperitoneal hemorrhage.'],
+    doseScope: 'Adult ruptured AAA hemostatic resuscitation (ESVS 2024); prioritize rapid surgical/EVAR hemostasis over normalizing blood pressure.',
+    doses: [
+        ['Permissive hypotension & hemorrhage resuscitation', ['Target SBP ~70–90 mmHg while awake and perfusing cerebrally before aortic control; avoid large crystalloid boluses', 'Massive transfusion (shock): balanced 1:1:1 PRBC : plasma : platelets + Calcium gluconate/chloride for hypocalcemia; check local TXA/reversal protocols', 'Gentle IV analgesia (Fentanyl 25–50 mcg titrated) only as BP permits']]
+    ],
     refs: ['ESVS 2024 abdominal aorto-iliac aneurysm guideline']
 },
 {
@@ -2487,21 +3029,39 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
     ],
     dontMiss: [
         ['Perforation, abscess or generalized peritonitis', 'critical', 'Give appropriate IV antibiotics and involve surgery promptly for source-control planning.'],
-        ['Ectopic pregnancy or adnexal torsion', 'critical', 'Consider pregnancy-related and gynecologic emergencies in the appropriate patient.', ['pelvic-pain']]
+        ['Ectopic pregnancy or adnexal torsion', 'critical', 'Consider pregnancy-related and gynecologic emergencies in the appropriate patient.', ['pelvic-pain', 'ectopic-pregnancy', 'ovarian-torsion']],
+        ['Acute cecal diverticulitis or Meckel', 'emergent', 'Right-sided colonic diverticulitis closely mimics appendicitis and changes operative vs medical planning.', ['acute-diverticulitis']]
     ],
-    history: ['Ask about migration, progression, appetite, vomiting, urinary symptoms and pregnancy or gynecologic symptoms when relevant.'],
-    exam: ['Assess focal tenderness, guarding and signs of generalized peritonitis. Repeat the exam if initial findings are equivocal.'],
+    history: [
+        'Pain migration & GI prodrome: periumbilical dull ache shifting to RLQ over 12–24 h, anorexia, nausea (note up to 40% lack classic migration in retrocecal/pelvic disease or older age)',
+        'Complication timing: duration >48 h, high fever/rigors, urinary symptoms/diarrhea (pelvic irritation)',
+        'Pregnancy & gynecologic context: LMP, prior ectopic, PID/discharge, or adnexal pathology',
+        'Host & surgical risk: diabetes, immunosuppression, anticoagulants, or prior abdominal operations'
+    ],
+    exam: [
+        'Focal peritoneal signs: RLQ guarding, cough/percussion rebound, Rovsing sign, psoas/obturator signs (retrocecal/pelvic appendix)',
+        'Sepsis & perforation clues: fever, tachycardia, diffuse rigidity, or palpable RLQ inflammatory mass (phlegmon/abscess)',
+        'Groin & GU differential: examine inguinal/femoral canals and testes in males; pelvic exam when indicated in females',
+        'Repeat assessment post-analgesia: pain relief helps locate focal guarding more accurately without hiding peritonitis'
+    ],
     workup: [
-        ['Labs', ['Use CBC, inflammatory markers, urinalysis and pregnancy testing as indicated. Individual normal findings cannot exclude appendicitis.']],
-        ['Imaging', ['Use a local risk-based imaging pathway. Persistent suspicion after a nondiagnostic study needs reassessment or further imaging.']]
+        ['Bedside', ['Urine hCG in all patients of childbearing potential, urinalysis (mild pyuria common near ureter), bedside US when experienced']],
+        ['Labs', ['Use CBC, inflammatory markers (CRP), BMP, urinalysis and pregnancy testing as indicated. Individual normal findings cannot exclude appendicitis, especially within the first 12 hours.']],
+        ['Imaging', ['Contrast-enhanced CT abdomen/pelvis in nonpregnant adults with unresolved suspicion; US first then MRI if indeterminate in pregnancy. Persistent suspicion after a nondiagnostic study needs reassessment or further imaging.']]
     ],
-    redFlags: ['Generalized peritonitis, sepsis or worsening pain despite observation.'],
+    redFlags: ['Generalized peritonitis, sepsis or worsening pain despite observation.', 'Palpable RLQ mass, high fever, or imaging evidence of perforation/abscess.', 'Indeterminate early pain in pregnancy or age >65 y.'],
     disposition: [
-        ['Surgical evaluation', 'Confirmed or strongly suspected appendicitis requires surgical assessment.'],
-        ['Observation or selected discharge', 'If uncertainty persists, reassess or observe. Discharge only after a low-risk reassessment with reliable follow-up and explicit return precautions.']
+        ['Surgical evaluation / OR / drainage', 'Confirmed or strongly suspected appendicitis requires surgical assessment (laparoscopic appendectomy or IR abscess drainage + antibiotics when large/contained abscess).'],
+        ['Selected antibiotic-first pathway', 'Only for selected uncomplicated CT-confirmed cases after documented surgical counseling on recurrence (~25–30%) and structured follow-up.'],
+        ['Observation or selected discharge', 'If uncertainty persists, reassess or observe. Discharge only after a low-risk reassessment with reliable 12–24 h follow-up and explicit return precautions.']
     ],
-    pitfalls: ['Calling a nondiagnostic ultrasound negative.', 'Using temporary pain relief or a single normal blood test to exclude appendicitis.'],
-    pearls: ['If imaging confirms appendicitis, note whether it shows an appendicolith, perforation or abscess. These findings inform the treatment discussion.'],
+    pitfalls: ['Calling a nondiagnostic ultrasound negative ("appendix not seen" ≠ ruled out).', 'Using temporary pain relief or a single normal WBC/CRP to exclude appendicitis.', 'Omitting pregnancy testing prior to CT in reproductive-age females.'],
+    pearls: ['If imaging confirms appendicitis, note whether it shows an appendicolith, perforation or abscess. These findings inform the treatment discussion (appendicolith predicts higher nonoperative failure!).', 'Give effective analgesia early — modern trials prove opioids reduce suffering without masking peritonitis.', 'In older adults, perforated appendicitis often presents with minimal fever and subtle localized guarding — keep imaging threshold low.'],
+    doseScope: 'Adult acute appendicitis pre-operative / nonoperative antibiotics and analgesia (WSES 2025); check CrCl and allergies.',
+    doses: [
+        ['Empiric enteric IV antibiotics', ['Ceftriaxone 2 g IV q24h + Metronidazole 500 mg IV q8h OR Cefazolin 2 g IV + Metronidazole 500 mg IV (Piperacillin-tazobactam 4.5 g IV q6h for perforation/sepsis)']],
+        ['Analgesia & antiemesis', ['Acetaminophen 1000 mg IV/PO + Fentanyl 25–75 mcg IV (or Morphine) + Ondansetron 4 mg IV']]
+    ],
     refs: ['WSES Jerusalem guidelines for acute appendicitis (2025 edition)']
 },
 {
@@ -2516,55 +3076,89 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
     ],
     dontMiss: [
         ['Closed-loop obstruction or strangulation', 'critical', 'Continuous severe pain, peritonitis or CT signs of compromised bowel require urgent surgical escalation.'],
-        ['Incarcerated or strangulated hernia', 'critical', 'Examine the groins and abdominal wall, including prior incisions.'],
+        ['Incarcerated or strangulated hernia', 'critical', 'Examine the groins and abdominal wall, including prior incisions and femoral canals.'],
         ['Acute mesenteric ischemia', 'critical', 'Severe unexplained pain or embolic risk may require a dedicated mesenteric CTA pathway.', ['acute-mesenteric-ischemia']]
     ],
-    history: ['Ask about prior operations, hernias, malignancy, vomiting and last stool or flatus. Early or partial obstruction can still permit stool passage.'],
-    exam: ['Assess hydration, distention, focal tenderness, peritoneal signs and hernias. Repeat the exam after resuscitation.'],
+    history: [
+        'Mechanism clues: prior abdominal/pelvic operations (adhesions), external/internal hernias, Crohn strictures, neoplasm, or gallstone ileus ("virgin abdomen" raises surgical urgency)',
+        'Pain & GI trajectory: colicky intermittent spasms turning into constant worsening pain (ischemia warning), bilious/feculent vomiting, and last flatus or bowel movement (partial SBO still passes stool!)',
+        'Systemic & metabolic stress: high fever, oliguria, marked dehydration, or inability to maintain hydration',
+        'Medications & surgical plan: chronic opioids/anticholinergics, anticoagulants, and allergies'
+    ],
+    exam: [
+        'Perfusion & peritonitis: tachycardia not resolving with resuscitation, continuous focal/diffuse tenderness, guarding, or rigidity',
+        'Hernia orifices & scars: examine inguinal, femoral, umbilical, and prior surgical scars systematically (don’t miss a tiny femoral hernia)',
+        'Distension & auscultation: tympany, high-pitched rushes early vs silent abdomen late',
+        'Reassessment loop: examine belly again after fluids and NG decompression'
+    ],
     workup: [
-        ['CT', ['Look for a transition point, closed loop, reduced bowel wall enhancement or free fluid. Interpret CT with the clinical course.']],
-        ['Labs', ['Check electrolytes and renal function for fluid losses, and CBC and lactate when ischemia or systemic illness is suspected.']]
+        ['Bedside', ['Strict NPO, isotonic IV fluid/K⁺ replacement, POCUS (dilated loops >2.5–3 cm + to-and-fro motility / free fluid), NG tube when significant vomiting/aspiration risk']],
+        ['Labs', ['Check BMP (hypokalemic hypochloremic metabolic alkalosis) and renal function for fluid losses, and CBC, coagulation, and lactate when ischemia or systemic illness is suspected.']],
+        ['Imaging (CT)', ['Look for a transition point, closed loop ("U/C-shaped" loop), mesenteric whirl, reduced bowel wall enhancement or free fluid. Interpret CT with the clinical course rather than chasing routine thick oral barium prep.']]
     ],
-    redFlags: ['Peritonitis, persistent severe pain, fever with deterioration or shock.', 'Closed-loop obstruction or imaging concern for ischemia.'],
+    redFlags: ['Peritonitis, persistent continuous severe pain, fever with deterioration or shock.', 'Closed-loop obstruction or imaging concern for ischemia/pneumatosis/portal gas.', 'Tender irreducible groin/femoral/incisional hernia.', 'SBO in a virgin abdomen without prior abdominal surgery.'],
     disposition: [
-        ['Urgent operative assessment', 'Escalate possible ischemia, strangulation or perforation immediately.'],
-        ['Surgical admission', 'Monitor selected uncomplicated adhesive SBO with serial examination and a defined plan for escalation.']
+        ['Urgent operative assessment', 'Escalate possible ischemia, closed-loop obstruction, strangulated hernia, peritonitis, or perforation to surgery immediately.'],
+        ['Surgical admission (nonoperative trial)', 'Monitor selected uncomplicated adhesive SBO with NPO, fluids/K⁺, NG decompression, serial examination, and water-soluble contrast protocol with defined escalation criteria.']
     ],
-    pitfalls: ['Assuming every obstruction after surgery is uncomplicated adhesive disease.', 'Letting ongoing stool passage or a normal initial lactate override concerning findings.'],
-    pearls: ['Describe the transition point, hernia findings, perfusion and whether the pain is changing from intermittent to continuous.'],
+    pitfalls: ['Assuming every obstruction after prior surgery is uncomplicated adhesive disease.', 'Letting ongoing stool/flatus passage or a normal initial lactate override concerning clinical or CT findings.', 'Skipping groin/femoral canal inspection during the abdominal exam.'],
+    pearls: ['Describe the transition point, hernia findings, perfusion and whether the pain is changing from intermittent cramping to continuous.', 'Hypokalemia and contraction alkalosis require proactive IV potassium once urine output is verified.', 'NG decompression relieves gastric pressure and prevents pulmonary aspiration during vomiting or transport.'],
+    doseScope: 'Adult SBO resuscitation, antiemetic/analgesia, and selective antibiotics (WSES Bologna); reserve antibiotics for suspected ischemia, perforation, sepsis, or pre-op.',
+    doses: [
+        ['Crystalloid, electrolytes & symptom relief', ['Isotonic balanced crystalloid/NS resuscitation + Potassium chloride 20–40 mEq/L once urine output established', 'Fentanyl 25–75 mcg IV + Acetaminophen 1000 mg IV + Ondansetron 4 mg IV']],
+        ['Antibiotics (ONLY if ischemia, strangulation, perforation, or preoperative prophylaxis)', ['Piperacillin-tazobactam 4.5 g IV q6h OR Ceftriaxone 2 g IV q24h + Metronidazole 500 mg IV q8h']]
+    ],
     refs: ['WSES Bologna guideline for adhesive small bowel obstruction', 'Emergency General Surgery Algorithms working group: small bowel obstruction (2025)']
 },
 {
-    id: 'ectopic-pregnancy', type: 'diagnosis', name: "Ectopic Pregnancy", icon: '🩺',
-    tag: "Recognize rupture early and arrange follow-up until pregnancy location or resolution is established.",
-    overview: "Ectopic pregnancy can present with pelvic or abdominal pain, vaginal bleeding, syncope or shock. Tubal pregnancy is the focus of this guide. Risk factors may be absent.",
+    id: 'ectopic-pregnancy', type: 'diagnosis', name: 'Ectopic Pregnancy', icon: '🩺',
+    tag: 'Recognize rupture early and arrange follow-up until pregnancy location or resolution is established.',
+    overview: 'Ectopic pregnancy can present with pelvic or abdominal pain, vaginal bleeding, syncope or shock. Tubal pregnancy is the focus of this guide. Risk factors may be absent.',
     approach: [
-        "For suspected rupture with instability, resuscitate, activate hemorrhage support as indicated and call gynecology immediately for operative management. Do not delay for formal imaging.",
-        "In stable patients with pain or bleeding and a positive pregnancy test, obtain pelvic ultrasound regardless of the hCG value. Use transvaginal imaging when appropriate.",
-        "If ultrasound identifies neither an intrauterine nor an ectopic pregnancy, document pregnancy of unknown location (PUL). Arrange early-pregnancy follow-up with two quantitative hCG measurements as close as possible to 48 hours apart and no earlier, and repeat ultrasound according to the pathway. Reassess sooner for new or worsening symptoms.",
-        "Confirmed unruptured tubal ectopic pregnancy may qualify for expectant management, methotrexate or surgery. Gynecology selects the option using symptoms, imaging, hCG, contraindications and ability to complete follow-up."
+        'For suspected rupture with instability, resuscitate, activate hemorrhage support as indicated and call gynecology immediately for operative management. Do not delay for formal imaging.',
+        'In stable patients with pain or bleeding and a positive pregnancy test, obtain pelvic ultrasound regardless of the hCG value. Use transvaginal imaging when appropriate.',
+        'If ultrasound identifies neither an intrauterine nor an ectopic pregnancy, document pregnancy of unknown location (PUL). Arrange early-pregnancy follow-up with two quantitative hCG measurements as close as possible to 48 hours apart and no earlier, and repeat ultrasound according to the pathway. Reassess sooner for new or worsening symptoms.',
+        'Confirmed unruptured tubal ectopic pregnancy may qualify for expectant management, methotrexate or surgery. Gynecology selects the option using symptoms, imaging, hCG, contraindications and ability to complete follow-up.'
     ],
     dontMiss: [
-        ["Ruptured ectopic pregnancy", "critical", "Syncope, shoulder-tip pain, peritonism, hypotension or concerning free fluid with possible pregnancy requires immediate escalation."],
-        ["Heterotopic pregnancy", "emergent", "Persistent concerning pain or an adnexal mass warrants reassessment even with a confirmed intrauterine pregnancy, especially after assisted reproduction."]
+        ['Ruptured ectopic pregnancy', 'critical', 'Syncope, shoulder-tip pain, peritonism, hypotension or concerning free fluid with possible pregnancy requires immediate escalation.', ['pregnancy-emergency']],
+        ['Heterotopic pregnancy', 'emergent', 'Persistent concerning pain or an adnexal mass warrants reassessment even with a confirmed intrauterine pregnancy, especially after assisted reproduction.']
     ],
-    history: ["Ask about pain, bleeding, fainting, prior ectopic pregnancy, tubal surgery and assisted reproduction."],
-    exam: ["Assess perfusion and abdominal tenderness or guarding. Repeat vitals and examination if symptoms evolve."],
+    history: [
+        'Symptom red flags: unilateral pelvic/lower abdominal pain, syncope/presyncope, shoulder-tip diaphragmatic irritation, or rectal pressure',
+        'Ectopic risk profile (absent in ~50%): prior ectopic pregnancy, tubal surgery/ligation, current IUD, prior PID/chlamydia, smoking, or assisted reproduction/IVF',
+        'Pregnancy & trend details: LMP, prior dating ultrasound, serial β-hCG trends, and bleeding volume',
+        'Pre-op & medical constraints: Rh blood group, baseline hepatic/renal function, active PUD/immunodeficiency, breastfeeding, or follow-up reliability (methotrexate checks)'
+    ],
+    exam: [
+        'Vitals & concealed shock: young adults maintain BP until sudden decompensation; relative bradycardia (vagal peritoneal reflex) can accompany hemoperitoneum!',
+        'Abdominal & diaphragmatic exam: unilateral/diffuse tenderness, rebound guarding, or shoulder pain on flat positioning',
+        'Pelvic check: speculum to assess active bleeding; gentle exam avoiding vigorous palpation of fragile ectopic cyst',
+        'Dynamic check: repeat vitals and abdomen prior to any discharge decision'
+    ],
     workup: [
-        ["Imaging", ["Assess pregnancy location, both adnexa and free fluid. An empty uterus alone does not establish ectopic pregnancy."]],
-        ["Labs", ["Quantitative serum hCG, CBC, blood type and testing for transfusion or Rh prophylaxis as indicated by the local pathway."]]
+        ['Bedside', ['Immediate urine/serum hCG + rapid POCUS (check RUQ Morison pouch FIRST — free fluid above the pelvis signals high risk of rupture!). Empty uterus + positive hCG = ectopic until proven otherwise.']],
+        ['Imaging', ['Transabdominal + transvaginal pelvic ultrasound assessing pregnancy location, both adnexa and free fluid. An empty uterus alone does not establish ectopic pregnancy.']],
+        ['Labs', ['Quantitative serum hCG (never withhold ultrasound because hCG is below a "discriminatory zone"), CBC, type & screen + Rh prophylaxis check; add LFTs/Cr if methotrexate planned.']]
     ],
-    redFlags: ["Shock, syncope, increasing pain, peritonism or significant free fluid."],
+    redFlags: ['Shock, syncope, presyncope, shoulder-tip pain, peritonism or significant free fluid in Morison pouch.', 'Paradoxical bradycardia with hypotension and positive hCG.', 'Worsening pain in a patient previously followed as pregnancy of unknown location or presumed miscarriage.', 'Severe unilateral pain/free fluid with an IUP after IVF (heterotopic pregnancy).'],
     disposition: [
-        ["Emergency operation or transfer", "Suspected rupture with instability needs immediate gynecologic and hemorrhage management."],
-        ["Reliable specialist follow-up", "A stable patient with PUL needs a named follow-up service, a scheduled test plan and written 24-hour return instructions. After methotrexate, follow serial hCG to resolution under the treating team."]
+        ['Emergency operation or transfer', 'Suspected rupture with instability or significant hemoperitoneum needs immediate gynecologic laparoscopy/laparotomy and blood-product hemorrhage management.'],
+        ['Gynecologic treatment (unruptured ectopic)', 'Confirmed unruptured tubal ectopic enters specialist-led methotrexate (after exclusions/labs) or surgical management.'],
+        ['Reliable specialist follow-up (PUL)', 'A stable patient with PUL needs a named follow-up service, 48-hour quantitative hCG schedule, RhIG if eligible, and explicit written 24-hour return instructions. After methotrexate, follow serial hCG to resolution under the treating team.']
     ],
     pitfalls: [
-        "Using one hCG result or a reassuring trend to rule out ectopic pregnancy.",
-        "Giving methotrexate at the first visit based only on an empty uterus or an hCG threshold."
+        'Using one hCG result or a reassuring trend to rule out ectopic pregnancy.',
+        'Giving methotrexate at the first visit based only on an empty uterus or an hCG threshold — could terminate an early desired IUP.',
+        'Deferring pelvic ultrasound because serum β-hCG sits below an arbitrary discriminatory threshold (ruptured ectopics occur at very low hCG!).'
     ],
-    pearls: ["When symptoms worsen, reassess immediately even if hCG is falling."],
-    refs: ["NICE NG126 pregnancy location and follow-up", "NICE NG126 management of tubal ectopic pregnancy", "ACEP clinical policy: early pregnancy in the emergency department"]
+    pearls: ['When symptoms worsen, reassess immediately even if hCG is falling.', 'RUQ Morison pouch free fluid on POCUS with a positive pregnancy test predicts operative intervention faster than waiting for hematocrit drops.', 'After IVF/ovulation induction, a confirmed intrauterine pregnancy does not exclude concurrent heterotopic ectopic pregnancy.'],
+    doseScope: 'Ectopic pregnancy RhD prophylaxis and gynecology-confirmed unruptured methotrexate protocol; exclude rupture, hemoperitoneum, and IUP before methotrexate.',
+    doses: [
+        ['RhD-negative sensitization prevention', ['Anti-D immune globulin (RhIG): per local gestational policy (e.g., 50 mcg <12 wk or standard 300 mcg IM/IV within 72 h) in eligible RhD-negative patients']],
+        ['Medical therapy (ONLY after gynecology confirms unruptured tubal ectopic & exclusions)', ['Methotrexate (single-dose): 50 mg/m² IM once after normal CBC/LFTs/Cr and counseling on day 4/7 serial β-hCG follow-up and NSAID/folate avoidance']]
+    ],
+    refs: ['NICE NG126 pregnancy location and follow-up', 'NICE NG126 management of tubal ectopic pregnancy', 'ACEP clinical policy: early pregnancy in the emergency department']
 },
 {
     id: 'ovarian-torsion', type: 'diagnosis', name: "Ovarian Torsion (Adnexal Torsion)", icon: '🩺',
@@ -2580,13 +3174,46 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
         ["Intermittent torsion", "critical", "Pain can improve after spontaneous detorsion. Recurrent abrupt unilateral pain warrants assessment."],
         ["Ectopic pregnancy", "critical", "Assess pregnancy location and bleeding risk when the pregnancy test is positive.", ["ectopic-pregnancy"]]
     ],
-    history: ["Ask about sudden onset, prior episodes, known adnexal cysts or masses, fertility treatment and pregnancy possibility."],
-    exam: ["Assess perfusion and localized or generalized tenderness. Exam findings can be mild between episodes."],
-    workup: [["Pelvic ultrasound", ["Look for ovarian enlargement, edema, peripheral follicles, a twisted pedicle and asymmetry. Preserved arterial flow does not rule out torsion."]]],
-    redFlags: ["Abrupt or recurrent unilateral pain with vomiting, especially with an adnexal mass or concerning imaging."],
-    disposition: [["Urgent gynecology assessment", "Arrange timely evaluation for laparoscopy or transfer when surgery is unavailable."]],
-    pitfalls: ["Discharging solely because pain improved or Doppler flow is present."],
-    pearls: ["Report pain onset and recurrence, adnexal findings and pregnancy status in the handover."],
+    history: [
+        'Onset & prior attacks: sudden severe unilateral lower quadrant pain reaching peak rapidly, often with nausea/vomiting or prior self-resolving episodes',
+        'Risk triggers: known ovarian cyst/mass (>4–5 cm), ovulation induction/OHSS, pregnancy (corpus luteum cyst), hypermobility in adolescents (no mass required)',
+        'Pregnancy & GI screen: LMP, contraception, fever, diarrhea, dysuria, or vaginal bleeding/discharge to weigh ectopic, PID, and appendicitis'
+    ],
+    exam: [
+        'Vital signs & distress: pain severity out of proportion to abdominal guarding; tachycardia or vagal diaphoresis/nausea',
+        'Abdominal & pelvic exam: unilateral iliac fossa tenderness ± palpable adnexal mass; cervical motion tenderness is variable; peritonitis suggests hemorrhage/necrosis',
+        'Intermittent relief warning: brief symptom easing can represent transient spontaneous detorsion — recurrence remains high risk'
+    ],
+    workup: [
+        ['Bedside', ['Immediate urine/serum pregnancy test (mandatory before disposition!), point-of-care lactate if unwell, rapid IV access + NPO']],
+        ['Pelvic ultrasound', ['Transabdominal + transvaginal (when appropriate) ultrasound with Doppler: look for unilateral ovarian enlargement (>4–5 cm), stromal edema, peripheralized follicles ("string of pearls"), whirlpool sign of twisted pedicle, and free fluid. Preserved arterial flow does NOT rule out torsion!']],
+        ['Pre-op labs', ['CBC, CMP, coagulation panel, and type & screen in case laparoscopy is needed; avoid delaying gynecology consultation for CT unless ultrasound is indeterminate and appendicitis/alternative emergency leads']]
+    ],
+    redFlags: [
+        'Abrupt or recurrent unilateral pelvic pain with vomiting.',
+        'Enlarged edematous ovary or twisted vascular pedicle on ultrasound, even with normal Doppler flow.',
+        'Hemodynamic instability or free pelvic fluid raising concern for ruptured ectopic or hemorrhagic cyst.',
+        'Fever or leukocytosis suggesting adnexal necrosis or tubo-ovarian abscess.'
+    ],
+    disposition: [
+        ['Urgent gynecology assessment / OR', 'Arrange prompt gynecology evaluation for diagnostic laparoscopy and detorsion ± cystectomy (ovarian preservation favored in adolescents/reproductive age); transfer immediately if GYN surgery is unavailable.'],
+        ['Observation / serial exam', 'Only when gynecology clears low suspicion and clear alternative diagnosis exists — provide strict immediate return precautions for recurring pain.']
+    ],
+    pitfalls: [
+        'Discharging solely because pain improved (spontaneous intermittent detorsion) or Doppler flow is present.',
+        'Using absence of an ovarian mass in children/adolescents to exclude torsion (up to 25% occur in normal-sized ovaries).',
+        'Delaying gynecology activation while awaiting non-indicated CT imaging.'
+    ],
+    pearls: [
+        'Report pain onset and recurrence, adnexal findings and pregnancy status in the handover.',
+        'Dual ovarian blood supply (ovarian + uterine arteries) explains why venous/lymphatic engorgement precedes arterial loss — stromal edema and size asymmetry beat Doppler alone.',
+        'Early analgesia and antiemetics facilitate a more reliable pelvic exam without masking surgical need.'
+    ],
+    doseScope: 'Pre-operative analgesia and antiemetic comfort while arranging urgent laparoscopic detorsion; keep NPO (ACOG / ACR).',
+    doses: [
+        ['Parenchymal pain control (NPO)', ['Morphine 0.05–0.1 mg/kg (2–5 mg) IV or Fentanyl 25–50 mcg IV (0.5–1 mcg/kg) titrated + Acetaminophen 1 g IV (15 mg/kg) ± Ketorolac 15 mg IV (ONLY if ectopic/bleeding excluded and surgical team agrees)']],
+        ['Antiemetic', ['Ondansetron 4 mg IV (0.15 mg/kg, max 4 mg) once']]
+    ],
     refs: ["ACOG committee opinion: adnexal torsion in adolescents", "ACR Appropriateness Criteria: acute pelvic pain in the reproductive age group"]
 },
 {
@@ -2603,16 +3230,49 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
         ["Intermittent torsion", "critical", "Prior abrupt episodes or transient pain relief can indicate torsion and detorsion."],
         ["Incarcerated hernia or necrotizing infection", "critical", "Assess the inguinal region and perineum for other time-critical causes of an acute scrotum.", ["scrotal-pain"]]
     ],
-    history: ["Establish the time of symptom onset. Ask about nausea, vomiting, trauma, dysuria and prior episodes."],
-    exam: ["Compare testicular lie, position, swelling and tenderness. A present cremasteric reflex cannot exclude torsion."],
-    workup: [["Doppler when appropriate", ["Compare flow with the opposite testis and assess for a twisted cord. Keep urology involved if imaging and examination disagree."]]],
-    redFlags: ["Sudden severe unilateral pain, vomiting or a high-riding or transverse testis."],
-    disposition: [["Emergency urology or transfer", "Salvage decreases with time. Escalate even when presentation is delayed or duration is uncertain."]],
+    history: [
+        'Time & tempo of onset: establish exact symptom onset ("golden window" <6 h yields highest salvage, though late presentations still merit exploration), nausea/vomiting, or trauma',
+        'Intermittent episodes: prior sudden unilateral scrotal pain that resolved spontaneously ("bell-clapper" intermittent torsion)',
+        'Referred presentation: lower abdominal, inguinal, or flank pain without volunteered scrotal complaint in boys/adolescents',
+        'Infectious/urinary screen: dysuria, urethral discharge, fever, sexual history, or prior mumps/epididymitis (never assumes absence of torsion in young males)'
+    ],
+    exam: [
+        'Position & lie: compare testicular height (high-riding), transverse lie, diffuse tenderness, and scrotal erythema/edema against the unaffected side',
+        'Cremasteric reflex & Prehn sign caveat: absent cremasteric reflex increases likelihood, but a present cremasteric reflex cannot exclude torsion and Prehn relief is unreliable',
+        'Epididymal/cord clues: thickened twisted spermatic cord; focal superior pole "blue dot" point tenderness suggests appendix testis torsion (only if rest of exam matches and no high-risk signs)',
+        'Inguinal & perineal screen: palpate inguinal canal for incarcerated hernia and inspect perineum/groin for crepitus or Fournier changes'
+    ],
+    workup: [
+        ['Immediate action', ['When TWIST score or clinical suspicion is high: page urology for emergency scrotal exploration BEFORE ordering ultrasound — zero delay for imaging']],
+        ['Doppler when appropriate', ['In truly equivocal low-to-intermediate risk cases only: compare intratesticular color Doppler flow to contralateral testis and check for spermatic cord "whirlpool sign". Keep urology involved if imaging and examination disagree.']],
+        ['Adjunctive labs', ['Pre-op CBC/BMP/coags if going to OR; urinalysis (note pyuria does NOT exclude torsion if pain was sudden)']]
+    ],
+    redFlags: [
+        'Sudden severe unilateral testicular pain, nausea/vomiting, or abdominal pain with abnormal testicular exam.',
+        'High-riding or transverse testis, absent cremasteric reflex, or thickened spermatic cord.',
+        'Any pediatric/adolescent acute scrotum before torsion is convincingly excluded.',
+        'Perineal crepitus, fever, or pain out of proportion raising concern for Fournier gangrene.'
+    ],
+    disposition: [
+        ['Emergency urology or transfer', 'Direct to OR for bilateral orchiopexy (contralateral bell-clapper deformity is common); salvage decreases with time — escalate even when presentation is delayed or duration is uncertain.'],
+        ['Selected discharged epididymitis / appendix torsion', 'Only after torsion confidently excluded by exam/Doppler; provide immediate return precautions for worsening or unimproved pain.']
+    ],
     pitfalls: [
         "Treating presumed epididymitis before excluding torsion in a concerning presentation.",
-        "Using six hours as a cutoff for referral or exploration."
+        "Using six hours as a cutoff for referral or exploration.",
+        "Relying on a present cremasteric reflex or normal urinalysis to rule out torsion.",
+        "Sending the patient home after successful bedside manual detorsion — bilateral surgical fixation is still mandatory."
     ],
-    pearls: ["Give the receiving team the earliest known onset and details of any detorsion attempt."],
+    pearls: [
+        "Give the receiving team the earliest known onset and details of any detorsion attempt.",
+        'Two-thirds of testes twist medially ("opening a book": rotate the testis laterally/outward first — stop/reverse if pain worsens); endpoint is immediate pain relief and normal vertical lie.',
+        'Always examine the scrotum in every young male presenting with unexplained lower abdominal pain or vomiting.'
+    ],
+    doseScope: 'Pre-operative IV analgesia and antiemetic comfort pending emergent urologic exploration; keep NPO (EAU / AUA).',
+    doses: [
+        ['Analgesia (NPO)', ['Morphine 0.05–0.1 mg/kg IV (adult 2–5 mg) or Fentanyl 1 mcg/kg IV (25–50 mcg, max 50 mcg/dose) titrated for bedside relief / manual detorsion']],
+        ['Antiemetic', ['Ondansetron 0.15 mg/kg IV (max 4 mg) once']]
+    ],
     refs: ["AUA medical student curriculum: acute scrotum", "EAU paediatric urology guideline: acute scrotum"]
 },
 {
@@ -2629,19 +3289,49 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
         ["Free perforation with peritonitis", "critical", "Generalized guarding or deterioration needs urgent source-control assessment."],
         ["Other causes of abrupt abdominal pain", "critical", "Assess for mesenteric ischemia or a ruptured AAA in parallel when the clinical context fits.", ["acute-mesenteric-ischemia", "ruptured-abdominal-aortic-aneurysm"]]
     ],
-    history: ["Ask about NSAIDs, ulcer disease, recent procedures and whether the pain started abruptly."],
-    exam: ["Check perfusion, abdominal tenderness and guarding. Repeat examination after analgesia and resuscitation."],
-    workup: [
-        ["Imaging", ["CT can show extraluminal gas, fluid or a focal gastroduodenal defect. Discuss a water-soluble contrast study when concern remains despite initial imaging."]],
-        ["Labs", ["Obtain CBC, renal function, lactate and type and screen as indicated without delaying surgical contact."]]
+    history: [
+        'Sudden "thunderclap abdomen": exact abrupt minute-of-onset severe epigastric pain rapidly generalizing across the abdomen',
+        'Ulcerogenic risk: NSAID/aspirin use, corticosteroids, smoking, alcohol, H. pylori/prior PUD, cocaine/crack, or recent upper endoscopy',
+        'Atypical / attenuated clues: older adults, cirrhosis, ICU/steroid patients, or retroperitoneal/contained leaks may lack dramatic initial pain',
+        'Distinguishing ulcer complications: hematemesis/melena signals bleeding peptic ulcer rather than free perforation (though both can coexist)'
     ],
-    redFlags: ["Generalized peritonitis, septic shock or imaging evidence of a free leak."],
-    disposition: [["Emergency surgical assessment", "Most free perforations need prompt repair. Observation is reserved for carefully selected stable patients with evidence of a sealed leak under a surgical team."]],
+    exam: [
+        'Peritonism & stillness: patient lies completely still with shallow breathing; involuntary guarding, rebound, or board-like rigidity (classic but not universal)',
+        'Resuscitation vitals: tachycardia, hypotension, tachypnea, fever (late), cool mottled extremities from chemical peritonitis evolving into septic shock',
+        'Bowel sounds & resonance: absent bowel sounds; loss of hepatic dullness is classic but insensitive',
+        'Vascular/cardiac cross-check: confirm symmetric femoral pulses and check ECG so inferior STEMI or ruptured AAA is not missed'
+    ],
+    workup: [
+        ['Bedside', ['12-lead ECG (exclude inferior/anterior MI!), POCUS (free peritoneal fluid, subdiaphragmatic A-line/reverberation free air artifact, exclude AAA/gallstones); upright CXR if unstable for CT']],
+        ['Imaging', ['Urgent CT abdomen/pelvis (shows tiny pneumoperitoneum pockets, perigastric fat stranding/fluid, or focal gastroduodenal wall defect). Discuss water-soluble upper GI contrast study if CT is nondiagnostic and suspicion persists; a negative radiograph does NOT exclude perforation.']],
+        ['Labs', ['CBC, CMP, lipase (rule out severe pancreatitis), coagulation panel, lactate, blood cultures if septic/febrile, and type & screen without delaying surgical contact']]
+    ],
+    redFlags: [
+        'Generalized peritonitis (rigidity/guarding), septic shock, or persistent tachycardia.',
+        'Pneumoperitoneum, extraluminal oral contrast, or free fluid with compatible clinical story.',
+        'Deterioration in an elderly or steroid-treated patient with mild initial abdominal tenderness.',
+        'Hemodynamic instability plus epigastric pain — check AAA and inferior MI in parallel.'
+    ],
+    disposition: [
+        ['Emergency surgical assessment', 'Most free perforations require prompt laparoscopic/open Graham patch or repair. Nonoperative observation is reserved ONLY for carefully selected stable patients with CT/water-soluble evidence of a sealed leak under continuous surgical supervision.'],
+        ['ICU / high-acuity bed', 'Early critical care admission if septic shock, older age with frailty, or organ dysfunction (Boey score risk factors).']
+    ],
     pitfalls: [
         "Using absence of free air on radiography to exclude perforation.",
-        "Waiting for lab abnormalities before consulting surgery."
+        "Waiting for lab abnormalities or fever before consulting surgery.",
+        "Misdiagnosing early chemical peritonitis (brief transient 'honeymoon' pain dip after fluids buffer acid) as benign gastritis.",
+        "Presuming elderly or chronic steroid patients will show board-like rigidity."
     ],
-    pearls: ["Perforation and bleeding are distinct ulcer complications and require different first steps."],
+    pearls: [
+        "Perforation and bleeding are distinct ulcer complications and require different first steps.",
+        'Keep NPO, place large-bore IVs, start IV PPI + broad-spectrum enteric antibiotics, and avoid oral contrast CT unless specifically requested by surgery/radiology.',
+        'Pain can briefly ease ("illusion stage") 2–6 hours after perforation as peritoneal exudate dilutes gastric acid before bacterial peritonitis sets in.'
+    ],
+    doseScope: 'Pre-operative septic resuscitation, acid suppression, and broad-spectrum enteric antimicrobial coverage (WSES 2020 / 2023).',
+    doses: [
+        ['Empiric IV enteric antibiotics (cover gram-neg/anaerobes; add antifungal only in high-risk ICU/hospital-acquired)', ['Piperacillin-tazobactam 4.5 g IV q6h (or Cefazolin/Cefuroxime/Ceftriaxone 2 g IV q24h + Metronidazole 500 mg IV q8h; beta-lactam allergy: Ciprofloxacin 400 mg IV q12h + Metronidazole 500 mg IV q8h)']],
+        ['Acid suppression & analgesia (NPO)', ['Pantoprazole 40–80 mg IV bolus once (continuous infusion 8 mg/h only if concurrent UGIB)', 'Fentanyl 25–50 mcg IV or Morphine 2–4 mg IV titrated + Ondansetron 4 mg IV']]
+    ],
     refs: ["WSES perforated and bleeding peptic ulcer guideline (2020)", "WSES and partner societies: source control in emergency general surgery (2023)"]
 },
 {
@@ -2658,19 +3348,47 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
         ["Gangrenous, emphysematous or perforated cholecystitis", "critical", "Sepsis, peritonitis or concerning imaging needs urgent surgical source control."],
         ["Acute cholangitis", "critical", "Systemic inflammation plus cholestasis or imaging evidence of duct obstruction warrants prompt biliary drainage assessment.", ["acute-cholangitis"]]
     ],
-    history: ["Ask about duration and recurrence, prior gallstones or biliary procedures, fever, jaundice and dark urine."],
-    exam: ["Assess right upper quadrant tenderness, Murphy sign, jaundice and perfusion. No single exam sign excludes disease."],
+    history: [
+        'Duration >4–6 h distinguishes cholecystitis: biliary colic usually subsides in 1–4 hours; persistent unremitting RUQ/epigastric pain with fever, nausea, or right scapular radiation signals inflammation',
+        'Host & biliary risk: known gallstones, prior biliary colic/ERCP, pregnancy, diabetes/vascular disease (gangrenous/emphysematous risk), recent prolonged fasting/TPN/trauma (acalculous)',
+        'Duct obstruction clues: dark urine, pale stools, pruritus, rigor, or jaundice (raises choledocholithiasis / acute cholangitis concern)'
+    ],
+    exam: [
+        'Vital signs & sepsis screen: fever (often low-grade early; high fever/rigors favors cholangitis or gangrene), tachycardia, hypotension',
+        'RUQ tenderness & Murphy sign: inspiratory arrest on deep RUQ palpation (lower sensitivity in elderly, diabetics, or after opioids); guarding/peritonism flags gangrene/perforation',
+        'Icterus check: scleral icterus points toward CBD obstruction, Mirizzi syndrome, or hepatitis rather than isolated cholecystitis',
+        'Cardiopulmonary check: basilar crackles or ECG abnormalities to avoid missing inferior ischemia or RLL pneumonia masquerading as RUQ pain'
+    ],
     workup: [
-        ["Labs", ["CBC, liver chemistry and bilirubin. Check lipase if pancreatitis is possible."]],
-        ["Imaging", ["Ultrasound first. Additional imaging depends on whether the unresolved question is gallbladder inflammation, duct obstruction or another cause."]]
+        ['Bedside', ['RUQ POCUS: gallstones (especially impacted neck stone), gallbladder wall thickening (>3 mm), pericholecystic fluid, CBD diameter, and sonographic Murphy sign (higher accuracy than physical Murphy alone)']],
+        ['Labs', ['CBC (leukocytosis supports inflammation but may be normal in elderly), BMP, LFTs/bilirubin (mild transaminitis possible; marked cholestasis/bilirubin >2–4 mg/dL points to CBD stone/cholangitis), lipase (check gallstone pancreatitis), blood cultures if febrile/septic']],
+        ['Imaging', ['RUQ formal ultrasound first; HIDA scan if ultrasound is equivocal and diagnosis remains unclear; CT abdomen/pelvis when gangrene, perforation, emphysematous cholecystitis, or alternative surgical catastrophe is suspected; MRCP for possible choledocholithiasis']]
     ],
-    redFlags: ["Hypotension, peritonitis, jaundice with systemic illness or concern for gallbladder necrosis."],
-    disposition: [["Surgical assessment / admission", "Confirmed cholecystitis needs an early source-control plan. Escalate complications or organ dysfunction immediately."]],
+    redFlags: [
+        'Hypotension, sepsis, or diffuse peritonitis suggesting gangrenous, emphysematous (air in wall — diabetics/elderly!), or perforated cholecystitis.',
+        'Jaundice, rigors, or CBD dilation with systemic inflammation — suspect acute cholangitis.',
+        'Severe unremitting pain in an older or immunocompromised patient with benign-looking labs.'
+    ],
+    disposition: [
+        ['Surgical admission (early laparoscopic cholecystectomy)', 'Confirmed acute cholecystitis generally warrants NPO, IV antibiotics, and early laparoscopic cholecystectomy during the index admission (within 24–72 h of symptom onset when feasible).'],
+        ['High-risk / percutaneous drainage', 'Severe sepsis or prohibitive operative risk (Tokyo Grade III / frail): coordinate urgent surgery + interventional radiology assessment for percutaneous cholecystostomy vs individualized resection.']
+    ],
     pitfalls: [
-        "Diagnosing cholecystitis from gallstones alone.",
-        "Assuming abnormal liver enzymes alone prove a common duct stone."
+        "Diagnosing cholecystitis from gallstones alone (incidental stones are common in biliary colic and unrelated illnesses).",
+        "Assuming abnormal liver enzymes alone prove a common duct stone.",
+        "Missing emphysematous cholecystitis or acalculous necrosis in older diabetic or critically ill patients with mild exam findings."
     ],
-    pearls: ["Name whether the leading concern is gallbladder inflammation or infected duct obstruction."],
+    pearls: [
+        "Name whether the leading concern is gallbladder inflammation or infected duct obstruction.",
+        'Check lipase in every acute RUQ pain workup — simultaneous gallstone pancreatitis changes ERCP/cholecystectomy planning.',
+        'A normal WBC and afebrile temperature do not exclude acute or even gangrenous cholecystitis in older adults.'
+    ],
+    doseScope: 'Analgesia, antiemetic control, and biliary-penetrating IV antibiotics according to severity and local resistance (WSES 2020 / EAST 2026).',
+    doses: [
+        ['Analgesia & antiemetic (NPO)', ['Ketorolac 15–30 mg IV (if no renal injury/bleeding risk/planned immediate surgery; reduces prostaglandin-driven biliary spasm) ± Morphine 2–4 mg IV / Fentanyl 25–50 mcg IV + Ondansetron 4 mg IV']],
+        ['Antibiotics — mild/moderate community-acquired', ['Ceftriaxone 2 g IV q24h + Metronidazole 500 mg IV q8h (or Cefazolin 2 g IV q8h per local mild biliary pathway if no anaerobe concern; penicillin allergy: Ciprofloxacin 400 mg IV q12h + Metronidazole 500 mg IV q8h)']],
+        ['Antibiotics — severe sepsis / healthcare-associated / biliary instrumentation', ['Piperacillin-tazobactam 4.5 g IV q6h (or Cefepime 2 g IV q8h + Metronidazole 500 mg IV q8h)']]
+    ],
     refs: ["WSES acute calculous cholecystitis guideline (2020)", "EAST high-risk acute cholecystitis guideline (2026)"]
 },
 {
@@ -2687,19 +3405,48 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
         ["Cholangitis with shock or organ dysfunction", "critical", "Escalate to critical care and the drainage team immediately. A general timing target is not a reason to wait."],
         ["Obstructed biliary stent", "critical", "Ask about prior ERCP, stents and expected exchange dates when new fever or jaundice develops."]
     ],
-    history: ["Ask about gallstones, biliary surgery or instrumentation, malignancy and previous resistant organisms."],
-    exam: ["Assess perfusion, mental status, jaundice and abdominal tenderness. Repeat vital signs after treatment."],
+    history: [
+        'Biliary instrumentation & anatomy: prior gallstones, ERCP, plastic/metal biliary stents (stent occlusion is a top cause!), sphincterotomy, or Roux-en-Y altered anatomy',
+        'Systemic & cholestatic clues: rigors, fever, dark urine, pale stools, itching, RUQ/epigastric pain — remember Charcot triad (fever+pain+jaundice) is absent in >30–50%',
+        'Resistance & comorbidity risk: recent hospitalizations, ESBL/MRSA/VRE colonization, immunosuppressants, pancreaticobiliary malignancy'
+    ],
+    exam: [
+        'Reynolds pentad & organ failure screen: altered mental status, hypotension, tachypnea, hypoxemia, oliguria, or coagulopathy/petechiae (severe Tokyo Grade III cholangitis)',
+        'Abdominal & scleral exam: scleral icterus/jaundice and RUQ tenderness (peritonitis is unusual unless gallbladder perforation or liver abscess coexists)',
+        'Dynamic sepsis reassessment: repeat vitals, capillary refill, and mentation immediately after fluid bolus and antibiotics'
+    ],
     workup: [
-        ["Labs", ["CBC, liver chemistry, bilirubin and renal function. Add lactate, cultures and coagulation studies when indicated."]],
-        ["Imaging", ["Start with ultrasound when appropriate. A nondilated duct does not exclude early obstruction. Discuss CT, MRCP or endoscopic ultrasound if uncertainty remains and testing will not delay necessary drainage."]]
+        ['Labs', ['CBC, LFTs (ALP, GGT, total/direct bilirubin, AST/ALT — early transient transaminase spike can precede bilirubin rise!), BMP/creatinine, lactate, PT/INR (coagulopathy marks severity and guides ERCP sphincterotomy safety), blood cultures ×2 before antibiotics when feasible']],
+        ['Imaging', ['Start with RUQ ultrasound when feasible (stones, CBD >6–7 mm, stent, pneumobilia). A nondilated duct does NOT exclude early obstruction! Discuss CT (masses/abscess/cholangitis severity), MRCP, or EUS if uncertainty remains and it will NOT delay urgent drainage.']],
+        ['Microbiology & allergy', ['Prior biliary/blood culture susceptibilities and beta-lactam allergy details guide targeted enteric coverage (Pseudomonas/Enterococcus risk with stents).']]
     ],
-    redFlags: ["Hypotension, altered mental status, oliguria or respiratory compromise with suspected biliary infection."],
-    disposition: [["Admission with drainage plan", "Coordinate timing and modality with gastroenterology and the receiving center. Organ dysfunction warrants critical-care assessment."]],
+    redFlags: [
+        'Hypotension, altered mental status, oliguria, thrombocytopenia, INR elevation, or hypoxemia (severe cholangitis — emergency drainage!).',
+        'Biliary stent occlusion or prior ERCP with new rigors or rising bilirubin.',
+        'Persistent fever or hemodynamic instability despite antibiotics (fails medical therapy — needs immediate decompression).',
+        'Hepatic abscess or liver tenderness raising concern for suppurative cholangitis.'
+    ],
+    disposition: [
+        ['Admission with urgent biliary drainage plan', 'Severe/shocked patients need critical care + emergent decompression (ERCP preferred; PTBD or EUS-BD if ERCP fails or altered surgical anatomy). Mild/moderate stable cases still warrant admission and ASGE-guided ERCP generally within 48 hours (earlier if worsening).'],
+        ['Transfer before crash', 'If on-site ERCP / interventional radiology is unavailable, start IV antibiotics + fluids and arrange immediate critical transfer rather than waiting overnight.']
+    ],
     pitfalls: [
-        "Waiting for the full Charcot triad.",
-        "Continuing antibiotics without reassessing source control when the patient worsens."
+        "Waiting for the full Charcot triad (fever, jaundice, and RUQ pain appear together in only ~20–50% of cases).",
+        "Continuing antibiotics without reassessing source control when the patient worsens.",
+        "Excluding cholangitis because common bile duct diameter is normal on early ultrasound.",
+        "Forgetting to ask about biliary stents or altered GI anatomy (Roux-en-Y / Whipple) when paging GI."
     ],
-    pearls: ["Share prior biliary anatomy, stent history and resuscitation response when calling for drainage."],
+    pearls: [
+        "Share prior biliary anatomy, stent history and resuscitation response when calling for drainage.",
+        'In septic shock from cholangitis, simple biliary stenting/decompression without prolonged stone extraction is fastest and safest acutely.',
+        'Antibiotics sterilize blood and buy hours, NOT definitive cure — source control via biliary decompression reverses the sepsis driver.'
+    ],
+    doseScope: 'Immediate septic resuscitation + broad-spectrum biliary-penetrating IV antibiotics pending urgent ERCP/PTBD decompression (ASGE 2021 / SSC 2026).',
+    doses: [
+        ['Empiric IV antibiotics — community / native biliary tree', ['Piperacillin-tazobactam 4.5 g IV q6h (or Ceftriaxone 2 g IV q24h + Metronidazole 500 mg IV q8h; penicillin allergy: Ciprofloxacin 400 mg IV q12h + Metronidazole 500 mg IV q8h)']],
+        ['Empiric IV antibiotics — healthcare-associated / biliary stent / septic shock', ['Cefepime 2 g IV q8h + Metronidazole 500 mg IV q8h (or Meropenem 1 g IV q8h if ESBL risk) ± Vancomycin 25–30 mg/kg IV loading dose if MRSA/VRE/indwelling hardware sepsis']],
+        ['Sepsis shock support', ['Balanced crystalloid resuscitation (titrated to dynamic perfusion) + Norepinephrine 0.05–0.3 mcg/kg/min IV if MAP <65 mmHg after initial fluid']]
+    ],
     refs: ["ASGE management of cholangitis guideline (2021)", "Surviving Sepsis Campaign adult guideline (2026)"]
 },
 {
@@ -2716,78 +3463,139 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
         ["Organ failure", "critical", "Hypoxemia, shock or evolving kidney injury requires monitored care and reassessment."],
         ["Associated cholangitis", "critical", "Fever or sepsis with cholestasis calls for urgent biliary drainage assessment.", ["acute-cholangitis"]]
     ],
-    history: ["Ask about prior episodes, alcohol, gallstones, new medications, recent ERCP and hypertriglyceridemia."],
-    exam: ["Assess hydration, perfusion, respiratory status and abdominal findings. Consider alternative emergencies if there is peritonism or an atypical course."],
+    history: [
+        'Etiology screen: prior attacks, gallstones (~40%), recent alcohol binge (~30%), hypertriglyceridemia (>1000 mg/dL), new culprit drugs (GLP-1/DPP4, valproate, thiazides, azathioprine), recent ERCP, or trauma',
+        'Pain profile: constant severe boring epigastric pain radiating directly through to the mid-back, with persistent vomiting/retching',
+        'Comorbidity fluid limits: heart failure, CKD, cirrhosis, or pulmonary disease before ordering lactated Ringer’s resuscitation',
+        'Chronic vs first attack: chronic calcific pancreatitis can flare with normal or mildly elevated lipase'
+    ],
+    exam: [
+        'Organ failure & volume status: tachypnea, hypoxemia (ARDS/left pleural effusion), tachycardia, capillary refill, orthostasis, and mentation',
+        'Abdominal findings: epigastric guarding without rigid board-like peritonism early; distension and hypoactive bowel sounds (ileus); late Grey Turner/Cullen ecchymoses',
+        'Congestion reassessment: inspect lung bases, JVP, and peripheral edema during fluid administration to prevent overload',
+        'Biliary clues: scleral icterus or focal RUQ tenderness (points toward gallstone pancreatitis / ascending cholangitis)'
+    ],
     workup: [
-        ["Labs", ["Lipase, renal function, electrolytes, glucose and liver chemistry. Check triglycerides when a cause is unclear and hypertriglyceridemia is plausible."]],
-        ["Imaging", ["Reserve early CT for diagnostic uncertainty or a suspected alternative emergency. Consider CT or MRI for failure to improve after 48–72 hours."]]
+        ['Bedside', ['12-lead ECG (exclude inferior ischemia!), bedside glucose (DKA overlap/trigger), RUQ POCUS for gallstones/CBD diameter']],
+        ['Labs', ['Lipase (diagnostic ≥3× ULN; value does not predict severity), CBC, BMP (BUN rise/Hct >44% flags severe depletion), LFTs (ALT >3× ULN strongly points to gallstones), calcium, and triglycerides when cause unclear.']],
+        ['Imaging', ['RUQ ultrasound in EVERY patient to check gallstones/CBD. Reserve early CT for diagnostic uncertainty or suspected perforated ulcer/ischemia; pancreas necrosis CT is ideally delayed ≥48–72 hours if clinically failing to improve.']]
     ],
-    redFlags: ["Shock, hypoxemia, oliguria, worsening renal function or suspected cholangitis."],
-    disposition: [["Monitored admission or critical care", "Escalate evolving organ failure. Guide subsequent care by clinical severity, oral intake, cause and local criteria."]],
-    pitfalls: [
-        "Using lipase magnitude to grade severity.",
-        "Continuing fluids at a fixed rate despite overload or poor response."
-    ],
-    pearls: ["Recheck perfusion, oxygen needs and volume status after initial treatment."],
-    refs: ["ACG acute pancreatitis guideline (2024)", "IAP and partner societies: acute pancreatitis guideline (2025)"]
-},
-{
-    id: 'acute-diverticulitis', type: 'diagnosis', name: "Acute Colonic Diverticulitis", icon: '🩺',
-    tag: "Identify abscess, perforation or obstruction and select outpatient treatment carefully.",
-    overview: "Diverticulitis often causes persistent lower abdominal pain, fever or bowel habit changes. Complicated disease includes abscess, free perforation, fistula or obstruction.",
-    approach: [
-        "Assess for sepsis, peritonitis and obstruction. Provide analgesia and fluids as needed.",
-        "Use abdominal CT to confirm a first suspected episode and assess severe or atypical presentations for complications. Select imaging for repeat episodes according to the clinical course. Use a pregnancy-adapted imaging pathway when relevant.",
-        "Antibiotics can be omitted in selected stable, immunocompetent, low-risk adults with uncomplicated disease and reliable follow-up. Treat complicated disease and consider antibiotics for immunocompromise, frailty or other high-risk features.",
-        "Consult surgery for generalized peritonitis, obstruction, uncontrolled sepsis or other complications. Discuss drainable abscesses with surgery and interventional radiology."
-    ],
-    dontMiss: [
-        ["Abscess or free perforation", "critical", "Persistent fever, sepsis, peritoneal signs or concerning CT warrants urgent source-control assessment."],
-        ["Alternative diagnosis", "emergent", "Consider urinary and gynecologic causes, ischemia and malignancy when the presentation or recovery is atypical.", ["pelvic-pain", "acute-mesenteric-ischemia"]]
-    ],
-    history: ["Ask about prior imaging-confirmed episodes, immune suppression, bowel habits and ability to manage at home."],
-    exam: ["Assess localized tenderness, guarding, distention and perfusion. Reassess after treatment."],
-    workup: [
-        ["Imaging", ["CT can distinguish localized inflammation from abscess, free air and obstruction. Discuss modality with radiology when contrast or pregnancy changes the plan."]],
-        ["Labs", ["Use CBC, inflammatory markers and renal function to support severity assessment as indicated."]]
-    ],
-    redFlags: ["Generalized tenderness or guarding, organ dysfunction, obstruction, inability to tolerate fluids or worsening in an immunocompromised patient."],
+    redFlags: ['Shock, hypoxemia, oliguria, rising BUN/lactate, or abdominal compartment tightness.', 'Concurrent cholangitis (fever, jaundice, dilated CBD) — requires ERCP within 24 hours.', 'Severe hemoconcentration (Hct >44%) or worsening pleural effusion/ARDS.', 'Triglycerides ≥1000 mg/dL or severe hypercalcemia driving acute injury.'],
     disposition: [
-        ["Admission or surgical assessment", "Complications, systemic illness or inability to manage safely at home need inpatient evaluation."],
-        ["Selected outpatient care", "Use symptom control, oral tolerance and reliable follow-up to guide discharge. Give return precautions for worsening pain, fever or inability to drink, and arrange follow-up to discuss whether interval colon evaluation is indicated."]
+        ['Critical care / ICU', 'Shock, persistent organ failure (PaO₂/FiO₂ <300, AKI, encephalopathy), respiratory distress, or intra-abdominal hypertension requires ICU resuscitation.'],
+        ['Monitored surgical / medical admission', 'Mild–moderate pancreatitis needs moderately aggressive lactated Ringer’s, IV analgesia, early oral low-fat diet when tolerated, RUQ US, and same-admission cholecystectomy if biliary.']
     ],
-    pitfalls: ["Applying the no-antibiotic approach to a septic, immunocompromised or otherwise high-risk patient."],
-    pearls: ["Document whether imaging shows uncomplicated inflammation or a source-control problem."],
-    refs: ["ACG colonic diverticulitis guideline (2026)", "IDSA diagnostic imaging for acute diverticulitis (2024)", "NICE NG147: diverticular disease"]
+    pitfalls: [
+        'Using lipase magnitude to grade severity or trend recovery.',
+        'Continuing high-volume fluids at a fixed aggressive rate despite pulmonary congestion or poor response (WATERFALL trial showed worse overload without benefit!).',
+        'Giving routine prophylactic antibiotics in sterile necrotizing or interstitial pancreatitis.'
+    ],
+    pearls: ['Recheck perfusion, oxygen needs, BUN trend, and lung congestion every 6–12 hours after starting resuscitation.', 'ALT >150 U/L (~3× ULN) strongly favors gallstone pancreatitis even if initial ultrasound fails to visualize small stones.', 'Start early oral feeding as soon as nausea and severe pain improve rather than routine prolonged NPO in mild pancreatitis.'],
+    doseScope: 'Adult acute pancreatitis resuscitation (ACG 2024 / IAP 2025 / WATERFALL), analgesia, and targeted biliary cholangitis therapy; avoid routine antibiotics.',
+    doses: [
+        ['Fluid resuscitation & symptom control (Lactated Ringer’s preferred)', ['Hypovolemic patient: LR 10 mL/kg bolus (max ~1 L), then 1.5 mL/kg/h infusion, reassessing volume/perfusion q6–12h (reduce/stop if CHF/pulmonary congestion develops)', 'Pain & vomiting: IV Fentanyl/Hydromorphone/Morphine + Acetaminophen 1000 mg IV + Ondansetron 4 mg IV']],
+        ['Selective etiology therapy (NOT routine sterile disease)', ['Associated acute cholangitis: urgent ERCP ≤24 h + Piperacillin-tazobactam 4.5 g IV q6h or Ceftriaxone 2 g + Metronidazole 500 mg q8h', 'Severe hypertriglyceridemic pancreatitis (TG >1000 mg/dL + severe/organ dysfunction): Insulin infusion ~0.1 units/kg/h with dextrose monitoring / endocrine consult']]
+    ],
+    refs: ['ACG acute pancreatitis guideline (2024)', 'IAP and partner societies: acute pancreatitis guideline (2025)']
 },
 {
-    id: 'acute-heart-failure', type: 'diagnosis', name: "Acute Heart Failure (Cardiogenic Pulmonary Edema)", icon: '🩺',
-    tag: "Assess respiratory failure, congestion and perfusion together before choosing treatment.",
-    overview: "Acute heart failure can cause rapid pulmonary edema from fluid redistribution or progressive congestion from fluid retention. Low output can coexist with congestion.",
+    id: 'acute-diverticulitis', type: 'diagnosis', name: 'Acute Colonic Diverticulitis', icon: '🩺',
+    tag: 'Identify abscess, perforation or obstruction and select outpatient treatment carefully.',
+    overview: 'Diverticulitis often causes persistent lower abdominal pain, fever or bowel habit changes. Complicated disease includes abscess, free perforation, fistula or obstruction.',
     approach: [
-        "Monitor BP, rhythm and oxygenation. Give oxygen for hypoxemia and consider early CPAP or bilevel ventilation for significant respiratory distress if the patient can protect the airway and tolerate positive pressure.",
-        "Give an IV loop diuretic for clinical fluid overload. Reassess urine output, renal function, electrolytes and perfusion. Use the prior diuretic dose to guide the initial regimen.",
-        "Consider titrated IV nitrates for hypertensive pulmonary edema when BP allows and contraindications are absent. Recheck BP closely. Hypoperfusion or shock needs a different pathway.",
-        "Evaluate and treat the precipitant in parallel, including acute coronary syndrome, arrhythmia, hypertensive emergency, infection or an acute valve complication."
+        'Assess for sepsis, peritonitis and obstruction. Provide analgesia and fluids as needed.',
+        'Use abdominal CT to confirm a first suspected episode and assess severe or atypical presentations for complications. Select imaging for repeat episodes according to the clinical course. Use a pregnancy-adapted imaging pathway when relevant.',
+        'Antibiotics can be omitted in selected stable, immunocompetent, low-risk adults with uncomplicated disease and reliable follow-up. Treat complicated disease and consider antibiotics for immunocompromise, frailty or other high-risk features.',
+        'Consult surgery for generalized peritonitis, obstruction, uncontrolled sepsis or other complications. Discuss drainable abscesses with surgery and interventional radiology.'
     ],
     dontMiss: [
-        ["Cardiogenic shock", "critical", "Cool skin, confusion, oliguria or rising lactate may precede marked hypotension.", ["cardiogenic-shock"]],
-        ["ACS or acute mechanical complication", "critical", "New ischemia or sudden edema with a new murmur needs urgent ECG, echo and cardiology assessment.", ["acute-coronary-syndrome"]]
+        ['Abscess or free perforation', 'critical', 'Persistent fever, sepsis, peritoneal signs or concerning CT warrants urgent source-control assessment.'],
+        ['Alternative diagnosis', 'emergent', 'Consider urinary and gynecologic causes, ischemia and malignancy when the presentation or recovery is atypical.', ['pelvic-pain', 'acute-mesenteric-ischemia', 'ectopic-pregnancy']],
+        ['Colovesical / colovaginal fistula', 'emergent', 'Pneumaturia, fecaluria, or refractory polymicrobial UTIs signal fistulizing diverticular disease.']
     ],
-    history: ["Ask about orthopnea, sudden versus progressive symptoms, weight change, medications, chest pain and prior cardiac or valve disease."],
-    exam: ["Assess work of breathing, crackles, venous congestion, edema and peripheral perfusion. Peripheral edema can be absent in rapid pulmonary edema."],
+    history: [
+        'Pain localization & history: persistent LLQ pain (remember right-sided cecal diverticulitis mimics appendicitis!), prior CT-proven episodes vs first event',
+        'High-risk host factors (require antibiotics & low admission threshold): chronic steroids, chemotherapy, transplant, diabetes/cirrhosis/CKD, or frailty',
+        'Complication symptoms: high fever, chills, hematochezia, inability to tolerate fluids, obstipation, or pneumaturia/fecaluria',
+        'Outpatient reliability: oral hydration tolerance, pharmacy access, and ability to return urgently'
+    ],
+    exam: [
+        'Focal vs generalized peritonism: localized LLQ tenderness/guarding vs generalized rigidity/rebound (free perforation)',
+        'Abscess & obstruction clues: tender LLQ mass/fullness (phlegmon/abscess), abdominal distension, or hypoactive bowel sounds',
+        'Perfusion & sepsis screen: fever, tachycardia, hypotension, or SIRS features',
+        'Mimic screen: CVA tenderness, inguinal hernias, and pelvic exam where anatomy/presentation fits'
+    ],
     workup: [
-        ["Immediate assessment", ["ECG, chest imaging and focused cardiac and lung ultrasound when available. Obtain urgent echocardiography if shock or an acute mechanical cause is suspected."]],
-        ["Labs", ["Check renal function, electrolytes and troponin. Natriuretic peptides can help when the diagnosis is uncertain. Interpret all results with the clinical picture."]]
+        ['Bedside', ['Vitals, urine pregnancy test when relevant, urinalysis (sterile pyuria can follow adjacent bladder inflammation; pneumaturia/polymicrobial flora suggests fistula), NPO if surgical']],
+        ['Labs', ['CBC, CRP (marked elevation >150 mg/L raises perforation/abscess suspicion), BMP/creatinine, lactate if septic']],
+        ['Imaging (CT)', ['CT abdomen/pelvis with IV contrast distinguishes uncomplicated pericolic inflammation from abscess, free air, and obstruction. Ultrasound/MRI first-line in pregnancy.']]
     ],
-    redFlags: ["Progressive respiratory failure, hypotension, signs of poor perfusion, ischemia or unstable arrhythmia."],
-    disposition: [["Monitored care", "New or persistent congestion, an untreated precipitant or ongoing oxygen requirement warrants monitored evaluation. Escalate shock or worsening respiratory failure to critical care."]],
+    redFlags: ['Generalized tenderness or guarding, organ dysfunction, obstruction, inability to tolerate fluids or worsening in an immunocompromised patient.', 'CT showing distant free air, drainable abscess (≥3–4 cm), or colonic obstruction.', 'Pneumaturia or fecaluria suggesting fistula.'],
+    disposition: [
+        ['Admission or surgical / IR assessment', 'Complications (abscess, perforation, obstruction, fistula), immunocompromise, systemic illness, or inability to tolerate PO fluids require inpatient IV therapy and surgery/IR review.'],
+        ['Selected outpatient care', 'Use symptom control, oral tolerance and reliable follow-up to guide discharge (antibiotics selective per ACG 2026 in stable immunocompetent uncomplicated disease). Give return precautions for worsening pain, fever or inability to drink, and arrange follow-up to discuss interval colonoscopy (~4–6% underlying colon cancer mimic if unscreened or complicated).']
+    ],
     pitfalls: [
-        "Giving a large fluid bolus for hypotension without reassessing congestion and perfusion.",
-        "Using B-lines alone to diagnose cardiogenic edema."
+        'Applying the no-antibiotic approach to a septic, immunocompromised or otherwise high-risk patient, or without CT confirmation.',
+        'Forgetting right-sided cecal diverticulitis mimics appendicitis identically.',
+        'Skipping interval colonoscopy discussion after complicated or unscreened diverticulitis.'
     ],
-    pearls: ["Record whether the patient is congested and whether they are perfusing adequately. Those findings guide the immediate treatment."],
-    refs: ["ESC and EUSEM consensus on acute heart failure in emergency settings (2026)", "ESC acute and chronic heart failure guideline (2021)"]
+    pearls: ['Document whether imaging shows uncomplicated inflammation or a source-control problem (abscess/free perforation).', 'Pneumaturia + recurrent UTIs with left lower quadrant discomfort points straight toward colovesical fistula.', 'Reserve no-antibiotic outpatient management strictly for immunocompetent, hemodynamically normal patients with CT-proven uncomplicated disease and reliable follow-up.'],
+    doseScope: 'Adult acute diverticulitis antimicrobials when indicated (ACG 2026 / IDSA / NICE); check CrCl and allergies.',
+    doses: [
+        ['Outpatient oral regimens (when indicated)', ['Amoxicillin-clavulanate 875/125 mg PO BID ×4–7 d', 'OR Ciprofloxacin 500 mg PO BID (or TMP-SMX DS BID) + Metronidazole 500 mg PO TID ×4–7 d']],
+        ['Inpatient IV regimens (complicated, immunocompromised, or PO intolerant)', ['Ceftriaxone 2 g IV q24h + Metronidazole 500 mg IV q8h OR Piperacillin-tazobactam 4.5 g IV q6h (Ertapenem/Meropenem if ESBL risk)']]
+    ],
+    refs: ['ACG colonic diverticulitis guideline (2026)', 'IDSA diagnostic imaging for acute diverticulitis (2024)', 'NICE NG147: diverticular disease']
+},
+{
+    id: 'acute-heart-failure', type: 'diagnosis', name: 'Acute Heart Failure (Cardiogenic Pulmonary Edema)', icon: '🩺',
+    tag: 'Assess respiratory failure, congestion and perfusion together before choosing treatment.',
+    overview: 'Acute heart failure can cause rapid pulmonary edema from fluid redistribution or progressive congestion from fluid retention. Low output can coexist with congestion.',
+    approach: [
+        'Monitor BP, rhythm and oxygenation. Give oxygen for hypoxemia and consider early CPAP or bilevel ventilation for significant respiratory distress if the patient can protect the airway and tolerate positive pressure.',
+        'Give an IV loop diuretic for clinical fluid overload. Reassess urine output, renal function, electrolytes and perfusion. Use the prior diuretic dose to guide the initial regimen.',
+        'Consider titrated IV nitrates for hypertensive pulmonary edema when BP allows and contraindications are absent. Recheck BP closely. Hypoperfusion or shock needs a different pathway.',
+        'Evaluate and treat the precipitant in parallel, including acute coronary syndrome, arrhythmia, hypertensive emergency, infection or an acute valve complication.'
+    ],
+    dontMiss: [
+        ['Cardiogenic shock', 'critical', 'Cool skin, confusion, oliguria or rising lactate may precede marked hypotension — stop nitrates/aggressive diuresis and activate shock team.', ['cardiogenic-shock']],
+        ['ACS or acute mechanical complication', 'critical', 'New ischemia or sudden edema with a new murmur needs urgent ECG, echo and cardiology assessment.', ['acute-coronary-syndrome']],
+        ['Hypertensive "flash" edema (SCAPE)', 'critical', 'Sudden severe dyspnea + SBP ≥160–200 mmHg reflects sympathetic vascular fluid redistribution — treat with immediate NIV + rapid titrated IV nitroglycerin.']
+    ],
+    history: [
+        'Precipitants (CHAMPIT): Acute coronary syndrome, Hypertensive crisis, Arrhythmia (AFib/VT), Mechanical valve rupture, PE, Infection, Tamponade/medication nonadherence',
+        'Diuretic & baseline cardiac history: HFrEF vs HFpEF, exact home oral furosemide/torsemide/bumetanide daily dose (sets IV dose!), SGLT2i/ARNI/MRA/beta-blocker compliance',
+        'Congestion tempo: rapid minutes-to-hours orthopnea/pink frothy sputum (flash redistribution) vs gradual days of weight gain and ankle swelling',
+        'Vasodilator cautions: recent PDE5 inhibitor (sildenafil/tadalafil/vardenafil), severe aortic stenosis, RV infarction, or hypotension'
+    ],
+    exam: [
+        'Congestion vs perfusion 2×2: work of breathing, diffuse crackles, JVP elevation, hepatojugular reflux, S3, and peripheral edema (often absent in flash pulmonary edema!) vs cool mottled limbs and poor mentation',
+        'Valvular & ischemia screen: new systolic or diastolic murmur, displaced PMI, pulse asymmetry',
+        'NIV & vasodilator reassessment: track respiratory rate, accessory muscle use, BP every 3–5 min during IV nitroglycerin titration, and hourly urine output'
+    ],
+    workup: [
+        ['Immediate bedside', ['12-lead ECG immediately (STEMI/OMI, rapid AFib, LVH), focused cardiac & lung POCUS (bilateral B-lines, reduced EF, RV overload, tamponade), early CPAP/BiPAP when cooperative']],
+        ['Labs', ['Check renal function, electrolytes (K⁺, Mg²⁺) and hs-troponin (rule out Type 1 ACS precipitant!). Natriuretic peptides (BNP/NT-proBNP) help when diagnosis is uncertain. Check VBG/ABG if hypercapnic or severe respiratory fatigue.']],
+        ['Imaging', ['Chest radiograph (cephalization, Kerley B lines, alveolar infiltrates — lags behind acute clinical edema!); urgent formal TTE for suspected acute valve rupture or new shock.']]
+    ],
+    redFlags: ['Progressive respiratory failure failing NIV, hypoxia, hypercapnia, or exhaustion.', 'Hypotension (SBP <90 mmHg), cool mottled extremities, rising lactate, or oliguria (cardiogenic shock).', 'New ischemia, malignant arrhythmia, or new mechanical heart murmur.', 'Severe aortic stenosis with acute pulmonary edema (extreme sensitivity to afterload drop!).'],
+    disposition: [
+        ['ICU / Cardiac critical care', 'Respiratory failure needing NIV/intubation, cardiogenic shock, high-dose IV nitroglycerin (SCAPE), ACS, or acute valve disruption.'],
+        ['Monitored telemetry ward', 'New or persistent congestion requiring IV loop diuresis, oxygen requirement, electrolyte monitoring, or precipitant workup.']
+    ],
+    pitfalls: [
+        'Giving a large fluid bolus for hypotension without reassessing ventricular congestion and function on echo.',
+        'Using lung ultrasound B-lines alone to diagnose cardiogenic pulmonary edema (pneumonia/ARDS/fibrosis mimic them).',
+        'Under-dosing IV loop diuretics in chronic oral furosemide users (give at least 1× to 2× daily oral dose IV!) or overloading vasodilators in flash SCAPE vs giving massive diuretics alone.'
+    ],
+    pearls: ['Record BOTH congestion (wet/dry) and perfusion (warm/cold) explicitly — they dictate whether you unload with nitrates/diuretics or support output first.', 'Early CPAP/BiPAP reduces intubation rates and mortality in acute cardiogenic pulmonary edema.', 'Verify 2-hour urine output (>100–150 mL/h) or spot urine sodium (>50–70 mEq/L) after initial IV furosemide and escalate early if diuretic response is inadequate (ESC/EUSEM 2026).'],
+    doseScope: 'Adult acute heart failure diuretic and vasodilator targets (ESC/EUSEM 2026); exclude hypotension, RV infarct, severe AS, and recent PDE5 inhibitors before nitrates.',
+    doses: [
+        ['IV Loop Diuretic (for fluid overload / congestion)', ['Diuretic-naive: Furosemide 40 mg IV bolus once (OR Bumetanide 1 mg IV)', 'Chronic oral loop user: give 1× to 2× total daily oral dose IV; reassess 2-hour urine output and double dose if inadequate']],
+        ['Ventilation & IV Vasodilator (SBP >110 mmHg / SCAPE)', ['NIV: CPAP 5–10 cmH₂O or BiPAP (IPAP 10–12 / EPAP 5–8 cmH₂O) with close monitoring', 'Nitroglycerin IV: start 10–20 mcg/min and titrate up quickly for hypertensive flash edema (or monitored IV bolus SCAPE protocol), maintaining SBP ≥95–100 mmHg']]
+    ],
+    refs: ['ESC and EUSEM consensus on acute heart failure in emergency settings (2026)', 'ESC acute and chronic heart failure guideline (2021)']
 },
 {
     id: 'acute-asthma-exacerbation', type: 'diagnosis', name: "Acute Asthma Exacerbation", icon: '🩺',
@@ -2804,19 +3612,50 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
         ["Anaphylaxis", "critical", "Sudden bronchospasm after a likely allergen with compatible features needs IM epinephrine.", ["anaphylaxis"]],
         ["Tension pneumothorax", "critical", "Abrupt deterioration or asymmetric air entry, particularly after positive-pressure ventilation, requires immediate reassessment.", ["tension-pneumothorax"]]
     ],
-    history: ["Ask about prior ICU admission or intubation, reliever use, recent steroids, controller adherence and likely triggers."],
-    exam: ["Check speech, respiratory rate, accessory muscles, air entry, mental status and perfusion."],
-    workup: [["Selective testing", ["Measure peak flow if feasible without delaying treatment. Consider a blood gas for severe or worsening disease and imaging when an alternative diagnosis or complication is suspected."]]],
-    redFlags: ["Silent chest, confusion, exhaustion, worsening hypoxemia or rising PaCO₂."],
+    history: [
+        'Near-fatal risk markers: prior ICU stay, prior intubation/mechanical ventilation, ED visits or hospitalizations in past year, >2 SABA canisters/month, poor ICS adherence',
+        'Current flare triggers: viral URI, allergen/NSAID/aspirin/beta-blocker exposure, thunderstorm/smoke, or recent steroid taper',
+        'Symptom progression: worsening nocturnal dyspnea, peak flow decline, inability to lie flat or speak in full sentences',
+        'Alternative/mimic clues: peanut/drug ingestion (anaphylaxis/foreign body), chest pain (PE/pneumothorax), VCD/inducible laryngeal obstruction'
+    ],
+    exam: [
+        'Work of breathing & speech: words vs phrases vs sentences, respiratory rate, sternocleidomastoid retractions, diaphoresis, pulsus paradoxus (>15–20 mmHg)',
+        'Airflow & mental status: audible wheeze vs ominous quiet/silent chest, agitation vs drowsiness/lethargy (hypercapnic coma!)',
+        'Complication screen: unilateral reduced breath sounds or subcutaneous emphysema (pneumothorax/pneumomediastinum), hives/stridor (anaphylaxis)',
+        'Serial post-treatment checks: re-examine respiratory rate, accessory muscle use, air entry, SpO₂, and PEF after each bronchodilator cycle'
+    ],
+    workup: [
+        ['Bedside', ['Continuous pulse oximetry (target SpO₂ 92–95%), PEF before and after treatment when safe/feasible without delaying rescue therapy (severe ≤50% predicted/best, life-threatening ≤33%)']],
+        ['Selective labs & gas', ['Reserve VBG/ABG for severe/poorly responsive asthma, exhaustion, drowsiness, or SpO₂ <92% (a normal or rising PaCO₂ ≥42–45 mmHg in a tachypneic asthmatic signals impending arrest!).']],
+        ['Imaging', ['Chest radiograph NOT routine — obtain ONLY for asymmetry, fever/focal findings, refractory flare, or suspected pneumothorax/pneumomediastinum.']]
+    ],
+    redFlags: [
+        'Silent chest, feeble respiratory effort, confusion, drowsiness, exhaustion, or cyanosis.',
+        'Worsening hypoxemia (SpO₂ <92% on oxygen) or normal/rising PaCO₂ (impending ventilatory failure).',
+        'Bradycardia, hypotension, or cardiac arrest risk (dynamic hyperinflation!).',
+        'Severe flare failing to improve after continuous SABA/ipratropium + IV magnesium + steroids.'
+    ],
     disposition: [
-        ["Admission / critical care", "Escalate a poor response, ongoing oxygen requirement, frequent bronchodilator need or impending respiratory failure."],
-        ["Selected discharge", "After sustained improvement, confirm stable oxygenation and airflow, prescribe or adjust an ICS-containing regimen, check technique and provide a written action plan. Arrange adult follow-up within 2–7 days under GINA guidance."]
+        ['Admission / critical care', 'Escalate poor bronchodilator response (PEF <50–60% or ongoing distress/hypoxemia), frequent nebulizer requirement, or any life-threatening feature (ICU + early NIV/intubation readiness — use ketamine/high expiratory time to avoid barotrauma).'],
+        ['Selected discharge', 'After sustained improvement (observed ≥1 h off frequent SABA with stable SpO₂ and PEF ≥70% best), prescribe/step up ICS-containing controller (GINA prefers ICS-formoterol MART or add regular ICS — never SABA alone!), short oral steroid course (e.g., 5 days), check inhaler/spacer technique, give written action plan, and arrange adult follow-up within 2–7 days under GINA guidance.']
     ],
     pitfalls: [
         "Using less wheeze as evidence of improvement without checking air entry and work of breathing.",
-        "Discharging on a short-acting bronchodilator alone."
+        "Discharging on a short-acting bronchodilator alone.",
+        "Relaxing when PaCO₂ is 40 mmHg in an exhausted dyspneic asthmatic (normal PaCO₂ equals failing ventilation!).",
+        "Using high respiratory rates after intubation — causes auto-PEEP, hypotension, and arrest (drop rate to 10–12/min and disconnect tubing to decompress if PEA occurs)."
     ],
-    pearls: ["Compare the work of breathing, oxygen requirement and airflow before and after treatment."],
+    pearls: [
+        "Compare the work of breathing, oxygen requirement and airflow before and after treatment.",
+        'Continuous nebulized salbutamol/albuterol plus 3 initial doses of ipratropium lowers hospitalization in severe asthma.',
+        'Give systemic steroids within the first hour — onset takes 4–6 hours regardless of PO vs IV bioavailability (use IV only if vomiting/severe distress).'
+    ],
+    doseScope: 'Adult acute asthma bronchodilation, anti-inflammatory steroids, and severe rescue adjuncts (GINA 2026); controlled O₂ target 92–95%.',
+    doses: [
+        ['First-line bronchodilators (mild–severe)', ['Salbutamol (albuterol): 4–10 puffs MDI+spacer q20min ×1h (mild/mod) OR 2.5–5 mg nebulized q20min ×3 (severe continuous 10–15 mg/h)', 'Add Ipratropium bromide (moderate/severe only): 500 mcg neb q20min ×3 doses (or 4–8 puffs MDI+spacer)']],
+        ['Systemic corticosteroids (give early!)', ['Prednisolone / Prednisone 40–50 mg PO once daily ×5 days (adults) OR Hydrocortisone 100 mg IV q6h / Methylprednisolone 40–80 mg IV daily if unable to take PO']],
+        ['Severe / refractory rescue & oxygen', ['Oxygen: titrate to SpO₂ 92–95% in adults', 'Magnesium sulfate: 2 g IV over 20 min once for severe refractory exacerbation (life-threatening / FEV₁/PEF <25–30% or nonresponsive)', 'Life-threatening impending arrest rescue: Epinephrine 0.3–0.5 mg IM (1 mg/mL) if anaphylaxis cannot be excluded; ketamine RSI 1–2 mg/kg IV if intubation unavoidable']]
+    ],
     refs: ["GINA strategy report (2026)", "SAEM CDEM shortness of breath assessment"]
 },
 {
@@ -2834,19 +3673,47 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
         ["Pneumonia or acute heart failure", "emergent", "New infiltrates, fever or congestion may explain the exacerbation or require additional treatment.", ["community-acquired-pneumonia", "acute-heart-failure"]],
         ["Pulmonary embolism or pneumothorax", "critical", "Assess abrupt, asymmetric or otherwise unexplained deterioration for competing diagnoses.", ["pulmonary-embolism", "tension-pneumothorax"]]
     ],
-    history: ["Ask about home oxygen or ventilation, baseline exercise tolerance, sputum changes, recent antibiotics and previous intubation."],
-    exam: ["Assess work of breathing, air entry, mental status and perfusion. Look for unilateral findings or congestion."],
-    workup: [["Bedside and imaging", ["Check SpO₂ and obtain a blood gas when indicated. Use ECG and chest imaging to assess alternative causes in severe or atypical disease."]]],
-    redFlags: ["Acidosis, rising CO₂, reduced consciousness, hemodynamic instability or a new oxygen requirement above baseline."],
+    history: [
+        'Exacerbation phenotype (Anthonisen): increased dyspnea + increased sputum volume + increased sputum purulence (helps identify bacterial benefit)',
+        'Baseline & prior course: home O₂ flow rate, baseline BiPAP, baseline SpO₂/PaCO₂ if known, prior intubation/NIV failure, eosinophil history, recent steroids/antibiotics (Pseudomonas risk)',
+        'Trigger & mimic screen: asymmetric pleuritic pain (PE/pneumothorax — up to 20–25% of unexplained severe exacerbations have PE!), orthopnea/edema (HF), fever/chills (pneumonia)'
+    ],
+    exam: [
+        'Hypercapnia & fatigue signs: somnolence, asterixis, bounding pulses, pursed-lip breathing, tripod posture, abdominal paradox, accessory muscle fatigue',
+        'Respiratory & cardiac asymmetry: unilateral silent hemithorax (pneumothorax/effusion/consolidation), crackles, JVP elevation, S3, or peripheral edema',
+        'Serial NIV / oxygen checks: repeat RR, GCS, and SpO₂ every 15–30 minutes after starting controlled O₂ or BiPAP'
+    ],
+    workup: [
+        ['Bedside and blood gas', ['Controlled pulse oximetry (target SpO₂ 88–92%!), 12-lead ECG (cor pulmonale, arrhythmia, ACS), ABG or VBG (repeat 30–60 min after NIV or O₂ adjustment to confirm pH/PaCO₂ improvement)']],
+        ['Imaging', ['Chest radiograph (pneumonia, pneumothorax, edema, bullae); bedside lung POCUS; CTPA if severe hypoxemia/deterioration without clear CXR driver (PE)!']],
+        ['Labs', ['CBC, BMP/electrolytes, BNP/troponin when HF/ACS plausible, sputum culture if hospitalized/prior MDR/ventilation required.']]
+    ],
+    redFlags: [
+        'Acidosis (pH <7.35, especially <7.25), rising PaCO₂, reduced consciousness, or weak respiratory effort.',
+        'Hemodynamic instability, new arrhythmia, or severe distress failing 1–2 hours of BiPAP.',
+        'New oxygen requirement markedly above baseline without obvious consolidation (suspect PE or pneumothorax!).'
+    ],
     disposition: [
-        ["Monitored admission", "Acidosis, ventilatory support or inadequate response requires admission. Escalate early if NIV is failing."],
-        ["Selected discharge", "Confirm sustained improvement and safe oxygenation near baseline. Review inhalers, medication access, follow-up and return precautions."]
+        ['Monitored admission / ICU', 'Respiratory acidosis (BiPAP candidate: pH 7.25–7.35 -> monitored HDU/stepdown; pH <7.25 or depressed consciousness -> ICU), new hypoxia above baseline, inability to walk/cope at home, or serious comorbidities. Escalate early if NIV is failing within 1–2 hours.'],
+        ['Selected discharge', 'Confirm sustained improvement and safe oxygenation near baseline. Review inhaler/spacer technique, 5-day oral prednisone + antibiotics if purulent/indicated, smoking cessation support, follow-up, and clear return precautions.']
     ],
     pitfalls: [
-        "Leaving oxygen untitrated after stabilization.",
-        "Using pulse oximetry to judge ventilation."
+        "Leaving oxygen untitrated after stabilization (excess FiO₂ worsens V/Q mismatch, Haldane CO₂ unloading, and hypercapnic acidosis).",
+        "Using pulse oximetry to judge ventilation (normal SpO₂ does NOT exclude dangerous hypercapnia).",
+        "Giving prolonged 10–14 day high-dose IV steroid tapers instead of 40 mg daily for 5 days.",
+        "Delaying intubation when pH keeps falling and mentation drops after a 1–2 hour NIV trial."
     ],
-    pearls: ["Compare the blood gas, oxygen requirement and mental status with the patient’s baseline when available."],
+    pearls: [
+        "Compare the blood gas, oxygen requirement and mental status with the patient’s baseline when available.",
+        'Drive nebulizers with compressed air (or low supplemental nasal cannula ≤2–4 L/min targeting 88–92%) rather than high-flow 8–10 L/min wall O₂ in known CO₂ retainers.',
+        'Consider CTPA in "COPD exacerbations of unknown etiology" hospitalized with disproportionate hypoxemia or chest pain.'
+    ],
+    doseScope: 'Adult COPD exacerbation controlled oxygen (88–92%), bronchodilators, oral steroids (GOLD 2027), targeted antibiotics, and BiPAP initiation.',
+    doses: [
+        ['Oxygen & NIV support', ['Titrated O₂ (Venturi mask 24–28% or low-flow NC): strictly target SpO₂ 88–92%', 'BiPAP (pH <7.35 & PaCO₂ >45 mmHg without airway contraindication): start IPAP 10–14 cmH₂O / EPAP 4–5 cmH₂O (pressure support ≥6–8 cmH₂O), titrate IPAP to tidal volume 6–8 mL/kg and pH normalization; repeat ABG at 60 min']],
+        ['Bronchodilators & systemic steroid (GOLD 2027)', ['Salbutamol 2.5–5 mg + Ipratropium 500 mcg neb q4–6h (more frequent acutely via air-driven neb if chronic retainer)', 'Prednisone / Prednisolone 40 mg PO once daily ×5 days (use IV equivalent Methylprednisolone 40 mg only if unable to take PO)']],
+        ['Targeted antibiotics (purulent sputum + dyspnea/volume OR severe/ventilated; 5 days)', ['Outpatient/mild: Amoxicillin-clavulanate 875/125 mg PO BID OR Doxycycline 100 mg PO BID OR Azithromycin 500 mg d1 then 250 mg d2–5', 'Hospitalized / Pseudomonas risk (recent abx/steroids/FEV₁ <30%): Levofloxacin 750 mg PO/IV q24h or Cefepime/Piperacillin-tazobactam']]
+    ],
     refs: ["GOLD global strategy for COPD (2027)", "NICE QS10 emergency oxygen during a COPD exacerbation"]
 },
 {
@@ -2861,24 +3728,52 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
     ],
     dontMiss: [
         ["Severe CAP or septic shock", "critical", "Vasopressor-dependent shock or need for invasive ventilation warrants ICU care.", ["sepsis-and-septic-shock"]],
-        ["Complicated parapneumonic effusion or empyema", "emergent", "Evaluate a significant effusion, persistent sepsis or failure to improve for drainage and source control."]
+        ["Complicated parapneumonic effusion or empyema", "emergent", "Evaluate a significant effusion, persistent sepsis or failure to improve for drainage and source control."],
+        ["Pneumocystis / immunocompromised opportunistic pneumonia", "critical", "Subacute exertional hypoxemia with diffuse infiltrates in HIV, transplant, or chronic steroid/biologic patients requires an adapted workup."]
     ],
-    history: ["Ask about cough, fever, dyspnea, aspiration risk, comorbidities, recent hospitalization or IV antibiotics, and previous resistant respiratory isolates."],
-    exam: ["Check oxygen requirement, respiratory effort, perfusion and mentation. Older adults can present with confusion or functional decline."],
+    history: [
+        'Symptom & exposure screen: fever, rigor, productive cough, pleurisy, dyspnea — remember elderly present with confusion, falls, or functional decline without fever',
+        'MDRO risk stratification (ATS/IDSA): prior respiratory isolation of MRSA or Pseudomonas aeruginosa, OR hospitalization + parenteral antibiotics in the past 90 days',
+        'Aspiration, travel & host clues: dysphagia/stroke/alcohol, immunocompromised drugs, Legionella exposures (cooling towers, travel), viral prodrome (influenza/COVID/RSV -> secondary S. aureus/S. pneumoniae)',
+        'Adherence & social readiness: oral tolerance, baseline cognition, home oxygen, medication access'
+    ],
+    exam: [
+        'Physiologic severity checks: RR (≥30/min is a minor severe-CAP criterion!), SpO₂ on room air, exertional desaturation if borderline, BP, HR, mentation/confusion',
+        'Chest & pleural exam: focal crackles, bronchial breath sounds, dullness to percussion / reduced breath sounds at base (parapneumonic effusion/empyema)',
+        'Extra-pulmonary clues: petechiae, murmur, neck stiffness, or rigors pointing to bacteremia/endocarditis/meningitis'
+    ],
     workup: [
-        ["Imaging", ["Document infiltrates, distribution and effusion. Consider pulmonary edema or PE when the findings do not explain the clinical picture."]],
-        ["Microbiology", ["Use cultures in severe CAP or when indicated by resistant-pathogen risk. Order viral testing when it can change treatment or infection control."]]
+        ['Imaging', ['Chest radiograph (document lobar vs multilobar infiltrate — multilobar flags severe CAP — and check pleural effusion). Lung POCUS identifies subpleural consolidation, dynamic air bronchograms, and loculated parapneumonic effusions faster and more sensitively than supine CXR. Consider CT chest if effusion loculation, cavitation, or PE/mimic is suspected.']],
+        ['Microbiology', ['Blood cultures ×2 + sputum Gram/culture + urinary Legionella/pneumococcal antigens ONLY for severe CAP, empiric MRSA/Pseudomonas coverage, or hospitalized patients per local stewardship. Viral panel (influenza/SARS-CoV-2/RSV) guides antivirals and isolation but does not rule out bacterial coinfection.']],
+        ['Labs', ['CBC, BMP (BUN ≥20 mg/dL, Na⁺, glucose), lactate if septic/hypoxic, LFTs; calculate Pneumonia Severity Index (PSI) + IDSA/ATS Severe CAP criteria separately.']]
     ],
-    redFlags: ["Escalating oxygen requirement, hypotension, confusion, or suspected pleural infection."],
+    redFlags: [
+        'Escalating oxygen requirement (PaO₂/FiO₂ ≤250, SpO₂ <90% on room air, RR ≥30/min), hypotension, confusion, or multilobar infiltrates.',
+        'Moderate-to-large or loculated pleural effusion (needs diagnostic thoracentesis for empyema pH <7.20 / glucose <40 / pus!).',
+        'Cavitation, necrotizing infiltrate, or hemoptysis (CA-MRSA post-flu, TB, Klebsiella, anaerobic abscess).',
+        'Worsening despite 48–72 hours of appropriate antibiotics.'
+    ],
     disposition: [
-        ["Admission or ICU", "Use physiology, organ dysfunction and severe-CAP criteria to guide escalation."],
-        ["Selected outpatient care", "Confirm safe oxygenation, oral tolerance, medication access and follow-up, then give return precautions."]
+        ['Admission or ICU', 'Major severe-CAP criteria (septic shock needing vasopressors OR respiratory failure needing mechanical ventilation/high-flow rescue) OR ≥3 minor criteria (RR ≥30, PaO₂/FiO₂ ≤250, multilobar infiltrates, confusion, BUN ≥20, WBC <4, Plt <100, temp <36°C, hypotension needing fluid resuscitation) -> ICU/HDU; hypoxemia/unstable social or oral intake -> medical ward.'],
+        ['Selected outpatient care', 'Low PSI risk AND room-air SpO₂ ≥92% (normal baseline) AND stable vitals, reliable oral intake, guaranteed antibiotic access, clear follow-up, and explicit return precautions.']
     ],
     pitfalls: [
-        "Using a low severity score to override new hypoxemia or an unsafe home plan.",
-        "Withholding needed treatment solely because procalcitonin is low."
+        "Using a low severity score (CURB-65 / PSI) to override new hypoxemia, tachypnea, or an unsafe home plan.",
+        "Withholding needed treatment solely because procalcitonin is low.",
+        "Omitting atypical/macrolide coverage or missing post-influenza MRSA pneumonia in severe rapidly cavitating illness.",
+        "Leaving a significant parapneumonic effusion untapped."
     ],
-    pearls: ["Record the reason for the selected site of care and the patient’s oxygen requirement relative to baseline."],
+    pearls: [
+        "Record the reason for the selected site of care and the patient’s oxygen requirement relative to baseline.",
+        'Check room-air ambulation oxygenation before discharging any borderline young healthy patient — subtle hypoxia reveals true alveolar burden.',
+        'ATS 2025/2026 suggests systemic corticosteroids in severe CAP adults (non-viral/non-aspergillus) to reduce mortality and progression to shock/ventilation when local protocol aligns.'
+    ],
+    doseScope: 'Adult CAP empiric antimicrobial regimens stratified by site of care & comorbidities (ATS 2025 / ATS-IDSA 2019); verify QTc before macrolides/fluoroquinolones and renal dosing.',
+    doses: [
+        ['Outpatient (oral)', ['Healthy, NO comorbidities/recent abx: Amoxicillin 1 g PO TID OR Doxycycline 100 mg PO BID OR Azithromycin 500 mg d1 then 250 mg d2–5 (only if macrolide resistance <25%)', 'Comorbidities (cardiac/lung/liver/DM/alcohol/smoking): Amoxicillin-clavulanate 875/125 mg PO BID + Azithromycin 500/250 mg OR Doxycycline 100 mg BID (alt: Levofloxacin 750 mg PO q24h)']],
+        ['Hospitalized non-ICU (no MRSA/Pseudomonas risk)', ['Ceftriaxone 1–2 g IV q24h (or Ampicillin-sulbactam 1.5–3 g IV q6h) + Azithromycin 500 mg IV/PO q24h (or Doxycycline 100 mg IV/PO q12h)', 'Beta-lactam allergy / monotherapy alt: Levofloxacin 750 mg IV/PO q24h']],
+        ['Severe CAP / ICU (± MDRO risk / shock adjunct)', ['Ceftriaxone 2 g IV q24h + Azithromycin 500 mg IV q24h (or Levofloxacin 750 mg IV q24h)', 'Add MRSA if prior MRSA/severe post-flu: Vancomycin 15–20 mg/kg IV q8–12h (25–30 mg/kg load) OR Linezolid 600 mg IV q12h; add Pseudomonas coverage (Cefepime 2 g IV q8h or Pip-tazo 4.5 g q6h) if prior Pseudomonas or recent IV abx + hospitalization', 'Severe bacterial CAP/septic shock steroid consideration (per ATS/SSC): Hydrocortisone 200 mg IV/day continuous (or 50 mg IV q6h)']]
+    ],
     refs: ["ATS community-acquired pneumonia guideline update (2025, published in 2026 issue)", "ATS/IDSA adult community-acquired pneumonia guideline (2019)", "Surviving Sepsis Campaign adult guideline (2026)"]
 },
 {
@@ -2896,19 +3791,47 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
         ["Neutropenic sepsis", "critical", "Recent systemic cancer therapy or known neutropenia warrants its own urgent pathway.", ["neutropenic-sepsis"]],
         ["Noninfectious or mixed shock", "critical", "Consider bleeding, cardiogenic or obstructive shock and adrenal crisis while treating plausible infection.", ["cardiogenic-shock", "adrenal-crisis"]]
     ],
-    history: ["Ask about likely source, recent procedures, immunosuppression, antibiotics, devices, resistant organisms and allergies."],
-    exam: ["Assess mentation, capillary refill, skin temperature, BP, urine output and respiratory status. Recheck after each major intervention."],
+    history: [
+        'Source & hardware sweep: cough/dysuria/abdomen/skin/wounds, indwelling lines/ports/catheters/prostheses, recent surgery or dental work',
+        'Host & antimicrobial risk: chemotherapy/neutropenia, asplenia, cirrhosis, steroids, recent antibiotics/hospitalization (MRSA/ESBL/Pseudomonas), drug allergies',
+        'Fluid tolerance baselines: HFrEF, ESRD/dialysis, severe aortic stenosis, or liver cirrhosis before giving full 30 mL/kg volume'
+    ],
+    exam: [
+        'Macro- & micro-perfusion checks: mentation (new delirium!), capillary refill time (>3 sec), mottling score around knees, cool extremities, urine output (<0.5 mL/kg/h), tachypnea',
+        'Head-to-toe hidden source hunt: remove every dressing/sock — inspect perineum/gluteal cleft (Fournier/abscess), back (pressure ulcers/vertebral tenderness), IV lines, JVP/murmur',
+        'Dynamic reassessment after EVERY bolus: lung crackles, SpO₂, bedside IVC/echo fluid responsiveness, and MAP response'
+    ],
     workup: [
-        ["Perfusion", ["Measure lactate and follow elevated values with clinical perfusion markers. Lactate elevation is nonspecific."]],
-        ["Source", ["Use focused imaging and cultures directed by the history and exam. Arrange consultation or transfer early for source control. If source control is required, SSC suggests performing it as early as possible, ideally within 6 hours of diagnosis."]]
+        ['Perfusion', ['Lactate immediately (repeat at 2–4 h if >2 mmol/L alongside capillary refill time — note lactate elevation is nonspecific; do not blind-chase fixed values if patient is congested!), VBG/ABG, renal/hepatic panels, CBC, coagulation/DIC panel']],
+        ['Microbiology', ['Two sets blood cultures (aerobic+anaerobic; draw one from vascular catheter + peripheral if CLABSI possible) plus site cultures (urine, sputum, wound/CSF) without delaying antibiotics >45 min']],
+        ['Source & POCUS', ['Portable CXR, urinalysis, RUSH/cardiac-IVC-lung POCUS (evaluate LV/RV pump function & pulmonary B-lines BEFORE overloading fluids!), targeted CT/ultrasound for drainable abscess/obstruction. SSC suggests source control ideally within 6 hours of diagnosis.']]
     ],
-    redFlags: ["Shock, rising oxygen needs, oliguria, new confusion or progressive organ dysfunction."],
-    disposition: [["Admission / critical care", "Admit for ongoing organ dysfunction or unresolved infection. Escalate vasopressor use or respiratory failure and communicate the source-control plan."]],
+    redFlags: [
+        'Shock (SBP <90, MAP <65, lactate ≥4 mmol/L), mottled knees/slow capillary refill >3 s, oliguria, or new encephalopathy.',
+        'Escalating oxygen requirement / pulmonary edema during fluid boluses.',
+        'Necrotizing fasciitis (pain out of proportion, bullae, crepitus), toxic shock, meningitis purpura, or obstructed stone/biliary tract.',
+        'Refractory vasodilatory shock despite norepinephrine + fluids (suspect adrenal crisis or occult obstructive/cardiogenic shock!).'
+    ],
+    disposition: [
+        ['Admission / critical care', 'Admit all sepsis to monitored level of care; septic shock, rising lactate/vasopressor need, severe respiratory/organ dysfunction, or urgent post-op source control warrants ICU admission. Communicate source-control plan at handover.'],
+        ['Transfer / source-control escalation', 'If surgical drainage, ERCP, or interventional radiology nephrostomy is required and unavailable on site, stabilize airway/vasopressors/antibiotics and transfer immediately.']
+    ],
     pitfalls: [
-        "Using qSOFA alone to rule out sepsis.",
-        "Waiting for the full fluid volume before starting vasopressors in unstable shock."
+        "Using qSOFA alone to rule out sepsis (low sensitivity misses early severe infection!).",
+        "Waiting for the full fluid volume before starting vasopressors in unstable shock (start peripheral norepinephrine safely early while resuscitating!).",
+        "Omitting physical examination of the back, perineum, feet, and indwelling catheters.",
+        "Blindly administering 30 mL/kg crystalloids without reassessing dynamic perfusion and lung water in heart/renal failure."
     ],
-    pearls: ["Document recognition time, cultures, antibiotic administration, perfusion response and planned source control."],
+    pearls: [
+        "Document recognition time, cultures, antibiotic administration, perfusion response and planned source control.",
+        'Peripheral large-bore proximal IV norepinephrine (well-monitored) bridges safely for hours while central access is placed — never delay pressors for a central line!',
+        'Normalizing capillary refill time (<3 sec) correlates closely with perfusion recovery and prevents excess fluid accumulation.'
+    ],
+    doseScope: 'Adult sepsis/septic shock resuscitation, vasopressors, and source-targeted empiric antimicrobials (SSC 2026); tailor antibiotics to suspected site, prior cultures, and allergies.',
+    doses: [
+        ['Fluids & first/second-line vasopressors', ['Balanced crystalloid (Lactated Ringer’s / Plasma-Lyte preferred over 0.9% NaCl): 30 mL/kg within first 3 hours (smaller 250–500 mL aliquots if HF/ESRD) guided by dynamic reassessment', 'First-line vasopressor (start early if diastolic BP low or hypotension persists): Norepinephrine 0.05–0.5+ mcg/kg/min IV (initial target MAP 65 mmHg; SSC suggests 60–65 mmHg initially in age ≥65 y)', 'Second-line catecholamine-sparing pressor (when NE ~0.25–0.5 mcg/kg/min): Vasopressin 0.03 units/min IV fixed', 'Refractory septic shock (ongoing NE ≥0.25 mcg/kg/min >4 h): Hydrocortisone 200 mg/day IV (50 mg IV q6h)']],
+        ['Broad-spectrum empiric IV antibiotics — undifferentiated sepsis / septic shock (give ≤1 h!)', ['Piperacillin-tazobactam 4.5 g IV q6h (or Cefepime 2 g IV q8h + Metronidazole 500 mg IV q8h; Meropenem 1 g IV q8h if ESBL risk) + Vancomycin 25–30 mg/kg IV load then 15–20 mg/kg q8–12h (add Clindamycin 900 mg IV q8h or Linezolid 600 mg IV q12h for toxin synthesis if necrotizing infection / TSS suspected)']]
+    ],
     refs: ["Surviving Sepsis Campaign adult guideline (2026)"]
 },
 {
@@ -2926,19 +3849,48 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
         ["Mechanical complication", "critical", "New murmur, sudden pulmonary edema or collapse after MI needs urgent echo and surgical or interventional assessment."],
         ["Obstructive or mixed shock", "critical", "Consider PE, tamponade or concurrent sepsis when the findings do not fit isolated pump failure.", ["pulmonary-embolism", "cardiac-tamponade", "sepsis-and-septic-shock"]]
     ],
-    history: ["Ask about acute ischemic symptoms, known heart failure, recent MI or cardiac procedures, infection, medication changes and arrhythmia."],
-    exam: ["Check mentation, capillary refill, urine output and temperature of the extremities. Look for congestion, new murmur or unequal pulses."],
+    history: [
+        'Trigger timing & etiology: acute angina/MI symptoms (AMI-CS), known HFrEF worsening (HF-CS), recent viral prodrome (fulminant myocarditis), postpartum status, immune checkpoint inhibitor myocarditis, toxin (beta-blocker/CCB/tricyclic overdose)',
+        'Recent ACS window (day 1–7 post-MI): abrupt recurrent shock/dyspnea raises papillary muscle rupture (acute MR), VSD, or free-wall rupture/tamponade',
+        'Baseline medications & device history: home beta-blocker/ARNI/MRA, AICD shocks, VAD alarms, anticoagulation'
+    ],
+    exam: [
+        'SCAI shock staging & hypoperfusion ("cold"): cool diaphoretic mottled extremities, prolonged capillary refill (>3 s), altered mentation, oliguria, narrow pulse pressure — BP may still be ≥90 mmHg in Stage B/normotensive shock!',
+        'Congestion ("wet" vs "dry") & murmurs: elevated JVP, diffuse pulmonary crackles, hepatomegaly vs clear lungs in RV infarction; holosystolic murmur (acute MR/VSD) or faint muffled sounds (tamponade)',
+        'Differential perfusion clues: pulse/BP asymmetry (aortic dissection into coronaries!), unilateral breath sounds'
+    ],
     workup: [
-        ["ECG and echo", ["Assess ischemia, rhythm, LV and RV function and mechanical causes early."]],
-        ["Perfusion labs", ["Check lactate, blood gas, renal and liver function and troponin as indicated. Follow trends with the clinical exam."]]
+        ['ECG and bedside echo', ['Stat 12-lead ECG (plus right-sided V4R if inferior MI!) AND immediate focused TTE (LV EF, RV size/D-sign, pericardial effusion, severe MR/VSD, IVC fullness/B-lines) — performs diagnostic & mechanical triage within 5 minutes']],
+        ['Perfusion & end-organ labs', ['Arterial/venous lactate (q2–4 h clearance guides response), VBG/ABG (acidosis, ScvO₂), hs-troponin, BNP/NT-proBNP, BMP/creatinine, LFTs ("shock liver" AST/ALT >1000 U/L marks severe venous congestion + low flow!), coagulation panel, type & screen']],
+        ['Invasive & chest imaging', ['Portable CXR; early arterial line (accurate continuous MAP over cuff in vasoconstricted limbs!) and CVC placement without delaying cath lab/shock team activation.']]
     ],
-    redFlags: ["Rising lactate, oliguria, altered mentation, worsening hypotension or progressive respiratory failure."],
-    disposition: [["Cardiac critical care / emergency transfer", "Communicate likely mechanism, perfusion trends, vasoactive support and the intervention or transfer plan."]],
+    redFlags: [
+        'Lactate ≥2–4 mmol/L or rising, oliguria, encephalopathy, or cool mottled limbs even with borderline BP.',
+        'New loud holosystolic murmur, acute flash pulmonary edema, or pericardial effusion days after MI.',
+        'Rapidly rising vasoactive requirements (SCAI Stage D/E deteriorating shock — activate MCS/ECMO/Impella/IABP discussion immediately!).',
+        'Acute MI (STEMI or NSTEMI-CS) — door-to-balloon emergency PCI is the highest-impact therapy!'
+    ],
+    disposition: [
+        ['Cardiac critical care / immediate cath lab / MCS center', 'Notify shock team early for emergent PCI (AMI-CS — culprit-only revascularization acutely per CULPRIT-SHOCK), cardiac surgery (mechanical complications), or temporary MCS (VA-ECMO / Impella). Communicate SCAI stage, echo phenotype, lactate trajectory, and vasoactive doses.'],
+        ['Hub-and-spoke emergency transfer', 'If without cath lab or MCS capability, stabilize airway/MAP with norepinephrine, initiate loading antiplatelets/heparin ONLY after excluding dissection/tamponade, and transfer via critical care team.']
+    ],
     pitfalls: [
-        "Waiting for marked hypotension before recognizing hypoperfusion.",
-        "Treating a low ejection fraction alone as evidence of shock."
+        "Waiting for marked hypotension before recognizing hypoperfusion (normotensive cardiogenic shock carries nearly identical mortality).",
+        "Treating a low ejection fraction alone as evidence of shock without clinical hypoperfusion — or vice versa (severe MR / acute VSD / tamponade can have hyperdynamic EF!).",
+        "Dumping large crystalloid boluses into congested LV cardiogenic shock (worsens pulmonary edema and RV/LV wall stress) OR aggressively giving vasodilators/diuretics to pure hypotensive low-output shock.",
+        "Giving dopamine or epinephrine infusions first-line (norepinephrine causes fewer arrhythmias and lower mortality in trials)."
     ],
-    pearls: ["Reassess both congestion and perfusion after each intervention. Mixed shock is possible."],
+    pearls: [
+        "Reassess both congestion and perfusion after each intervention. Mixed shock (cardiogenic + septic/vasoplegic) is common.",
+        'Check ECG right-sided lead V4R in every inferior STEMI with hypotension: RV MI is preload-dependent and crashes with nitrates/diuretics.',
+        'When NIV/intubation is required in cardiogenic shock, remember positive pressure drops venous return and induction drugs cause vasoplegia — push-dose pressor/norepinephrine MUST be running beforehand.'
+    ],
+    doseScope: 'Adult cardiogenic shock vasoactive titration (ACC 2025 / ESC-EUSEM 2026); avoid blind fluid boluses when lung B-lines or elevated JVP are present.',
+    doses: [
+        ['First-line vasopressor (hypotensive shock / MAP <65 mmHg)', ['Norepinephrine: start 0.05 mcg/kg/min IV, titrate to MAP ≥65 mmHg (preferred first-line vasopressor; lower arrhythmia risk than dopamine/epinephrine)']],
+        ['Inotrope support (ONLY if low cardiac output/hypoperfusion persists after restoring MAP; avoid if unaddressed ischemia when possible)', ['Dobutamine 2.5–10 mcg/kg/min IV continuous (watch for hypotension/arrhythmia; combine with norepinephrine) OR Milrinone 0.125–0.5 mcg/kg/min IV (renally cleared; avoid bolus if hypotensive)']],
+        ['Preload adjustment (phenotype-guided!)', ['Pure RV infarct / "dry" hypoperfused without pulmonary congestion: cautious 250 mL isotonic crystalloid aliquots with echo/lung reassessment', 'Congested ("wet") normotensive/compensated SBP ≥100 mmHg: gentle IV loop diuretic (Furosemide 40 mg IV) only once perfusion stabilized']]
+    ],
     refs: ["ACC evaluation and management of cardiogenic shock (2025)", "ESC and EUSEM consensus on acute heart failure in emergency settings (2026)", "ACC/AHA multisociety ACS guideline (2025)"]
 },
 {
@@ -2955,16 +3907,48 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
         ["Sepsis as a trigger or alternative", "critical", "Start indicated sepsis treatment while treating suspected adrenal crisis.", ["sepsis-and-septic-shock"]],
         ["Hypoglycemia or severe electrolyte disturbance", "critical", "Treat hypoglycemia and manage significant hyperkalemia with ECG assessment and the appropriate pathway.", ["electrolytes"]]
     ],
-    history: ["Ask about known adrenal or pituitary disease, steroid dose or recent cessation, missed doses, persistent vomiting and recent infection or procedures."],
-    exam: ["Assess perfusion, hydration, mentation and abdominal tenderness. Repeat vitals after treatment."],
-    workup: [["Bedside and labs", ["Check glucose, electrolytes and renal function. Obtain cortisol and ACTH if feasible before hydrocortisone. Investigate infection and other causes of shock."]]],
-    redFlags: ["Persistent hypotension, confusion, hypoglycemia or inability to retain steroid replacement during acute illness."],
-    disposition: [["Monitored admission", "Continue parenteral therapy until stable and oral absorption is reliable. Arrange endocrine review and sick-day and emergency injection education before discharge."]],
+    history: [
+        'Exogenous steroid exposure (MOST COMMON cause!): any oral/inhaled/topical/intra-articular glucocorticoids tapered or stopped in past 3–12 months, immune checkpoint inhibitors (hypophysitis!), or opiate/ketoconazole/rifampin use',
+        'Known primary/secondary adrenal insufficiency: Addison disease, congenital adrenal hyperplasia, pituitary surgery/radiation, missed doses, gastroenteritis/vomiting (oral meds fail!)',
+        'Precipitant search: recent viral illness, UTI, sepsis, surgery, trauma, or missed fludrocortisone in hot weather'
+    ],
+    exam: [
+        'Catecholamine-refractory shock & dehydration: hypotension refractory to fluids/pressors, orthostasis, dry mucosa, severe fatigue, unexplained abdominal pain/rigidity (can mimic surgical abdomen!)',
+        'Primary vs secondary clues: diffuse hyperpigmentation of palmar creases/buccal mucosa/scars (high ACTH = primary Addison), vitiligo vs pituitary hypopituitarism/visual field defect',
+        'Neurologic & glycemic clues: confusion, lethargy, or seizure from severe hypoglycemia or hyponatremia'
+    ],
+    workup: [
+        ['Bedside', ['Stat fingerstick capillary glucose (treat <70 mg/dL immediately!), 12-lead ECG (check peaked T waves/widened QRS if hyperkalemic!)', 'VBG/point-of-care Na⁺/K⁺ (primary crisis -> hyponatremia + hyperkalemia + metabolic acidosis; secondary crisis -> hyponatremia WITHOUT hyperkalemia!)']],
+        ['Pre-treatment draw (do NOT delay steroid!)', ['If IV already obtained: draw baseline serum cortisol + plasma ACTH (purple/chilled tube) BEFORE hydrocortisone bolus — never wait for lab return to dose!']],
+        ['Precipitant workup', ['CBC, CMP, lactate, TSH/free T4 (panhypopituitarism/polyglandular autoimmune screen — avoid giving levothyroxine BEFORE steroids or adrenal crisis worsens!), blood/urine cultures, CXR/pregnancy test.']]
+    ],
+    redFlags: [
+        'Refractory hypotension despite fluid resuscitation and norepinephrine.',
+        'Severe hypoglycemia, seizure, or altered mental status.',
+        'Hyperkalemic ECG changes (peaked T, widened QRS) in primary adrenal crisis.',
+        'Persistent vomiting preventing oral hydrocortisone absorption in any known adrenal-insufficient patient.'
+    ],
+    disposition: [
+        ['Monitored admission / ICU', 'Continue parenteral hydrocortisone until shock resolves, electrolytes stabilize (monitor Na⁺ rise rate carefully if chronic severe hyponatremia!), and oral intake is secure. Admit to ICU if pressors, severe hyperkalemia, or stupor required.'],
+        ['Endocrinology & discharge prevention', 'Involve endocrinology for stress-dose taper, fludrocortisone restart (when primary crisis oral taper <50 mg hydrocortisone/d), sick-day "double/triple dose" education, and IM hydrocortisone emergency kit training (NICE NG243).']
+    ],
     pitfalls: [
         "Waiting for cortisol results before giving hydrocortisone.",
-        "Requiring hyperkalemia to make the diagnosis. It may be absent in secondary or glucocorticoid-induced adrenal insufficiency."
+        "Requiring hyperkalemia to make the diagnosis. It may be absent in secondary or glucocorticoid-induced adrenal insufficiency.",
+        "Mistaking hyperpigmentation/abdominal pain/vomiting for gastroenteritis and discharging an Addisonian patient on antiemetics alone.",
+        "Correcting severe chronic hyponatremia too rapidly once cortisol restores free-water excretion (>8–10 mmol/L per 24 h risking ODS!)."
     ],
-    pearls: ["Ask specifically about recent steroid taper or cessation when the medication list no longer shows a steroid."],
+    pearls: [
+        "Ask specifically about recent steroid taper or cessation (including inhaled fluticasone + ritonavir/azole interactions or joint injections) when the medication list no longer shows a steroid.",
+        'At stress doses (100 mg IV stat then 200 mg/24 h), hydrocortisone provides full mineralocorticoid activity — fludrocortisone is unnecessary acutely until tapering.',
+        'Think adrenal crisis in every checkpoint-inhibitor cancer patient presenting with unexplained fatigue, hyponatremia, and shock.'
+    ],
+    doseScope: 'Adult adrenal crisis immediate glucocorticoid rescue, volume resuscitation, and hypoglycemia/hyperkalemia correction (NICE NG243 2024 / ESE-ES 2024).',
+    doses: [
+        ['Immediate emergency steroid rescue (give BEFORE awaiting labs)', ['Hydrocortisone 100 mg IV bolus (or IM if delayed IV access) immediately, then 200 mg IV over 24 hours continuous infusion (or 50 mg IV/IM q6h) until clinically stable & taking PO']],
+        ['Volume & glucose resuscitation', ['0.9% Sodium chloride: 1000 mL IV over first 1 hour (smaller monitored aliquots if severe chronic hyponatremia or HF/elderly), then titrate to perfusion and urine output (watch Na⁺ correction rate!)', 'Hypoglycemia (<70 mg/dL): Dextrose 50% 25–50 mL (12.5–25 g) IV OR Dextrose 10% 100–250 mL IV infusion; repeat glucose in 15 min']],
+        ['Hyperkalemia membrane stabilization (if ECG changes)', ['Calcium gluconate 10% 10–20 mL (1–2 g) IV over 2–5 min; insulin+dextrose works well alongside fluids and hydrocortisone']]
+    ],
     refs: ["NICE NG243: adrenal insufficiency and emergency management (2024)", "Endocrine Society primary adrenal insufficiency guideline", "ESE/Endocrine Society glucocorticoid-induced adrenal insufficiency guideline (2024)"]
 },
 {
@@ -2982,16 +3966,49 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
         ["Intracerebral hemorrhage", "critical", "Urgent brain imaging distinguishes bleeding from ischemia and changes BP and antithrombotic decisions.", ["spontaneous-intracerebral-hemorrhage"]],
         ["Resolved deficits", "emergent", "Transient symptoms still warrant urgent stroke or TIA assessment.", ["transient-ischemic-attack"]]
     ],
-    history: ["Ask about exact onset, last known well, anticoagulant type and last dose, prior disability and recent bleeding or surgery."],
-    exam: ["Assess airway and perfusion, then document the NIHSS and any disabling finding it underrepresents, such as severe gait ataxia or a deficit affecting usual work."],
-    workup: [["Parallel testing", ["Check glucose immediately. Obtain ECG and indicated blood tests without delaying stroke imaging. A normal early noncontrast CT can occur in ischemic stroke."]]],
-    redFlags: ["New disabling deficit, suspected large-vessel occlusion, or progressive brainstem symptoms."],
-    disposition: [["Stroke unit / transfer", "Arrange stroke specialist monitoring and transfer when reperfusion or neurocritical care is unavailable locally."]],
-    pitfalls: [
-        "Using a low NIHSS alone to exclude a disabling deficit.",
-        "Waiting to see whether symptoms improve before activating the stroke pathway."
+    history: [
+        'Time anchor & last known well: exact moment patient was last seen at baseline (wake-up stroke -> time last went to sleep asymptomatic!) + witness phone number',
+        'Thrombolysis / endovascular exclusions: DOAC/warfarin/LMWH exact last dose, recent intracranial hemorrhage, major surgery/trauma (<14 d), GI/GU bleed (<21 d), active endocarditis, platelets',
+        'Disabling impact & baseline mRS: handedness, profession/baseline independence, visual/language deficit (remember low NIHSS can still disable!)',
+        'Mimic clues: seizure at onset, migraine aura progression, hypoglycemia, systemic cancer/infection'
     ],
-    pearls: ["Handover last known well, baseline function, current disabling deficits and the anticoagulant history."],
+    exam: [
+        'Airway & vitals: oxygen saturation (avoid routine O₂ if non-hypoxic), blood pressure (do NOT overshoot drop before CT/lysis decision!), cardiac rhythm/AFib',
+        'Complete NIHSS (0–42): score systematically AND specifically note deficits poorly captured by NIHSS (truncal/gait ataxia, isolated hand weakness, hemianopia, cortical aphasia)',
+        'Posterior & large-vessel screen: skew deviation, nystagmus, diplopia, crossed sensory/motor signs, gaze deviation, extinction/neglect'
+    ],
+    workup: [
+        ['Immediate bedside', ['Stat capillary blood glucose FIRST (<60 mg/dL mimics stroke perfectly!), large-bore IV access, weight estimate, swallowing NPO until formal screen']],
+        ['Stat imaging', ['Noncontrast head CT IMMEDIATELY (exclude ICH/mass) + head & neck CTA (do NOT hold eligible ≤4.5 h IV thrombolysis to wait for CT perfusion/MRI; advanced perfusion/DWI-FLAIR guides wake-up / 4.5–9 h / EVT windows up to 24 h including basilar occlusion). Remember early noncontrast CT is often normal in acute ischemia!']],
+        ['Parallel labs', ['CBC (platelets ≥100k before lysis; do NOT delay IV lysis for platelets/INR unless bleeding risk/anticoagulant history!), PT/INR, aPTT, fibrinogen, renal function (for contrast only after checking severe CKD — don’t delay CTA if LVO suspected per AHA 2026), troponin, ECG']]
+    ],
+    redFlags: [
+        'New disabling deficit within thrombolytic/thrombectomy windows or wake-up stroke qualifying for advanced imaging selection.',
+        'Suspected basilar artery occlusion (stuttering vertigo/diplopia/dysarthria progressing to coma or tetraparesis) or carotid-T/M1 large-vessel occlusion.',
+        'Sudden neurological deterioration after IV thrombolysis (stop infusion immediately, check stat CT head for sICH, prepare cryoprecipitate/reversal!).',
+        'Cerebellar infarct edema (dysmetria, falling GCS, effaced 4th ventricle -> urgent neurosurgical decompression).'
+    ],
+    disposition: [
+        ['Comprehensive stroke center / Stroke unit / ICU', 'Post-thrombolysis or EVT patients require stroke ICU/unit neurochecks q15min×2h then q30min×6h, strict BP <180/105 mmHg, no antithrombotics ×24 h pending repeat head CT. Immediate transfer if thrombectomy or neurocritical care unavailable on site.'],
+        ['Non-reperfusion stroke admission', 'Start swallow screen, secondary prevention (ASA 160–325 mg after ICH excluded, or DAPT if minor noncardioembolic stroke), permissive hypertension up to ~220/120 mmHg initially if no lysis/end-organ emergency.']
+    ],
+    pitfalls: [
+        "Using a low NIHSS alone to exclude a disabling deficit (isolated hemianopia, severe aphasia, hand weakness, or inability to walk can warrant thrombolysis!).",
+        "Waiting to see whether symptoms improve before activating the stroke pathway.",
+        "Aggressively lowering BP in an acute non-thrombolysis ischemic stroke (drops penumbral cerebral perfusion!).",
+        "Skipping posterior-circulation stroke checks in acute dizziness/diplopia/gait inability."
+    ],
+    pearls: [
+        "Handover last known well, baseline function, current disabling deficits and the anticoagulant history.",
+        'Tenecteplase 0.25 mg/kg (max 25 mg) single 5-second IV bolus avoids infusion pump delays and facilitates rapid transfer for thrombectomy (AHA/ASA 2026).',
+        'Recent DOAC within 48 h requires specialized reversal/anti-Xa assay evaluation rather than routine empiric lysis unless institutional criteria met.'
+    ],
+    doseScope: 'Adult acute ischemic stroke reperfusion & BP targets (AHA/ASA 2026); exclude hemorrhage, hypoglycemia, and anticoagulant/bleeding contraindications.',
+    doses: [
+        ['IV Thrombolysis (eligible ≤4.5 h or advanced imaging-selected wake-up/extended window; check ALL exclusions)', ['Tenecteplase: 0.25 mg/kg IV single bolus over 5 sec (MAX 25 mg) OR Alteplase: 0.9 mg/kg IV (MAX 90 mg; 10% bolus over 1 min, 90% over 60 min)']],
+        ['Pre-lysis BP lowering ONLY if >185/110 mmHg (maintain <180/105 post-lysis for 24 h)', ['Labetalol 10–20 mg IV over 1–2 min (may repeat ×1; hold if HR <60/asthma/HF) OR Nicardipine 5 mg/h IV, titrate by 2.5 mg/h q5–15min (max 15 mg/h) — withhold thrombolysis if BP remains >185/110']],
+        ['Symptomatic post-thrombolysis hemorrhage reversal (STAT)', ['Stop lytic, stat head CT + fibrinogen: Cryoprecipitate 10 units IV over 10–30 min (target fibrinogen ≥150–200 mg/dL) ± Tranexamic acid 1000 mg IV over 10 min']]
+    ],
     refs: ["AHA/ASA acute ischemic stroke guideline (2026)"]
 },
 {
@@ -3006,21 +4023,47 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
     ],
     dontMiss: [
         ["Ongoing ischemic stroke", "critical", "A deficit that recurs during assessment requires renewed evaluation for acute reperfusion.", ["acute-ischemic-stroke"]],
-        ["Symptomatic arterial stenosis", "emergent", "Timely vascular imaging can identify patients needing urgent specialist treatment."]
+        ["Symptomatic arterial stenosis", "emergent", "Timely vascular imaging can identify patients needing urgent specialist treatment."],
+        ["Crescendo TIAs / capsular warning syndrome", "critical", "Stuttering recurrent stereotypic deficits over hours often herald completed stroke — admit and evaluate emergently."]
     ],
-    history: ["Clarify abrupt loss of function, laterality, duration, repeated episodes, baseline status and stroke risk factors."],
-    exam: ["Document residual deficits and repeat the neurologic examination if symptoms recur."],
-    workup: [["Cause assessment", ["Brain and vascular imaging, ECG and selected labs or monitoring. Assess alternatives such as hypoglycemia, migraine or seizure."]]],
-    redFlags: ["Persistent or recurrent deficits, acute infarction, significant symptomatic stenosis or an unsafe follow-up plan."],
+    history: [
+        'Witnessed deficit specificity: sudden negative loss of function (limb weakness, speech arrest, monocular blindness/amaurosis fugax, hemianopia), duration, and full recovery',
+        'Recurrent / crescendo pattern: ≥2 similar stereotypic TIAs within hours–days signals impending thrombosis or severe carotid stenosis',
+        'Cardioembolic & arterial risks: palpitations/AFib, mechanical valve, carotid disease, cervical neck pain/trauma (dissection!), recent antithrombotic discontinuation'
+    ],
+    exam: [
+        'Confirm COMPLETE resolution: test subtle pronator drift, visual fields by confrontation, fine finger tap, naming/repetition, and tandem gait (residual findings = acute stroke, NOT TIA!)',
+        'Vascular & cardiac exam: irregular pulse, carotid bruit, cardiac murmur, blood pressure asymmetry (subclavian steal / dissection)',
+        'Repeat neuro checks during ED stay — fluctuations during observation require stroke code activation'
+    ],
+    workup: [
+        ['Brain & vascular imaging', ['Immediate noncontrast head CT + CTA head & neck (rule out hemorrhage and symptomatic ≥50–70% carotid/intracranial stenosis!) OR prompt MRI-DWI ideally within 24 h (DWI+ = acute ischemic stroke!)']],
+        ['Cardiac rhythm & labs', ['12-lead ECG (screen AFib/LVH/ischemia) + cardiac telemetry/ambulatory rhythm monitor plan; capillary glucose, CBC, BMP, coagulation panel, fasting lipids/HbA1c']]
+    ],
+    redFlags: [
+        'Persistent or recurrent deficits during ED evaluation (treat as acute stroke!).',
+        'Crescendo TIAs, symptomatic high-grade internal carotid stenosis, or new atrial fibrillation without anticoagulation.',
+        'Unsafe follow-up, anticoagulant uncertainty, or inability to complete DWI/vascular imaging reliably.'
+    ],
     disposition: [
-        ["Observation / admission", "Use an urgent monitored pathway for high-risk findings or incomplete evaluation."],
-        ["Selected rapid outpatient pathway", "Confirm a reliable, prompt specialist appointment and testing plan, with explicit instructions to return immediately for recurrent symptoms."]
+        ['Observation / admission', 'Crescendo TIAs, symptomatic carotid stenosis (needs urgent CEA/CAS evaluation), newly discovered AFib, positive MRI-DWI, or incomplete workup require monitored admission/observation unit.'],
+        ['Selected rapid outpatient pathway', 'Only AFTER CT/MRI excludes bleed/infarct, vascular imaging shows no surgical lesion, deficits fully resolved, and guaranteed rapid stroke clinic + echocardiogram/Holter follow-up; give explicit instructions to return immediately for any recurrent symptoms.']
     ],
     pitfalls: [
-        "Using ABCD2 alone to decide discharge.",
-        "Assuming resolved symptoms exclude cerebral infarction."
+        "Using ABCD2 alone to decide discharge (even ABCD2 0–3 carries significant 48-hour risk if symptomatic carotid stenosis or AFib is present!).",
+        "Assuming resolved symptoms exclude cerebral infarction (MRI-DWI shows acute infarction in ~20–30% of classic clinical TIAs).",
+        "Prescribing antiplatelets BEFORE head imaging excludes intracranial hemorrhage."
     ],
-    pearls: ["Ask the witness to describe what the patient could no longer do. That often localizes the event better than the word weakness."],
+    pearls: [
+        "Ask the witness to describe what the patient could no longer do. That often localizes the event better than the word weakness.",
+        'High-risk noncardioembolic TIA (ABCD2 ≥4) or minor stroke benefits from 21 days of Aspirin + Clopidogrel started within 24 hours after bleeding is excluded (CHANCE / POINT).',
+        'Positive spreading visual scintillations or gradual marching paresthesias over 10–20 min favor migraine aura over TIA.'
+    ],
+    doseScope: 'Secondary prevention initiated AFTER head CT/MRI excludes hemorrhage and stroke/vascular mechanism is reviewed (AHA 2023 / AHA-ASA 2026); cardioembolic TIAs need anticoagulation planning instead.',
+    doses: [
+        ['High-risk noncardioembolic TIA (ABCD2 ≥4; hemorrhage excluded)', ['Aspirin 160–325 mg PO loading dose then 81 mg daily + Clopidogrel 300 mg PO loading dose (up to 600 mg per local protocol) then 75 mg daily ×21 days, followed by single antiplatelet monotherapy']],
+        ['Lower-risk noncardioembolic TIA (bleeding excluded)', ['Aspirin 160–325 mg PO load then 81 mg PO daily (or Clopidogrel 75 mg daily if ASA intolerant) + High-intensity statin (e.g., Atorvastatin 40–80 mg PO daily)']]
+    ],
     refs: ["AHA emergency department TIA assessment and risk reduction statement (2023)", "AHA/ASA acute ischemic stroke guideline (2026)"]
 },
 {
@@ -3035,18 +4078,51 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
     ],
     dontMiss: [
         ["Acute hydrocephalus", "critical", "Declining consciousness after SAH needs urgent repeat assessment and neurosurgical review for CSF diversion."],
-        ["Rebleeding", "critical", "New collapse or neurologic decline before aneurysm treatment requires immediate escalation."]
+        ["Rebleeding", "critical", "New collapse or neurologic decline before aneurysm treatment requires immediate escalation."],
+        ["Sentinel headache / warning leak", "critical", "Self-resolving sudden thunderclap headache days prior often precedes catastrophic aneurysm rupture."]
     ],
-    history: ["Ask about speed to peak, exertion, loss of consciousness, neck pain, prior episodes and anticoagulants."],
-    exam: ["Assess consciousness, pupils and focal findings. Repeat the examination during evaluation."],
-    workup: [["Imaging and CSF", ["Use the appropriate CT and LP or selected CTA pathway. With confirmed SAH, coordinate vascular imaging to locate the source."]]],
-    redFlags: ["Thunderclap headache with syncope, seizure, focal deficit or declining consciousness."],
-    disposition: [["Neurovascular center", "Confirmed or strongly suspected SAH needs monitored specialist care. Arrange transfer if definitive care is unavailable."]],
+    history: [
+        'Precision onset ("thunderclap"): seconds-to-peak (<1 min) maximal intensity, syncope/transient LOC, vomiting, seizure, neck/interscapular pain, physical exertion trigger',
+        'Atypical / missed masks: persistent severe "worst migraine", stiff neck after feverless URI, or transient sentinel headache 2–14 days ago',
+        'Risk factors: smoking, hypertension, family history (≥2 first-degree relatives), polycystic kidney disease (ADPKD), connective tissue disorder, anticoagulants/cocaine'
+    ],
+    exam: [
+        'Hunt-Hess / WFNS grading: GCS, mental alertness, severe nuchal rigidity (may be absent in first hours!), cranial nerve III palsy with blown pupil (PCom aneurysm!)',
+        'Ocular & brainstem clues: subhyaloid retinal hemorrhage (Terson syndrome), papilledema, skew/abducens palsy (ICP)',
+        'Serial vitals & neurochecks: ECG abnormalities (deep symmetric T-wave inversions, QT prolongation, neurogenic stunned myocardium/pulmonary edema)'
+    ],
+    workup: [
+        ['CT & LP / CTA pathway', ['High-resolution noncontrast head CT immediately (<6 h symptom onset with isolated thunderclap headache and normal neuro exam read by board-certified neuroradiologist can rule out SAH; ≥6 hours or with new neurologic deficit -> LP after negative CT, or ACEP shared decision CTA vs LP!). CTA localizes aneurysms for coiling/clipping once SAH proven.']],
+        ['LP interpretation (when done)', ['Measure opening pressure (>20 cmH₂O common); send CSF tube 1 & tube 4 RBC counts plus spectrophotometry/visual xanthochromia (takes ~12 h to develop cleanly!).']],
+        ['Labs & ECG', ['CBC, CMP, coagulation panel (reverse anticoagulants!), type & crossmatch, troponin + 12-lead ECG (neurogenic cardiac injury vs primary cardiac collapse).']]
+    ],
+    redFlags: [
+        'Thunderclap headache with syncope, seizure, neck stiffness, CN III palsy, focal deficit, or declining consciousness.',
+        'Hydrocephalus (temporal horn enlargement) or intraventricular blood on CT — urgent EVD risk.',
+        'Worsening headache or sudden drop in GCS — suspect aneurysm re-rupture.',
+        'Acute neurogenic pulmonary edema or malignant arrhythmia mimicking primary cardiac arrest.'
+    ],
+    disposition: [
+        ['Neurovascular center / Neurocritical care ICU', 'All confirmed or strongly suspected SAH requires ICU neuro-monitoring, early aneurysm obliteration (coiling/clipping within 24–72 h), enteral nimodipine, and immediate transfer if neurovascular surgery/IR unavailable.'],
+        ['Safe post-workup discharge', 'Only after SAH confidently excluded via validated <6 h negative high-quality CT or negative ≥6 h CT + normal LP (or neurology-aligned workup) and competing causes addressed.']
+    ],
     pitfalls: [
-        "Applying the early CT pathway to an uncertain onset, technically limited study or new deficit.",
-        "Interpreting an incidental aneurysm as proof of hemorrhage."
+        "Applying the early CT pathway (<6 h rule-out) to an uncertain onset, anemia (<10 g/dL reduces blood hyperdensity!), technically limited/motion-degraded study, isolated neck pain without headache, or new neurologic deficit.",
+        "Interpreting an incidental unruptured aneurysm on CTA alone as proof of SAH (up to 3% general population have incidental aneurysms!).",
+        "Omitting CN III / pupil check or dismissing headache because analgesia reduced pain.",
+        "Giving intravenous nimodipine instead of enteral (fatal hypotension risk!) or letting BP crash."
     ],
-    pearls: ["Record the onset-to-CT interval and the rationale for any additional testing."],
+    pearls: [
+        "Record the exact onset-to-CT interval and the rationale for LP/CTA.",
+        'A blown pupil with headache in an awake patient is a Posterior Communicating Artery (PCom) aneurysm pressing CN III until proven otherwise — obtain CTA even if noncontrast CT is negative!',
+        'Control unsecured aneurysm BP smoothly (<160 mmHg systolic) while keeping MAP high enough to preserve cerebral perfusion if ICP is elevated.'
+    ],
+    doseScope: 'Adult aneurysmal SAH stabilization, smooth BP control prior to aneurysm securing, and neuroprotective nimodipine (AHA/ASA 2023).',
+    doses: [
+        ['Vasospasm / ischemia neuroprotection (start early in confirmed aSAH)', ['Nimodipine 60 mg PO/NG q4h ×21 days (NEVER give IV! Split to 30 mg q2h if systolic BP drops undesirably)']],
+        ['Smooth BP control BEFORE aneurysm occlusion (avoid overshoot/hypotension; target SBP <160 mmHg)', ['Nicardipine 5 mg/h IV continuous, titrate by 2.5 mg/h q5–15min (max 15 mg/h) OR Labetalol 10–20 mg IV q10–20min']],
+        ['Supportive care', ['Isotonic 0.9% NaCl euvolemia (avoid hypovolemia!), Acetaminophen + gentle Fentanyl 25–50 mcg IV (avoid sedatives masking neuro exam), Levetiracetam only if clinical seizure or per neurosurgery']]
+    ],
     refs: ["AHA/ASA aneurysmal SAH guideline (2023)", "ACEP adult acute headache policy (2019)"]
 },
 {
@@ -3061,21 +4137,50 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
     ],
     dontMiss: [
         ["Posterior fossa hemorrhage", "critical", "Even a relatively small cerebellar bleed can compress the brainstem or obstruct CSF flow."],
-        ["Expansion or herniation", "critical", "Worsening consciousness or new pupillary changes require immediate reassessment and escalation."]
+        ["Expansion or herniation", "critical", "Worsening consciousness or new pupillary changes require immediate reassessment and escalation."],
+        ["Anticoagulant-associated ICH", "critical", "Reverse IMMEDIATELY before hematoma expansion occurs — minute-to-minute expansion doubles mortality."]
     ],
-    history: ["Ask about onset, trauma, anticoagulants and antiplatelets, last doses and baseline function."],
-    exam: ["Document consciousness, pupils, focal deficits and BP trend. Repeat neurologic checks."],
+    history: [
+        'Onset & progression: headache, vomiting, rapidly progressive focal deficit, seizure at onset, trauma exclusion',
+        'Antithrombotic precision: warfarin, apixaban, rivaroxaban, edoxaban, dabigatran, heparin, antiplatelets (exact last dose time + kidney/liver function)',
+        'Etiology clues: chronic hypertension (basal ganglia/thalamus/pons/cerebellum), lobar bleed in elderly (cerebral amyloid angiopathy), AVMs/tumors/CVT/sympathomimetics in younger adults'
+    ],
+    exam: [
+        'Hematoma progression watch: baseline and q15min GCS, pupils/anisocoria, motor strength, NIHSS, brainstem reflexes, respiratory pattern (Cushing triad: HTN + bradycardia + irregular breathing)',
+        'Airway & fever protection: check gag/cough/secretion handling; GCS ≤8 warrants prompt controlled RSI protecting ICP and avoiding hypoxia/hypercapnia',
+        'Coagulopathy & secondary clues: ecchymoses, petechiae, needle tracks, retinal hemorrhages, or acute extremity/chest signs pointing to hypertensive emergency or amyloid vs stroke mimic'
+    ],
     workup: [
-        ["Imaging", ["Assess location, ventricular extension and mass effect. Coordinate repeat imaging for deterioration and vascular imaging when a secondary cause is suspected."]],
-        ["Labs", ["Obtain CBC, coagulation studies and renal function. A routine INR does not reliably quantify factor Xa inhibitor effect."]]
+        ['Imaging', ['Stat noncontrast head CT (location, volume via ABC/2, intraventricular extension/IVH, spot sign/CTA if lobar/young/secondary AVM/CVT/tumor suspected!). Repeat head CT immediately if neuro decline occurs.']],
+        ['Labs', ['CBC, CMP/renal/liver function, PT/INR, aPTT, fibrinogen, type & screen; remember routine PT/INR does NOT reliably rule out clinically active DOAC factor Xa inhibitor levels — dose reversal on history!']],
+        ['Cardiac/ECG', ['12-lead ECG and troponin (sympathetic surge / stress cardiomyopathy vs concurrent ACS).']]
     ],
-    redFlags: ["Deterioration, hydrocephalus, posterior fossa bleeding or anticoagulant exposure."],
-    disposition: [["Stroke / neurocritical care", "Arrange monitoring, repeat imaging and neurosurgical or transfer access according to severity."]],
+    redFlags: [
+        'Posterior fossa / cerebellar bleed ≥3 cm, effaced cisterns, or brainstem compression — STAT neurosurgical evacuation!',
+        'Intraventricular hemorrhage with hydrocephalus or declining GCS — EVD consideration.',
+        'Active oral anticoagulant / heparin / thrombolytic exposure — hematoma expansion emergency.',
+        'Systolic BP surges >200–220 mmHg or abrupt hypotension drops <110 mmHg (smooth titration preserves penumbra!).'
+    ],
+    disposition: [
+        ['Neurocritical care / Stroke unit + Neurosurgery', 'ALL spontaneous ICH requires ICU/dedicated stroke unit monitoring, head-of-bed 30°, euglycemia, normothermia, smooth BP titration, and neurosurgical/EVD availability (immediate critical transfer if unavailable locally).'],
+        ['Cerebellar / superficial lobar surgical candidates', 'Engage neurosurgery immediately alongside coagulopathy reversal rather than delaying until herniation begins.']
+    ],
     pitfalls: [
-        "Applying the same BP target to every ICH phenotype.",
-        "Waiting for routine coagulation results to establish all anticoagulant effects."
+        "Applying the same BP target to every ICH phenotype (avoid precipitous drops >60–90 mmHg or <130 mmHg in severe/large hematomas).",
+        "Waiting for routine coagulation results or anti-Xa levels before reversing anticoagulant ICH.",
+        "Giving prophylactic platelets routinely in antiplatelet-only ICH outside neurosurgery (PATCH trial showed harm!).",
+        "Using nitroprusside or hydralazine with unpredictable BP swings instead of titratable nicardipine/labetalol."
     ],
-    pearls: ["Communicate last known well, neurologic trend, bleed location and anticoagulant details early."],
+    pearls: [
+        "Communicate last known well, neurologic trend, bleed location/ABC÷2 volume, IVH/hydrocephalus, and anticoagulant details early.",
+        'Early bundled care (rapid BP control to ~140, immediate anticoagulation reversal, normoglycemia, and fever avoidance within 1–2 h per INTERACT3) improves functional outcomes.',
+        'For oral factor Xa inhibitor ICH, 2026 NCS/SCCM suggests 4-factor PCC over andexanet alfa — follow institutional protocol without delay.'
+    ],
+    doseScope: 'Adult spontaneous ICH smooth antihypertensive titration (AHA/ASA 2022) and rapid agent-specific anticoagulant reversal (NCS/SCCM 2026); avoid acute precipitous hypotension.',
+    doses: [
+        ['Smooth BP control (mild–mod ICH with SBP 150–220 mmHg: target ~140, keep 130–150 mmHg)', ['Nicardipine 5 mg/h IV continuous, titrate by 2.5 mg/h q5–15min (max 15 mg/h) OR Clevidipine 1–2 mg/h IV titrated q2–5min', 'OR Labetalol 10–20 mg IV push q10min (max 300 mg; useful adjunct if bradycardia absent)']],
+        ['Oral anticoagulant reversal (give IMMEDIATELY)', ['Factor Xa inhibitor (apixaban/rivaroxaban/edoxaban): 4-factor PCC 50 units/kg IV (max 5000 units per institutional weight cap; NCS/SCCM 2026 suggests 4F-PCC over andexanet alfa)', 'Warfarin (INR ≥1.3): 4-factor PCC 25–50 units/kg IV (or INR-based 25/35/50 U/kg) + Vitamin K 10 mg IV over 10–20 min', 'Dabigatran: Idarucizumab 5 g IV (two consecutive 2.5 g vials)', 'Unfractionated heparin (<4 h): Protamine 1 mg per 100 units recent heparin (max 50 mg) slow IV over 10 min']]
+    ],
     refs: ["AHA/ASA spontaneous intracerebral hemorrhage guideline (2022)", "ESO/EANS spontaneous intracerebral hemorrhage guideline (2025)"]
 },
 {
@@ -3090,24 +4195,56 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
     ],
     dontMiss: [
         ["Meningococcal sepsis", "critical", "Purpura, shock or rapid deterioration requires immediate resuscitation and antimicrobial treatment.", ["sepsis-and-septic-shock"]],
-        ["Unsafe lumbar puncture", "critical", "Stabilize shock, respiratory compromise or uncontrolled seizure first. New focal findings, abnormal pupils or markedly reduced or falling consciousness require assessment for raised intracranial pressure before LP."]
+        ["Unsafe lumbar puncture", "critical", "Stabilize shock, respiratory compromise or uncontrolled seizure first. New focal findings, abnormal pupils or markedly reduced or falling consciousness require assessment for raised intracranial pressure before LP."],
+        ["Viral encephalitis / HSV meningoencephalitis", "critical", "Behavioral change, temporal lobe seizures, or confusion out of proportion warrants immediate empiric IV acyclovir alongside antibiotics."]
     ],
-    history: ["Ask about onset, immune suppression, recent antibiotics, exposures and travel."],
-    exam: ["Assess perfusion, skin, mental status, neck stiffness and focal deficits. Repeat the exam as the condition evolves."],
-    workup: [["Blood and CSF", ["Obtain blood cultures and paired blood glucose. When LP is safe, send CSF cell count, protein, glucose, Gram stain, culture and appropriate molecular tests."]]],
-    redFlags: ["Shock, rapidly spreading purpura, seizure or declining consciousness."],
-    disposition: [["Admission / critical care", "Admit suspected bacterial meningitis and escalate organ dysfunction. Coordinate notification and contact prophylaxis when indicated."]],
+    history: [
+        'Host & pathogen clues: age >50 y, pregnancy, alcohol use disorder, chronic steroids/immunosuppression (Listeria risk!), neurosurgery/CSF shunt/basilar skull fracture (Staph/Pseudomonas), asplenia/complement deficiency',
+        'Onset, prior antibiotics & contacts: days of sinusitis/otitis (S. pneumoniae), college/barracks/Hajj/household contacts (N. meningitidis), tick exposure, partial oral antibiotic pretreatment (blunts CSF culture yield)',
+        'ICP / LP contraindication screen: immunocompromise, known CNS lesion, new-onset seizure (<1 wk), focal neuro deficit, papilledema, or moderate-to-severe impaired consciousness'
+    ],
+    exam: [
+        'Skin & septic shock sweep: undress completely to hunt for subtle non-blanching petechiae/purpura on trunk, conjunctivae, palate, palms/soles; check shock/capillary refill',
+        'Neuro & meningeal signs: GCS/behavior (irritability/confusion!), cranial nerves, pupillary symmetry, Kernig/Brudzinski/nuchal rigidity (absence does NOT exclude meningitis, especially in elders/infants!)',
+        'Focus & ENT source search: check middle ear/mastoid tenderness, sinus percussion, pneumonia crackles, shunt tubing tracts, and new cardiac murmur'
+    ],
+    workup: [
+        ['Blood and imaging rules', ['Blood cultures ×2 + serum glucose (paired for CSF:serum glucose ratio!) + lactate/CBC/CMP/coags IMMEDIATELY. Obtain head CT BEFORE LP ONLY if focal deficit, papilledema, seizure, immunocompromised, or depressed/falling GCS — give dexamethasone + antibiotics BEFORE going to CT!']],
+        ['CSF studies (when LP safe)', ['Opening pressure (usually >18–20 cmH₂O), cell count with diff, CSF protein, CSF glucose (<40 mg/dL or <0.4 ratio), Gram stain, bacterial culture, and multiplex PCR / pneumococcal antigen (PCR stays positive hours after antibiotics start!).']]
+    ],
+    redFlags: [
+        'Septic shock, non-blanching petechial/purpuric rash, or adrenal crisis/Waterhouse-Friderichsen collapse.',
+        'Declining consciousness, unequal pupils, posturing, or focal cranial nerve/motor deficits (raised ICP — treat first, CT before LP!).',
+        'New seizures or severe behavioral agitation (consider HSV encephalitis — add IV acyclovir!).',
+        'Delayed antibiotics (>1 hour) waiting for CT slot or tough LP attempt.'
+    ],
+    disposition: [
+        ['ICU / High-acuity isolation admission', 'Droplet isolation (first 24 h for meningococcus), neurochecks, fluid/sepsis monitoring, early ID consultation, and mandatory public-health notification + household close-contact chemoprophylaxis (ciprofloxacin/rifampin/ceftriaxone per NICE/CDC) when meningococcal disease is suspected/confirmed.'],
+        ['Step-down telemetry / medical floor', 'Only after shock, ICP, airway stability, and rapid improvement are assured — continue CNS-dose IV antibiotics.']
+    ],
     pitfalls: [
-        "Waiting for CT, LP or the classic symptom combination before treating a convincing case.",
-        "Using a normal early blood marker to exclude meningitis."
+        "Waiting for CT, LP or the classic symptom combination (fever + neck stiffness + altered mentation appear together in <45% of adults!) before treating a convincing case.",
+        "Using a normal early blood marker (normal WBC, CRP, or procalcitonin) to exclude meningitis.",
+        "Giving standard ward-dose antibiotics (e.g., ceftriaxone 1 g daily) instead of full meningeal CNS-penetrating doses (2 g IV q12h).",
+        "Omitting Listeria coverage (ampicillin) in adults >50 years, pregnant patients, or immunocompromised hosts."
     ],
-    pearls: ["Document when antibiotics were given relative to cultures, dexamethasone and CSF sampling."],
+    pearls: [
+        "Document when antibiotics were given relative to cultures, dexamethasone and CSF sampling.",
+        'If LP has not happened within 15–20 minutes or CT is required first, draw blood cultures, push dexamethasone + CNS-dose antibiotics IMMEDIATELY, then scan/LP.',
+        'Add IV acyclovir (10 mg/kg IV q8h renal-adjusted) whenever behavioral change, seizures, or encephalitis overlap cannot be ruled out clinically.'
+    ],
+    doseScope: 'Adult community-acquired acute bacterial meningitis meningeal-dose empiric antimicrobials and adjunctive dexamethasone (NICE NG240 / WHO 2025); adjust for neurosurgery/CSF shunt (use cefepime/meropenem) and severe penicillin anaphylaxis.',
+    doses: [
+        ['Adjunctive corticosteroid (give 10–20 min BEFORE or WITH first antibiotic dose; do NOT delay antibiotic!)', ['Dexamethasone 10 mg IV q6h ×4 days (0.15 mg/kg IV q6h); continue if pneumococcal or Hib suspected, stop if alternative diagnosis']],
+        ['Empiric CNS-penetrating antibiotics (give ≤1 h of arrival!)', ['Ceftriaxone 2 g IV q12h (or Cefotaxime 2 g IV q4–6h) + Vancomycin 25–30 mg/kg IV load then 15–20 mg/kg IV q8–12h (severe beta-lactam allergy: Moxifloxacin 400 mg IV q24h + Vancomycin + TMP-SMX 5 mg/kg IV q6h)']],
+        ['Add for Listeria (age ≥50 y, pregnant, immunocompromised, alcohol use) or encephalitis concern', ['Ampicillin 2 g IV q4h (alt if true anaphylaxis: TMP-SMX 5 mg/kg TMP IV q6–8h)', 'If behavioral/focal encephalitis features plausible: add Acyclovir 10 mg/kg IV q8h (ideal/adjusted weight; hydrate well)']]
+    ],
     refs: ["NICE NG240 bacterial meningitis", "WHO meningitis diagnosis, treatment and care guideline (2025)"]
 },
 {
     id: 'convulsive-status-epilepticus', type: 'diagnosis', name: "Convulsive Status Epilepticus", icon: '🩺',
     tag: "Treat convulsions at five minutes or repeated seizures without recovery as status epilepticus.",
-    overview: "Persistent convulsions threaten oxygenation and can become harder to stop with delay. Use a separate obstetric pathway for eclampsia.",
+    overview: "Persistent or recurrent convulsions without regaining consciousness threaten cerebral oxygenation, drive rhabdomyolysis and hyperthermia, and become pharmacoresistant within minutes due to GABA receptor internalization. Adult emergency pathway; use a dedicated obstetric pathway for eclampsia.",
     approach: [
         "Time the seizure, protect the airway, support ventilation as needed, establish access and check bedside glucose. Treat hypoglycemia immediately.",
         "At 5 minutes of ongoing convulsions, or repeated seizures without recovery, give an adequate benzodiazepine dose. Use IV lorazepam when access is ready or IM midazolam when it is not. Count adequate prehospital doses.",
@@ -3116,18 +4253,52 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
     ],
     dontMiss: [
         ["Nonconvulsive status", "critical", "Persistent depressed consciousness after motor activity stops needs urgent reassessment and EEG when available."],
-        ["Treatable precipitant", "critical", "Check glucose and electrolytes and consider CNS infection, bleeding, toxin exposure and pregnancy-related causes.", ["acute-bacterial-meningitis", "spontaneous-intracerebral-hemorrhage"]]
+        ["Treatable precipitant", "critical", "Check glucose and electrolytes and consider CNS infection, bleeding, toxin exposure and pregnancy-related causes.", ["acute-bacterial-meningitis", "spontaneous-intracerebral-hemorrhage"]],
+        ["Eclampsia (pregnancy / postpartum)", "critical", "Treat seizure in pregnant or up to 4–6 weeks postpartum patients immediately with IV magnesium sulfate rather than relying on standard antiseizure regimens alone."]
     ],
-    history: ["Confirm onset and drugs already given. Ask about epilepsy, adherence, withdrawal, pregnancy, fever, trauma and possible exposure."],
-    exam: ["Track respiratory effort, oxygenation, perfusion, pupils and focal findings during and after treatment."],
-    workup: [["Parallel assessment", ["Check glucose and targeted labs. Use imaging, infection assessment and EEG according to the suspected cause and recovery."]]],
-    redFlags: ["Ongoing convulsions, recurrent seizures without recovery, hypoventilation or failure to regain consciousness."],
-    disposition: [["Monitored admission / ICU", "Escalate refractory seizures, airway compromise or persistent altered consciousness. Arrange EEG capability when needed."]],
+    history: [
+        'Exact timing & prehospital therapy: time convulsions began, recovery between bursts, EMS/family benzodiazepines already given (include intranasal/IM doses!)',
+        'Etiology & trigger screen: epilepsy baseline + missed ASMs, alcohol/benzo withdrawal, pregnancy/postpartum, fever/immunosuppression, recent head injury, anticoagulants',
+        'Toxin exposures: isoniazid (pyridoxine antidote!), TCA/bupropion/diphenhydramine (sodium bicarbonate!), tramadol, sympathomimetics, or organophosphates',
+        'Contraindications to second-line ASMs: valproate risk in pregnancy/liver/mitochondrial disease/urea cycle; fosphenytoin risk in hypotension, heart block, or cocaine/Na-channel toxicity'
+    ],
+    exam: [
+        'Airway, oxygenation & temperature: jaw thrust, suctioning, continuous SpO₂/EtCO₂, rectal/core temp (treat exertional hyperthermia early!)',
+        'Motor termination vs occult status: watch subtle rhythmic eyelid twitching, nystagmus, roving conjugate gaze deviation, or persistent coma after convulsions stop (NCSE!)',
+        'Trauma & asymmetry check: posterior shoulder dislocation, tongue lacerations, unequal pupils, or focal Todd paresis raising concern for acute ICH/mass/meningitis'
+    ],
+    workup: [
+        ['Immediate bedside', ['STAT fingerstick glucose FIRST (treat <60–70 mg/dL immediately!), VBG/lactate (severe transient lactic acidosis is expected post-convulsion — watch pH/K⁺), pregnancy test in childbearing potential, 12-lead ECG (QRS widening / QTc for TCA or channel toxin!)']],
+        ['Core labs', ['BMP (Na⁺ <115–120 hyponatremic seizures need 3% NaCl, Ca²⁺, Mg²⁺), anticonvulsant trough levels if taking phenytoin/valproate/carbamazepine, CBC, CK, ethanol/acetaminophen/salicylate levels, blood cultures if febrile']],
+        ['Neuroimaging & EEG', ['Noncontrast head CT ONCE stabilized (urgent for first seizure, trauma, cancer, anticoagulant, immunocompromise, or persistent deficit); continuous EEG immediately if failing to wake up within 30–60 min after convulsions stop or if paralyzed during RSI!']]
+    ],
+    redFlags: [
+        'Ongoing convulsions at ≥5 minutes or consecutive seizures without regaining consciousness.',
+        'Apnea, hypoventilation, severe hyperthermia, or cardiac arrhythmia.',
+        'Pregnancy/postpartum seizure (eclampsia -> immediate IV magnesium sulfate!).',
+        'Failure to awaken within 30–60 min after motor convulsion ceases (rule out nonconvulsive status epilepticus or structural bleed!).'
+    ],
+    disposition: [
+        ['ICU / Critical care admission', 'All refractory status epilepticus (requiring 3rd-line anesthetic infusion or intubation), recurrent seizures in ED, persistent encephalopathy needing EEG, or serious structural/infectious/metabolic cause.'],
+        ['Monitored neurology stepdown / selected stabilization', 'Rapidly terminated single prolonged breakthrough seizure from missed oral ASM returning fully to baseline after negative critical screen — confirm therapeutic levels and outpatient neurology plan.']
+    ],
     pitfalls: [
-        "Repeating small benzodiazepine doses while delaying a second-line load.",
-        "Assuming cessation of visible movements establishes seizure termination."
+        "Repeating small underdosed benzodiazepine doses (e.g., 1 mg lorazepam ×3) instead of full weight-based single dosing — accelerates GABA-A receptor resistance.",
+        "Assuming cessation of visible movements (especially after paralytics for RSI!) establishes seizure termination without EEG.",
+        "Loading phenytoin/fosphenytoin for toxin-induced seizures (cocaine, TCA, INH) — ineffective or cardiotoxic; use benzos + specific antidote (B₆ for INH, NaHCO₃ for TCA)!",
+        "Forgetting pregnancy test and IV magnesium in eclamptic seizures, or 3% hypertonic saline in severe hyponatremic status."
     ],
-    pearls: ["Record exact drug doses, routes and times so the next team can advance treatment without duplication."],
+    pearls: [
+        "Record exact drug doses, routes and times so the next team can advance treatment without duplication.",
+        'ESETT trial showed equivalent ~45–47% seizure termination among levetiracetam (60 mg/kg, max 4500 mg), fosphenytoin (20 mg PE/kg, max 1500 mg PE), and valproate (40 mg/kg, max 3000 mg) — levetiracetam has cleanest cardiovascular/pregnancy profile.',
+        'If intubating refractory status, use propofol or midazolam/ketamine induction + rocuronium rather than long paralytic infusions without continuous EEG, so recurrent status isn’t masked.'
+    ],
+    doseScope: 'Adult convulsive status epilepticus timed sequence (AES 2016 / ESETT 2019 / 2025 adult SE); adjust for pregnancy (eclampsia: MgSO₄ 4–6 g IV over 15–20 min) and toxin antidotes (pyridoxine 5 g IV for INH).',
+    doses: [
+        ['Stage 1 — Immediate benzodiazepine (0–5 min; count EMS doses; give FULL weight dose!)', ['IM Midazolam (no IV yet): 10 mg IM once (>40 kg; 5 mg if 13–40 kg)', 'IV Lorazepam (IV ready): 0.1 mg/kg IV (max 4 mg/dose) over 1–2 min; may repeat ×1 at 5 min if no adequate prehospital benzo (alt: Diazepam 0.15–0.2 mg/kg up to 10 mg IV)']],
+        ['Stage 2 — Second-line ASM load (if still seizing 5–10 min post-benzo; infuse over 10–15 min)', ['Levetiracetam: 60 mg/kg IV over 10 min (MAX 4500 mg) — safest hemodynamics/pregnancy/drug profile', 'OR Valproate sodium: 40 mg/kg IV over 10 min (MAX 3000 mg; AVOID in pregnancy/childbearing potential, severe liver disease, mitochondrial disease)', 'OR Fosphenytoin: 20 mg PE/kg IV at up to 150 mg PE/min (MAX 1500 mg PE; ECG/BP monitor for hypotension/arrhythmia; avoid in Na-channel poison)']],
+        ['Stage 3 — Refractory status anesthetic infusion (prepare intubation + continuous EEG)', ['Propofol: 1–2 mg/kg IV bolus then 20–80 mcg/kg/min (2–5 mg/kg/h) IV (short-term; watch PRIS) OR Midazolam: 0.2 mg/kg IV bolus then 0.05–2 mg/kg/h OR Ketamine 1–2 mg/kg IV then 1–5 mg/kg/h']]
+    ],
     refs: ["AES convulsive status epilepticus guideline (2016)", "ESETT second-line treatment trial (2019)", "Acute management of status epilepticus in adult patients (2025)"]
 },
 {
@@ -3142,15 +4313,49 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
     ],
     dontMiss: [
         ["Venous infarction or hemorrhage", "critical", "A hemorrhagic lesion that crosses arterial territories or accompanies a new seizure warrants consideration of CVT."],
-        ["Threatened vision or herniation", "critical", "Papilledema with visual deterioration or falling consciousness warrants urgent specialist care."]
+        ["Threatened vision or herniation", "critical", "Papilledema with visual deterioration or falling consciousness warrants urgent specialist care."],
+        ["Vaccine-induced / autoimmune thrombocytopenia (VITT)", "critical", "Low platelets + CVT after adenovirus exposure or heparin (HIT) requires non-heparin anticoagulation rather than heparin/LMWH."]
     ],
-    history: ["Ask about symptom progression, pregnancy or recent delivery, estrogen, malignancy, prior thrombosis and infection."],
-    exam: ["Assess consciousness, focal findings and vision. Check for papilledema when feasible without delaying imaging."],
-    workup: [["Venous imaging", ["Specify suspected CVT when requesting imaging. Discuss persistent suspicion after a nondiagnostic study with radiology and neurology."]]],
-    redFlags: ["Headache with seizure, focal deficit, papilledema or reduced consciousness, especially with a thrombotic risk factor."],
-    disposition: [["Stroke / neurocritical care", "Admit confirmed CVT for specialist treatment. Escalate deterioration, seizure burden or mass effect."]],
-    pitfalls: ["Using normal noncontrast CT or an isolated D-dimer to exclude CVT when suspicion remains."],
-    pearls: ["The request for venous imaging matters. A routine arterial study may not answer the same question."],
+    history: [
+        'Prothrombotic contexts: pregnancy/puerperium (first 6 weeks postpartum!), combined oral contraceptives/HRT, malignancy, inherited thrombophilia, severe dehydration, head/neck infection (otitis/mastoiditis/sinusitis -> septic cavernous/transverse sinus thrombosis!), lumbar puncture/intracranial hypotension',
+        'Headache phenotypes: subacute progressive escalating headache worse supine/Valsalva, OR sudden thunderclap pain mimicking SAH',
+        'Visual & seizure alerts: transient visual obscurations, diplopia (CN VI false localizing sign!), focal motor seizures generalizing unexpectedly'
+    ],
+    exam: [
+        'Fundoscopy & vision acuity: papilledema, enlarged blind spot, reduced visual acuity, abducens (CN VI) palsy (raised ICP!), or proptosis/chemosis + ophthalmoplegia (cavernous sinus)',
+        'Cortical / non-arterial neuro signs: bilateral leg weakness (superior sagittal sinus), aphasia/confusion, fluctuating alertness',
+        'Local cranial & prothrombotic clues: mastoid/orbital erythema, severe dehydration, calf swelling (DVT), or postpartum fever'
+    ],
+    workup: [
+        ['Venous imaging', ['MUST specify CT venography (CTV) or MRI brain + MR venography (MRV) when ordering — routine noncontrast CT is normal in >60% and routine arterial CTA misses venous sinuses! Look for dense cord sign, empty delta sign, and parasagittal/bilateral or non-arterial hemorrhagic infarcts.']],
+        ['Labs', ['CBC (ALWAYS verify platelets ≥50k & check for polycythemia/thrombocythemia/HIT-VITT before starting heparin!), CMP, PT/INR, aPTT, fibrinogen, pregnancy test, infectious cultures if mastoid/sinus source suspected.']]
+    ],
+    redFlags: [
+        'Headache with new seizure, focal neurologic deficit, bilateral cortical signs, or falling consciousness.',
+        'Papilledema with visual field loss or declining acuity (vision-threatening raised ICP!).',
+        'Deep venous thrombosis (straight sinus / internal cerebral veins -> bilateral thalamic edema/coma).',
+        'Hemorrhagic infarct crossing arterial territories or progressive edema/herniation.'
+    ],
+    disposition: [
+        ['Stroke / Neurocritical care admission', 'Confirmed CVT needs inpatient telemetry, therapeutic anticoagulation initiation, seizure treatment (when present — routine primary prophylaxis is generally not indicated without seizure/cortical lesion), and ophthalmology visual protection if papilledema present. Transfer early if endovascular thrombectomy/decompressive hemicraniectomy may be needed.'],
+        ['High-risk surgical / deteriorating cases', 'Notify neurosurgery early for large venous hemorrhage with midline shift (decompression can be lifesaving!). Coordinate obstetrics for pregnant/postpartum patients (LMWH preferred).']
+    ],
+    pitfalls: [
+        "Using normal noncontrast CT or an isolated D-dimer to exclude CVT when suspicion remains.",
+        "Ordering arterial CTA head/neck and assuming the venous sinuses were adequately evaluated.",
+        "Withholding anticoagulation automatically solely because CVT caused a small secondary venous hemorrhagic infarct (reduces thrombus propagation and actually aids venous outflow!).",
+        "Giving heparin/LMWH without checking baseline CBC/platelets first (watch rare HIT/VITT!)."
+    ],
+    pearls: [
+        "The request for venous imaging matters. A routine arterial study may not answer the same question.",
+        'Postpartum severe headache with blurry vision or a seizure has TWO leading vascular suspects: CVT and PRES/eclampsia — get neuroimaging + urine protein/BP!',
+        'Isolated intracranial hypertension from CVT mimics pseudotumor cerebri (IIH) — never treat "IIH" without first ruling out venous sinus thrombosis on MRV/CTV!'
+    ],
+    doseScope: 'Adult confirmed acute CVT anticoagulation and ICP/seizure stabilization (AHA CVT Statement 2024 / Canadian Stroke Best Practice 2024); verify platelets first and coordinate neurosurgery if massive bleed/herniation.',
+    doses: [
+        ['Therapeutic anticoagulation (cornerstone even with small venous hemorrhagic infarct unless major bleeding contraindication)', ['Low-molecular-weight heparin (preferred in pregnancy & most stable adults): Enoxaparin 1 mg/kg SC q12h (use caution if CrCl <30 or imminent surgical decompression)', 'OR Unfractionated heparin (preferred if rapid reversibility needed for severe edema/OR or CrCl <30): 80 units/kg IV bolus then 18 units/kg/h (or protocol infusion)']],
+        ['Symptomatic seizure or raised-ICP vision support', ['If clinical seizure occurs: Levetiracetam 1000–1500 mg IV load then 500–1000 mg IV/PO q12h', 'Severe papilledema/vision threat (with neurology/ophthalmology): Acetazolamide 500 mg PO BID (or urgent optic nerve/CSF shunting evaluation)']]
+    ],
     refs: ["AHA cerebral venous thrombosis statement (2024)", "Canadian Stroke Best Practice Recommendations: cerebral venous thrombosis (2024)"]
 },
 {
@@ -3165,15 +4370,48 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
     ],
     dontMiss: [
         ["Incomplete CES", "critical", "Patients can still void despite new urinary sensory changes or difficulty initiating flow."],
-        ["Infection or malignant compression", "critical", "Fever, bacteremia or a cancer history should broaden the imaging and specialist plan.", ["spinal-epidural-abscess", "metastatic-spinal-cord-compression"]]
+        ["Infection or malignant compression", "critical", "Fever, bacteremia or a cancer history should broaden the imaging and specialist plan.", ["spinal-epidural-abscess", "metastatic-spinal-cord-compression"]],
+        ["Spinal epidural hematoma", "critical", "Acute back pain + neurological decline on anticoagulants or post-neuraxial procedure needs emergency MRI & reversal."]
     ],
-    history: ["Establish when each neurologic or sphincter symptom began and how it changed from baseline. Ask about recent spine procedures, infection, cancer and anticoagulation."],
-    exam: ["Document lower-limb power and sensation, and reported saddle sensory changes. Repeat the assessment if symptoms progress."],
-    workup: [["MRI and bladder assessment", ["MRI assesses the cause and degree of compression. Use bladder scanning to support assessment and manage retention while imaging proceeds."]]],
-    redFlags: ["New saddle sensory change, urinary or bowel dysfunction, or severe or progressive leg weakness with a compatible presentation."],
-    disposition: [["Emergency spine assessment", "MRI-confirmed compression requires immediate discussion of decompression. If imaging excludes compression, reassess symptoms and arrange a plan for the remaining cause."]],
-    pitfalls: ["Waiting for painless retention, bilateral sciatica or a complete syndrome before imaging."],
-    pearls: ["Give the spine team the onset of bladder or saddle symptoms separately from the onset of back pain."],
+    history: [
+        'Early "CES-Incomplete" urinary/bowel/sexual cues: hesitancy, poor stream, loss of urge or awareness of passing urine/stool, accidental incontinence, new erectile/saddle numbness when wiping',
+        'Compression mechanisms: abrupt heavy lifting/central disc symptoms (often bilateral sciatica, though unilateral CAN occur!), active cancer, anticoagulants/spinal puncture, IV drug use/bacteremia/fever',
+        'Explicit onset anchors: record EXACT hour each sphincter or saddle symptom started separately from chronic back pain onset'
+    ],
+    exam: [
+        'Lower-limb motor & reflex testing: L4–S1/S2 myotomes (ankle dorsiflexion/plantarflexion, knee/ankle jerks), bilateral radicular pain, inability to walk',
+        'Targeted sensory check: documented pinprick & light touch across S2–S5 perianal/buttock/perineal saddle area (ask patient about toilet paper sensation; remember PR tone has poor sensitivity and should not overrule clear symptoms!)',
+        'Cord & vascular check: palpate bladder dome suprapubically, test upper motor neuron signs (Babinski/hyperreflexia to avoid missing thoracic/cervical stenosis!), and confirm pedal pulses'
+    ],
+    workup: [
+        ['MRI and bladder assessment', ['Stat emergency lumbosacral MRI immediately (extend up spine if cord level/cancer/infection plausible!) — do NOT delay MRI for X-rays or bladder scan queue! Pre-void/post-void bladder ultrasound supports assessment (<200 mL does NOT exclude incomplete CES!).']],
+        ['Pre-op / etiology labs', ['CBC, CMP, coagulation panel (PT/INR, aPTT — urgent reversal if epidural hematoma!), blood cultures/ESR/CRP if fever/IVDU/epidural abscess possible, type & screen.']]
+    ],
+    redFlags: [
+        'ANY new bladder hesitancy, loss of urinary sensation, incontinence, bowel loss, or sexual dysfunction with back/leg pain.',
+        'New perineal/perianal saddle numbness or paresthesia.',
+        'Bilateral sciatica or progressive lower-extremity motor weakness / foot drop.',
+        'Back pain + anticoagulation / recent neuraxial procedure / cancer / fever.'
+    ],
+    disposition: [
+        ['Emergency spine surgery / transfer', 'MRI-confirmed cauda equina compression requires immediate spine surgical activation (transfer urgently without delay if 24/7 MRI or spine surgery unavailable!). Decompression timing critically preserves bladder/sexual recovery.'],
+        ['MRI-negative reassessment', 'When lumbar MRI genuinely excludes lumbosacral compression, consider thoracic/cervical cord lesion, anticholinergic urinary retention, pelvic pathology, or neuropathy before discharge.']
+    ],
+    pitfalls: [
+        "Waiting for painless urinary retention (>500 mL), overflow incontinence, bilateral sciatica, or a complete syndrome before ordering emergency MRI (waiting for complete CES risks permanent catheter/bowel morbidity!).",
+        "Using normal anal sphincter tone or normal post-void residual to dismiss new saddle numbness or altered voiding sensation.",
+        "Forgetting to screen for anticoagulation (epidural hematoma) or fever/bacteremia (epidural abscess) when planning MRI contrast & reversal."
+    ],
+    pearls: [
+        "Give the spine team the onset of bladder or saddle symptoms separately from the onset of back pain.",
+        'Incomplete CES (retained awareness/partial voiding with altered sensation) is the highest-yield salvage window — emergency decompression rescues function far better before complete retention sets in.',
+        'Keep NPO early and check anticoagulant history while awaiting MRI so OR transition happens smoothly.'
+    ],
+    doseScope: 'Pre-MRI analgesia/catheterization and etiology-specific emergency medical therapy ONLY when indicated; do NOT give steroids for benign disc herniation without spine input.',
+    doses: [
+        ['Bladder relief & safe analgesia (keep NPO pending MRI/OR)', ['Place Foley catheter if acute urinary retention or post-void residual markedly elevated — document exact initial volume drained', 'Fentanyl 25–50 mcg IV or Morphine 2–4 mg IV titrated (avoid heavy sedation/anticholinergics/opioids before clarifying bladder voiding where unsure)']],
+        ['Targeted urgent additions (ONLY if specific alternate cause identified)', ['If metastatic cord/cauda compression confirmed/strongly suspected: Dexamethasone 10 mg IV once then 4 mg IV q6h', 'If spinal epidural hematoma on warfarin/DOAC: reverse immediately (4F-PCC 25–50 U/kg ± Vitamin K 10 mg IV / idarucizumab)']]
+    ],
     refs: ["NHS England GIRFT national suspected cauda equina pathway (March 2026)", "Royal College of Radiologists: MRI provision for cauda equina syndrome"]
 },
 {
@@ -3190,16 +4428,46 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
         ["Spinal cord or cauda equina compression", "critical", "New weakness, sensory level or sphincter symptoms require urgent MRI and spine review.", ["cauda-equina-syndrome"]],
         ["Sepsis or persistent bacteremia", "critical", "Resuscitate and assess the need for drainage or surgery in parallel.", ["sepsis-and-septic-shock"]]
     ],
-    history: ["Ask about recent bacteremia, spine surgery or injections, injection drug use, dialysis, diabetes and immune suppression."],
-    exam: ["Localize spinal tenderness and document strength, sensation, gait if safe, and any new bladder or bowel dysfunction. Repeat the neurologic exam."],
-    workup: [["Cultures and imaging", ["Obtain blood cultures and inflammatory markers as appropriate. MRI assesses epidural extension and compression. Discuss alternative imaging if MRI cannot be obtained."]]],
-    redFlags: ["Focal spinal pain with new neurologic symptoms, recent bacteremia, sepsis or a recent spinal procedure."],
-    disposition: [["Admission / urgent spine care", "Coordinate spine and infection specialists. Arrange transfer when urgent MRI or definitive source control is unavailable."]],
-    pitfalls: [
-        "Waiting for the triad of fever, back pain and neurologic deficit.",
-        "Treating a reassuring radiograph as exclusion of spinal infection."
+    history: [
+        'Vascular & immune risk factors: IV drug use (top risk!), diabetes, CKD/hemodialysis, cirrhosis, indwelling lines/ports, recent skin/soft-tissue/dental infection or S. aureus bacteremia',
+        'Iatrogenic spine entry: recent epidural anesthesia, spinal steroid injection, lumbar puncture, or spine surgery',
+        'Progressive staging clues: worsening nocturnal/percussion focal back pain -> radicular shooting pain -> leg weakness -> bowel/bladder loss -> paralysis (can jump unpredictably from root pain to paraplegia!)'
     ],
-    pearls: ["Document the last normal neurologic examination and any changes while awaiting imaging."],
+    exam: [
+        'Focal vertebral tenderness: percuss spinous processes gently for localized tenderness plus paraspinal spasm',
+        'Systematic cord/root neuro exam: motor strength (arms + legs — thoracic/cervical SEA impairs upper or truncal/leg cords!), sensory level, Babinski/hyperreflexia, gait, post-void residual/saddle sensation',
+        'Sepsis & embolic source hunt: fever (absent in ~40–50%!), track marks, heart murmur (concurrent endocarditis!), skin abscess, psoas sign'
+    ],
+    workup: [
+        ['Cultures and inflammatory markers', ['Draw blood cultures ×2 IMMEDIATELY (yields causative pathogen like S. aureus in ~50–60%!). Check ESR + CRP (sensitivity >95% together — normal CBC is common!), CBC, BMP, coagulation panel (for OR/biopsy), lactate.']],
+        ['Stat contrast MRI', ['Urgent MRI whole affected spine (consider whole-spine screening if multilevel pain, IVDU, or poor localization!) WITH AND WITHOUT IV gadolinium contrast. CT myelogram only if MRI strictly contraindicated.']]
+    ],
+    redFlags: [
+        'Focal severe spine pain + ANY new motor deficit, sensory level, hyperreflexia, or sphincter symptom.',
+        'Localized severe spine pain + recent bacteremia, fever, IV drug use, or spinal injection/procedure.',
+        'Sepsis or hemodynamic instability with spinal pain — give blood cultures + antibiotics IMMEDIATELY!',
+        'Neurologic deterioration during ED observation — minutes matter once cord ischemia/compression starts.'
+    ],
+    disposition: [
+        ['Admission + Urgent Spine Surgery & ID', 'Neurologic deficit, cord compression, sepsis, or large abscess warrants emergency surgical decompression/debridement + ICU/neuro-monitored bed (transfer immediately if 24/7 MRI or spine surgery unavailable). Neurologically intact small/early phlegmon may be co-managed by ID/spine with CT-guided biopsy.'],
+        ['Never discharge unproven suspected SEA', 'Escalating risk-factor back pain with raised ESR/CRP or bacteremia requires admission until contrast MRI excludes epidural infection.']
+    ],
+    pitfalls: [
+        "Waiting for the triad of fever, back pain and neurologic deficit (all three appear together in <15% at presentation!).",
+        "Treating a reassuring plain spine radiograph or normal WBC count as exclusion of spinal infection.",
+        "Imaging only the lumbar spine when pain/deficits suggest thoracic or cervical compression or multifocal skip abscesses.",
+        "Allowing a patient to deteriorate to paralysis before calling spine surgery or starting antibiotics."
+    ],
+    pearls: [
+        "Document the last normal neurologic examination and any changes while awaiting imaging.",
+        'ESR and CRP together catch >95–98% of spinal epidural abscesses — pair risk-factor back pain screening with inflammatory labs rather than spine X-rays.',
+        'S. aureus (MSSA/MRSA) and gram-negative rods (especially IVDU/UTI/spine-procedure hosts) mandate BOTH anti-MRSA + anti-pseudomonal/gram-negative coverage whenever empiric antibiotics start.'
+    ],
+    doseScope: 'Empiric MRSA + gram-negative CNS-penetrating antibiotics started immediately (after blood cultures ×2) in sepsis or progressive neurologic deficits (IDSA / EANS); in truly stable intact patients, discuss holding briefly for CT-guided biopsy ONLY with spine/ID.',
+    doses: [
+        ['Empiric IV regimen (when starting immediately for sepsis, shock, or neurologic compromise)', ['Vancomycin 25–30 mg/kg IV loading dose then 15–20 mg/kg IV q8–12h (cover MRSA/Staph)', 'PLUS Cefepime 2 g IV q8h (or Ceftriaxone 2 g IV q12h if non-nosocomial/no Pseudomonas risk; or Meropenem 1 g IV q8h if ESBL/post-neurosurgery)']],
+        ['Supportive & source workup', ['Serial neuro checks q1–2h; keep NPO if MRI shows cord/cauda compression needing decompression; consider TTE if S. aureus bacteremia present (endocarditis overlap)']]
+    ],
     refs: ["ACR Appropriateness Criteria: suspected spine infection", "IDSA native vertebral osteomyelitis guideline (2015)", "EANS Spine Section consensus on de novo spinal infection"]
 },
 {
@@ -3217,13 +4485,48 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
         ["Autonomic instability", "critical", "Bradyarrhythmia or marked BP swings warrant close monitoring."],
         ["Spinal compression", "critical", "A sensory level, early prominent sphincter symptoms or focal spinal pain should prompt evaluation for an alternative cause.", ["cauda-equina-syndrome", "spinal-epidural-abscess"]]
     ],
-    history: ["Clarify the progression, ability to walk, recent respiratory or diarrheal illness, swallowing, breathing when supine and palpitations."],
-    exam: ["Assess reflexes, limb and neck strength, sensation, facial movement and bulbar function."],
-    workup: [["Serial assessment", ["Track respiratory measurements and ability to protect the airway. Request CSF, electrodiagnostic studies or imaging with neurology as indicated."]]],
-    redFlags: ["Rapid progression, weak cough, bulbar weakness, declining respiratory measurements or autonomic instability."],
-    disposition: [["Monitored admission / ICU", "Suspected progressive GBS requires monitored evaluation. Escalate any respiratory, bulbar or autonomic compromise."]],
-    pitfalls: ["Using normal oxygen saturation or an early normal CSF protein value to reassure against progression."],
-    pearls: ["Trend respiratory function and secretion handling together. Either can drive escalation."],
+    history: [
+        'Progression & mobility trajectory: days–4 weeks of ascending symmetric paresthesias/weakness (leg -> arm -> face/respiratory), ability to walk 10 m unaided, nadir vs rapid worsening',
+        'Antecedent triggers (1–4 weeks prior): Campylobacter gastroenteritis, CMV/EBV/Zika/Mycoplasma/URI, recent immunization/surgery',
+        'Bulbar, respiratory & autonomic flags: choking on liquids, nasal speech, dyspnea lying flat, erratic sweating, orthostatic lightheadedness, palpitations, ileus/urinary retention',
+        'Variant patterns: Miller Fisher syndrome (ophthalmoplegia + ataxia + areflexia), pharyngeal-cervical-brachial weakness, back/radicular neuropathic pain'
+    ],
+    exam: [
+        'Respiratory bedside triad ("20/30/40 rule"): forced vital capacity (<20 mL/kg), NIF/MIP (>-30 cmH₂O), single-breath count (<15–20), weak cough, paradoxical inward abdominal movement',
+        'Bulbar & cranial check: bilateral facial weakness (bells/mimics Bell palsy — bilateral palsy screams GBS/Lyme/sarcoid!), dysarthria, impaired gag/swallow',
+        'Motor, reflex & sensory exam: symmetric distal->proximal weakness + hyporeflexia/areflexia (absent sensory level; note mild early reflexes preserved in ~10%), check bladder scan/spine tenderness to exclude cord lesion!'
+    ],
+    workup: [
+        ['Serial assessment', ['Serial spirometry (FVC q2–4h) + single-breath count, continuous ECG telemetry & frequent BP (dysautonomia bradycardia/asystole risk during suctioning!), bedside swallowing/cough screen']],
+        ['Labs & rule-outs', ['BMP (check K⁺ / hypokalemic periodic paralysis, Mg²⁺, PO₄³⁻!), CK (rule out myositis/rhabdo), TSH, VBG/ABG if weak cough or distress, HIV/IgA level (check IgA BEFORE IVIG if institutional protocol requires)']],
+        ['CSF & imaging/EMG', ['LP (albuminocytologic dissociation — raised protein + normal WBC <10 — takes up to 7–14 days and can be NORMAL early!), urgent spine MRI if ANY sensory level, asymmetric reflexes, or sphincter dysfunction; nerve conduction studies with neurology.']]
+    ],
+    redFlags: [
+        'Rapidly progressive weakness (<7 days onset), inability to walk/lift head off pillow, or single-breath count <15.',
+        'FVC <20 mL/kg (or >30% drop from prior), NIF weaker than −30 cmH₂O, weak cough, dysphagia, or pooling secretions.',
+        'Marked autonomic lability (labile BP spikes/drops, sinus pauses, tachy-brady arrhythmias).',
+        'Sharp sensory level or early bowel/bladder dysfunction — image spine STAT to exclude myelopathy!'
+    ],
+    disposition: [
+        ['ICU / High-dependency telemetry admission', 'Any rapid progression, bulbar involvement, dyspnea, single-breath count <20, declining FVC/NIF, inability to stand, or autonomic instability needs ICU/stepdown with instant elective intubation capability.'],
+        ['Monitored neurology ward', 'Slowly evolving mild ambulatory GBS with normal pulmonary mechanics — STILL requires serial FVC/NIF q4–6h and DVT/neuropathic pain plan until nadir passed.']
+    ],
+    pitfalls: [
+        "Using normal oxygen saturation or an early normal CSF protein value to reassure against progression (hypercapnia and hypoxia happen VERY late, right before respiratory arrest!).",
+        "Using succinylcholine for endotracheal intubation — extrajunctional acetylcholine receptor proliferation causes lethal acute hyperkalemia!",
+        "Diagnosing 'anxiety' or 'bilateral Bell palsy' when distal paresthesias and absent reflexes are present.",
+        "Prescribing corticosteroids (trials show zero benefit or harm in GBS)."
+    ],
+    pearls: [
+        "Trend respiratory function and secretion handling together. Either can drive escalation.",
+        'Unable to lift head from bed (neck flexion weakness) correlates closely with diaphragmatic failure — examine neck flexors alongside deltoids!',
+        'Intubate early with etomidate/ketamine + rocuronium (NEVER succinylcholine!) when "20/30/40 rule" fails or bulbar aspiration threatens — avoid emergency crash intubations.'
+    ],
+    doseScope: 'Adult GBS disease-modifying immunotherapy (EAN/PNS 2023); avoid corticosteroids and strictly avoid succinylcholine during airway management.',
+    doses: [
+        ['Disease-modifying immunotherapy (non-ambulatory, rapidly progressing, bulbar, or respiratory compromise — start early!)', ['IVIG (Intravenous Immunoglobulin): 0.4 g/kg/day IV ×5 consecutive days (total 2 g/kg; monitor renal function/thrombosis/aseptic meningitis)', 'OR Plasma Exchange (PLEX): 4–5 exchanges (~200–250 mL/kg total) over 7–14 days (equivalent efficacy; do NOT combine sequentially routinely)']],
+        ['Airway & dysautonomia safety', ['If RSI required: NEVER use succinylcholine (hyperkalemia arrest!); use Rocuronium 0.6–1.2 mg/kg IV (monitor vagal bradycardia during laryngoscopy/suctioning — keep Atropine at bedside)']]
+    ],
     refs: ["EAN/PNS Guillain–Barré syndrome guideline (2023)"]
 },
 {
@@ -3238,15 +4541,50 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
     ],
     dontMiss: [
         ["Bulbar failure and aspiration", "critical", "Pooling secretions, weak cough or progressive dysphagia can require airway support despite a reassuring oxygen saturation."],
-        ["Other causes of neuromuscular respiratory weakness", "critical", "Reflex loss or sensory symptoms support alternative diagnoses such as GBS.", ["guillain-barre-syndrome"]]
+        ["Other causes of neuromuscular respiratory weakness", "critical", "Reflex loss or sensory symptoms support alternative diagnoses such as GBS.", ["guillain-barre-syndrome"]],
+        ["Cholinergic crisis / off-target toxin trigger", "critical", "Recent heavy pyridostigmine escalation or aminoglycoside/fluoroquinolone/beta-blocker/magnesium administration worsens weakness."]
     ],
-    history: ["Ask about fatigable ptosis or diplopia, voice and swallowing changes, prior crisis, recent infection and new medications."],
-    exam: ["Assess neck flexion, speech, cough and respiratory effort. Look for accessory muscle use or paradoxical breathing."],
-    workup: [["Serial respiratory review", ["Trend respiratory function when feasible. Obtain a blood gas if ventilation is in question and investigate the precipitant in parallel."]]],
-    redFlags: ["Inability to clear secretions, rapidly progressive weakness, falling vital capacity or hypercapnia."],
-    disposition: [["Monitored admission / ICU", "Impending or established crisis needs closely monitored care with immediate airway capability."]],
-    pitfalls: ["Waiting for desaturation or relying on one apparently normal vital capacity measurement."],
-    pearls: ["Tell the airway team about suspected myasthenia because it affects neuromuscular blocker choice and response."],
+    history: [
+        'Crisis precipitants (MOST crises have one!): infection (URI/UTI/pneumonia!), recent surgery/stress, steroid initiation "dip" (high-dose prednisone can transiently worsen MG in days 4–10!), missed pyridostigmine, OR new culprit meds (fluoroquinolones, macrolides, aminoglycosides, IV magnesium, beta-blockers, checkpoint inhibitors)',
+        'Fatigability cadence: worsening toward evening or during chewing/talking/sustained upgaze (ptosis/diplopia/nasal voice/head drop)',
+        'Baseline immunotherapy & crisis history: known AChR vs MuSK (more severe bulbar involvement, often worse with pyridostigmine!), thymoma, prior crisis/intubation'
+    ],
+    exam: [
+        'Airway/bulbar red lights: wet/gurgly voice, inability to handle saliva, nasal regurgitation, choking on sips, single-breath count <15, neck flexion weakness ("dropped head")',
+        'Fatigable ocular/bulbar tests: sustained upward gaze (30–60 s) provoking ptosis, counting aloud 1–50 worsening dysarthria/hypophonia, ice-pack test for ptosis',
+        'Deep tendon reflexes & sensation: NORMAL reflexes + NORMAL sensation (vs areflexia/sensory loss in GBS!)'
+    ],
+    workup: [
+        ['Serial respiratory review', ['Trend FVC (<15–20 mL/kg) and NIF (>-20 to −30 cmH₂O) alongside clinical work of breathing and cough strength; ABG/VBG if tiring (hypercapnia is a late pre-arrest warning!).']],
+        ['Precipitant hunt', ['Chest radiograph (pneumonia/aspiration/thymoma), urinalysis/cultures, CBC, CMP, Mg²⁺/K⁺/PO₄³⁻, TSH/free T4 (autoimmune overlap), troponin/ECG (immune myocarditis if on ICI or severe stress).']]
+    ],
+    redFlags: [
+        'Inability to handle oral secretions, dysphagia, weak cough, or progressive bulbar dysarthria.',
+        'Declining FVC (<20 mL/kg), NIF weaker than −20 to −30 cmH₂O, head drop, orthopnea, or hypercapnia.',
+        'Rapidly progressive generalized fatigability after starting high-dose steroids or offending antibiotic.',
+        'Hypoxemia or hypercapnia — late collapse signals immediate controlled intubation need.'
+    ],
+    disposition: [
+        ['ICU / Critical care with neurology', 'ALL impending or established myasthenic crisis belongs in ICU with continuous respiratory monitoring, immediate airway team readiness, IVIG/PLEX, and trigger treatment.'],
+        ['Medication safety audit', 'Freeze ALL MG-exacerbating drugs in the EHR order set immediately (fluoroquinolones, macrolides, aminoglycosides, IV magnesium, nonselective beta-blockers).']
+    ],
+    pitfalls: [
+        "Waiting for desaturation or hypercapnia on pulse oximetry/blood gas — or relying on one apparently normal vital capacity measurement in a fluctuating disease!",
+        "Prescribing azithromycin, ciprofloxacin/levofloxacin, gentamicin, or IV magnesium for an infection trigger — precipitates sudden paralysis!",
+        "Using normal paralytic RSI dosing: myasthenics are markedly SENSITIVE to non-depolarizers (rocuronium/vecuronium -> give half dose ~0.45–0.6 mg/kg or intubate with topical/propofol alone!) and RESISTANT/prolonged with succinylcholine.",
+        "Continuing high-dose pyridostigmine once intubated (drives copious bronchorrhea and mucus plugging without helping ventilator mechanics)."
+    ],
+    pearls: [
+        "Tell the airway team about suspected myasthenia because it affects neuromuscular blocker choice and response (reduce rocuronium dose by ~50%; hold pyridostigmine post-intubation!).",
+        'In selected hypercapnic patients WITHOUT overt bulbar secretion pooling, an early BiPAP trial under ICU monitoring can prevent intubation; severe bulbar pooling requires intubation instead.',
+        'Check medication reconciliation for recent steroid initiation or tapering — high-dose steroids frequently dip strength in weeks 1–2 before helping.'
+    ],
+    doseScope: 'Adult myasthenic crisis disease-modifying rescue (ABN 2025 / International MG Consensus); review MuSK sensitivity and pause offending antibiotics/magnesium immediately.',
+    doses: [
+        ['Fast-acting immunomodulation (start early in crisis with neurology/ICU)', ['Plasma Exchange (PLEX): 5 exchanges (1 plasma volume q48h) — often fastest respiratory recovery when bulbar/ventilator crisis is severe', 'OR IVIG: 0.4 g/kg/day IV ×5 days (total 2 g/kg; comparable efficacy, easier bedside start if vascular access/PLEX delayed)']],
+        ['Steroids & anticholinesterase management (coordinate with neurology!)', ['Hold Pyridostigmine once intubated (reduces airway secretions; avoid escalating in suspected cholinergic excess)', 'Systemic corticosteroid (e.g., Prednisone / Methylprednisolone) typically started/adjusted WITH IVIG/PLEX cover rather than isolated high-dose burst alone (prevents transient steroid-dip worsening!)']],
+        ['Safe alternative antibiotics when infection triggers crisis (avoid FQs/macrolides/aminoglycosides)', ['Preferred safer classes: Ceftriaxone 1–2 g IV q24h, Piperacillin-tazobactam 4.5 g IV q6h, or Amoxicillin-clavulanate / Doxycycline caution -> beta-lactams & cephalosporins are generally safest']]
+    ],
     refs: ["Association of British Neurologists myasthenia gravis guideline (2025)", "International consensus guidance for myasthenia gravis: crisis recommendations"]
 },
 {
@@ -3261,15 +4599,50 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
     ],
     dontMiss: [
         ["Septic shock", "critical", "Give immediate treatment and arrange source control in parallel.", ["sepsis-and-septic-shock"]],
-        ["Anuria or threatened solitary kidney", "critical", "Urgently assess for bilateral obstruction or obstruction of a solitary functioning kidney."]
+        ["Anuria or threatened solitary kidney", "critical", "Urgently assess for bilateral obstruction or obstruction of a solitary functioning kidney."],
+        ["Emphysematous pyelonephritis", "critical", "Intraparenchymal/perinephric gas on CT in diabetic or septic patients carries extreme mortality and needs immediate drainage/urology escalation."]
     ],
-    history: ["Ask about fever or rigors, stones, urinary devices, recent procedures, prior resistant isolates and solitary kidney."],
-    exam: ["Assess perfusion, mental status, flank tenderness and urine output. Pain relief does not establish resolution of obstruction."],
-    workup: [["Labs and imaging", ["Send urine culture and check renal function and electrolytes. Obtain indicated sepsis studies. Confirm the side, level and cause of obstruction when possible."]]],
-    redFlags: ["Infection with hydronephrosis or an obstructing stone, shock, anuria or worsening kidney injury."],
-    disposition: [["Admission with urgent urology", "Coordinate drainage and monitored care, with critical-care involvement for organ dysfunction."]],
-    pitfalls: ["Treating infected obstruction as uncomplicated renal colic or pyelonephritis with antibiotics alone."],
-    pearls: ["A bladder catheter treats lower tract retention. Upper tract obstruction may still require a stent or nephrostomy."],
+    history: [
+        'Sepsis + stone overlap: flank/renal colic pain plus fever, chills, rigors, nausea/vomiting, dysuria, or lethargy in an older/frail adult',
+        'High-risk urologic history: known urolithiasis, solitary functioning kidney, kidney transplant, prior ureteral stent/nephrostomy, pregnancy, neurogenic bladder, BPH, diabetes',
+        'Resistance clues: recent UTIs, prior ESBL/Pseudomonas/Enterococcus cultures, nursing home, recent fluoroquinolone/cephalosporin exposure'
+    ],
+    exam: [
+        'Sepsis & perfusion exam: rigors, fever OR hypothermia (<36°C!), tachycardia, hypotension, tachypnea, cool skin/delayed capillary refill, delirium',
+        'Abdominal & flank exam: CVA tenderness (may diminish once kidney pressure decompresses or patient becomes toxic!), palpable distended bladder, peritonism/appendicitis/AAA exclusion in older patients',
+        'Pain-relief trap check: normal vitals after IV ketorolac/opioids NEVER resolve obstruction — recheck temperature and perfusion!'
+    ],
+    workup: [
+        ['Labs and cultures', ['Blood cultures ×2 + urine culture (note: complete proximal obstruction can yield a DECEPTIVELY benign/bland distal bladder urinalysis without pyuria!), CBC (thrombocytopenia/leukopenia warns of urosepsis!), BMP (new AKI!), lactate, coagulation panel (check INR/platelets BEFORE urgent stent/nephrostomy!)']],
+        ['Urgent imaging', ['Renal/bladder POCUS immediately (hydronephrosis + post-void residual; absence of dilation early in dehydration can occur — do NOT reassure!) + noncontrast CT abdomen/pelvis (confirms stone size/location, perinephric stranding, and parenchymal gas; use ultrasound/MRI pathway in pregnancy).']]
+    ],
+    redFlags: [
+        'Fever, rigors, hypotension, leukocytosis/leukopenia, thrombocytopenia, or rising lactate with ANY ureteral stone or hydronephrosis.',
+        'Anuria, bilateral obstructing stones, or obstruction in a solitary / transplanted kidney.',
+        'Bland/clear urinalysis despite toxic flank pain (complete upper-tract pus block!).',
+        'Gas in the renal parenchyma/collecting system on CT (emphysematous pyelonephritis).'
+    ],
+    disposition: [
+        ['Admission + EMERGENT urology decompression', 'Antibiotics alone CANNOT sterilize pus under pressure! Requires urgent retrograde ureteral JJ stent or interventional radiology percutaneous nephrostomy (PCN) + ICU/stepdown care (immediate transfer if urology/IR decompression unavailable).'],
+        ['Defer definitive lithotripsy', 'NEVER pursue ureteroscopy/shockwave stone fragmentation during active obstructive infection — decompress first, clear sepsis, remove stone electively later.']
+    ],
+    pitfalls: [
+        "Treating infected obstruction as uncomplicated renal colic or pyelonephritis with antibiotics alone (high fatal septic-shock rate!).",
+        "Excluding infected obstructed kidney because bladder urinalysis is negative (pus trapped completely proximal to an impacted stone never reaches the bladder!).",
+        "Omitting coagulation panel / platelet check when paging urology or interventional radiology for emergency nephrostomy/stenting.",
+        "Thinking a normal urine output excludes unilateral obstructed urosepsis — the contralateral healthy kidney maintains urine output!"
+    ],
+    pearls: [
+        "A bladder catheter treats lower tract retention. Upper tract obstruction may still require a stent or nephrostomy.",
+        'Thrombocytopenia in a patient with a kidney stone and fever is a classic early signature of gram-negative urosepsis.',
+        'In pregnancy with fever and hydronephrosis, coordinate obstetrics + urology early (physiologic pregnancy hydronephrosis affects right > left, making ultrasound correlation crucial).'
+    ],
+    doseScope: 'Adult urosepsis resuscitation + gram-negative renal-penetrating IV antibiotics (EAU 2026 / SSC 2026) while awaiting emergent JJ stent or PCN drainage; adjust doses for AKI/CKD.',
+    doses: [
+        ['Empiric IV antibiotics — community obstructive pyelonephritis (before shock/MDR risk)', ['Ceftriaxone 2 g IV q24h (alt if Pseudomonas/Enterococcus possible: Piperacillin-tazobactam 4.5 g IV q6h or Cefepime 2 g IV q8h)', 'Severe penicillin anaphylaxis: Aztreonam 2 g IV q8h (or Ciprofloxacin 400 mg IV q12h if susceptibility acceptable) ± Vancomycin if MRSA/enterococcus risk']],
+        ['Empiric IV antibiotics — septic shock, indwelling stent/catheter, or ESBL/MDR risk', ['Piperacillin-tazobactam 4.5 g IV q6h OR Cefepime 2 g IV q8h OR Meropenem 1 g IV q8h (if prior ESBL/shock) PLUS Vancomycin 25–30 mg/kg IV loading dose if prior MRSA/hardware/enterococcus']],
+        ['Sepsis & analgesia', ['Balanced crystalloid resuscitation + early Norepinephrine 0.05–0.3 mcg/kg/min IV if MAP <65 mmHg; avoid NSAIDs (ketorolac) if AKI, shock, or coagulopathy — use Fentanyl 25–50 mcg IV + Acetaminophen 1 g IV']]
+    ],
     refs: ["EAU urolithiasis guideline: infected obstruction", "EAU urological infections guideline (2026)", "Surviving Sepsis Campaign adult guideline (2026)"]
 },
 {
@@ -3284,18 +4657,49 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
     ],
     dontMiss: [
         ["Infected obstruction", "critical", "Flank pain and systemic infection with suspected obstruction need urgent imaging and drainage assessment.", ["infected-obstructed-kidney"]],
-        ["Renal or perinephric abscess", "emergent", "Persistent fever or deterioration despite treatment warrants imaging and source-control assessment."]
+        ["Renal or perinephric abscess", "emergent", "Persistent fever or deterioration despite treatment warrants imaging and source-control assessment."],
+        ["Appendicitis, AAA, or ectopic / torsion", "critical", "Flank pain and pyuria can accompany retrocecal appendicitis, leaking AAA, or pelvic emergencies — correlate the clinical story."]
     ],
-    history: ["Ask about stones, previous culture results, urinary procedures, immune suppression and pregnancy possibility."],
-    exam: ["Check perfusion, flank and abdominal tenderness and hydration. Consider alternate causes when the presentation is atypical."],
-    workup: [["Urine and selective imaging", ["Obtain urinalysis and urine culture. Check kidney function and obtain blood cultures when severe illness warrants them. Select imaging based on complication risk."]]],
-    redFlags: ["Shock, worsening kidney function, inability to tolerate oral treatment, pregnancy or suspected obstruction."],
+    history: [
+        'Classic vs occult symptoms: fever, chills, flank/CVA pain, nausea/vomiting (dysuria/frequency absent in ~20–30%!); check older adults with isolated delirium/falls',
+        'Complicating & obstruction risks: pregnancy (admit for IV antibiotics + obstetric review!), kidney stones, diabetes, male sex/BPH, solitary kidney, transplant, immunosuppression',
+        'Culture stewardship check: PRIOR urine cultures and antimicrobial susceptibilities in the past 6–12 months + recent antibiotic courses (avoid repeating failed classes!)'
+    ],
+    exam: [
+        'Hemodynamics & hydration: fever, tachycardia, orthostasis, dry mucosa, refractory vomiting preventing oral pills',
+        'Costovertebral angle (CVA) & abdominal exam: unilateral CVA percussion tenderness; exclude generalized peritonism, pulsatile mass, or adnexal/cervical motion tenderness',
+        'Serial perfusion & obstruction screen: reassess temperature, mentation, capillary refill, and palpable suprapubic distension after analgesia and fluids'
+    ],
+    workup: [
+        ['Urine & blood studies', ['Urinalysis + quantitative urine culture & sensitivities BEFORE antibiotics; pregnancy test for all childbearing potential! Check BMP (baseline eGFR/creatinine!), CBC, lactate/blood cultures ×2 if febrile/ill/hospitalized/immunocompromised/septic.']],
+        ['Selective urgent imaging', ['Bedside renal/bladder POCUS or contrast CT abdomen/pelvis immediately if history of stones, solitary kidney, severe sepsis, AKI, vomiting/refractory pain, or failure to defervesce within 48–72 h (detects obstruction/abscess/emphysematous disease!).']]
+    ],
+    redFlags: [
+        'Septic shock, hypotension, rising lactate, AKI, or pregnancy with suspected pyelonephritis.',
+        'Suspected urinary obstruction / nephrolithiasis (infected obstructed kidney emergency!).',
+        'Persistent fever after 48–72 hours of appropriate antibiotics (suspect renal abscess or obstruction).',
+        'Diabetic patient with severe toxic pyelonephritis (screen for emphysematous pyelonephritis).'
+    ],
     disposition: [
-        ["Admission or monitored treatment", "Use inpatient care when severe illness, a complication, inability to tolerate therapy or an unsafe follow-up plan is present."],
-        ["Selected outpatient treatment", "Confirm stability, an appropriate oral agent and a plan to review cultures and reassess."]
+        ['Admission or monitored treatment', 'Admit for pregnancy, hemodynamic instability/sepsis, persistent vomiting preventing PO intake, suspected obstruction/AKI, immunosuppression, poorly controlled diabetes, severe frailty, or unsafe outpatient follow-up.'],
+        ['Selected outpatient treatment', 'Stable non-pregnant immunocompetent patient able to tolerate PO liquids/meds — give first IV/oral dose in ED when helpful, verify prior susceptibilities, arrange explicit 48–72 h follow-up + automated culture callback review, and return precautions for worsening fever/rigors/vomiting.']
     ],
-    pitfalls: ["Using nitrofurantoin or oral fosfomycin for a kidney infection."],
-    pearls: ["Document who will review the culture and change therapy if susceptibility results require it."],
+    pitfalls: [
+        "Using nitrofurantoin or oral fosfomycin for a kidney infection (poor renal parenchymal tissue penetration — fails pyelonephritis and urosepsis!).",
+        "Skipping pregnancy testing or renal ultrasound in a toxic/stone-history patient.",
+        "Prescribing empiric TMP-SMX or oral beta-lactams alone without an initial IV ceftriaxone/aminoglycoside dose when local E. coli resistance exceeds 10–20%.",
+        "Discharging before reviewing prior urine culture susceptibilities."
+    ],
+    pearls: [
+        "Document who will review the culture and change therapy if susceptibility results require it.",
+        'Reviewing the last 1–2 urine culture sensitivity tables in the chart is the fastest way to avoid picking an antibiotic the patient’s chronic E. coli is already resistant to.',
+        'One single ED IV dose of ceftriaxone 1 g (or ertapenem if prior ESBL) before discharging reliable patients on oral step-down reduces early outpatient relapse.'
+    ],
+    doseScope: 'Adult non-obstructed acute pyelonephritis empiric IV/PO regimens (EAU 2026 / IDSA 2025 cUTI); never use nitrofurantoin or fosfomycin, and check local E. coli resistance & CrCl.',
+    doses: [
+        ['Outpatient oral regimens (stable, non-pregnant, tolerating PO)', ['First-line when local FQ resistance <10%: Ciprofloxacin 500 mg PO BID ×7 d OR Levofloxacin 750 mg PO q24h ×5 d', 'If FQ avoided/resistance >10% or giving oral beta-lactam/TMP-SMX: give 1 initial dose Ceftriaxone 1 g IV (or Gentamicin 5 mg/kg IV once if normal renal) THEN TMP-SMX DS 160/800 mg PO BID ×10–14 d OR Cefuroxime/Cefpodoxime/Amox-clav per local resistance & culture follow-up']],
+        ['Inpatient IV regimens (vomiting, pregnancy, comorbid, or moderate–severe illness)', ['Ceftriaxone 1–2 g IV q24h (safe in pregnancy!) OR Cefepime 2 g IV q8h / Piperacillin-tazobactam 4.5 g IV q6h if healthcare-associated/Pseudomonas risk', 'Known/prior ESBL history: Ertapenem 1 g IV q24h (or Meropenem 1 g IV q8h if septic shock)']]
+    ],
     refs: ["EAU urological infections guideline (2026)", "IDSA complicated urinary tract infections guideline (2025)"]
 },
 {
@@ -3310,21 +4714,50 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
     ],
     dontMiss: [
         ["Euglycemic DKA", "critical", "Consider with SGLT2 inhibitor use, reduced intake or pregnancy. Stop the SGLT2 inhibitor during the episode."],
-        ["HHS overlap", "critical", "Marked hyperosmolality with DKA requires slow osmotic correction and DKA-dose insulin when potassium allows.", ["hyperosmolar-hyperglycemic-state"]]
+        ["HHS overlap", "critical", "Marked hyperosmolality with DKA requires slow osmotic correction and DKA-dose insulin when potassium allows.", ["hyperosmolar-hyperglycemic-state"]],
+        ["Occult sepsis, MI, or surgical abdomen", "critical", "DKA triggers (pneumonia, UTI, ischemia, appendicitis) can hide behind ketoacidotic vomiting — if abdominal pain persists after acidosis corrects, scan!"]
     ],
-    history: ["Ask about insulin interruption or pump problems, SGLT2 inhibitors, poor intake, infection and pregnancy."],
-    exam: ["Assess perfusion, hydration, respiratory compensation and mental status. Reassess abdominal findings during treatment."],
-    workup: [["Diagnosis and response", ["Check glucose, venous gas, blood ketones, electrolytes and renal function. Obtain ECG and targeted trigger studies. Resolution is β-hydroxybutyrate <0.6 mmol/L plus pH ≥7.3 or bicarbonate ≥18 mmol/L."]]],
-    redFlags: ["Shock, severe acidosis, altered consciousness, severe potassium disturbance or a critical precipitant."],
+    history: [
+        'Insulin & SGLT2 precipitant check ("the I’s"): Infection, Insulin omission / malfunctioning insulin pump, Ischemia (silent MI!), Intoxication, SGLT2 inhibitors (empagliflozin/dapagliflozin -> euglycemic DKA even days after surgery/fasting!), Pregnancy',
+        'Symptom cadence & vomiting: hours–days of polyuria, polydipsia, nausea/vomiting, abdominal pain, and weight loss',
+        'Baseline comorbidities: heart failure, CKD/ESRD/dialysis (ESRD patients develop ketoacidosis with hyperkalemia/volume overload — give conservative small fluid boluses!), prior severe DKA'
+    ],
+    exam: [
+        'Volume & respiratory drive: dry mucosa, poor turgor, Kussmaul deep rapid breathing (sweet acetone breath), tachycardia, orthostasis/shock',
+        'Mental status & neurologic watch: drowsiness/coma (correlates closely with effective osmolality >320 and shock!), pupil symmetry during rapid fluid/insulin shifts',
+        'Trigger & abdominal hunt: subtle foot ulcers/abscess/cellulitis, lung crackles, abdominal tenderness (severe pain persisting after acidosis resolves points to surgical abdomen!)'
+    ],
+    workup: [
+        ['Immediate bedside', ['Fingerstick glucose + point-of-care blood β-hydroxybutyrate (≥3 mmol/L diagnostic!), VBG (pH <7.3, HCO₃⁻ <18; VBG closely tracks ABG!), 12-lead ECG immediately (check hyperkalemic T-waves/QRS AND occult ischemia!).']],
+        ['Serial monitoring & etiology labs', ['BMP (Na⁺ — calculate corrected Na⁺! — K⁺, Cl⁻, CO₂, BUN/Cr, anion gap), Mg²⁺, PO₄³⁻, serum osmolality, CBC, lipase (mild nonspecific rise common; check imaging if >3× or classic pain), pregnancy test, blood/urine cultures & CXR when infection possible. Resolution = β-hydroxybutyrate <0.6 mmol/L AND pH ≥7.3 (or HCO₃⁻ ≥18 mmol/L).']]
+    ],
+    redFlags: [
+        'K⁺ <3.5 mmol/L on presentation (severe total-body depletion — insulin BEFORE K⁺ kills via arrest!).',
+        'Severe acidosis (pH <7.0 / HCO₃⁻ <10 mmol/L), shock, or obtundation.',
+        'Hyperkalemic ECG widening, arrhythmia, or underlying MI/sepsis.',
+        'Persistent vomiting/abdominal pain despite normalizing β-hydroxybutyrate and pH.'
+    ],
     disposition: [
-        ["Monitored treatment", "Severe or complicated DKA needs critical care. Selected uncomplicated mild or moderate cases may use a monitored subcutaneous protocol."],
-        ["Transition planning", "Before discharge resolve the crisis, address the cause, confirm insulin and testing supplies, and teach sick-day rules."]
+        ['ICU / High-acuity monitored bed', 'Severe DKA (pH <7.0, altered mentation, hypotension, pregnancy, hyperosmolar overlap, K⁺ extremes, or continuous IV insulin infusion) requires ICU/stepdown q1–2h monitoring. Selected uncomplicated mild–moderate DKA (pH 7.0–7.3, alert, stable K⁺) may use structured subcutaneous rapid-acting insulin protocols on monitored wards per 2024–2026 guidance.'],
+        ['Safe insulin transition BEFORE stepdown', 'Confirm DKA resolved (β-hydroxybutyrate <0.6 AND pH ≥7.3/HCO₃⁻ ≥18), patient tolerating PO, give subcutaneous basal insulin overlapping 1–2 hours BEFORE discontinuing IV insulin infusion, halt SGLT2 inhibitor, and teach sick-day testing.']
     ],
     pitfalls: [
-        "Stopping insulin because glucose normalizes before ketosis resolves.",
-        "Using urine ketones or anion gap alone to determine resolution."
+        "Stopping IV insulin because blood glucose drops below 200–250 mg/dL before ketosis and acidosis resolve (instead, add D5–D10 dextrose fluid AND halve insulin to 0.05 U/kg/h!).",
+        "Starting insulin before checking or correcting K⁺ <3.5 mmol/L (precipitates fatal hypokalemic ventricular arrhythmia!).",
+        "Using urine ketones (measures acetoacetate, worsens transiently as β-OHB clears!) or anion gap alone (hyperchloremic non-anion-gap acidosis from 0.9% NaCl keeps gap narrow/acidemic!) to determine resolution.",
+        "Stopping IV insulin abruptly without 1–2 hour subcutaneous basal insulin overlap — triggers immediate rebound DKA!"
     ],
-    pearls: ["If the glucose and clinical picture disagree, measure blood ketones directly."],
+    pearls: [
+        "If the glucose and clinical picture disagree (e.g., SGLT2 inhibitor user with glucose 165 mg/dL and metabolic acidosis), measure blood β-hydroxybutyrate directly!",
+        'Do NOT give routine IV sodium bicarbonate for pH ≥6.9–7.0 (delays recovery, worsens hypokalemia and paradoxical CNS acidosis); reserve only for severe pH <6.9 with hemodynamic collapse or life-threatening hyperkalemia.',
+        'Balanced crystalloids (Lactated Ringer’s / Plasma-Lyte) reduce hyperchloremic acidosis compared with large volumes of 0.9% NaCl while keeping equal efficacy.'
+    ],
+    doseScope: 'Adult DKA fluid, potassium-gated IV regular insulin, and dextrose-clamp protocol (2024 Multisociety Consensus / ADA 2026); avoid IV insulin bolus in adults and scale down fluids in ESRD/HF.',
+    doses: [
+        ['1. Isotonic fluid resuscitation (reassess volume/cardiac/renal tolerance!)', ['0.9% NaCl or Balanced Crystalloid (LR/Plasma-Lyte): 500–1000 mL/h for first 2–4 h (250–500 mL/h if HF/CKD/elderly), then 250–500 mL/h adjusted to perfusion and corrected Na⁺', 'Switch to D5-0.45% NaCl (or D5W + LR/0.9% NaCl; D10W if euglycemic DKA) once glucose falls <250 mg/dL so insulin can keep clearing ketones!']],
+        ['2. Potassium gate (MUST check K⁺ BEFORE insulin!)', ['K⁺ <3.5 mmol/L: HOLD insulin! Give Potassium chloride 20–40 mEq/h IV (or protocol max peripheral/central rate) until K⁺ >3.5 mmol/L', 'K⁺ 3.5–5.2 mmol/L: add KCl 20–30 mEq per liter of IV fluid (target serum K⁺ 4.0–5.0 mmol/L)', 'K⁺ ≥5.3 mmol/L: do NOT add K⁺ initially; start insulin if K⁺/ECG safe and recheck K⁺ q2h (levels fall rapidly!)']],
+        ['3. IV Regular Insulin & transition', ['IV Regular insulin continuous (NO initial IV bolus recommended in adults!): 0.1 units/kg/h once K⁺ >3.5 mmol/L', 'When glucose <250 mg/dL: add D5 dextrose infusion AND reduce insulin to 0.05 units/kg/h targeting glucose 150–200 mg/dL until ketosis resolves (β-OHB <0.6 & pH ≥7.3)', 'Subcutaneous overlap: administer home/new basal insulin (e.g., glargine) 1–2 hours BEFORE turning off IV insulin drip!']]
+    ],
     refs: ["Multisociety adult hyperglycemic crises consensus (2024)", "ADA Standards of Care in Diabetes (2026)"]
 },
 {
@@ -3339,18 +4772,49 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
     ],
     dontMiss: [
         ["Mixed DKA/HHS", "critical", "Significant ketonemia or acidosis requires assessment for overlap.", ["diabetic-ketoacidosis"]],
-        ["Acute precipitant", "critical", "Evaluate for infection, coronary ischemia or stroke when clinically indicated.", ["sepsis-and-septic-shock", "acute-ischemic-stroke"]]
+        ["Acute precipitant", "critical", "Evaluate for infection, coronary ischemia or stroke when clinically indicated.", ["sepsis-and-septic-shock", "acute-ischemic-stroke"]],
+        ["VTE / arterial thrombosis", "critical", "Extreme hyperosmolality is strongly prothrombotic — consider occult DVT/PE or mesenteric/stroke ischemia if mismatched distress."]
     ],
-    history: ["Ask about fluid access, medication changes, polyuria and recent infection or ischemic symptoms."],
-    exam: ["Assess perfusion, hydration, cognition and focal neurologic findings. Follow urine output."],
-    workup: [["Serial testing", ["Check glucose every 1–2 hours and osmolality, electrolytes and renal function about every 4 hours, with closer monitoring as needed. The adult consensus considers osmolality <300 mOsm/kg, glucose <250 mg/dL, improved cognition and urine output >0.5 mL/kg/h when assessing resolution."]]],
-    redFlags: ["Shock, altered consciousness, rapidly changing osmolality or serious precipitant."],
-    disposition: [["Critical care", "HHS generally requires ICU-level monitoring, especially with altered consciousness, shock or critical illness."]],
+    history: [
+        'Insidious dehydration & precipitants: days–weeks of polyuria, polydipsia, nursing home/older frailty with impaired thirst or water access, UTI/pneumonia/sepsis, silent MI, stroke, high-dose steroids, antipsychotics/diuretics',
+        'Comorbidity constraints: baseline heart failure, CKD, atrial fibrillation (guides fluid cadence and thromboprophylaxis urgency)',
+        'Mixed ketoacidosis screen: verify diabetes type, SGLT2 use, abdominal pain/vomiting'
+    ],
+    exam: [
+        'Deficit & cognition: profound dehydration (often 8–12 L total-body free water deficit!), poor skin turgor, orthostasis/shock, delirium, lethargy, stupor, or focal stroke-like neurologic signs / focal seizures caused by severe hyperosmolality!',
+        'Fluid tolerance check: auscultate lung bases, check JVP and peripheral edema during crystalloid replacement in elderly/cardiac hosts',
+        'Occult trigger & thrombosis check: inspect skin/feet/sacrum for hidden infection, palpate calves for DVT asymmetry, check urine output'
+    ],
+    workup: [
+        ['Serial testing & osmolality math', ['Calculate effective osmolality = 2×[Na⁺ (mmol/L)] + [Glucose (mg/dL)]÷18 (or 2×Na + Glucose mmol/L). Check point-of-care β-hydroxybutyrate + VBG FIRST to separate pure HHS (<3 mmol/L, pH ≥7.3) from mixed DKA/HHS! Monitor bedside glucose q1–2h and BMP/osmolality q2–4h.']],
+        ['Precipitant & ECG', ['12-lead ECG + hs-troponin (silent ACS trigger), CBC, blood/urine cultures, CXR; CT head if focal deficit/stupor does not track with osmolality or worsens during therapy. Resolution criteria: osmolality <300 mOsm/kg, glucose <250 mg/dL, improved cognition, and urine output >0.5 mL/kg/h.']]
+    ],
+    redFlags: [
+        'Effective osmolality >320–340 mOsm/kg, coma, shock, or AKI.',
+        'Rapidly falling osmolality (>8 mOsm/kg/h) or dropping glucose (>90–120 mg/dL/h) risking cerebral edema / vascular collapse.',
+        'Mixed DKA/HHS (β-OHB ≥3 mmol/L or pH <7.3) — requires full 0.1 U/kg/h DKA insulin protocol once K⁺ >3.5!',
+        'Acute thromboembolism (stroke, PE, DVT, MI) or occult septic source precipitating HHS.'
+    ],
+    disposition: [
+        ['Critical care / ICU', 'HHS generally requires ICU-level monitoring (especially altered mentation, shock, acute MI/stroke precipitant, elderly HF/CKD, or high osmolality requiring hourly vitals/neurochecks and gradual fluid/insulin pacing).'],
+        ['Step-down & VTE prophylaxis', 'Start LMWH/UFH pharmacologic DVT prophylaxis early once active bleeding excluded; overlap SC basal insulin 1–2 h before stopping IV drip upon resolution.']
+    ],
     pitfalls: [
-        "Using the presenting glucose as the only severity marker.",
-        "Changing to hypotonic fluid solely because measured sodium rises as glucose falls."
+        "Using the presenting glucose as the only severity marker — serum osmolality and volume depletion dictate morbidity.",
+        "Changing to hypotonic fluid solely because measured sodium rises as glucose falls (as water shifts intracellularly with falling glucose, measured Na⁺ MUST rise ~1.6–2.4 mEq/L per 100 mg/dL glucose drop — watch EFFECTIVE OSMOLALITY rather than raw Na⁺ alone!).",
+        "Starting aggressive bolus insulin BEFORE initial fluid resuscitation — sudden osmotic shift collapses intravascular volume and drops BP!",
+        "Attributing all focal weakness or seizures to hyperosmolality without ruling out ischemic stroke when indicated."
     ],
-    pearls: ["Follow the rate of osmolality decline along with clinical perfusion and neurologic status."],
+    pearls: [
+        "Follow the rate of osmolality decline (target 3–8 mOsm/kg/h) along with clinical perfusion and neurologic status.",
+        'In pure HHS without ketonemia, the first 1–2 L of isotonic crystalloid alone often drops blood glucose substantially via renal glycosuria and dilution — start low-dose insulin (0.05 U/kg/h) only AFTER fluids establish stable perfusion and K⁺ >3.5 mmol/L.',
+        'Prevent over-rapid Na⁺ correction (>10 mmol/L per 24 h) and premature hypotonic fluids.'
+    ],
+    doseScope: 'Adult HHS gradual volume restoration and low-dose insulin protocol (2024 Multisociety Consensus / ADA 2026); switch to 0.1 U/kg/h DKA protocol ONLY if mixed DKA/HHS ketonemia/acidosis present.',
+    doses: [
+        ['1. Isotonic fluid resuscitation (gradual pace; watch comorbidities)', ['0.9% NaCl (or balanced crystalloid): ~500–1000 mL/h over first 1–2 h (smaller 250 mL boluses in HF/CKD/elderly), then ~250–500 mL/h targeting 3–8 mOsm/kg/h osmolality fall and stable hemodynamics; switch to 0.45% NaCl ONLY if corrected Na⁺ rising and osmolality drop stalls <3 mOsm/kg/h', 'Add D5% dextrose fluid once glucose reaches 250–300 mg/dL (keep glucose ~200–250 mg/dL until hyperosmolality and mentation recover)']],
+        ['2. Potassium gate & low-dose IV regular insulin', ['Verify K⁺ >3.5 mmol/L BEFORE starting insulin (if <3.5, hold insulin and replete KCl 20–40 mEq/h first; if 3.5–5.2 add KCl 20–30 mEq/L IV)', 'Pure HHS IV Regular Insulin (start AFTER initial fluid stabilization): 0.05 units/kg/h continuous (NO IV bolus! Mixed DKA/HHS uses 0.1 units/kg/h); aim glucose drop 50–75 mg/dL/h (never >90–120 mg/dL/h)']]
+    ],
     refs: ["Multisociety adult hyperglycemic crises consensus (2024)", "ADA Standards of Care in Diabetes (2026)"]
 },
 {
@@ -3365,18 +4829,51 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
     ],
     dontMiss: [
         ["Variceal hemorrhage", "critical", "Suspected portal hypertensive bleeding needs early vasoactive treatment and antibiotics when indicated.", ["acute-variceal-hemorrhage"]],
-        ["Aortoenteric fistula", "critical", "GI bleeding after aortic graft or repair warrants immediate vascular assessment."]
+        ["Aortoenteric fistula", "critical", "GI bleeding after aortic graft or repair warrants immediate vascular assessment."],
+        ["Type 2 / acute myocardial ischemia", "critical", "Hypotensive GI bleeding commonly precipitates coronary ischemia — check ECG & troponin early."]
     ],
-    history: ["Ask about NSAIDs, previous ulcer or bleeding, anticoagulants, cirrhosis and prior aortic repair."],
-    exam: ["Assess perfusion and ongoing bleeding, and look for clues to portal hypertension or peritonitis."],
-    workup: [["Resuscitation labs", ["Obtain serial CBC, renal function and coagulation tests as indicated. Coordinate testing for H. pylori and eradication if positive."]]],
-    redFlags: ["Shock, ongoing hematemesis, ischemia or recurrent bleeding after initial control."],
+    history: [
+        'Bleeding cues & aortic graft flag: coffee-ground vs bright red hematemesis, melena, brisk hematochezia (happens in ~10–15% of massive UGIB!), syncope, PRIOR aortic aneurysm/EVAR repair (aortoenteric fistula herald bleed!)',
+        'Medication & coagulopathy screen: NSAIDs, aspirin, P2Y12 inhibitors (ticagrelor/clopidogrel), warfarin/DOACs (exact last dose!), SSRIs, steroids, alcohol/cirrhosis, prior H. pylori/ulcers',
+        'Score inputs (Glasgow–Blatchford): BUN, Hb, SBP, HR, melena, syncope, hepatic disease, cardiac failure'
+    ],
+    exam: [
+        'Hemodynamic shock & postural stress: resting tachycardia, narrow pulse pressure, tachypnea, pallor, cool extremities — remember beta-blockers mask tachycardia!',
+        'Abdomen, cirrhosis & rectal exam: epigastric tenderness without rigidity (rigidity = perforation!), spider angiomas/splenomegaly/ascites (shift immediately to variceal pathway!), stool confirmation of melena/hematochezia',
+        'Serial re-evaluation: repeat vitals, capillary refill, orthostatic tolerance, and airway clarity while transfusing or preparing endoscopy'
+    ],
+    workup: [
+        ['Resuscitation & ECG', ['Two large-bore IVs (16–18G), STAT type & crossmatch ×2–4 units, 12-lead ECG + hs-troponin (exclude silent MI!)']],
+        ['Labs', ['Serial CBC (acute loss takes hours to equilibrate!), BMP (disproportionate BUN:creatinine ratio >20–30 from digested blood protein!), LFTs/albumin, PT/INR, aPTT, fibrinogen (massive transfusion), blood gas/lactate if unstable']],
+        ['Risk & endoscopy', ['Calculate Glasgow–Blatchford score (0–1 lowest risk); arrange GI upper endoscopy ≤24 h (emergent post-resuscitation if persistent hemodynamic instability or suspected aortoenteric fistula — get STAT CTA abdomen FIRST if prior aortic graft!).']]
+    ],
+    redFlags: [
+        'Hemodynamic instability, shock, syncope, or ongoing bright red hematemesis / hematochezia.',
+        'History of abdominal aortic aneurysm or graft repair + ANY upper or lower GI bleed (CTA for aortoenteric fistula!).',
+        'Acute chest pain/ECG ischemia or altered mentation from hypoperfusion.',
+        'Rebleeding after endoscopic therapy (needs repeat endoscopy -> IR embolization / surgery!).'
+    ],
     disposition: [
-        ["Admission / urgent intervention", "Admit ongoing or clinically significant bleeding. Arrange GI, interventional radiology or surgery according to severity and response."],
-        ["Selected outpatient care", "A Glasgow–Blatchford score of 0–1 may support outpatient follow-up when stable, with no other indication for admission and a reliable plan."]
+        ['Admission / ICU / urgent GI endoscopy', 'Hemorrhagic shock, ongoing hematemesis, or high-risk anticoagulated bleeding requires ICU/monitored bed + endoscopy within 24 hours (faster if unstable). Communicate IR/surgical backup for refractory ulcer bleeding (transcatheter arterial embolization preferred before surgery).'],
+        ['Selected outpatient care', 'A Glasgow–Blatchford score of 0–1 (normal Hb/BUN/BP/HR, no syncope/melena/HF/liver disease) with hemodynamic stability, normal exam, reliable oral tolerance, and timely outpatient GI follow-up may support discharge.']
     ],
-    pitfalls: ["Waiting for hemoglobin to fall before treating hemorrhagic shock."],
-    pearls: ["Document the last episode of bleeding, perfusion trend and antithrombotic exposure when calling endoscopy."],
+    pitfalls: [
+        "Waiting for hemoglobin to fall before treating hemorrhagic shock (acute whole-blood hemorrhage keeps initial hematocrit artificially normal until equilibration or crystalloid dilution!).",
+        "Sending a stable upper GI bleed with prior aortic graft straight to scope or home without ruling out aortoenteric fistula on CTA.",
+        "Over-transfusing stable ulcer patients above Hb 9–10 g/dL (increases rebleeding mortality; keep restrictive ~7 g/dL threshold unless active exsanguination or acute coronary ischemia!).",
+        "Delaying resuscitation or endoscopy solely to give IV PPI infusion."
+    ],
+    pearls: [
+        "Document the last episode of bleeding, perfusion trend and antithrombotic exposure when calling endoscopy.",
+        'A single pre-endoscopy IV erythromycin dose (250 mg IV over 20–30 min, 30–90 min pre-EGD when QTc safe) clears gastric clots and improves ulcer visualization and 1st-pass hemostasis (ACG/ESGE).',
+        'Reverse warfarin (4F-PCC + Vitamin K) or life-threatening DOACs (4F-PCC / idarucizumab) in unstable severe bleeding, NOT in minor stable bleeding where risks outweigh benefit — ESGE 2026 favors withholding routine pre-EGD PPI delay and high-dose IV/PO PPI AFTER high-risk ulcer hemostasis.'
+    ],
+    doseScope: 'Adult nonvariceal UGIB resuscitation, acid suppression, prokinetic clearance, and reversal targets (ACG 2021 / ESGE 2026); verify QTc before erythromycin and withhold anticoagulants selectively with hematology/GI.',
+    doses: [
+        ['Hemodynamic & restrictive transfusion targets', ['Balanced crystalloid resuscitation initially -> switch early to PRBCs for hemorrhagic shock; restrictive transfusion threshold Hemoglobin 7 g/dL (use ~8 g/dL in acute coronary syndrome/unstable angina)']],
+        ['Acid suppression & prokinetic endoscopy prep', ['IV PPI (do NOT delay endoscopy; post-high-risk ulcer hemostasis ×72 h): Pantoprazole 80 mg IV bolus followed by 8 mg/h continuous infusion OR Pantoprazole 40–80 mg IV q12h intermittent bolus', 'If significant fresh blood/clots suspected pre-EGD (check QTc!): Erythromycin 250 mg IV over 20–30 min (30–90 min before endoscopy)']],
+        ['Life-threatening anticoagulant reversal (ONLY for unstable/severe hemorrhage)', ['Warfarin: 4-factor PCC 25–50 units/kg IV + Vitamin K 10 mg IV over 10–20 min; Dabigatran: Idarucizumab 5 g IV; Factor Xa inhibitor severe life-threatening: 4F-PCC 50 units/kg IV (max 5000 U) or institutional pathway']]
+    ],
     refs: ["ACG upper gastrointestinal and ulcer bleeding guideline (2021)", "ESGE peptic ulcer bleeding guideline update (2026)"]
 },
 {
@@ -3391,18 +4888,50 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
     ],
     dontMiss: [
         ["Ongoing shock or loss of airway protection", "critical", "Resuscitate and call endoscopy, anesthesia and critical care in parallel."],
-        ["Alternative upper GI source", "emergent", "Portal hypertension does not exclude ulcer bleeding or other causes.", ["bleeding-peptic-ulcer"]]
+        ["Alternative upper GI source", "emergent", "Portal hypertension does not exclude ulcer bleeding or other causes.", ["bleeding-peptic-ulcer"]],
+        ["Spontaneous bacterial peritonitis / encephalopathy", "critical", "GI bleeding precipitates bacterial translocation and hepatic encephalopathy — start IV antibiotics immediately and monitor mentation/ammonia/lactulose."]
     ],
-    history: ["Ask about cirrhosis, prior varices or banding, TIPS, anticoagulants and prior decompensation."],
-    exam: ["Assess consciousness, perfusion and signs of chronic liver disease. Recheck for bleeding and deterioration during resuscitation."],
-    workup: [["Early studies", ["Obtain CBC, type and crossmatch, liver and renal function, and coagulation tests. INR in cirrhosis is a poor measure of bleeding risk."]]],
-    redFlags: ["Persistent bleeding, shock, recurrent hematemesis or worsening consciousness."],
-    disposition: [["Monitored admission / urgent endoscopy", "Arrange GI and critical care input, and transfer when endoscopy or rescue intervention is unavailable."]],
+    history: [
+        'Portal hypertension & liver history: known cirrhosis (Child–Pugh class / MELD drivers), prior varices/band ligation/TIPS, ascites, hepatic encephalopathy, thrombocytopenia',
+        'Precipitants & competing risks: NSAIDs (coexisting peptic ulcer!), anticoagulants, alcohol relapse, acute portal vein thrombosis, sepsis',
+        'Quinolone resistance / recent antibiotics: prior FQ prophylaxis or recent hospitalizations guides ceftriaxone over norfloxacin'
+    ],
+    exam: [
+        'Airway & encephalopathy risk: brisk ongoing hematemesis, agitation, asterixis, or impaired gag/GCS (early endotracheal intubation protects against catastrophic aspiration before EGD!)',
+        'Portal hypertension stigmata: spider angiomata, palmar erythema, splenomegaly, caput medusae, jaundice, tense ascites (consider paracentesis/SBP screen if febrile or worsening)',
+        'Perfusion reassessment: BP/HR (beta-blockers for variceal prophylaxis hide tachycardia!), capillary refill, urine output'
+    ],
+    workup: [
+        ['Early labs', ['Two large-bore IVs, STAT type & crossmatch; CBC (baseline platelets <50k), CMP (Cr/bilirubin/electrolytes), albumin, PT/INR, fibrinogen (DO NOT trust cirrhosis INR as true bleeding risk — low fibrinogen <100–120 mg/dL & severe thrombocytopenia matter far more!), lactate, blood cultures ×2 if febrile/shock.']],
+        ['Endoscopy & imaging', ['Urgent upper endoscopy within 12 hours post-resuscitation (sooner once BP stabilized if actively exsanguinating!). POCUS for ascites (tap if SBP possible) and portal vein Doppler later for PVT/TIPS evaluation.']]
+    ],
+    redFlags: [
+        'Ongoing brisk hematemesis, hemorrhagic shock, or reduced consciousness / aspiration threat.',
+        'Child–Pugh C cirrhosis or MELD >19 / Child B with active bleeding on endoscopy (early pre-emptive TIPS candidate!).',
+        'Refractory bleeding unresponsive to initial endoscopic band ligation / cyanoacrylate glue (needs balloon tamponade / esophageal SEMS bridge -> emergency rescue TIPS!).',
+        'Fever or abdominal pain post-bleed — rule out SBP / aspiration pneumonia.'
+    ],
+    disposition: [
+        ['ICU / Critical care + Urgent Endoscopy ≤12 h', 'ALL suspected acute variceal hemorrhage requires ICU/monitored bed, octreotide + ceftriaxone immediately, restrictive transfusion (target Hb ~7 g/dL — overtransfusion raises portal pressure and worsens rebleeding!), urgent GI endoscopy within 12 h, and interventional radiology TIPS backup (transfer immediately if unavailable).'],
+        ['Rescue bridge readiness', 'If exsanguinating uncontrolled bleeding continues despite vasoactive drugs before/after scope: airway intubation + Sengstaken–Blakemore/Minnesota tube or self-expanding removable esophageal stent bridge -> emergency TIPS.']
+    ],
     pitfalls: [
-        "Waiting for endoscopic confirmation before treating suspected variceal bleeding.",
-        "Giving plasma solely to normalize cirrhosis-associated INR."
+        "Waiting for endoscopic confirmation before treating suspected variceal bleeding (start octreotide + ceftriaxone IMMEDIATELY on suspicion!).",
+        "Giving fresh frozen plasma (FFP) solely to normalize cirrhosis-associated INR (fails to improve hemostasis and increases portal pressure/volume overload, triggering worse variceal rebleeding!).",
+        "Over-transfusing packed RBCs above 7–8 g/dL in stabilized variceal bleeders (hypervolemia elevates portal venous pressure and rebleeds!).",
+        "Forgetting antibiotic prophylaxis in cirrhosis with GI bleeding (ceftriaxone reduces both infections AND mortality!)."
     ],
-    pearls: ["Communicate portal hypertension history, ongoing blood loss and response to initial therapy."],
+    pearls: [
+        "Communicate portal hypertension history, ongoing blood loss, Child–Pugh severity, and response to initial therapy.",
+        'Transfuse restrictively at Hb 7 g/dL (aiming 7–8 g/dL post-transfusion); reserve massive transfusion / fibrinogen cryoprecipitate / platelets (<50k) only for active exsanguinating hemorrhage.',
+        'In cirrhosis + UGIB, give IV ceftriaxone + octreotide + IV PPI upfront BEFORE endoscopy — you cover both varices and peptic ulcers cleanly.'
+    ],
+    doseScope: 'Adult suspected acute variceal hemorrhage vasoactive splanchnic vasoconstriction, cirrhotic bacterial prophylaxis, and restrictive resuscitation (AASLD 2024 / Baveno VII); adjust antimicrobials if cephalosporin anaphylaxis.',
+    doses: [
+        ['Immediate splanchnic vasoactive infusion (give BEFORE EGD; continue 2–5 days)', ['Octreotide: 50 mcg IV bolus immediately, then 50 mcg/h continuous IV infusion (where Terlipressin is standard: 2 mg IV bolus q4h initially for 48 h; check ischemia/hyponatremia exclusions)']],
+        ['Mandatory cirrhosis GI-bleed antibiotic prophylaxis (reduces mortality & rebleeding)', ['Ceftriaxone 1 g IV q24h (up to 7 days; alt if severe beta-lactam anaphylaxis: consult ID / Ciprofloxacin per local cirrhosis protocol)']],
+        ['Resuscitation & pre-EGD ulcer coverage', ['Restrictive PRBC threshold: transfuse at Hemoglobin <7 g/dL (avoid FFP for isolated elevated INR; consider cryoprecipitate if fibrinogen <100–120 mg/dL during massive bleeding)', 'Pre-endoscopy Pantoprazole 80 mg IV bolus until nonvariceal ulcer excluded on EGD']]
+    ],
     refs: ["AASLD portal hypertension and varices guidance (2024)", "Baveno VII consensus on portal hypertension"]
 }
 ];
@@ -3556,7 +5085,7 @@ const ECG_DATA = {
                 '<strong>3. Smith-modified Sgarbossa (LBBB or ventricular paced rhythm):</strong> Positive if <em>any</em> of: (1) concordant STE ≥1 mm in any lead with a positive QRS; (2) concordant STD ≥1 mm in V1–V3; or (3) discordant STE ≥1 mm with ST/S ratio ≤ −0.25 (STE ≥25% of S-wave depth, e.g., 2 mm STE ÷ 8 mm S depth = 0.25).',
                 '<strong>4. Isolated posterior OMI:</strong> Horizontal STD maximal in V1–V3 with tall R waves (R/S &gt; 1 in V2) and upright T waves. Record V7–V9 (STE ≥0.5 mm supports posterior MI; ≥1 mm is more specific in men &lt;40 y).',
                 '<strong>5. aVR STE + diffuse multilead STD:</strong> STE ≥1 mm in aVR with STD in ≥6 leads indicates severe subendocardial ischemia (left main, proximal LAD, or 3-vessel disease) <em>or</em> global supply-demand mismatch (shock, severe anemia, hypoxia, tachyarrhythmia). <strong>Not an automatic STEMI activation in stable patients</strong> (2025 ACS: resuscitate drivers and arrange urgent invasive angiography; activate immediately if hemodynamically unstable or accompanying occlusion signs exist).',
-                '<strong>6. Hyperacute T waves & Aslanger pattern:</strong> Broad, asymmetric, bulky T waves disproportionate to the QRS in a regional distribution can precede STE — repeat the ECG in 10–15 min and check K⁺. The Aslanger pattern (isolated STE in III + STD in V4–V6 with positive T terminal + ST in V1 &gt; V2) suggests inferior OMI with multivessel disease.'
+                '<strong>6. Hyperacute T waves &amp; culprit OMI signatures:</strong> Broad, asymmetric, bulky T waves disproportionate to the QRS in a regional distribution can precede STE — repeat the ECG in 10–15 min and check K⁺. Look for the <strong>South African flag</strong> pattern (STE in I, aVL, V2 + reciprocal STD in III — first diagonal / high-lateral OMI), <strong>precordial swirl</strong> (STE in V1–V2 and aVR with V5–V6 STD — proximal LAD/LM), <strong>wraparound LAD</strong> (anterior V2–V6 STE plus inferior II/III/aVF STE without reciprocal aVL STD), and the <strong>Aslanger pattern</strong> (isolated STE in III + STD in V4–V6 with positive terminal T + ST in V1 &gt; V2).'
             ],
             pearl: 'Coronary occlusion can occur below STEMI thresholds. Wellens needs urgent ACS assessment even when pain-free; de Winter with suspected ongoing ischemia warrants immediate cardiology/reperfusion assessment.',
             pitfall: 'Activating the lab for isolated new LBBB, or dismissing Wellens/de Winter as “nonspecific ST-T changes.” Treating stable aVR-STE + diffuse STD as automatic code STEMI without asking whether this is demand ischemia.'

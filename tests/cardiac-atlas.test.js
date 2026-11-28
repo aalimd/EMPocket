@@ -573,3 +573,29 @@ test('the atlas opens simple: heart first, one explanation panel, quiet defaults
  assert.ok(a.includes("makeCollapsible($('#ca-teach-box'),'How it works \\u00b7 steps & ECG findings',false)")||/makeCollapsible\(\$\('#ca-teach-box'\),[^)]*false\)/.test(a),'the how-it-works panel must start closed');
  assert.ok(a.includes('body.hidden=!open')&&a.includes("section.classList.add('ca-collapse')"),'closed sections must hide their body');
 });
+
+test('ischemia presets preserve Einthoven/Goldberger across sites and stages, and posterior OMI uses region 4',()=>{
+ for(const artery of ['lad','lcx','rca']){
+  for(const s of ['proximal','distal']){
+   for(const ph of ['hyperacute','acute','reperfused']){
+    const c=A.createCase(E,72,'sinus',artery,true,false,s,ph);
+    for(let t=c.beatTimes[0];t<c.beatTimes[0]+500;t+=7){
+     const v=l=>E.leadVoltageAt(l,t,c);
+     for(const [name,actual,expected] of [['III',v('III'),v('II')-v('I')],['aVR',v('aVR'),-(v('I')+v('II'))/2],['aVL',v('aVL'),v('I')-v('II')/2],['aVF',v('aVF'),v('II')-v('I')/2]]){
+      assert.ok(Math.abs(actual-expected)<1e-9,`${artery}/${s}/${ph}/${name}: ${actual} vs ${expected}`);
+     }
+    }
+   }
+  }
+ }
+ const proxLad=A.createCase(E,72,'sinus','lad',true,false,'proximal','acute');
+ const distLad=A.createCase(E,72,'sinus','lad',true,false,'distal','acute');
+ const tj=proxLad.beatTimes[0]+proxLad.qrsMs;
+ assert.ok(E.leadVoltageAt('V1',tj,proxLad)>0.10&&E.leadVoltageAt('aVL',tj,proxLad)>0.08,'proximal LAD engages V1 and aVL');
+ assert.ok(E.leadVoltageAt('aVL',tj,distLad)<=0,'distal LAD spares high-lateral aVL');
+ const repLad=A.createCase(E,72,'sinus','lad',true,false,'proximal','reperfused');
+ let repMin=0;for(let dt=160;dt<=340;dt+=2)repMin=Math.min(repMin,E.leadVoltageAt('V3',repLad.beatTimes[0]+dt,repLad));
+ assert.ok(repMin<-0.45,'reperfused LAD shows deep symmetric TWI');
+ const a=read('assets/cardiac-atlas.js'),m=read('assets/cardiac-atlas-model.js');
+ assert.ok(a.includes("'posterior-omi':{region:4")&&m.includes('if(uRegion>3.5)zone='),'posterior OMI must map to its own posterior 3D region');
+});

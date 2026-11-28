@@ -112,6 +112,7 @@
         { id: 'shift', handler: 'renderShift' },
         { id: 'calc', handler: 'renderCalculators' },
         { id: 'ecg-explorer', handler: 'renderExplorer' },
+        { id: 'ecg-culprit', handler: 'renderCulprit' },
         { id: 'ecg', handler: 'renderEcg' },
         { id: 'presentation', handler: 'renderPresentation' }
     ];
@@ -599,7 +600,62 @@
     const ECG_CAT_LABEL = { omi: 'OMI / STEMI', rhythm: 'Rhythm', toxic: 'Toxic-metabolic', mimics: 'Mimics' };
     const ECG_FROM_PRESENTATIONS = {
         'chest-pain': 1, 'palpitations': 1, 'syncope': 1, 'overdose': 1, 'shock': 1,
-        'dyspnea': 1, 'ams': 1, 'coma': 1, 'heat-cold': 1, 'weakness': 1, 'hyperglycemia': 1
+        'dyspnea': 1, 'ams': 1, 'coma': 1, 'heat-cold': 1, 'weakness': 1, 'hyperglycemia': 1,
+        'cardiac-arrest': 1, 'electrolytes': 1, 'hypertensive-emergency': 1, 'thyroid-storm': 1,
+        'acute-coronary-syndrome': 1, 'acute-aortic-syndrome': 1, 'pulmonary-embolism': 1,
+        'cardiac-tamponade': 1, 'acute-heart-failure': 1, 'cardiogenic-shock': 1,
+        'copd-exacerbation': 1, 'adrenal-crisis': 1, 'diabetic-ketoacidosis': 1,
+        'hyperosmolar-hyperglycemic-state': 1, 'tumor-lysis-syndrome': 1, 'hypercalcemia-of-malignancy': 1,
+        'cancer-immunotherapy-toxicity': 1
+    };
+    const TOPIC_CALCULATORS = {
+        'chest-pain': [['heart', 'HEART Score'], ['perc', 'PERC Rule'], ['wells-pe', 'Wells PE Score'], ['qtc', 'QTc Calculator']],
+        'acute-coronary-syndrome': [['heart', 'HEART Score'], ['qtc', 'QTc Calculator']],
+        'dyspnea': [['perc', 'PERC Rule'], ['wells-pe', 'Wells PE Score'], ['curb65', 'CURB-65']],
+        'pulmonary-embolism': [['perc', 'PERC Rule'], ['wells-pe', 'Wells PE Score']],
+        'community-acquired-pneumonia': [['curb65', 'CURB-65'], ['qsofa', 'qSOFA']],
+        'limb-ischemia': [['wells-dvt', 'Wells DVT Score']],
+        'edema': [['wells-dvt', 'Wells DVT Score'], ['wells-pe', 'Wells PE Score']],
+        'head-injury': [['canadian-ct-head', 'Canadian CT Head'], ['gcs', 'GCS Scale']],
+        'coma': [['gcs', 'GCS Scale'], ['anion-gap', 'Anion Gap'], ['qtc', 'QTc Calculator']],
+        'ams': [['gcs', 'GCS Scale'], ['corrected-sodium', 'Corrected Na+ & Osmolality'], ['anion-gap', 'Anion Gap'], ['qsofa', 'qSOFA']],
+        'syncope': [['qtc', 'QTc Calculator'], ['perc', 'PERC Rule'], ['wells-pe', 'Wells PE Score']],
+        'palpitations': [['qtc', 'QTc Calculator'], ['wells-pe', 'Wells PE Score']],
+        'overdose': [['qtc', 'QTc Calculator'], ['anion-gap', 'Anion Gap'], ['gcs', 'GCS Scale']],
+        'shock': [['qsofa', 'qSOFA']],
+        'sepsis-and-septic-shock': [['qsofa', 'qSOFA']],
+        'fever': [['qsofa', 'qSOFA'], ['curb65', 'CURB-65']],
+        'neutropenic-sepsis': [['qsofa', 'qSOFA']],
+        'hyperglycemia': [['anion-gap', 'Anion Gap & Delta Ratio'], ['corrected-sodium', 'Corrected Na+ & Osmolality']],
+        'diabetic-ketoacidosis': [['anion-gap', 'Anion Gap & Delta Ratio'], ['corrected-sodium', 'Corrected Na+ & Osmolality']],
+        'hyperosmolar-hyperglycemic-state': [['corrected-sodium', 'Corrected Na+ & Osmolality'], ['anion-gap', 'Anion Gap & Delta Ratio']],
+        'electrolytes': [['corrected-sodium', 'Corrected Na+ & Osmolality'], ['qtc', 'QTc Calculator'], ['anion-gap', 'Anion Gap']],
+        'pediatric-fever': [['peds', 'Pediatric Weight Doses']],
+        'pediatric-respiratory-distress': [['peds', 'Pediatric Weight Doses']],
+        'focal-neurologic-deficit': [['gcs', 'GCS Scale']],
+        'acute-ischemic-stroke': [['gcs', 'GCS Scale']],
+        'spontaneous-intracerebral-hemorrhage': [['gcs', 'GCS Scale']],
+        'aneurysmal-subarachnoid-hemorrhage': [['gcs', 'GCS Scale']],
+        'alcohol-withdrawal': [['anion-gap', 'Anion Gap'], ['gcs', 'GCS Scale']],
+        'multiple-trauma': [['gcs', 'GCS Scale'], ['canadian-ct-head', 'Canadian CT Head']],
+        'falls-geriatric-trauma': [['gcs', 'GCS Scale'], ['canadian-ct-head', 'Canadian CT Head']],
+        'cardiac-arrest': [['cpr', 'CPR 2-Min Timer'], ['qtc', 'QTc Calculator']],
+        'hypercalcemia-of-malignancy': [['qtc', 'QTc Calculator']],
+        'tumor-lysis-syndrome': [['qtc', 'QTc Calculator'], ['anion-gap', 'Anion Gap']],
+        'suicidal': [['qtc', 'QTc Calculator'], ['anion-gap', 'Anion Gap']]
+    };
+    const TOPIC_CULPRIT_PRESET = {
+        'chest-pain': 'lad-prox',
+        'acute-coronary-syndrome': 'lad-prox',
+        'cardiogenic-shock': 'left-main',
+        'acute-heart-failure': 'subendo',
+        'cardiac-tamponade': 'pericarditis',
+        'electrolytes': 'hyperk',
+        'tumor-lysis-syndrome': 'hyperk',
+        'syncope': 'lad-prox',
+        'palpitations': 'takotsubo',
+        'cardiac-arrest': 'lad-prox',
+        'pulmonary-embolism': 'rca-prox'
     };
     let ecgCategory = 'all';
     let ecgFocusId = null;
@@ -1163,7 +1219,7 @@
     }
 
     /* ---------- shift-ready view ---------- */
-    const SHIFT_STEP_KEYS = ['first-minutes', 'red-flags', 'workup', 'dont-miss', 'disposition'];
+    const SHIFT_STEP_KEYS = ['first-minutes', 'red-flags', 'workup', 'dont-miss', 'disposition', 'doses', 'pearls-pitfalls'];
     function diagnosisLinksHtml(ids) {
         if (!ids) return '';
         const links = ids.map(id => BY_ID[id]).filter(Boolean).map(topic =>
@@ -1176,10 +1232,29 @@
         const critical = cp.dontMiss;
         const escalation = (cp.disposition || []);
         const practice = practiceTarget(cp.id);
+        const topCalc = (TOPIC_CALCULATORS[cp.id] || [])[0] || null;
+        const culpritPreset = TOPIC_CULPRIT_PRESET[cp.id] || '';
+        const hasDoses = Array.isArray(cp.doses) && cp.doses.length;
+        const pearlsList = Array.isArray(cp.pearls) ? cp.pearls : [];
+        const pitfallsList = Array.isArray(cp.pitfalls) ? cp.pitfalls : [];
+        const hasPearlsPitfalls = pearlsList.length || pitfallsList.length;
         const step = function (n, title) {
             const iconKey = SHIFT_STEP_KEYS[n - 1] || 'generic';
             return '<h2><span class="shift-step-n">' + n + '</span><span class="ios-icon-badge ios-emoji-badge shift-step-badge" aria-hidden="true">' + semanticSvg(SEMANTIC_ICONS[iconKey] || SEMANTIC_ICONS['generic'], 'badge-svg') + '</span><span class="shift-step-t">' + title + '</span></h2>';
         };
+        const calcHref = topCalc ? '#calc~' + esc(topCalc[0]) : '#calc';
+        const calcLabel = topCalc ? topCalc[1] : 'Calculators';
+        const culpritBtn = culpritPreset ? '<a class="review-btn" href="#ecg-culprit~' + esc(culpritPreset) + '"><span>3D Culprit &amp; POCUS</span></a>' : '';
+        const ecgBtn = (!culpritPreset && ECG_FROM_PRESENTATIONS[cp.id]) ? '<a class="review-btn" href="#ecg"><span>ECG Guide</span></a>' : '';
+        const dosesSection = hasDoses
+            ? '<section class="shift-disposition">' + step(6, 'Doses &amp; targets') + dosesHtml(cp) + '</section>'
+            : '';
+        const ppSection = hasPearlsPitfalls
+            ? '<section class="shift-disposition">' + step(hasDoses ? 7 : 6, 'Pearls &amp; pitfalls') + '<div class="pp-grid">' +
+                (pearlsList.length ? '<div class="pp-box pearls"><h3>Clinical Pearls</h3><ul class="plain-list">' + pearlsList.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul></div>' : '') +
+                (pitfallsList.length ? '<div class="pp-box pitfalls"><h3>Pitfalls</h3><ul class="plain-list">' + pitfallsList.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul></div>' : '') +
+                '</div></section>'
+            : '';
         return '<section class="shift-sheet" data-cat="' + catFor(cp.id) + '">' +
             '<div class="shift-sheet-head">' +
             '<div class="shift-head-main">' +
@@ -1189,15 +1264,18 @@
             '<div class="shift-head-actions">' +
             '<button type="button" class="handover-btn" id="copyHandoverBtn" title="Copy educational reference"><span class="btn-icon btn-emoji" aria-hidden="true">' + semanticSvg(SEMANTIC_ICONS['references'], 'btn-svg') + '</span><span>Copy reference</span></button>' +
             '<button type="button" class="review-btn" data-full-id="' + cp.id + '"><span class="btn-icon btn-emoji" aria-hidden="true">' + semanticSvg(SEMANTIC_ICONS['generic'], 'btn-svg') + '</span><span>Open full pathway</span></button>' +
-            '<a class="review-btn" href="#calc"><span>Calculators</span></a>' +
+            '<a class="review-btn" href="' + calcHref + '"><span>' + esc(calcLabel) + '</span></a>' +
+            culpritBtn + ecgBtn +
             '<a class="review-btn" href="' + esc(practice.href) + '"><span>' + esc(practice.label) + '</span></a>' +
             '</div></div>' +
-            '<div class="shift-warning"><span class="ios-icon-badge ios-emoji-badge warning-badge" aria-hidden="true">' + semanticSvg(SEMANTIC_ICONS['red-flags'], 'warning-svg') + '</span><span>Educational reference. All approach, red-flag, workup, differential and disposition items from this topic are shown. Use the full pathway for history, examination and sources.</span></div>' +
+            '<div class="shift-warning"><span class="ios-icon-badge ios-emoji-badge warning-badge" aria-hidden="true">' + semanticSvg(SEMANTIC_ICONS['red-flags'], 'warning-svg') + '</span><span>Educational reference. All approach, red-flag, workup, differential, disposition and reference dosing items from this topic are shown. Use the full pathway for history, examination and sources.</span></div>' +
             '<div class="shift-grid"><section>' + step(1, 'Approach') + '<ol>' + (cp.approach || []).map(x => '<li>' + esc(x) + '</li>').join('') + '</ol></section>' +
             '<section class="shift-red">' + step(2, 'Escalate now if') + '<ul>' + (cp.redFlags || []).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></section>' +
             '<section>' + step(3, 'Workup') + '<ul>' + immediateWorkup.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></section>' +
             '<section class="shift-crit">' + step(4, 'Don’t miss') + '<ul>' + critical.map(x => '<li><strong>' + esc(x[0]) + '</strong><br><small>' + esc(x[2]) + '</small>' + diagnosisLinksHtml(x[3]) + '</li>').join('') + '</ul></section>' +
-            '<section class="shift-disposition">' + step(5, 'Disposition lane') + escalation.map(x => '<div><strong>' + esc(x[0]) + '</strong><p>' + esc(x[1]) + '</p></div>').join('') + '</section></div></section>';
+            '<section class="shift-disposition">' + step(5, 'Disposition lane') + escalation.map(x => '<div><strong>' + esc(x[0]) + '</strong><p>' + esc(x[1]) + '</p></div>').join('') + '</section>' +
+            dosesSection + ppSection +
+            '</div></section>';
     }
     /* Clipboard access is unavailable on insecure origins and can be denied by the
        browser, so fall back to the legacy copy path and finally to a selectable
@@ -1723,15 +1801,23 @@
 
     function relatedHtml(id, closed) {
         const ids = (RELATED[id] || []).filter(x => BY_ID[x]);
+        const calcs = (TOPIC_CALCULATORS[id] || []);
+        const culprit = TOPIC_CULPRIT_PRESET[id] || '';
         const ecgChip = (getEcg() && ECG_FROM_PRESENTATIONS[id])
             ? '<button type="button" class="related-chip" data-ecg="1"><span class="chip-ico" data-cat="ecg" aria-hidden="true">' + semanticSvg(SEMANTIC_ICONS['ecg'], 'badge-svg') + '</span>ECG Guide</button>'
             : '';
-        if (!ids.length && !ecgChip) return '';
+        const culpritChip = culprit
+            ? '<button type="button" class="related-chip" data-hash="ecg-culprit~' + esc(culprit) + '"><span class="chip-ico" data-cat="ecg" aria-hidden="true">' + semanticSvg(SEMANTIC_ICONS['ecg'], 'badge-svg') + '</span>3D Culprit &amp; POCUS</button>'
+            : '';
+        const calcChips = calcs.map(function (c) {
+            return '<button type="button" class="related-chip" data-hash="calc~' + esc(c[0]) + '"><span class="chip-ico" data-cat="generic" aria-hidden="true">' + semanticSvg(SEMANTIC_ICONS['workup'] || SEMANTIC_ICONS['generic'], 'badge-svg') + '</span>' + esc(c[1]) + '</button>';
+        }).join('');
+        if (!ids.length && !ecgChip && !culpritChip && !calcChips) return '';
         return sectionCard('', 'See also',
             '<div class="related">' + ids.map(rid => {
                 const r = BY_ID[rid];
                 return '<button type="button" class="related-chip" data-id="' + r.id + '"><span class="chip-ico" data-cat="' + catFor(r.id) + '" data-id="' + r.id + '" aria-hidden="true">' + semanticSvg(SEMANTIC_ICONS[catIconKey(catFor(r.id), r.id)] || SEMANTIC_ICONS['generic'], 'badge-svg') + '</span>' + esc(r.name) + '</button>';
-            }).join('') + ecgChip + '</div>', closed, 'see-also');
+            }).join('') + calcChips + culpritChip + ecgChip + '</div>', closed, 'see-also');
     }
 
     function pagerHtml(id) {
@@ -1856,6 +1942,7 @@
         stage.querySelectorAll('.related-chip, .pager-btn').forEach(btn =>
             btn.addEventListener('click', () => {
                 if (btn.dataset.ecg) showEcg();
+                else if (btn.dataset.hash) location.hash = btn.dataset.hash;
                 else showPresentation(btn.dataset.id);
             }));
         stage.querySelectorAll('[data-jump]').forEach(btn =>
@@ -2336,10 +2423,10 @@
             trigger.disabled = true;
             trigger.textContent = 'Loading atlas…';
             try {
-                await import('./cardiac-atlas-reference-data.js?v=20261123-atlas-v111');
-                await import('./cardiac-cycle.js?v=20261123-atlas-v111');
-                await import('./cardiac-atlas-model.js?v=20261123-atlas-v111');
-                await import('./cardiac-atlas.js?v=20261123-atlas-v111');
+                await import('./cardiac-atlas-reference-data.js?v=20261128-atlas-v119');
+                await import('./cardiac-cycle.js?v=20261128-atlas-v119');
+                await import('./cardiac-atlas-model.js?v=20261128-atlas-v119');
+                await import('./cardiac-atlas.js?v=20261128-atlas-v119');
                 if (!window.CARDIAC_ATLAS) throw new Error('Cardiac atlas unavailable');
                 if (trigger.isConnected) window.CARDIAC_ATLAS.open(trigger);
             } catch (error) { toast('Cardiac atlas could not load. Refresh and try again.'); }
@@ -2421,7 +2508,81 @@
         stage.focus({ preventScroll: true }); announce('Viewing ECG Explorer');
     }
 
+    let culpritCleanup = null;
+    let culpritUnlocked = false;
+    function disposeCulprit() {
+        if (culpritCleanup) {
+            try { culpritCleanup(); } catch (e) {}
+            culpritCleanup = null;
+        }
+    }
+    async function renderCulprit(target) {
+        disposeCulprit();
+        recordBackContext('ecg');
+        currentId = null;
+        markActive('ecg-culprit'); syncNav('ecg'); setTitle('OMI & Culprit Studio');
+        setStageContext('OMI & Culprit Studio');
+
+        /* ── Password gate ── */
+        if (!culpritUnlocked) {
+            try { culpritUnlocked = sessionStorage.getItem('cu-gate') === '1'; } catch (_) {}
+        }
+        if (!culpritUnlocked) {
+            stage.innerHTML =
+                '<section class="ecg-culprit-host" style="display:flex;align-items:center;justify-content:center;min-height:60vh">' +
+                '<div style="max-width:360px;width:100%;text-align:center;padding:32px 24px">' +
+                '<p class="cu-kicker" style="margin-bottom:12px">THE EM POCKET · BEDSIDE ISCHEMIA &amp; OMI STUDIO</p>' +
+                '<h1 style="font-size:1.35rem;margin:0 0 6px">OMI &amp; Culprit Studio</h1>' +
+                '<p style="color:var(--text-secondary,#888);margin:0 0 20px;font-size:.88rem">This section is under review. Enter the access code to continue.</p>' +
+                '<form data-cu-gate autocomplete="off" style="display:flex;flex-direction:column;gap:12px;align-items:center">' +
+                '<input type="password" inputmode="numeric" maxlength="6" placeholder="Access code" ' +
+                  'style="width:160px;text-align:center;padding:10px 14px;border-radius:10px;border:1px solid var(--border-secondary,#444);background:var(--bg-card,#1a1a1a);color:var(--text-primary,#fff);font-size:1.1rem;letter-spacing:.25em" autocomplete="off">' +
+                '<button type="submit" class="cu-btn" style="padding:8px 28px;font-size:.92rem">Unlock</button>' +
+                '<p data-cu-gate-err style="color:#f44;font-size:.82rem;margin:0;min-height:1.2em"></p>' +
+                '</form>' +
+                '</div></section>';
+            const form = stage.querySelector('[data-cu-gate]');
+            const inp = form.querySelector('input');
+            const err = stage.querySelector('[data-cu-gate-err]');
+            inp.focus();
+            form.onsubmit = function (ev) {
+                ev.preventDefault();
+                if (inp.value.trim() === '1252') {
+                    culpritUnlocked = true;
+                    try { sessionStorage.setItem('cu-gate', '1'); } catch (_) {}
+                    renderCulprit(target);
+                } else {
+                    err.textContent = 'Incorrect code';
+                    inp.value = '';
+                    inp.focus();
+                }
+            };
+            return;
+        }
+
+        stage.innerHTML = '<section class="ecg-culprit-host"><div class="culprit-studio"><header class="cu-top"><div><p class="cu-kicker">THE EM POCKET · BEDSIDE ISCHEMIA &amp; OMI STUDIO</p><h1>OMI &amp; Culprit Studio</h1><p class="cu-sub">Loading 3D coronary arteries, STEMI-vs-OMI alerts, 17-segment territory, and B-mode POCUS…</p></div></header></div></section>';
+        const host = stage.querySelector('.ecg-culprit-host');
+        const requestedHash = location.hash;
+        try {
+            await import('./ecg-culprit.js?v=20261128-atlas-v119');
+            if (location.hash !== requestedHash || !host || !host.isConnected) return;
+            if (!window.ECG_CULPRIT) throw new Error('OMI & Culprit Studio unavailable');
+            const modes = ['explore', 'course', 'cases', 'drill', 'challenge'];
+            const opts = target && modes.includes(target) ? { tab: target } : (target ? { tab: 'explore', preset: target } : {});
+            culpritCleanup = window.ECG_CULPRIT.mount(host, opts);
+            window.scrollTo({ top: 0 });
+            stage.focus({ preventScroll: true }); announce('Viewing OMI & Culprit Studio');
+        } catch (error) {
+            if (location.hash !== requestedHash) return;
+            console.error('OMI & Culprit Studio could not open', error);
+            stage.innerHTML = '<section role="alert"><h1>OMI &amp; Culprit Studio could not open</h1><p>Reload to try again. Your saved progress will be kept.</p><button type="button" data-culprit-reload>Reload Studio</button><button type="button" data-culprit-home>Back to library</button></section>';
+            stage.querySelector('[data-culprit-reload]').onclick = () => location.reload();
+            stage.querySelector('[data-culprit-home]').onclick = showHome;
+        }
+    }
+
     function applyRoute(preservePosition, approved) {
+        disposeCulprit();
         closeReadingPanel(false);
         const requested = location.href;
         const design = window.POCKET_DESIGN;
@@ -2448,6 +2609,7 @@
         else if (id === 'shift') renderShift(target);
         else if (id === 'calc') renderCalculators(target);
         else if (id === 'ecg-explorer') renderExplorer(target);
+        else if (id === 'ecg-culprit') renderCulprit(target);
         else if (id === ECG_TOPIC_ID) { captureBackSource(); renderEcg(target); }
         else if (id && BY_ID[id]) { captureBackSource(); renderPresentation(id, target, preservePosition); }
         else if (!id || id === 'presentationLibrary') renderHome();
@@ -2753,6 +2915,7 @@
         else if (id === 'calc') location.hash='calc'+(target?'~'+target:'');
         else if (id === 'shift') showShift(target);
         else if (id === 'ecg-explorer') showExplorer(target);
+        else if (id === 'ecg-culprit') location.hash = 'ecg-culprit' + (target ? '~' + target : '');
         else if (id === ECG_TOPIC_ID) showEcg(target || '');
         else showPresentation(id, target);
     }
@@ -3535,7 +3698,7 @@
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 const hadController = isAppWorker(navigator.serviceWorker.controller);
-                navigator.serviceWorker.register('./sw.js?v=20261123-atlas-v111').then((registration) => {
+                navigator.serviceWorker.register('./sw.js?v=20261128-atlas-v119').then((registration) => {
                     navigator.serviceWorker.ready.then((ready) => {
                         if (ready.scope === new URL('./', location.href).href) setOfflineStatus('Ready for offline use');
                     });

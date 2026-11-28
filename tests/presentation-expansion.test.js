@@ -338,3 +338,28 @@ test('linked pathways preserve revised factor Xa reversal and adult DKA threshol
  assert.doesNotMatch(text('hyperglycemia'), /20–40 mmol\/h|pH <6\.9|0\.14 U\/kg\/h/);
  assert.match(text('hyperosmolar-hyperglycemic-state'), /3–8 mOsm\/kg\/h/);
 });
+
+test('all 100 clinical topics meet structural depth, cross-link integrity and broad dose coverage', () => {
+ assert.equal(topics.length, 100);
+ const allIds = new Set(topics.map(t => t.id));
+ let doseCount = 0;
+ let linkCount = 0;
+ for (const topic of topics) {
+  assert.ok(Array.isArray(topic.history) && topic.history.length >= 3, topic.id + ' history >= 3');
+  assert.ok(Array.isArray(topic.exam) && topic.exam.length >= 3, topic.id + ' exam >= 3');
+  assert.ok(Array.isArray(topic.workup) && topic.workup.length >= 2, topic.id + ' workup >= 2');
+  assert.ok(Array.isArray(topic.redFlags) && topic.redFlags.length >= 3, topic.id + ' redFlags >= 3');
+  assert.ok(Array.isArray(topic.disposition) && topic.disposition.length >= 2, topic.id + ' disposition >= 2');
+  assert.ok(Array.isArray(topic.pitfalls) && topic.pitfalls.length >= 3, topic.id + ' pitfalls >= 3');
+  assert.ok(Array.isArray(topic.pearls) && topic.pearls.length >= 3, topic.id + ' pearls >= 3');
+  for (const row of topic.dontMiss || []) {
+   if (Array.isArray(row[3])) {
+    linkCount++;
+    for (const targetId of row[3]) assert.ok(allIds.has(targetId), topic.id + ' dangling dontMiss target ' + targetId);
+   }
+  }
+  if (Array.isArray(topic.doses) && topic.doses.length) doseCount++;
+ }
+ assert.ok(doseCount >= 80, 'expected >= 80 topics with reference doses, got ' + doseCount);
+ assert.ok(linkCount >= 90, 'expected >= 90 linked differentials across topics, got ' + linkCount);
+});

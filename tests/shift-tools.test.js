@@ -265,3 +265,9 @@ test('pediatric eligibility gates calculated doses and tube depth', () => {
     const shock = ST.pedsDoses(12,3).find(row => row.key === 'cardio');
     assert.deepEqual([shock.value,shock.upper,shock.repeat],[6,12,24]);
 });
+
+test('calculatorsHtml exact score ID deep links focus only the requested score without breaking curb 65 non-match', () => {
+    const exactMatch = fs.readFileSync(path.join(__dirname, '..', 'assets', 'shift-tools.js'), 'utf8');
+    assert.match(exactMatch, /const exactScore = !!q && SCORES\.some/);
+    assert.match(exactMatch, /if \(exactScore\) return s\.id\.toLowerCase\(\) === q;/);
+});

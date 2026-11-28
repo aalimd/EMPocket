@@ -1,0 +1,3465 @@
+/* Coronary Culprit Studio — interactive 3D coronary tree, AHA 17-segment LV + RV supply model,
+ * Einthoven/Goldberger 12-lead + V4R/V7-V9 ECG synthesis, animated bedside TTE, and 5 learning modes.
+ * Educational simulation only; not a diagnostic instrument or patient record. */
+(function () {
+  'use strict';
+
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const gauss = (x, mu, sig) => Math.exp(-0.5 * ((x - mu) / sig) ** 2);
+
+  /* ── 1. AHA 17-Segment LV + 2 RV Supply Model ──
+   * Coordinates follow clinical heart axes: +x = left, +y = superior, +z = anterior. */
+  const SEGMENTS = [
+    { id: 1,  name: 'Basal anterior',       region: 'anterior',  ring: 'basal',  a0: -120, a1: -60,  dir: [0.18, 0.72, 0.67] },
+    { id: 2,  name: 'Basal anteroseptal',   region: 'septal',    ring: 'basal',  a0: -180, a1: -120, dir: [-0.58, 0.56, 0.59] },
+    { id: 3,  name: 'Basal inferoseptal',   region: 'septal',    ring: 'basal',  a0: 120,  a1: 180,  dir: [-0.68, -0.52, -0.52] },
+    { id: 4,  name: 'Basal inferior',       region: 'inferior',  ring: 'basal',  a0: 60,   a1: 120,  dir: [-0.08, -0.78, -0.62] },
+    { id: 5,  name: 'Basal inferolateral',  region: 'posterior', ring: 'basal',  a0: 0,    a1: 60,   dir: [0.58, -0.30, -0.76] },
+    { id: 6,  name: 'Basal anterolateral',  region: 'lateral',   ring: 'basal',  a0: -60,  a1: 0,    dir: [0.76, 0.58, 0.29] },
+    { id: 7,  name: 'Mid anterior',         region: 'anterior',  ring: 'mid',    a0: -120, a1: -60,  dir: [0.14, 0.42, 0.90] },
+    { id: 8,  name: 'Mid anteroseptal',     region: 'septal',    ring: 'mid',    a0: -180, a1: -120, dir: [-0.52, 0.26, 0.81] },
+    { id: 9,  name: 'Mid inferoseptal',     region: 'septal',    ring: 'mid',    a0: 120,  a1: 180,  dir: [-0.58, -0.66, -0.48] },
+    { id: 10, name: 'Mid inferior',         region: 'inferior',  ring: 'mid',    a0: 60,   a1: 120,  dir: [-0.04, -0.92, -0.39] },
+    { id: 11, name: 'Mid inferolateral',    region: 'posterior', ring: 'mid',    a0: 0,    a1: 60,   dir: [0.68, -0.25, -0.69] },
+    { id: 12, name: 'Mid anterolateral',    region: 'lateral',   ring: 'mid',    a0: -60,  a1: 0,    dir: [0.84, 0.44, 0.32] },
+    { id: 13, name: 'Apical anterior',      region: 'apical',    ring: 'apical', a0: -135, a1: -45,  dir: [0.28, -0.04, 0.96] },
+    { id: 14, name: 'Apical septal',        region: 'apical',    ring: 'apical', a0: 135,  a1: 225,  dir: [-0.24, -0.18, 0.95] },
+    { id: 15, name: 'Apical inferior',      region: 'apical',    ring: 'apical', a0: 45,   a1: 135,  dir: [0.16, -0.92, 0.35] },
+    { id: 16, name: 'Apical lateral',       region: 'apical',    ring: 'apical', a0: -45,  a1: 45,   dir: [0.86, -0.14, 0.49] },
+    { id: 17, name: 'Apex',                 region: 'apical',    ring: 'apex',   a0: 0,    a1: 360,  dir: [0.42, -0.28, 0.86] },
+    { id: 18, name: 'RV anterior wall',     region: 'rv',        ring: 'rv',     a0: -180, a1: -126, dir: [-0.74, 0.10, 0.66] },
+    { id: 19, name: 'RV inferior free wall',region: 'rv',        ring: 'rv',     a0: 126,  a1: 180,  dir: [-0.66, -0.58, 0.48] }
+  ];
+
+  const CULPRITS = {
+    none:        { id: 'none',        vessel: 'none', tag: 'Patent', label: 'Unobstructed coronary circulation', short: 'No occlusion', level: 0 },
+    lm:          { id: 'lm',          vessel: 'lm',   tag: 'LM',     label: 'Left main coronary artery (total occlusion)', short: 'Left main', level: 1 },
+    'lad-prox':  { id: 'lad-prox',    vessel: 'lad',  tag: 'pLAD',   label: 'Proximal LAD, before first septal (S1)', short: 'Proximal LAD', level: 2 },
+    'lad-mid-s1':{ id: 'lad-mid-s1',  vessel: 'lad',  tag: 'S1–D1',  label: 'Proximal LAD, between S1 and D1', short: 'LAD post-S1', level: 3 },
+    'lad-mid':   { id: 'lad-mid',     vessel: 'lad',  tag: 'mLAD',   label: 'Mid LAD, after first diagonal (D1)', short: 'Mid LAD', level: 4 },
+    'lad-dist':  { id: 'lad-dist',    vessel: 'lad',  tag: 'dLAD',   label: 'Distal LAD, after D2', short: 'Distal LAD', level: 5 },
+    s1:          { id: 's1',          vessel: 's1',   tag: 'S1',     label: 'First septal perforator (S1)', short: 'Septal (S1)', level: 3 },
+    d1:          { id: 'd1',          vessel: 'd1',   tag: 'D1',     label: 'First diagonal branch (D1)', short: 'First diagonal (D1)', level: 4 },
+    ramus:       { id: 'ramus',       vessel: 'ramus',tag: 'Ramus',  label: 'Ramus intermedius branch', short: 'Ramus intermedius', level: 2 },
+    'lcx-prox':  { id: 'lcx-prox',    vessel: 'lcx',  tag: 'pLCx',   label: 'Proximal LCx, before OM1', short: 'Proximal LCx', level: 2 },
+    om1:         { id: 'om1',         vessel: 'om1',  tag: 'OM1',    label: 'First obtuse marginal (OM1)', short: 'Obtuse marginal (OM1)', level: 3 },
+    'lcx-dist':  { id: 'lcx-dist',    vessel: 'lcx',  tag: 'dLCx',   label: 'Distal LCx (posterolateral / AV groove)', short: 'Distal LCx', level: 4 },
+    'rca-prox':  { id: 'rca-prox',    vessel: 'rca',  tag: 'pRCA',   label: 'Proximal RCA, before RV marginal branch', short: 'Proximal RCA', level: 1 },
+    'rv-branch': { id: 'rv-branch',   vessel: 'rv',   tag: 'RV',     label: 'Right ventricular acute marginal branch', short: 'RV branch', level: 2 },
+    'rca-mid':   { id: 'rca-mid',     vessel: 'rca',  tag: 'mRCA',   label: 'Mid RCA, after RV marginal branch', short: 'Mid RCA', level: 3 },
+    'rca-dist':  { id: 'rca-dist',    vessel: 'rca',  tag: 'dRCA',   label: 'Distal RCA, before the crux (PDA + PL)', short: 'Distal RCA', level: 4 },
+    pda:         { id: 'pda',         vessel: 'pda',  tag: 'PDA',    label: 'Posterior descending artery (PDA)', short: 'PDA', level: 5 }
+  };
+
+  const PROX_DIST_CHAINS = {
+    lm: ['lm', 'lad-prox', 'lad-mid-s1', 'lad-mid', 'lad-dist'],
+    lad: ['lm', 'lad-prox', 'lad-mid-s1', 'lad-mid', 'lad-dist'],
+    d1: ['lad-prox', 'd1'],
+    s1: ['lad-prox', 's1'],
+    ramus: ['lm', 'ramus'],
+    lcx: ['lm', 'lcx-prox', 'lcx-dist'],
+    om1: ['lcx-prox', 'om1'],
+    rca: ['rca-prox', 'rca-mid', 'rca-dist', 'pda'],
+    rv: ['rca-prox', 'rv-branch'],
+    pda: ['rca-dist', 'pda']
+  };
+
+  function segmentSupplyShare(segId, anatomy) {
+    const dom = anatomy.dominance || 'right';
+    const wrap = anatomy.wraparound !== false;
+    const ram = !!anatomy.ramus;
+    const s = {};
+    // Build per-segment arterial shares (fraction of perfusion owned by named terminal trunks).
+    if (segId === 1) { s['lad-prox'] = 0.80; s.d1 = 0.20; }
+    else if (segId === 2) { s['lad-prox'] = 0.50; s.s1 = 0.50; }
+    else if (segId === 7) { s['lad-mid'] = 0.72; s.d1 = 0.28; }
+    else if (segId === 8) { s['lad-mid'] = 0.72; s.s1 = 0.28; }
+    else if (segId === 13) { s['lad-dist'] = 0.90; s['lad-mid'] = 0.10; }
+    else if (segId === 14) { s['lad-dist'] = 0.75; s.s1 = 0.25; }
+    else if (segId === 17) {
+      if (wrap) { s['lad-dist'] = 0.90; s.pda = 0.10; }
+      else { s['lad-dist'] = 0.68; s.pda = 0.32; }
+    }
+    else if (segId === 15) {
+      if (wrap) { s['lad-dist'] = 0.78; s.pda = 0.22; }
+      else { s['lad-dist'] = 0.22; s.pda = 0.78; }
+    }
+    else if (segId === 16) { s['lad-dist'] = 0.62; s.d1 = 0.14; s.om1 = 0.24; }
+    else if (segId === 6) { s.d1 = ram ? 0.42 : 0.68; s.ramus = ram ? 0.38 : 0; s.om1 = 0.20; s['lcx-prox'] = ram ? 0 : 0.12; }
+    else if (segId === 12) { s.d1 = ram ? 0.45 : 0.60; s.ramus = ram ? 0.25 : 0; s.om1 = 0.30; }
+    else if (segId === 5) {
+      if (dom === 'left') { s['lcx-dist'] = 0.65; s.om1 = 0.35; }
+      else if (dom === 'co') { s['lcx-dist'] = 0.45; s.om1 = 0.30; s['rca-dist'] = 0.25; }
+      else { s['lcx-dist'] = 0.48; s.om1 = 0.22; s['rca-dist'] = 0.30; }
+    }
+    else if (segId === 11) {
+      if (dom === 'left') { s['lcx-dist'] = 0.60; s.om1 = 0.40; }
+      else if (dom === 'co') { s['lcx-dist'] = 0.40; s.om1 = 0.38; s['rca-dist'] = 0.22; }
+      else { s['lcx-dist'] = 0.38; s.om1 = 0.38; s['rca-dist'] = 0.24; }
+    }
+    else if (segId === 3) { s.pda = 0.85; s.s1 = 0.15; }
+    else if (segId === 9) { s.pda = 0.80; s.s1 = 0.20; }
+    else if (segId === 4) { s.pda = 0.90; s['rca-dist'] = 0.10; }
+    else if (segId === 10) { s.pda = 0.90; s['rca-dist'] = 0.10; }
+    else if (segId === 18) { s['rv-branch'] = 0.72; s['rca-prox'] = 0.28; }
+    else if (segId === 19) { s['rv-branch'] = 0.65; s['rca-mid'] = 0.35; }
+
+    // Map terminal PDA ownership to RCA vs LCx by coronary dominance, while preserving direct 'pda' trunk.
+    const out = Object.assign({}, s);
+    if (s.pda) {
+      if (dom === 'left') { out['lcx-dist'] = (out['lcx-dist'] || 0) + s.pda * 0.85; out['rca-dist'] = (out['rca-dist'] || 0) + s.pda * 0.15; }
+      else if (dom === 'co') { out['lcx-dist'] = (out['lcx-dist'] || 0) + s.pda * 0.45; out['rca-dist'] = (out['rca-dist'] || 0) + s.pda * 0.55; }
+      else { out['rca-dist'] = (out['rca-dist'] || 0) + s.pda; }
+    }
+    return out;
+  }
+
+  function occludedSet(culpritId, dom = 'right') {
+    const map = {
+      none: [],
+      lm: ['lm', 'lad-prox', 'lad-mid-s1', 'lad-mid', 'lad-dist', 's1', 'd1', 'ramus', 'lcx-prox', 'om1', 'lcx-dist'],
+      'lad-prox': ['lad-prox', 'lad-mid-s1', 'lad-mid', 'lad-dist', 's1', 'd1'],
+      'lad-mid-s1': ['lad-mid-s1', 'lad-mid', 'lad-dist', 'd1'],
+      'lad-mid': ['lad-mid', 'lad-dist'],
+      'lad-dist': ['lad-dist'],
+      s1: ['s1'],
+      d1: ['d1'],
+      ramus: ['ramus'],
+      'lcx-prox': ['lcx-prox', 'om1', 'lcx-dist'],
+      om1: ['om1'],
+      'lcx-dist': ['lcx-dist'],
+      'rca-prox': ['rca-prox', 'rv-branch', 'rca-mid', 'rca-dist'],
+      'rv-branch': ['rv-branch'],
+      'rca-mid': ['rca-mid', 'rca-dist'],
+      'rca-dist': ['rca-dist'],
+      pda: ['pda']
+    };
+    const set = new Set(map[culpritId] || []);
+    if (dom === 'left' && (culpritId === 'lcx-prox' || culpritId === 'lcx-dist' || culpritId === 'lm')) set.add('pda');
+    else if (dom !== 'left' && (culpritId === 'rca-prox' || culpritId === 'rca-mid' || culpritId === 'rca-dist')) set.add('pda');
+    return set;
+  }
+
+  function computeModel(state) {
+    const mimic = state.mimic || 'none';
+    const anatomy = state.anatomy || { dominance: 'right', wraparound: true, ramus: false };
+    const occ = mimic !== 'none' ? new Set() : occludedSet(state.culprit || 'lad-prox', anatomy.dominance || 'right');
+    const phase = clamp(state.phase ?? 0.38, 0, 1);
+    const repState = state.reperfusion || 'occluded'; // 'occluded' | 'rep-early' | 'rep-late'
+    const subendo = clamp(state.subendocardial || 0, 0, 1.5);
+
+    const segStates = SEGMENTS.map(seg => {
+      let loss = 0;
+      if (mimic === 'takotsubo') {
+        loss = (seg.ring === 'mid' || seg.ring === 'apical' || seg.ring === 'apex') ? 0.92 : 0;
+      } else if (mimic === 'aneurysm') {
+        loss = ([7, 8, 13, 14, 15, 16, 17].includes(seg.id)) ? 0.90 : 0;
+      } else if (mimic === 'none') {
+        const shares = segmentSupplyShare(seg.id, anatomy);
+        for (const [k, v] of Object.entries(shares)) {
+          if (k === 'pda') continue;
+          if (occ.has(k)) loss += v;
+        }
+        // Direct isolated PDA occlusion captures 100% of s.pda territory regardless of upstream dominance.
+        if (state.culprit === 'pda' && shares.pda) {
+          loss = Math.max(loss, shares.pda);
+        }
+        loss = clamp(loss, 0, 1);
+      }
+      // RWMA grade: 'normal' | 'hyperkinetic' | 'hypokinetic' | 'akinetic' | 'dyskinetic'
+      let motion = 'normal';
+      if (mimic === 'none' && occ.size === 0 && subendo >= 0.45 && seg.id <= 17) motion = 'hypokinetic';
+      else if (loss >= 0.65) {
+        motion = (mimic === 'aneurysm' || (phase >= 0.78 && repState === 'occluded' && ['apical', 'apex'].includes(seg.ring))) ? 'dyskinetic'
+          : (repState === 'occluded' ? (phase >= 0.18 ? 'akinetic' : 'hypokinetic') : 'hypokinetic');
+      } else if (loss >= 0.22) {
+        motion = 'hypokinetic';
+      } else if (occ.size > 0 || mimic === 'takotsubo') {
+        motion = (seg.id <= 17 && loss < 0.05) ? 'hyperkinetic' : 'normal';
+      }
+      return { seg, loss, motion };
+    });
+
+    // Regional % at risk across named territories
+    const regionAcc = {};
+    for (const s of segStates) {
+      const r = s.seg.region;
+      if (!regionAcc[r]) regionAcc[r] = { sum: 0, max: 0, n: 0 };
+      regionAcc[r].sum += s.loss;
+      regionAcc[r].n += 1;
+    }
+    const territories = Object.entries(regionAcc)
+      .map(([region, a]) => ({ region, pct: Math.round((a.sum / a.n) * 100) }))
+      .filter(t => t.pct >= 10)
+      .sort((a, b) => b.pct - a.pct);
+
+    // WMSI & LVEF across 17 LV segments
+    const lvSegs = segStates.slice(0, 17);
+    const scoreOf = m => m === 'dyskinetic' ? 4 : m === 'akinetic' ? 3 : m === 'hypokinetic' ? 2 : m === 'hyperkinetic' ? 0.5 : 1;
+    const wmsi = lvSegs.reduce((acc, s) => acc + scoreOf(s.motion), 0) / 17;
+    const lvef = clamp(Math.round(64 - (wmsi - 1) * 26), 15, 68);
+
+    // Injury vector across ischemic segments
+    let vx = 0, vy = 0, vz = 0, totalLoss = 0;
+    for (const s of segStates) {
+      if (s.loss <= 0.05) continue;
+      vx += s.loss * s.seg.dir[0];
+      vy += s.loss * s.seg.dir[1];
+      vz += s.loss * s.seg.dir[2];
+      totalLoss += s.loss;
+    }
+    if (subendo > 0.01) {
+      vx += subendo * (-1.35);
+      vy += subendo * (2.25);
+      vz += subendo * (-0.55);
+    }
+    // Morphology rotation overrides (S1 -> precordial swirl shifts anterior vector rightward/septally to oppose V5–V6)
+    if (state.swirl && totalLoss > 0 && ['lad-prox', 'lad-mid-s1', 'lm'].includes(state.culprit)) {
+      vx = -1.65; vy = 0.65; vz = 0.85;
+    } else if (state.culprit === 'lad-dist' && anatomy.wraparound !== false && mimic === 'none') {
+      // Type III wraparound LAD directs apical vector slightly further inferiorly so II, III, aVF all elevate cleanly
+      vx *= 0.65; vy -= 0.45;
+    }
+
+    const vLen = Math.hypot(vx, vy, vz);
+    return { occ, segStates, territories, wmsi: +wmsi.toFixed(2), lvef, vector: [vx, vy, vz], vLen, totalLoss };
+  }
+
+  /* ── 2. Exact Einthoven/Goldberger + Precordial Proximity ECG Synthesizer ── */
+  const CHEST_LEADS_VECTORS = {
+    V1:  { x: -0.44, y: 0.14,  z: 0.46, proxPosterior: -0.68, proxRV: 0.56, proxBasalSept: 0.92, proxHighLat: 0.00 },
+    V2:  { x: -0.10, y: 0.10,  z: 0.99, proxPosterior: -0.78, proxRV: 0.06, proxBasalSept: 0.34, proxHighLat: 0.48 },
+    V3:  { x:  0.26, y: -0.06, z: 0.96, proxPosterior: -0.65, proxRV: 0.00, proxBasalSept: 0.08, proxHighLat: -0.52 },
+    V4:  { x:  0.60, y: -0.20, z: 0.77, proxPosterior: -0.38, proxRV: 0.00, proxBasalSept: 0.00, proxHighLat: -0.64 },
+    V5:  { x:  0.84, y: -0.14, z: 0.52, proxPosterior: -0.12, proxRV: 0.00, proxBasalSept: 0.00, proxHighLat: -0.72 },
+    V6:  { x:  0.96, y: -0.08, z: 0.25, proxPosterior:  0.14, proxRV: 0.00, proxBasalSept: 0.00, proxHighLat: -0.70 },
+    V4R: { x: -0.68, y:  0.04, z: 0.18, proxPosterior: -0.18, proxRV: 0.95, proxBasalSept: 0.10, proxHighLat: 0.00 },
+    V7:  { x:  0.82, y: -0.12, z: -0.56, proxPosterior: 0.68, proxRV: 0.00, proxBasalSept: 0.00, proxHighLat: 0.10 },
+    V8:  { x:  0.46, y: -0.14, z: -0.88, proxPosterior: 0.84, proxRV: 0.00, proxBasalSept: 0.00, proxHighLat: 0.00 },
+    V9:  { x:  0.10, y: -0.12, z: -0.99, proxPosterior: 0.88, proxRV: 0.00, proxBasalSept: 0.00, proxHighLat: 0.00 }
+  };
+
+  function limbFromIandII(lead, vI, vII) {
+    if (lead === 'I') return vI;
+    if (lead === 'II') return vII;
+    if (lead === 'III') return vII - vI;
+    if (lead === 'aVR') return -(vI + vII) / 2;
+    if (lead === 'aVL') return vI - vII / 2;
+    if (lead === 'aVF') return vII - vI / 2;
+    return 0;
+  }
+
+  function systolicCutoff(rate = 74) {
+    // Electromechanical systole occupies a larger share of the cardiac cycle during tachycardia as diastole shortens disproportionately.
+    return clamp(0.38 + (clamp(rate, 40, 160) - 74) * 0.0016, 0.31, 0.50);
+  }
+
+  function systolicFraction(tPhase, rate = 74) {
+    const ph = ((tPhase % 1) + 1) % 1;
+    const cut = systolicCutoff(rate);
+    return ph < cut ? Math.sin((ph / cut) * Math.PI) : 0;
+  }
+
+  function ecgForState(state, model) {
+    const mimic = state.mimic || 'none';
+    const phase = clamp(state.phase ?? 0.38, 0, 1);
+    const repState = state.reperfusion || 'occluded';
+    const cond = state.conduction || 'normal';
+    const anatomy = state.anatomy || { dominance: 'right', wraparound: true, ramus: false };
+    const subendo = clamp(state.subendocardial || 0, 0, 1.5);
+    const [vx, vy, vz] = model.vector;
+
+    // Phase-dependent multipliers (acute ST amplitude peaks near phase 0.36; T peaks hyperacutely near 0.12, then inverts; Q grows in completed)
+    let stGain = 0, tGain = 0, tDir = 1, qLossFrac = 0, prShift = 0, rate = 74, prMs = 160, qrsMs = 90;
+    let repPhaseMode = 'normal'; // 'normal' | 'hyperacute' | 'acute' | 'evolving' | 'completed' | 'wellens-a' | 'wellens-b'
+    if (cond === 'rbbb') qrsMs = 140;
+    if (cond === 'lbbb') qrsMs = 150;
+
+    if (mimic !== 'none') {
+      if (mimic === 'pericarditis') { rate = 102; prShift = -0.055; }
+      else if (mimic === 'earlyrep') { rate = 58; }
+      else if (mimic === 'lvh') { rate = 76; }
+      else if (mimic === 'hyperk') { rate = 70; prMs = 220; qrsMs = 132; }
+      else if (mimic === 'aneurysm') { rate = 74; qLossFrac = 0.88; }
+      else if (mimic === 'takotsubo') { rate = 98; }
+    } else if (model.totalLoss > 0 || subendo > 0) {
+      // Rate & AV conduction coupling: large anterior/LM territory triggers sinus tachycardia; proximal RCA or left-dom LCx causes bradycardia / 1st-degree AV block
+      const largeAnt = ['lm', 'lad-prox', 'lad-mid-s1'].includes(state.culprit) && repState === 'occluded';
+      const avNodalAtRisk = (anatomy.dominance === 'right' && ['rca-prox', 'rca-mid', 'rca-dist'].includes(state.culprit))
+        || (anatomy.dominance === 'left' && ['lcx-prox', 'lcx-dist'].includes(state.culprit));
+      if (largeAnt && model.totalLoss >= 4.0) rate = 104;
+      else if (avNodalAtRisk && repState === 'occluded') { rate = 54; prMs = 260; }
+      else if (model.totalLoss >= 3.0) rate = 88;
+
+      if (repState === 'rep-early') {
+        repPhaseMode = 'wellens-a';
+        stGain = 0.04;
+        tGain = 0.34;
+        tDir = -1;
+      } else if (repState === 'rep-late') {
+        repPhaseMode = 'wellens-b';
+        stGain = 0.01;
+        tGain = 0.62;
+        tDir = -1;
+        qLossFrac = phase > 0.55 ? 0.35 : 0;
+      } else {
+        if (phase < 0.20) {
+          repPhaseMode = 'hyperacute';
+          stGain = lerp(0.03, 0.14, phase / 0.20);
+          tGain = 0.68;
+          tDir = 1;
+        } else if (phase < 0.55) {
+          repPhaseMode = 'acute';
+          stGain = lerp(0.24, 0.34, Math.sin(((phase - 0.20) / 0.35) * Math.PI));
+          tGain = 0.48;
+          tDir = 1;
+        } else if (phase < 0.80) {
+          repPhaseMode = 'evolving';
+          stGain = lerp(0.25, 0.11, (phase - 0.55) / 0.25);
+          tGain = 0.45;
+          tDir = -0.75;
+          qLossFrac = lerp(0.2, 0.65, (phase - 0.55) / 0.25);
+        } else {
+          repPhaseMode = 'completed';
+          stGain = 0.06;
+          tGain = 0.56;
+          tDir = -1;
+          qLossFrac = 0.85;
+        }
+      }
+    }
+
+    // Limb injury field synthesized solely in I and II -> derived across III, aVR, aVL, aVF
+    const normDiv = Math.max(1.2, model.totalLoss * 0.48 + subendo * 0.65);
+    const ux = vx / normDiv, uy = vy / normDiv, uz = vz / normDiv;
+    const limbScale = Math.min(1.15, (model.totalLoss * 0.26 + subendo * 0.55) * 0.42);
+    let lStI  = ux * stGain * limbScale;
+    let lStII = (0.5 * ux - 0.8660254 * uy) * stGain * limbScale;
+    let lTI   = ux * tGain * tDir * limbScale * 1.15;
+    let lTII  = (0.5 * ux - 0.8660254 * uy) * tGain * tDir * limbScale * 1.15;
+    // LBBB limb discordance & isolated high-lateral D1/ramus tilt keep III/aVL/aVR/aVF Einthoven/Goldberger exact.
+    if (['d1', 'ramus'].includes(state.culprit) && repState === 'occluded') { lStI += 0.015; lStII += -0.025; }
+    if (cond === 'lbbb') { lStI += -0.07; lStII += 0.02; lTI += -0.28; }
+
+    // Mimics adjust limb base shifts while maintaining exact Einthoven identity
+    let mStI = 0, mStII = 0, mTI = 0, mTII = 0;
+    if (mimic === 'pericarditis') { mStI = 0.15; mStII = 0.20; mTI = 0.14; mTII = 0.18; }
+    else if (mimic === 'earlyrep') { mStI = 0.04; mStII = 0.08; mTI = 0.08; mTII = 0.14; }
+    else if (mimic === 'lvh') { mStI = -0.09; mStII = -0.06; mTI = -0.26; mTII = -0.14; }
+    else if (mimic === 'aneurysm') { mStI = 0.05; mStII = -0.04; mTI = -0.10; mTII = -0.02; }
+    else if (mimic === 'hyperk') { mStI = 0.01; mStII = 0.02; mTI = 0.16; mTII = 0.24; }
+    else if (mimic === 'takotsubo') { mStI = 0.05; mStII = 0.13; mTI = -0.20; mTII = -0.26; }
+
+    // Regional proximity drivers (posterior basal/mid, RV free wall, high lateral D1/ramus, basal septal S1)
+    const lossMap = Object.fromEntries(model.segStates.map(s => [s.seg.id, s.loss]));
+    const postLoss = ((lossMap[5] || 0) + (lossMap[11] || 0) + (lossMap[4] || 0) * 0.4) / 2.4;
+    const rvLoss   = ((lossMap[18] || 0) + (lossMap[19] || 0)) / 2;
+    const d1Loss   = ((lossMap[6] || 0) + (lossMap[12] || 0)) / 2;
+    const basalSeptLoss = (lossMap[2] || 0);
+
+    const leads = {};
+    const allLeads = ['I', 'II', 'III', 'aVR', 'aVL', 'aVF', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6', 'V4R', 'V7', 'V8', 'V9'];
+    const baseChestR = { V1: 0.22, V2: 0.42, V3: 0.72, V4: 1.15, V5: 1.40, V6: 1.12, V4R: 0.16, V7: 0.46, V8: 0.34, V9: 0.24 };
+    const baseChestS = { V1: -0.92, V2: -0.82, V3: -0.45, V4: -0.22, V5: -0.12, V6: -0.08, V4R: -0.42, V7: -0.12, V8: -0.10, V9: -0.08 };
+    const baseChestT = { V1: 0.12, V2: 0.34, V3: 0.48, V4: 0.52, V5: 0.40, V6: 0.30, V4R: 0.12, V7: 0.26, V8: 0.22, V9: 0.18 };
+    const NORMAL_T_LIMB_I = 0.24, NORMAL_T_LIMB_II = 0.36;
+    const axisDeg = cond === 'lbbb' ? -15 : 45;
+    const limbR = l => {
+      const ang = (axisDeg - { I: 0, II: 60, III: 120, aVR: 210, aVL: 330, aVF: 90 }[l]) * Math.PI / 180;
+      const len = l.startsWith('a') ? Math.sqrt(3) / 2 : 1;
+      return 1.18 * len * Math.cos(ang);
+    };
+
+    for (const l of allLeads) {
+      const isLimb = ['I', 'II', 'III', 'aVR', 'aVL', 'aVF'].includes(l);
+      let st = 0, tDelta = 0, tShape = 'normal', rAmp = 0, sAmp = 0, qDepth = 0, baseT = 0, notch = false, terminalDistort = false, pr = 0;
+
+      if (isLimb) {
+        st = limbFromIandII(l, lStI + mStI, lStII + mStII);
+        baseT = limbFromIandII(l, NORMAL_T_LIMB_I, NORMAL_T_LIMB_II);
+        tDelta = limbFromIandII(l, lTI + mTI, lTII + mTII);
+        rAmp = limbR(l);
+        if (mimic === 'lvh' && ['I', 'aVL'].includes(l)) rAmp *= 1.45;
+        if (mimic === 'pericarditis') pr = limbFromIandII(l, -0.05, -0.05);
+        if (mimic === 'hyperk') tShape = 'peaked';
+        if (state.deWinter && model.totalLoss > 0) {
+          st = limbFromIandII(l, -0.08, -0.09);
+          tDelta = limbFromIandII(l, -0.10, -0.12);
+        }
+        if (qLossFrac > 0.1 && (lossMap[3] || 0) + (lossMap[4] || 0) + (lossMap[10] || 0) > 1.2) {
+          qDepth = limbFromIandII(l, 0.02, -0.34 * qLossFrac);
+        }
+      } else {
+        const cv = CHEST_LEADS_VECTORS[l];
+        rAmp = baseChestR[l];
+        sAmp = baseChestS[l];
+        baseT = baseChestT[l];
+        const dot = (ux * cv.x + uy * cv.y + uz * cv.z);
+        const chestGain = clamp(0.22 + model.totalLoss * 0.14, 0.28, 0.86);
+        const latShift = ['d1', 'ramus'].includes(state.culprit) ? cv.proxHighLat : Math.max(0, cv.proxHighLat);
+        let proj = dot * chestGain
+          + postLoss * cv.proxPosterior * 0.44
+          + rvLoss * cv.proxRV * 0.58
+          + basalSeptLoss * cv.proxBasalSept * 0.56
+          + d1Loss * latShift * (['d1', 'ramus'].includes(state.culprit) ? 0.68 : 0.44);
+        // Posterior OMI also increases R-wave amplitude in V1–V3
+        if (postLoss > 0.35 && ['V1', 'V2', 'V3'].includes(l)) rAmp += postLoss * 0.45;
+
+        st = proj * stGain;
+        tDelta = proj * tGain * tDir;
+        if (qLossFrac > 0.1 && dot > 0.25 && ['V1', 'V2', 'V3', 'V4', 'V5'].includes(l)) {
+          qDepth = -Math.min(0.45, qLossFrac * dot * 0.55);
+          rAmp *= Math.max(0.28, 1 - qLossFrac * dot * 0.7);
+        }
+        if (state.deWinter && ['V2', 'V3', 'V4', 'V5', 'V6'].includes(l) && model.totalLoss > 0) {
+          st = -0.17; tDelta = 0.68; tShape = 'dewinter';
+        } else if (state.deWinter && l === 'V1' && model.totalLoss > 0) {
+          st = 0.06;
+          tDelta = Math.max(tDelta, 0.14);
+        }
+        if (repPhaseMode === 'wellens-a' && proj > 0.22 && ['V2', 'V3', 'V4'].includes(l)) tShape = 'biphasic';
+        if ((repPhaseMode === 'wellens-b' || repPhaseMode === 'completed') && postLoss > 0.35 && ['V1', 'V2', 'V3'].includes(l)) {
+          // Posterior reperfusion upright tall T waves in anterior V1-V3!
+          tDelta = postLoss * 0.45;
+          tShape = 'normal';
+        }
+        if (repPhaseMode === 'acute' && st >= 0.22 && ['V2', 'V3'].includes(l)) terminalDistort = true;
+
+        // Mimic precordial fields
+        if (mimic === 'pericarditis') {
+          st = (l === 'V1' || l === 'V4R') ? 0.0 : (['V3', 'V4', 'V5', 'V6'].includes(l) ? 0.18 : l === 'V2' ? 0.11 : 0.04);
+          tDelta = l === 'V4R' ? 0.04 : 0.16;
+          pr = l === 'V1' ? 0.035 : (['V2', 'V3', 'V4', 'V5', 'V6'].includes(l) ? -0.055 : 0);
+        } else if (mimic === 'earlyrep') {
+          const isAntBer = ['V2', 'V3', 'V4'].includes(l);
+          const isLatBer = ['V5', 'V6'].includes(l);
+          st = isAntBer ? 0.18 : isLatBer ? 0.07 : 0.0;
+          tDelta = isAntBer || isLatBer ? 0.24 : 0.06;
+          rAmp *= 1.25;
+          notch = isAntBer;
+        }
+        else if (mimic === 'lvh') {
+          if (['V1', 'V2'].includes(l)) { sAmp = -2.1; st = 0.18; tDelta = 0.20; }
+          else if (['V5', 'V6'].includes(l)) { rAmp = 2.4; st = -0.14; tDelta = -0.45; baseT = -0.15; }
+        } else if (mimic === 'hyperk') {
+          st = ['V1', 'V2'].includes(l) ? 0.12 : 0.02;
+          baseT = 0.15; tDelta = ['V2', 'V3', 'V4'].includes(l) ? 0.92 : 0.58; tShape = 'peaked';
+        } else if (mimic === 'aneurysm') {
+          if (['V1', 'V2', 'V3', 'V4'].includes(l)) { rAmp = 0.10; sAmp = -0.95; st = 0.18; baseT = 0.12; tDelta = 0.04; }
+        } else if (mimic === 'takotsubo') {
+          if (['V2', 'V3', 'V4', 'V5'].includes(l)) { st = 0.16; tDelta = -0.48; }
+          if (l === 'V1') st = 0.0;
+        }
+
+        // LBBB / RBBB precordial rules
+        if (cond === 'lbbb') {
+          if (['V1', 'V2', 'V3'].includes(l)) {
+            rAmp = 0.12;
+            sAmp = l === 'V3' ? -1.65 : -1.90;
+            st = (l === 'V3' ? 0.12 : 0.14) + proj * stGain * 0.95;
+            baseT = 0.24;
+          }
+          if (['V5', 'V6'].includes(l)) {
+            rAmp = 1.60;
+            sAmp = 0.0;
+            st = -0.09 + proj * stGain * 0.90;
+            baseT = -0.22;
+          }
+        }
+        if (cond === 'rbbb' && ['V1', 'V2'].includes(l)) {
+          baseT = -0.18; st += -0.05;
+        }
+      }
+
+      if (tDelta > 0.30 && repPhaseMode === 'hyperacute') tShape = 'broad';
+      leads[l] = {
+        lead: l, st: +st.toFixed(3), stMm: +(st * 10).toFixed(1),
+        tAmp: +(baseT + tDelta).toFixed(3), tShape, rAmp, sAmp, qDepth, notch, terminalDistort, pr,
+        stShape: state.deWinter && ['V2', 'V3', 'V4', 'V5', 'V6'].includes(l)
+          ? 'upsloping'
+          : (mimic === 'pericarditis' || mimic === 'earlyrep') ? 'concave' : 'convex',
+        cond
+      };
+    }
+
+    // Lead classifications for summary badges
+    const ste = [], minor = [], std = [];
+    for (const l of allLeads) {
+      const threshold = ['V2', 'V3'].includes(l) ? 0.15 : (['V4R', 'V7', 'V8', 'V9'].includes(l) ? 0.05 : 0.10);
+      const val = leads[l].st;
+      if (val >= threshold) ste.push(l);
+      else if (val >= 0.04) minor.push(l);
+      else if (val <= -0.05) std.push(l);
+    }
+
+    const autoRate = rate;
+    const hasOverride = state.rateOverride !== null && state.rateOverride !== undefined && state.rateOverride !== '' && Number.isFinite(Number(state.rateOverride));
+    if (hasOverride) rate = clamp(Math.round(Number(state.rateOverride)), 40, 160);
+
+    const pMult = mimic === 'hyperk' ? 0.25 : 1;
+    return { rate, autoRate, isCustomRate: hasOverride && rate !== autoRate, prMs, qrsMs, pMult, cond, repPhaseMode, mimic, leads, ste, minor, std, terminalQrsDistortion: ['V2', 'V3'].some(l => leads[l].terminalDistort) };
+  }
+
+  function stSegmentSample(st, dt, qrs, stShape) {
+    if (!st) return 0;
+    const aj = dt - qrs;
+    if (stShape === 'upsloping') {
+      return st * (aj < 0 ? Math.exp(-0.5 * (aj / 8) ** 2) : Math.max(0, 1 - aj / 150));
+    }
+    if (stShape === 'concave') {
+      if (aj < 0) return st * Math.exp(-0.5 * (aj / 8) ** 2);
+      return st * (0.64 * Math.exp(-aj / 55) + 0.36 * Math.exp(-0.5 * ((aj - 14) / 30) ** 2) / Math.exp(-0.5 * (14 / 30) ** 2));
+    }
+    const sig = 42, atJ = Math.exp(-0.5 * (34 / sig) ** 2);
+    return (st / atJ) * gauss(dt, qrs + 34, sig);
+  }
+
+  function tWaveSample(tA, dtT, qt, qrs, tShape, baselineOnly) {
+    if (!baselineOnly && tShape === 'biphasic') return 0.24 * gauss(dtT, 145, 22) - 0.38 * gauss(dtT, 200, 24);
+    if (!baselineOnly && tShape === 'peaked') return tA * gauss(dtT, 165, 20);
+    if (!baselineOnly && tShape === 'dewinter') return tA * gauss(dtT, 155, 36);
+    if (!baselineOnly && tShape === 'broad') return tA * gauss(dtT, 160, dtT < 160 ? 52 : 42);
+    return tA * gauss(dtT, Math.max(130, qt - qrs - 125), dtT < 150 ? 40 : 32);
+  }
+
+  function limbBaseSample(baseLead, spec, ecgSpec, baselineOnly) {
+    const rr = 60000 / (baselineOnly ? 72 : ecgSpec.rate);
+    const beatT = ((spec.tMs % rr) + rr) % rr;
+    const pr = baselineOnly ? 160 : ecgSpec.prMs;
+    const qrs = baselineOnly ? 90 : (ecgSpec.qrsMs || 90);
+    const baseQt = 380 + Math.max(0, qrs - 90) * 0.65;
+    const qt = baselineOnly ? 380 : clamp(Math.round(baseQt * Math.cbrt(rr / 833)), 250, Math.max(250, rr - pr * 0.55 - 35));
+    const dt = beatT - (pr + 40);
+    const pAmp = (baselineOnly ? 1 : ecgSpec.pMult) * 0.12;
+    let v = pAmp * gauss(dt, -pr + 42, 16);
+    if (!baselineOnly && spec.pr) v += spec.pr * gauss(dt, -pr * 0.45, 22);
+    const r = spec.rAmp;
+    const s = baselineOnly ? -0.14 : spec.sAmp;
+    const st = baselineOnly ? 0 : spec.st;
+    const tA = baselineOnly ? 0.26 : spec.tAmp;
+    const q = baselineOnly ? 0 : spec.qDepth;
+    const cond = baselineOnly ? 'normal' : ecgSpec.cond;
+    if (cond === 'lbbb' && baseLead === 'I') {
+      v += 0.98 * gauss(dt, qrs * 0.34, qrs * 0.16) + 0.92 * gauss(dt, qrs * 0.70, qrs * 0.17);
+    } else {
+      if (q) v += q * gauss(dt, 18, 8.5);
+      v += r * gauss(dt, qrs * 0.42, Math.max(9, qrs * 0.11));
+      v += s * gauss(dt, qrs * 0.72, cond === 'rbbb' && baseLead === 'I' ? 18 : 9);
+    }
+    v += stSegmentSample(st, dt, qrs, spec.stShape);
+    v += tWaveSample(tA, dt - qrs, qt, qrs, spec.tShape, baselineOnly);
+    return v;
+  }
+
+  function leadWaveformSample(leadSpec, tMs, ecgSpec, baselineOnly = false) {
+    // Limb leads synthesize I & II independently and derive III, aVR, aVL, aVF algebraically at every sample.
+    if (['I', 'II', 'III', 'aVR', 'aVL', 'aVF'].includes(leadSpec.lead)) {
+      const sI = ecgSpec.leads.I, sII = ecgSpec.leads.II;
+      const vI = limbBaseSample('I', Object.assign({ tMs }, sI), ecgSpec, baselineOnly);
+      if (leadSpec.lead === 'I') return vI;
+      const vII = limbBaseSample('II', Object.assign({ tMs }, sII), ecgSpec, baselineOnly);
+      if (leadSpec.lead === 'II') return vII;
+      if (leadSpec.lead === 'III') return vII - vI;
+      if (leadSpec.lead === 'aVR') return -(vI + vII) / 2;
+      if (leadSpec.lead === 'aVL') return vI - vII / 2;
+      return vII - vI / 2;
+    }
+
+    const rr = 60000 / (baselineOnly ? 72 : ecgSpec.rate);
+    const beatT = ((tMs % rr) + rr) % rr;
+    const pr = baselineOnly ? 160 : ecgSpec.prMs;
+    const qrs = baselineOnly ? 90 : (ecgSpec.qrsMs || 90);
+    const baseQt = 380 + Math.max(0, qrs - 90) * 0.65;
+    const qt = baselineOnly ? 380 : clamp(Math.round(baseQt * Math.cbrt(rr / 833)), 250, Math.max(250, rr - pr * 0.55 - 35));
+    const qOn = pr + 40;
+    const dt = beatT - qOn;
+
+    const pAmp = (baselineOnly ? 1 : ecgSpec.pMult) * (leadSpec.lead === 'V1' ? 0.04 : 0.06);
+    let v = pAmp * gauss(dt, -pr + 42, 16);
+    if (!baselineOnly && leadSpec.pr) v += leadSpec.pr * gauss(dt, -pr * 0.45, 22);
+
+    const r = baselineOnly ? ({ V1: 0.22, V2: 0.42, V3: 0.72, V4: 1.15, V5: 1.40, V6: 1.12, V4R: 0.16, V7: 0.46, V8: 0.34, V9: 0.24 }[leadSpec.lead]) : leadSpec.rAmp;
+    const s = baselineOnly ? ({ V1: -0.92, V2: -0.82, V3: -0.45, V4: -0.22, V5: -0.12, V6: -0.08, V4R: -0.42, V7: -0.12, V8: -0.10, V9: -0.08 }[leadSpec.lead]) : leadSpec.sAmp;
+    const st = baselineOnly ? 0 : leadSpec.st;
+    const tA = baselineOnly ? 0.36 : leadSpec.tAmp;
+    const q = baselineOnly ? 0 : leadSpec.qDepth;
+
+    // QRS depolarization wave
+    const cond = baselineOnly ? 'normal' : ecgSpec.cond;
+    if (cond === 'lbbb' && ['V1', 'V2', 'V3'].includes(leadSpec.lead)) {
+      v += -1.05 * gauss(dt, qrs * 0.56, qrs * 0.22);
+    } else if (cond === 'lbbb' && ['V5', 'V6'].includes(leadSpec.lead)) {
+      v += 0.98 * gauss(dt, qrs * 0.34, qrs * 0.16) + 0.92 * gauss(dt, qrs * 0.70, qrs * 0.17);
+    } else if (cond === 'rbbb' && ['V1', 'V2'].includes(leadSpec.lead)) {
+      v += 0.34 * gauss(dt, qrs * 0.18, 9) - 0.52 * gauss(dt, qrs * 0.40, 11) + 0.92 * gauss(dt, qrs * 0.74, 16);
+    } else {
+      if (q) v += q * gauss(dt, 18, 8.5);
+      v += r * gauss(dt, qrs * 0.42, Math.max(9, qrs * 0.11));
+      const sVal = leadSpec.terminalDistort ? s * 0.15 : s;
+      v += sVal * gauss(dt, qrs * 0.72, cond === 'rbbb' && ['V5', 'V6'].includes(leadSpec.lead) ? 18 : 9);
+    }
+
+    // J-point early repol fishhook notch
+    if (!baselineOnly && leadSpec.notch) v += 0.14 * gauss(dt, qrs - 4, 5.5);
+
+    // ST segment elevation / depression & T wave
+    v += stSegmentSample(st, dt, qrs, leadSpec.stShape);
+    v += tWaveSample(tA, dt - qrs, qt, qrs, leadSpec.tShape, baselineOnly);
+
+    return v;
+  }
+
+  /* ── 3. Curated Presets (All 29 Clinical Culprit Scenarios) & Guided Content ── */
+  const PRESET_GROUPS = [
+    {
+      title: 'Classic territories',
+      items: [
+        { id: 'lad-prox', name: 'Proximal LAD', sub: 'Before S1 and D1', culprit: 'lad-prox', phase: 0.38, reperfusion: 'occluded', mimic: 'none', dominance: 'right', wraparound: true },
+        { id: 'lad-mid', name: 'Mid LAD', sub: 'After D1, no wrap', culprit: 'lad-mid', phase: 0.38, reperfusion: 'occluded', mimic: 'none', dominance: 'right', wraparound: false },
+        { id: 'wraparound', name: 'Wraparound LAD', sub: 'Distal, wraps apex', culprit: 'lad-dist', phase: 0.38, reperfusion: 'occluded', mimic: 'none', dominance: 'right', wraparound: true },
+        { id: 'rca-prox', name: 'Proximal RCA', sub: 'With RV infarction', culprit: 'rca-prox', phase: 0.38, reperfusion: 'occluded', mimic: 'none', dominance: 'right', wraparound: true },
+        { id: 'rca-dist', name: 'Distal RCA', sub: 'Inferoposterior', culprit: 'rca-dist', phase: 0.38, reperfusion: 'occluded', mimic: 'none', dominance: 'right', wraparound: true },
+        { id: 'lcx-prox', name: 'Circumflex', sub: 'Posterior OMI', culprit: 'lcx-prox', phase: 0.38, reperfusion: 'occluded', mimic: 'none', dominance: 'right', wraparound: true },
+        { id: 'dom-lcx', name: 'Dominant circumflex', sub: 'Left-dominant system', culprit: 'lcx-prox', phase: 0.38, reperfusion: 'occluded', mimic: 'none', dominance: 'left', wraparound: true },
+        { id: 'left-main', name: 'Left main', sub: 'Total occlusion', culprit: 'lm', phase: 0.38, reperfusion: 'occluded', mimic: 'none', dominance: 'right', wraparound: true }
+      ]
+    },
+    {
+      title: 'Subtle & advanced OMI',
+      items: [
+        { id: 'hyperacute-lad', name: 'Hyperacute T waves', sub: 'Minutes after LAD occlusion', culprit: 'lad-prox', phase: 0.12, reperfusion: 'occluded', mimic: 'none' },
+        { id: 'earliest-inf', name: 'Earliest inferior OMI', sub: 'Watch aVL', culprit: 'rca-mid', phase: 0.11, reperfusion: 'occluded', mimic: 'none' },
+        { id: 'south-african', name: 'South African flag', sub: 'First diagonal (D1)', culprit: 'd1', phase: 0.36, reperfusion: 'occluded', mimic: 'none' },
+        { id: 'ramus', name: 'Ramus intermedius', sub: 'High lateral, subtle', culprit: 'ramus', phase: 0.36, reperfusion: 'occluded', mimic: 'none', ramus: true },
+        { id: 'aslanger', name: 'Aslanger pattern', sub: 'Inferior OMI + multivessel', culprit: 'pda', phase: 0.38, reperfusion: 'occluded', mimic: 'none', subendocardial: 0.75 },
+        { id: 'dewinter', name: 'de Winter T waves', sub: 'Proximal LAD equivalent', culprit: 'lad-prox', phase: 0.34, reperfusion: 'occluded', mimic: 'none', deWinter: true },
+        { id: 'swirl', name: 'Precordial swirl', sub: 'STE V1–V2, STD V5–V6', culprit: 'lad-prox', phase: 0.38, reperfusion: 'occluded', mimic: 'none', swirl: true },
+        { id: 'om1', name: 'Obtuse marginal', sub: 'The “silent” OMI', culprit: 'om1', phase: 0.36, reperfusion: 'occluded', mimic: 'none' },
+        { id: 'lbbb-omi', name: 'LBBB + OMI', sub: 'Smith-modified Sgarbossa', culprit: 'lad-prox', phase: 0.38, reperfusion: 'occluded', mimic: 'none', conduction: 'lbbb' },
+        { id: 'rbbb-lad', name: 'New RBBB + LAD', sub: 'S1 supplies the bundle', culprit: 'lad-prox', phase: 0.38, reperfusion: 'occluded', mimic: 'none', conduction: 'rbbb' }
+      ]
+    },
+    {
+      title: 'Reperfusion, evolution & subendocardial',
+      items: [
+        { id: 'wellens-a', name: 'Wellens A', sub: 'Early reperfusion', culprit: 'lad-mid', phase: 0.45, reperfusion: 'rep-early', mimic: 'none' },
+        { id: 'wellens-b', name: 'Wellens B', sub: 'Later reperfusion', culprit: 'lad-mid', phase: 0.65, reperfusion: 'rep-late', mimic: 'none' },
+        { id: 'post-rep', name: 'Posterior reperfusion', sub: 'Tall T waves V1–V3', culprit: 'lcx-prox', phase: 0.65, reperfusion: 'rep-late', mimic: 'none' },
+        { id: 'completed-ant', name: 'Completed anterior MI', sub: 'Late presentation', culprit: 'lad-prox', phase: 0.90, reperfusion: 'occluded', mimic: 'none' },
+        { id: 'subendo', name: 'Subendocardial ischaemia', sub: 'STE aVR: not OMI', culprit: 'none', phase: 0.38, reperfusion: 'occluded', mimic: 'none', subendocardial: 1.0 }
+      ]
+    },
+    {
+      title: 'OMI mimics',
+      items: [
+        { id: 'pericarditis', name: 'Pericarditis', sub: 'Diffuse STE, PR depression', culprit: 'none', mimic: 'pericarditis' },
+        { id: 'earlyrep', name: 'Early repolarisation', sub: 'J-point notch, V2–V4', culprit: 'none', mimic: 'earlyrep' },
+        { id: 'lvh', name: 'LVH with strain', sub: 'Discordant STE V1–V3', culprit: 'none', mimic: 'lvh' },
+        { id: 'hyperk', name: 'Hyperkalaemia', sub: 'Peaked, narrow T waves', culprit: 'none', mimic: 'hyperk' },
+        { id: 'aneurysm', name: 'LV aneurysm', sub: 'Old MI, persistent STE', culprit: 'none', mimic: 'aneurysm' },
+        { id: 'takotsubo', name: 'Takotsubo', sub: 'Apical ballooning', culprit: 'none', mimic: 'takotsubo' }
+      ]
+    }
+  ];
+  const ALL_PRESETS = PRESET_GROUPS.flatMap(g => g.items);
+
+  const NARRATIVES = {
+    lm: {
+      summary: 'Total left main occlusion compromises both the LAD and circumflex territories simultaneously: widespread anterior/lateral STE with reciprocal inferior STD and marked cardiogenic shock risk.',
+      pearls: [['LM total occlusion vs subtotal LM/3VD', 'Complete left main occlusion creates transmural anterolateral STE (V2–V6, I, aVL). Contrast with subtotal LM or multivessel subendocardial ischaemia, which produces diffuse STD with maximal STE in aVR.']],
+      emLinks: [['#chest-pain', 'Chest Pain pathway'], ['#ecg~step-omi-equivalents', 'OMI Equivalents']]
+    },
+    'lad-prox': {
+      summary: 'Occlusion before the first septal (S1) and first diagonal (D1) puts the anterior wall, septum, and high-lateral wall at risk. Expect STE across V1–V5 plus I/aVL, with reciprocal STD in III and aVF.',
+      pearls: [
+        ['Proximal LAD pattern (pre-S1 & pre-D1)', 'STE in V1 (septal via S1) + STE in I/aVL with reciprocal III/aVF STD (high lateral via D1) identifies proximal LAD occlusion with large territory at risk.'],
+        ['Fifth UDMI & 2025 ACS sex/age V2–V3 cutoffs', 'V2–V3 require ≥2.5 mm (men <40), ≥2.0 mm (men ≥40), or ≥1.5 mm (women); terminal QRS distortion (loss of S & J wave in V2–V3) catches subtle LAD OMI even below millimeter cutoffs.']
+      ],
+      emLinks: [['#ecg~step-ischemia-map', 'Fifth UDMI Criteria'], ['#ecg-explorer~anterior-stemi', 'Explorer Anterior Case']]
+    },
+    'lad-mid-s1': {
+      summary: 'Occlusion between S1 and D1 spares the basal septum (muted V1 STE) while keeping D1 ischemic, so high-lateral STE in aVL/I and reciprocal III/aVF depression remain present.',
+      pearls: [['Spared S1 sign', 'V1 ST segment drops back toward baseline once the clot sits distal to the first septal perforator.']]
+    },
+    'lad-mid': {
+      summary: 'Mid-LAD occlusion after D1 spares the high-lateral wall. STE focuses on V2–V5 without I/aVL elevation or inferior reciprocal STD; if LAD does not wrap the apex, II/III/aVF stay quiet.',
+      pearls: [['Mid-LAD without wrap', 'Absence of inferior reciprocal depression does NOT reduce urgency; D1 simply originates upstream of the clot.']]
+    },
+    'lad-dist': {
+      summary: 'When a Type III wraparound LAD supplies the inferior apex, distal occlusion produces simultaneous anterior (V3–V6) and inferior (II, III, aVF) STE without reciprocal aVL depression.',
+      pearls: [['Wraparound LAD vs pericarditis', 'Coexisting anterior + inferior STE is often mislabeled pericarditis: focal apical/inferior akinesis on POCUS, broad hyperacute T symmetry, and absent PR depression favor OMI.']],
+      emLinks: [['#ecg-explorer~wraparound-lad', 'Wraparound LAD in Explorer']]
+    },
+    d1: {
+      summary: 'First diagonal occlusion affects the high-lateral myocardium, raising ST segments in aVL, I, and V2 with reciprocal depression in III and aVF — the classic “South African flag” geometry on a 3×4 printout.',
+      pearls: [['South African flag (OMI STEMI-Equivalent)', 'Frequently misses “2 contiguous lead” rules because I/aVL sit apart from V2 on a 3×4 printout. Any new aVL STE with reciprocal III STD requires urgent reperfusion.']],
+      emLinks: [['#ecg-explorer~south-african-flag', 'Flag Sign in Explorer']]
+    },
+    ramus: {
+      summary: 'Ramus intermedius occlusion affects a small high-lateral territory and is frequently electrically subtle — minor or sub-threshold shifts in I/aVL with reciprocal STD in III and focal anterolateral hypokinesis on POCUS.',
+      pearls: [['Silent high-lateral OMI', 'Reciprocal depression or T-wave flattening in lead III plus persistent ischaemic pain or bedside POCUS RWMA uncovers ramus/OM occlusions.']]
+    },
+    'lcx-prox': {
+      summary: 'Circumflex occlusion targets the posterior (inferolateral) and lateral walls facing away from standard anterior leads. Expect maximal horizontal STD in V1–V3 with upright T waves, STE in V7–V9, and II ≥ III if dominant.',
+      pearls: [
+        ['Posterior OMI — 2025 ACC/AHA STEMI-Equivalent', 'Horizontal STD maximal in V1–V4 with upright T waves is mirror-image posterior occlusion. Posterior leads V7–V9 (STE ≥0.5 mm; ≥1.0 mm in men <40 per Fifth UDMI for higher specificity) confirm primary PCI activation.'],
+        ['LCx vs RCA in inferior MI', 'In inferior STE, II ≥ III and upright/isoelectric Lead I favor circumflex culpability; III > II with STD in I favors RCA.']
+      ],
+      emLinks: [['#ecg-explorer~posterior-omi', 'Posterior OMI Case']]
+    },
+    om1: {
+      summary: 'Obtuse marginal (OM1) occlusion is a classic “electrically silent” OMI: standard leads often fall below 1 mm criteria. Bedside POCUS (inferolateral/anterolateral RWMA), V7–V9, and ongoing symptoms guide activation.',
+      pearls: [['Silent posterolateral OMI', 'Up to ~25% of acute circumflex/OM occlusions lack classic 1 mm STE on initial ECG; repeat serial tracings every 10–15 min and scan PSAX/A4C.']]
+    },
+    'rca-prox': {
+      summary: 'Proximal RCA occlusion (before RV marginal branch) jeopardizes the inferior LV AND right ventricle, and frequently affects the AV nodal artery. Expect III > II STE, STD I/aVL, V4R/V1 STE discordant with V2 STD, and nodal bradycardia.',
+      pearls: [
+        ['Right ventricular infarction (2025 ACS Guardrail)', 'V4R STE ≥1 mm (≥0.5 mm under Fifth UDMI V4R threshold) or V1 STE discordant with V2 STD signals preload-dependent RVMI: avoid nitrates/diuretics and support BP with small crystalloid aliquots if hypotensive.'],
+        ['Type A Aortic Dissection & PE Exclusion', 'Stanford Type A dissection can dissect into the RCA ostium (III > II inferior STEMI!) where heparin/lysis is fatal — check pulse/BP deficits and aortic root on PLAX. McConnell’s sign in PE also spares the inferior LV apex.']
+      ],
+      emLinks: [['#ecg-explorer~rv-infarction', 'RV Infarction Case']]
+    },
+    'rca-dist': {
+      summary: 'Distal RCA (crux) occlusion spares RV free-wall STE (V1 joins V2–V3 in posterior STD) while producing inferior STE (III > II) with reciprocal I/aVL STD and V7–V9 posterior elevation.',
+      pearls: [['Spared RV, true inferoposterior', 'Once past the RV marginal branch, V1 loses RV elevation and instead reveals mirror posterior depression alongside V2–V3.']]
+    },
+    pda: {
+      summary: 'Isolated PDA occlusion affects inferior/inferoseptal segments; combined with diffuse subendocardial ischaemia it generates the Aslanger pattern (isolated III STE without II/aVF ≥1 mm + V4–V6 STD + ST V1 > V2).',
+      pearls: [['Aslanger Pattern Criteria', 'Three criteria pinpoint acute inferior OMI with multivessel subendocardial ischemia: (1) STE in lead III only (absent in II and aVF), (2) V4–V6 STD with upright/terminal-positive T waves, and (3) ST V1 > ST V2.']],
+      emLinks: [['#ecg-explorer~aslanger', 'Aslanger Pattern in Explorer']]
+    },
+    subendo: {
+      summary: 'Diffuse subendocardial ischaemia (shock, severe anaemia, hypoxia, tachyarrhythmia — Fifth UDMI Secondary MI — or subtotal LM/3VD stenosis) aims the ST vector toward the LV cavity and aVR: aVR STE + diffuse multilead STD (V4–V6).',
+      pearls: [['Secondary MI / Subtotal LM Workup (2025 ACS)', 'Correct physiologic supply–demand triggers (hypoxia, hemorrhage, sepsis) urgently and arrange early angiography; avoid blind single-vessel fibrinolysis or premature upstream P2Y12 loading before anatomy is clear if bleeding/CABG risk is high.']]
+    },
+    pericarditis: {
+      summary: 'Diffuse epicardial inflammation raises ST segments across multiple leads with II > III, classic PR-segment depression (PR elevation in aVR), and no reciprocal STD outside aVR/V1. Bedside POCUS preserves global systolic wall motion.',
+      pearls: [['Spodick / aVL Reciprocity Rule', 'Concave ST morphology alone NEVER excludes LAD OMI. Absence of reciprocal aVL STD plus PR depression and brisk normal PSAX wall thickening support pericarditis (2025 ESC myocarditis/pericarditis guidance).']],
+      emLinks: [['#chest-pain', 'Chest Pain / Pericarditis']]
+    },
+    earlyrep: {
+      summary: 'Benign early repolarisation displays J-point notching/slurring (fishhook) in V2–V4, tall QRS height, resting sinus bradycardia, and no reciprocal STD or POCUS RWMA. Compare with prior ECGs.',
+      pearls: [['Differentiate from subtle LAD OMI', 'Smith formula reminds us that low precordial R-wave height, flat/bulky T waves, and terminal QRS distortion (no S or J-notch) point to LAD OMI instead of BER.']]
+    },
+    lvh: {
+      summary: 'Left ventricular hypertrophy produces deep S waves in V1–V3 with proportional discordant STE and lateral “strain” (downsloping STD + asymmetric TWI in I, aVL, V5–V6). Judge ST shift relative to QRS depth.',
+      pearls: [['LVH vs OMI', 'Concentric thickened walls with preserved systolic thickening on PLAX/PSAX favor chronic LVH strain; dynamic serial shifts or focal hypokinesis still require ACS workup.']]
+    },
+    hyperk: {
+      summary: 'Severe hyperkalaemia produces tall, narrow-based, symmetrically tented T waves, flat/absent P waves, PR/QRS prolongation, and benign-looking pseudo-STE in V1–V2. Always check K⁺ and stabilize myocardium immediately with IV calcium.',
+      pearls: [['Calcium FIRST (AHA 2025)', 'Administer IV Calcium Gluconate 3 g (30 mL 10% over 2–5 min peripherally) or Calcium Chloride 1 g (central/proximal) immediately to stabilize the membrane before shifting K⁺ with insulin/dextrose.']]
+    },
+    aneurysm: {
+      summary: 'Chronic LV aneurysm leaves persistent anterior QS waves and convex STE from scarred dyskinetic apex with small T waves (Max T/QRS < 0.36 AND Summed ΣT/ΣQRS ≤ 0.22 across V1–V4). Old ECG comparison is essential.',
+      pearls: [['Smith Single & Summed T/QRS Rules', 'Acute re-occlusion over scar typically shows any lead V1–V4 T/QRS ≥ 0.36 OR summed V1–V4 ΣT / ΣQRS > 0.22.']]
+    },
+    takotsubo: {
+      summary: 'Stress cardiomyopathy mimics anterior+inferior STEMI on ECG, yet bedside POCUS is classic: circumferential mid-apical akinesis/ballooning crossing ALL three coronary territories with hyperkinetic basal sparing.',
+      pearls: [['Angiography Mandatory & LVOTO Trap', '2025 ACS & InterTAK consensus: 12-lead ECG cannot safely rule out LAD OMI — proceed with urgent angiography, and check PLAX/A4C for SAM / LVOT obstruction before giving catecholamines or nitrates.']]
+    }
+  };
+
+  /* ── 4. Course, Timed Shift Cases & Challenge Content ── */
+  const COURSE_MODULES = [
+    { id: 'c1', title: '1 · Leads are cameras', meta: '6 core concepts · Frontal & horizontal vectors', summary: 'How a 3D myocardial injury dipole produces STE facing the injured wall and exact reciprocal STD opposite it (III = II − I).', state: { culprit: 'rca-dist', phase: 0.38, reperfusion: 'occluded', mimic: 'none' }, checkQ: 'If Lead II shows +1.5 mm STE and Lead I shows −0.8 mm STD, what MUST Lead III show mathematically?', opts: ['+0.7 mm STE', '+2.3 mm STE', '−0.7 mm STD'], ans: 1, exp: 'Einthoven’s law mandates III = II − I = (+1.5) − (−0.8) = +2.3 mm (III > II favors RCA!).' },
+    { id: 'c2', title: '2 · Territories & branch points', meta: 'LAD pre-S1 vs post-D1 · Proximal vs Distal RCA', summary: 'See how moving an occlusion downstream past S1, D1, or the RV marginal branch switches V1, aVL, and V4R on and off.', state: { culprit: 'lad-prox', phase: 0.38, reperfusion: 'occluded', mimic: 'none' }, checkQ: 'Which ECG leads typically go silent when an LAD clot sits just distal to S1 and D1?', opts: ['V1 and I/aVL (+ III/aVF STD)', 'V3 and V4', 'V5 and V6'], ans: 0, exp: 'Once downstream of S1 (septum) and D1 (high lateral), V1 and I/aVL lose STE along with inferior reciprocal STD.' },
+    { id: 'c3', title: '3 · Anatomical variants', meta: 'Dominance · Wraparound LAD · Ramus', summary: 'Compare Right (~70%) vs Left (~10%) dominance and Type III wraparound LAD without reciprocal aVL depression.', state: { culprit: 'lad-dist', wraparound: true, phase: 0.38, reperfusion: 'occluded', mimic: 'none' }, checkQ: 'An anterior + inferior STE ECG lacks reciprocal STD in aVL. Which culprit pattern explains this without pericarditis?', opts: ['Proximal RCA', 'Type III wraparound LAD', 'First diagonal (D1)'], ans: 1, exp: 'Wraparound LAD injures both anterior and inferior apex, pointing the net vector inferior-anteriorly without opposing aVL.' },
+    { id: 'c4', title: '4 · Subtle & STEMI-negative OMI', meta: 'Flag · Swirl · Aslanger · de Winter · Sgarbossa', summary: 'Master high-risk STEMI-equivalents recognized under the 2025 ACC/AHA ACS Guideline & Fifth UDMI (2026).', state: { culprit: 'd1', phase: 0.36, reperfusion: 'occluded', mimic: 'none' }, checkQ: 'Isolated STE in III (not II/aVF) + V4–V6 STD (+terminal T) + ST V1 > V2 describes which pattern?', opts: ['de Winter', 'Aslanger pattern', 'South African flag'], ans: 1, exp: 'Aslanger combines an inferior OMI vector with diffuse subendocardial ischemia pointing toward aVR.' },
+    { id: 'c5', title: '5 · Evolution & reperfusion', meta: 'Hyperacute → Acute → Wellens A/B → Completed', summary: 'Track hyperacute T waves before STE, terminal QRS distortion, and painless Wellens reperfusion T waves.', state: { culprit: 'lad-mid', phase: 0.45, reperfusion: 'rep-early', mimic: 'none' }, checkQ: 'A chest-pain patient becomes pain-free and V2–V3 show biphasic (+/−) T waves (Wellens A). Next step?', opts: ['Discharge for outpatient exercise stress test', 'Urgent ACS care & angiography; no stress test', 'Routine troponin in 12 h only'], ans: 1, exp: 'Wellens indicates critical LAD stenosis after transient reperfusion; stress testing risks fatal re-occlusion.' },
+    { id: 'c6', title: '6 · OMI mimics & bedside POCUS', meta: 'Pericarditis · BER · LVH · HyperK · Takotsubo', summary: 'Pair ECG ratios (aVL reciprocity, PR depression, T/QRS rules) with rapid bedside echo RWMA checks.', state: { culprit: 'none', mimic: 'pericarditis' }, checkQ: 'Apical + mid-ventricular circumferential akinesis with hyperkinetic base across all coronary territories suggests?', opts: ['Proximal RCA MI', 'Takotsubo stress cardiomyopathy', 'Benign early repolarization'], ans: 1, exp: 'RWMA crossing multiple coronary territories with basal sparing is classic for Takotsubo (though urgent angiography excludes LAD OMI).' }
+  ];
+
+  const SHIFT_CASES = [
+    { id: 'sc1', age: '58M', story: 'Crushing retrosternal pressure 70 min, diaphoretic, vomiting.', vitals: 'HR 52 · BP 86/54 · SpO₂ 95%', truth: 'proximal-rca', culpritName: 'Proximal RCA + RV Infarction', isOmi: true,
+      initial: { culprit: 'rca-prox', phase: 0.30, reperfusion: 'occluded', mimic: 'none' },
+      evolved: { culprit: 'rca-prox', phase: 0.42, reperfusion: 'occluded', mimic: 'none' },
+      echoNote: 'Inferior akinesis + RV free-wall hypokinesis (TAPSE 13 mm), intact Ao root (no dissection flap), LVEF 44%. Avoid nitrates!',
+      trop: 'Initial hs-cTnI: mildly elevated (still early). Waiting 45 min delayed RV resuscitation & cath.',
+      pearl: 'III > II + STD I/aVL + V4R STE = proximal RCA with RV infarction. Treat hypotension with cautious crystalloid, not GTN.' },
+    { id: 'sc2', age: '61M', story: '45 min epigastric heaviness thought to be indigestion; pain ongoing 7/10.', vitals: 'HR 66 · BP 138/82 · SpO₂ 97%', truth: 'south-african', culpritName: 'First Diagonal (D1) — South African Flag', isOmi: true,
+      initial: { culprit: 'd1', phase: 0.16, reperfusion: 'occluded', mimic: 'none' },
+      evolved: { culprit: 'd1', phase: 0.38, reperfusion: 'occluded', mimic: 'none' },
+      echoNote: 'Basal/mid anterolateral hypokinesis, LVEF 52%.',
+      trop: 'hs-cTnI rises sharply; early ECG already showed hyperacute aVL/V2 T + III STD.',
+      pearl: 'D1 occlusion produces aVL + I + V2 STE and reciprocal III STD across non-adjacent 3×4 boxes.' },
+    { id: 'sc3', age: '64F', story: '1 h interscapular & substernal chest discomfort with nausea.', vitals: 'HR 78 · BP 126/78 · SpO₂ 97%', truth: 'lcx-post', culpritName: 'Circumflex — Isolated Posterior OMI', isOmi: true,
+      initial: { culprit: 'lcx-prox', phase: 0.35, reperfusion: 'occluded', mimic: 'none' },
+      evolved: { culprit: 'lcx-prox', phase: 0.44, reperfusion: 'occluded', mimic: 'none' },
+      echoNote: 'Inferolateral (posterior) akinesis, LVEF 48%.',
+      trop: 'Initial hs-cTnI rising. Posterior V7–V9 immediately shows STE ≥0.5 mm (2025 ACC/AHA STEMI-Equivalent).',
+      pearl: 'Horizontal STD maximal in V1–V4 with upright T waves = posterior OMI. Don’t label it “anterior ischemia” and hold for troponin!' },
+    { id: 'sc4', age: '47M', story: '3 h severe chest pressure earlier today, now completely pain-free in ED.', vitals: 'HR 70 · BP 134/80 · SpO₂ 99%', truth: 'wellens-a', culpritName: 'Critical Mid-LAD (Wellens Type A)', isOmi: true,
+      initial: { culprit: 'lad-mid', phase: 0.45, reperfusion: 'rep-early', mimic: 'none' },
+      evolved: { culprit: 'lad-mid', phase: 0.40, reperfusion: 'occluded', mimic: 'none' },
+      echoNote: 'Mid/apical anterior hypokinesis (stunned myocardium), LVEF 50%.',
+      trop: 'Mildly elevated hs-cTnI; repeat ECG after recurrent pain pseudonormalizes → acute anterior STE!',
+      pearl: 'Wellens means critical stenosis with transient reperfusion. Admit urgently for angiography and NEVER stress test.' },
+    { id: 'sc5', age: '69M', story: '2 h chest pain with known HTN/multivessel risk; persistent discomfort.', vitals: 'HR 92 · BP 114/70 · SpO₂ 95%', truth: 'aslanger', culpritName: 'Aslanger Pattern (PDA OMI + Multivessel)', isOmi: true,
+      initial: { culprit: 'pda', phase: 0.36, reperfusion: 'occluded', mimic: 'none', subendocardial: 0.75 },
+      evolved: { culprit: 'pda', phase: 0.46, reperfusion: 'occluded', mimic: 'none', subendocardial: 0.75 },
+      echoNote: 'Inferior akinesis + mild global hypokinesis, LVEF 38%.',
+      trop: 'Rising hs-cTnI; misses 2-lead inferior STEMI criteria yet represents acute inferior OMI.',
+      pearl: 'Isolated III STE (without II/aVF ≥1 mm) + V4–V6 STD + ST V1 > V2 = Aslanger pattern (urgent cath lab!).' },
+    { id: 'sc6', age: '28M', story: '2 d sharp pleuritic chest pain worse supine, better leaning forward, post-URI.', vitals: 'HR 102 · BP 122/74 · T 37.7°C', truth: 'pericarditis', culpritName: 'Acute Pericarditis (Mimic — No OMI)', isOmi: false,
+      initial: { culprit: 'none', mimic: 'pericarditis' },
+      evolved: { culprit: 'none', mimic: 'pericarditis' },
+      echoNote: 'Normal vigorous global wall motion (WMSI 1.00, LVEF 64%) with small anechoic pericardial effusion.',
+      trop: 'hs-cTnI within normal range (exclude myopericarditis if elevated).',
+      pearl: 'Diffuse STE with II > III, PR depression / aVR PR elevation, no aVL reciprocal STD, and normal POCUS wall motion distinguish pericarditis.' },
+    { id: 'sc7', age: '63M', story: 'Dialysis patient missed 2 sessions; progressive weakness and chest heaviness.', vitals: 'HR 58 · BP 118/72 · SpO₂ 96%', truth: 'hyperk', culpritName: 'Severe Hyperkalaemia (Pseudo-STEMI Mimic)', isOmi: false, calciumBenefit: true,
+      initial: { culprit: 'none', mimic: 'hyperk' },
+      evolved: { culprit: 'none', mimic: 'hyperk' },
+      echoNote: 'Global preserved systolic thickening (LVEF 58%, no focal coronary territory RWMA).',
+      trop: 'Point-of-care K⁺ 7.8 mmol/L; IV Calcium Gluconate 3 g narrows QRS within minutes.',
+      pearl: 'Peaked narrow-based T waves + wide QRS + flattened P waves with pseudo-STE in V1–V2 = give IV Calcium Gluconate 3 g (30 mL 10%) first per AHA 2025.' }
+  ];
+
+  const PATIENT_PROFILES = {
+    male40:    { id: 'male40',    label: 'Male ≥40 y', v23Mm: 2.0 },
+    maleYoung: { id: 'maleYoung', label: 'Male <40 y', v23Mm: 2.5 },
+    female:    { id: 'female',    label: 'Female',     v23Mm: 1.5 }
+  };
+
+  const CAM_GANTRY_NOTES = {
+    ap:      'AP Frontal · overall silhouette & precordial vector relationship',
+    lao:     'LAO · opens LM, proximal LAD vs LCx AV groove & RCA loop',
+    rao:     'RAO · elongates entire LAD course along anterior interventricular sulcus',
+    cranial: 'LAO Cranial · separates mid-LAD from D1/D2 diagonals & septals',
+    spider:  'Spider (LAO Caudal) · optimal view of LM bifurcation, pLAD, Ramus & pLCx',
+    inf:     'Inferior Diaphragmatic · aligns PDA & posterolateral crux anatomy',
+    post:    'Posterior LAO/PA · reveals obtuse marginal (OM1), dLCx & posterior wall'
+  };
+
+  const LEAD_MIRRORS = {
+    I: ['III', 'aVF'], II: ['aVL', 'aVR'], III: ['aVL', 'I'],
+    aVL: ['III', 'aVF'], aVR: ['II', 'V5', 'V6'], aVF: ['aVL', 'I'],
+    V1: ['V7', 'V8', 'V9'], V2: ['V7', 'V8', 'V9'], V3: ['V7', 'V8', 'V9'],
+    V4: ['V8', 'V9'], V5: ['V1', 'V4R'], V6: ['V1', 'V4R'],
+    V4R: ['V5', 'V6'], V7: ['V1', 'V2', 'V3'], V8: ['V1', 'V2', 'V3'], V9: ['V1', 'V2', 'V3']
+  };
+
+  /* ── EM Pocket Clinical Triage: Fifth UDMI (2026) Cutoffs vs 2025 ACS / OMI Physics & Drug Guardrails ── */
+  function evaluateClinicalAlert(state, model, ecg) {
+    const L = ecg.leads;
+    const prof = PATIENT_PROFILES[state.patientProfile || 'male40'] || PATIENT_PROFILES.male40;
+    const steAt = (l, mm) => L[l] && L[l].stMm >= mm;
+    const v23Thresh = prof.v23Mm;
+    const meetsV23 = steAt('V2', v23Thresh) && steAt('V3', v23Thresh);
+    const meetsOther = [['I', 'aVL'], ['II', 'aVF'], ['III', 'aVF'], ['II', 'III'], ['V1', 'V2'], ['V3', 'V4'], ['V4', 'V5'], ['V5', 'V6']]
+      .some(([a, b]) => steAt(a, ['V2', 'V3'].includes(a) ? v23Thresh : 1.0) && steAt(b, ['V2', 'V3'].includes(b) ? v23Thresh : 1.0));
+    const omiMath = computeOmiMetrics(ecg, state);
+    const meetsStemi = state.conduction === 'lbbb' ? omiMath.sgarbossaMet : (meetsV23 || meetsOther);
+
+    const mimic = state.mimic || 'none';
+    const subendo = state.subendocardial || 0;
+    const lossMap = Object.fromEntries(model.segStates.map(s => [s.seg.id, s.loss]));
+    const rvAtRisk = ((lossMap[18] || 0) + (lossMap[19] || 0)) / 2 >= 0.35;
+    const postAtRisk = ((lossMap[5] || 0) + (lossMap[11] || 0)) / 2 >= 0.40;
+    const drugs = [];
+
+    if (mimic !== 'none') {
+      const mTitles = {
+        pericarditis: 'Diffuse Inflammation · Check PR & Normal POCUS',
+        earlyrep: 'Benign Early Repolarisation · Compare Prior ECG',
+        lvh: 'LVH Strain Pattern · Proportional Discordant ST Shift',
+        hyperk: 'Electrolyte Emergency · Stabilize Membrane First',
+        aneurysm: 'Scarred LV Aneurysm · Smith Single (<0.36) & Summed (≤0.22) Rules',
+        takotsubo: 'Apical Ballooning · Crosses Coronary Territories'
+      };
+      if (mimic === 'hyperk') drugs.push({ label: 'IV Calcium Gluconate 3 g (30 mL 10%) FIRST', warn: true }, { label: 'Insulin + Dextrose / Salbutamol', warn: false });
+      else if (mimic === 'pericarditis') drugs.push({ label: 'NSAIDs + Colchicine (once AMI excluded)', warn: false }, { label: 'Screen Effusion / Tamponade', warn: false });
+      else if (mimic === 'takotsubo') drugs.push({ label: 'Urgent Angio Still Required', warn: true }, { label: 'Caution Inotropes if LVOTO', warn: false });
+      else drugs.push({ label: 'Compare Old ECGs & POCUS RWMA', warn: false });
+      return {
+        cssClass: 'is-mimic',
+        stemiLabel: mimic === 'hyperk' ? 'NON-OMI METABOLIC EMERGENCY' : 'NON-OMI MIMIC ACTIVE',
+        stemiTitle: mTitles[mimic] || 'Non-Occlusion ECG Pattern',
+        stemiDetail: mimic === 'takotsubo' ? 'Mimics anterior/inferior STEMI; echo shows circumferential mid-apical akinesis once emergent angio excludes LAD.' : 'Absent culprit-territory reciprocal progression or preserved B-mode contraction argues against acute focal OMI.',
+        drugs
+      };
+    }
+
+    if (model.occ.size === 0 && subendo >= 0.45) {
+      drugs.push({ label: 'Treat Shock / Hypoxia / Anemia (Fifth UDMI Secondary MI)', warn: true }, { label: 'Hold Blind Lysis / Wait Angio Before Routine P2Y12', warn: false });
+      return {
+        cssClass: 'is-trap',
+        stemiLabel: 'DIFFUSE SUBENDOCARDIAL VECTOR',
+        stemiTitle: 'Supply–Demand Ischemia / LM Sub-total Physiology',
+        stemiDetail: 'Global vector aims toward aVR causing widespread STD (V4–V6) + aVR STE rather than single-territory transmural OMI.',
+        drugs
+      };
+    }
+
+    if (model.occ.size === 0) {
+      return {
+        cssClass: 'is-clear',
+        stemiLabel: 'PATENT CORONARY TREE',
+        stemiTitle: 'Baseline Equilibrium — Click Any Vessel or Syndrome',
+        stemiDetail: 'Tap a coronary branch on the 3D heart or pick an OMI trap / mimic from the EM library.',
+        drugs: [{ label: state.conduction === 'lbbb' ? 'Baseline LBBB · No Sgarbossa OMI Trigger' : '12-Lead + V4R/V7–V9 Ready', warn: false }]
+      };
+    }
+
+    if (state.reperfusion && state.reperfusion !== 'occluded') {
+      drugs.push({ label: 'NO Exercise / Pharmacologic Stress Test', warn: true }, { label: 'Admit Urgent Angiography (DAPT + Heparin)', warn: false });
+      return {
+        cssClass: 'is-rep',
+        stemiLabel: 'REPERFUSED CRITICAL STENOSIS',
+        stemiTitle: state.reperfusion === 'rep-early' ? 'Wellens Type A (High-Risk Impending Re-Occlusion)' : 'Wellens Type B / Posterior Reperfusion',
+        stemiDetail: 'ST segments settled after spontaneous clot lysis; biphasic/deeply inverted T waves carry massive re-infarction risk.',
+        drugs
+      };
+    }
+
+    if (rvAtRisk) drugs.push({ label: 'HOLD Nitrates / Morphine (RV Preload)', warn: true }, { label: 'Check V4R · Small Fluid Bolus if Hypotensive', warn: true });
+    if (['lm', 'lad-prox'].includes(state.culprit) && model.totalLoss >= 4) drugs.push({ label: 'Defib Pads + Shock Preparedness', warn: true }, { label: 'Caution Beta-Blockers in Low Output', warn: false });
+    if (postAtRisk && !rvAtRisk) drugs.push({ label: 'V7–V9 ≥0.5 mm Confirms Posterior OMI', warn: false });
+    if (state.conduction === 'lbbb') drugs.push({ label: 'Apply Smith-Modified Sgarbossa (2025 ACS)', warn: true });
+    if (state.conduction === 'rbbb') drugs.push({ label: 'RBBB + Left-Bundle Strain / HB Risk', warn: true });
+    if (drugs.length === 0) drugs.push({ label: 'Aspirin 162–325 mg chewed + Prasugrel/Ticagrelor', warn: false }, { label: 'Emergent Primary PCI (2025 ACC/AHA)', warn: true });
+
+    if (meetsStemi) {
+      return {
+        cssClass: 'is-stemi',
+        stemiLabel: 'CLASSIC STEMI MET · OMI POSITIVE',
+        stemiTitle: (CULPRITS[state.culprit]?.short || 'Coronary OMI') + ' — Urgent Reperfusion',
+        stemiDetail: `Meets Fifth UDMI thresholds (${prof.label} V2–V3 ≥${v23Thresh} mm) AND shows localized territory injury on B-mode POCUS.`,
+        drugs
+      };
+    }
+
+    return {
+      cssClass: 'is-trap',
+      stemiLabel: 'STEMI CRITERIA MISSED — OMI TRAP!',
+      stemiTitle: 'STEMI-Negative OMI / 2025 STEMI-Equivalent (' + (CULPRITS[state.culprit]?.short || state.culprit) + ')',
+      stemiDetail: 'Falls below legacy 2-lead millimeter cutoffs (de Winter, Flag, Aslanger, Posterior/OM1, or Hyperacute phase) yet represents acute occlusion!',
+      drugs
+    };
+  }
+
+  const LOOKALIKES = {
+    'lad-prox':       { targetId: 'earlyrep',    title: 'Benign Early Repolarisation', cue: 'BER keeps II/V6 free of reciprocal STD, shows J-point fishhook notching, and preserves brisk systolic septal/apical thickening on PLAX & A4C.' },
+    'lad-mid-s1':     { targetId: 'earlyrep',    title: 'Benign Early Repolarisation', cue: 'Look for Smith 4-variable / terminal QRS distortion in V2–V3 and apical septum hypokinesia to exclude benign J-point elevation.' },
+    'lad-mid':        { targetId: 'aneurysm',    title: 'Chronic LV Aneurysm',         cue: 'Acute LAD shows single T/QRS ≥0.36 (or summed >0.22) and reciprocal STD; old LV aneurysm shows deep QS waves with thin dyskinetic scar.' },
+    'lad-dist':       { targetId: 'takotsubo',   title: 'Takotsubo Cardiomyopathy',    cue: 'Takotsubo balloons mid-to-apical segments circumferentially beyond one artery with deep diffuse TWI and hypercontractile bases.' },
+    'hyperacute-lad': { targetId: 'hyperk',      title: 'Hyperkalaemia Pseudo-STEMI',  cue: 'Hyperacute OMI T waves are broad, asymmetric, and localized to anterior territory with regional RWMA; hyperkalaemia has narrow symmetric tented T waves & global contraction.' },
+    dewinter:         { targetId: 'hyperk',      title: 'Hyperkalaemia Peaked T Waves',cue: 'de Winter (2025 STEMI-equivalent) shows 1–3 mm upsloping J-point STD before tall symmetric V2–V6 T waves and LAD akinesia.' },
+    swirl:            { targetId: 'pericarditis',title: 'Acute Pericarditis',          cue: 'Precordial swirl pairs V1/aVR STE with V5–V6 reciprocal STD, whereas pericarditis spares V1 and has no reciprocal lateral STD.' },
+    d1:               { targetId: 'pericarditis',title: 'Acute Pericarditis',          cue: 'High-lateral D1 South African Flag pairs I/aVL/V2 STE with inferior Lead III reciprocal STD; pericarditis elevates II > III without aVL STD.' },
+    ramus:            { targetId: 'pericarditis',title: 'Acute Pericarditis',          cue: 'Ramus OMI drives reciprocal inferior STD (III/aVF) unlike diffuse pericardial inflammation.' },
+    'lcx-prox':       { targetId: 'lvh',         title: 'LVH with Lateral Strain',     cue: 'LCx/Posterior OMI depresses V1–V4 horizontally (with V7–V9 ≥0.5 mm & PW akinesia on PLAX) vs voltage-driven lateral TWI with thick hyper-contracting walls.' },
+    om1:              { targetId: 'lvh',         title: 'LVH Strain Pattern',          cue: 'OM1 creates focal inferolateral akinesia and isolated I/aVL/V6 changes vs concentric hypertrophy across all basal walls.' },
+    'rca-prox':       { targetId: 'pericarditis',title: 'Acute Pericarditis',          cue: 'Inferior RCA OMI always yields III > II and reciprocal aVL STD (often with V1/V4R STE); pericarditis gives II > III, PR depression, and normal POCUS.' },
+    'rca-mid':        { targetId: 'pericarditis',title: 'Acute Pericarditis',          cue: 'Check Lead aVL carefully: reciprocal ST depression rules out uncomplicated acute pericarditis (also exclude Type A dissection if tearing back pain).' },
+    'rca-dist':       { targetId: 'lcx-prox',    title: 'Left Circumflex OMI',         cue: 'RCA inferior OMI typically shows III > II and deep aVL STD; LCx inferior-posterior OMI trends toward II ≥ III with tall V7–V9 STE.' },
+    pda:              { targetId: 'aslanger',    title: 'Aslanger Pattern',            cue: 'PDA + diffuse subendocardial ischaemia leaves isolated Lead III STE (II & aVF <1 mm) + V4–V6 STD + ST V1 > V2.' },
+    pericarditis:     { targetId: 'rca-prox',    title: 'Inferior RCA STEMI/OMI',      cue: 'Switch to pRCA to contrast reciprocal Lead aVL ST depression + III > II against diffuse II > III PR depression.' },
+    earlyrep:         { targetId: 'hyperacute-lad', title: 'Hyperacute Anterior OMI',  cue: 'Compare the benign fishhook V3 J-point notch against broad hyperacute T waves and true apical hypokinesia.' },
+    lvh:              { targetId: 'lcx-prox',    title: 'Posterior-Lateral LCx OMI',   cue: 'LVH increases wall thickness and voltage with preserved EF; LCx OMI causes focal V7–V9 STE and inferolateral RWMA.' },
+    hyperk:           { targetId: 'dewinter',    title: 'de Winter Anterior OMI',      cue: 'Both show prominent precordial T waves — check for upsloping V2–V6 STD and proximal LAD wall-motion loss.' },
+    aneurysm:         { targetId: 'lad-prox',    title: 'Acute Anterior OMI',          cue: 'Acute LAD drives Single T/QRS ≥0.36 & Summed >0.22 with tall dynamic T waves vs fixed QS blunted T/QRS in chronic aneurysm.' },
+    takotsubo:        { targetId: 'lad-prox',    title: 'Proximal LAD OMI',            cue: 'Compare circumferential apical ballooning across all 3 coronary territories against localized LAD-territory hypokinesia.' }
+  };
+
+  function findLookalike(state) {
+    if (state.mimic !== 'none' && LOOKALIKES[state.mimic]) return LOOKALIKES[state.mimic];
+    if (state.activePreset && LOOKALIKES[state.activePreset]) return LOOKALIKES[state.activePreset];
+    if (state.deWinter) return LOOKALIKES.dewinter;
+    if (state.swirl) return LOOKALIKES.swirl;
+    return LOOKALIKES[state.culprit] || LOOKALIKES['lad-prox'];
+  }
+
+  function computeOmiMetrics(ecg, state) {
+    const g = l => ecg.leads[l] || { stMm: 0, tAmp: 0, rAmp: 0.5, sAmp: -0.2 };
+    const maxV1V4 = Math.max(g('V1').stMm, g('V2').stMm, g('V3').stMm, g('V4').stMm);
+    const maxPost = Math.max(g('V7').stMm, g('V8').stMm, g('V9').stMm);
+    const ii = g('II').stMm, iii = g('III').stMm, avl = g('aVL').stMm;
+    const iiiOverIi = (ii > 0.2 || iii > 0.2) ? (iii / Math.max(0.25, ii)).toFixed(2) : '—';
+    const v1 = g('V1').stMm, v2 = g('V2').stMm;
+
+    let sumTMm = 0, sumQrsMm = 0;
+    const tQrsList = ['V1', 'V2', 'V3', 'V4'].map(k => {
+      const ld = g(k);
+      const tAbs = Math.abs(ld.tAmp * 10);
+      const qrsMm = Math.max(2, Math.abs((ld.rAmp - ld.sAmp) * 10));
+      sumTMm += tAbs;
+      sumQrsMm += qrsMm;
+      return tAbs / qrsMm;
+    });
+    const maxTQrs = Math.max(...tQrsList);
+    const sumTQrs = sumQrsMm > 0 ? sumTMm / sumQrsMm : 0;
+
+    let sgarbossa = null, sgarbossaMet = false, sgarbossaRule = '';
+    if (state.conduction === 'lbbb') {
+      const negQrsLeads = ['V1', 'V2', 'V3'];
+      const posQrsLeads = ['I', 'aVL', 'V5', 'V6'];
+      const concSte = Math.max(...posQrsLeads.map(k => g(k).stMm));
+      const concStd = Math.min(...negQrsLeads.map(k => g(k).stMm));
+      const discRatios = negQrsLeads.map(k => {
+        const ld = g(k);
+        const sDepth = Math.max(2, Math.abs(Math.min(0, ld.sAmp) * 10));
+        return ld.stMm > 0 ? ld.stMm / sDepth : 0;
+      }).concat(posQrsLeads.map(k => {
+        const ld = g(k);
+        const rHeight = Math.max(2, Math.abs(Math.max(0, ld.rAmp) * 10));
+        return ld.stMm < 0 ? Math.abs(ld.stMm) / rHeight : 0;
+      }));
+      sgarbossa = Math.max(...discRatios);
+      if (concSte >= 1.0) { sgarbossaMet = true; sgarbossaRule = 'Concordant STE ≥1 mm'; }
+      else if (concStd <= -1.0) { sgarbossaMet = true; sgarbossaRule = 'Concordant V1–V3 STD ≥1 mm'; }
+      else if (sgarbossa >= 0.25) { sgarbossaMet = true; sgarbossaRule = 'Discordant |ST/QRS| ≥25%'; }
+      else { sgarbossaRule = 'No Sgarbossa trigger'; }
+    }
+    return {
+      maxV1V4: +maxV1V4.toFixed(1),
+      maxPost: +maxPost.toFixed(1),
+      iiiOverIi,
+      avlSt: +avl.toFixed(1),
+      v1VsV2: `${v1 >= 0 ? '+' : ''}${v1.toFixed(1)} / ${v2 >= 0 ? '+' : ''}${v2.toFixed(1)}`,
+      maxTQrs: +maxTQrs.toFixed(2),
+      sumTQrs: +sumTQrs.toFixed(2),
+      sgarbossa: sgarbossa !== null ? +sgarbossa.toFixed(2) : null,
+      sgarbossaMet,
+      sgarbossaRule
+    };
+  }
+
+  function computeSalvageInfo(state, model) {
+    if (state.mimic !== 'none') return { pct: 100, label: 'Myocardium intact (non-ischemic mimic · assess underlying driver)', color: '#16a34a' };
+    if (model.occ.size === 0) return { pct: 100, label: 'Patent circulation · 100% viable myocardium', color: '#16a34a' };
+    if (state.reperfusion === 'rep-early' || state.reperfusion === 'rep-late') {
+      const pct = Math.round(lerp(88, 52, clamp(state.phase, 0, 1)));
+      return { pct, label: `Reperfused · ~${pct}% myocardium salvaged (critical stenosis — prevent re-occlusion!)`, color: '#7c3aed' };
+    }
+    const p = clamp(state.phase ?? 0.38, 0, 1);
+    const pct = Math.round(92 - 80 * Math.pow(p, 0.85));
+    const col = pct >= 65 ? '#22c55e' : pct >= 35 ? '#f59e0b' : '#dc2626';
+    return { pct, label: `Est. Salvageable Penumbra: ~${pct}% (${p < 0.2 ? 'Golden hyperacute window' : p < 0.55 ? 'Time-critical PCI window' : 'Ongoing wavefront necrosis'})`, color: col };
+  }
+
+  function getTraineeLens(level, state, model, ecg, alertInfo, omiMath) {
+    const culName = state.mimic !== 'none' ? (presetsByIdMap(state.activePreset) || state.mimic.toUpperCase()) : (CULPRITS[state.culprit]?.short || 'Coronary Tree');
+    if (level === 'novice') {
+      if (state.mimic !== 'none') return { title: 'Core Concept (Clerkship / Medic)', copy: `${culName} alters baseline repolarization without blocking a single coronary artery. Always ask: do these ST changes line up with one vascular wall on echo?` };
+      if (model.occ.size === 0) return { title: 'Core Concept (Clerkship / Medic)', copy: 'Click any red coronary artery on the 3D heart to simulate a blood clot and watch facing ECG leads rise while opposite mirror leads drop.' };
+      return {
+        title: 'Bedside Action (Clerkship / Medic)',
+        copy: `The blocked ${culName} starves ${model.territories.map(t => t.region).join(' & ') || 'myocardial'} walls. Facing leads show ST elevation (${ecg.ste.join(', ') || 'subtle'}), opposite mirror leads dip down (${ecg.std.join(', ') || 'none'}), and those same walls stop squeezing on POCUS. Key drug check: ${alertInfo.drugs[0]?.label || 'rapid reperfusion'}.`
+      };
+    }
+    if (level === 'fellow') {
+      if (state.conduction === 'lbbb') {
+        return { title: 'Mastery Math (OMI Fellow)', copy: `2025 ACC/AHA confirms LBBB alone is non-diagnostic. Check all 3 Smith-Modified rules: ${omiMath.sgarbossaRule} (max |ST/QRS| ratio ${omiMath.sgarbossa}). Always inspect Concordant STE ≥1 mm & V1–V3 STD ≥1 mm.` };
+      }
+      if (state.mimic === 'aneurysm' || (state.culprit.startsWith('lad') && state.phase >= 0.7)) {
+        return { title: 'Mastery Math (OMI Fellow)', copy: `LV Aneurysm vs Acute LAD discriminators: Single Max T/QRS = ${omiMath.maxTQrs} (acute ≥0.36) & Summed V1–V4 ΣT/ΣQRS = ${omiMath.sumTQrs} (acute >0.22). Terminal QRS distortion further locks acute LAD OMI.` };
+      }
+      return {
+        title: 'Vector & Hemodynamic Synthesis (OMI Fellow)',
+        copy: `ST vector length ${model.vLen.toFixed(2)} | Max V1–V4: ${omiMath.maxV1V4} mm | III/II: ${omiMath.iiiOverIi} | aVL: ${omiMath.avlSt} mm. Note: ${state.anatomy?.dominance}-dominant PDA & Type ${state.anatomy?.wraparound ? 'III wrap' : 'II non-wrap'} reshape inferior-apical vectors.`
+      };
+    }
+    return null; // EM Resident uses main cards directly without redundant duplication
+  }
+
+  function presetsByIdMap(id) {
+    const p = PRESET_GROUPS.flatMap(g => g.items).find(x => x.id === id);
+    return p ? p.name : '';
+  }
+
+  /* ── 5. Anatomical WebGL 3D Beating Heart + GPU Vessel Picking & HUD ── */
+  const CAMS = {
+    ap:      { yaw: -0.18, pitch: 0.08 },
+    lao:     { yaw:  0.75, pitch: 0.10 },
+    rao:     { yaw: -0.95, pitch: 0.12 },
+    cranial: { yaw: -0.15, pitch: 0.85 },
+    spider:  { yaw:  0.65, pitch: -0.78 },
+    inf:     { yaw: -0.10, pitch: -1.10 },
+    post:    { yaw:  Math.PI - 0.15, pitch: 0.08 }
+  };
+
+  function rotate3D(p, yaw, pitch) {
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const x1 = p[0] * cy - p[2] * sy;
+    const z1 = p[0] * sy + p[2] * cy;
+    const y2 = p[1] * cp - z1 * sp;
+    const z2 = p[1] * sp + z1 * cp;
+    return [x1, y2, z2];
+  }
+
+  function makeCardioMVP(yaw, pitch, zoom, aspect) {
+    const camDist = 5.10 / clamp(zoom || 1, 0.55, 2.2);
+    const f = 1 / Math.tan(18.5 * Math.PI / 180); // 37 deg FOV
+    const near = 0.4, far = 20.0;
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    // Rotation R = Rx(pitch) * Ry(yaw) matching rotate3D
+    const r00 = cy,      r01 = 0,   r02 = -sy;
+    const r10 = -sp * sy, r11 = cp, r12 = -sp * cy;
+    const r20 = cp * sy,  r21 = sp, r22 = cp * cy;
+    // Frame supra-aortic arch trunks below top pills & cardiac apex cleanly above clot dock
+    const tx = 0, ty = -0.14, tz = -camDist;
+    const sx = f / Math.max(0.25, aspect);
+    const syP = f;
+    const nf = 1 / (near - far);
+    const p22 = (far + near) * nf;
+    const p32 = 2 * far * near * nf;
+
+    // Column-major WebGL 4x4 MVP: P * T * R
+    const mvp = new Float32Array(16);
+    mvp[0]  = r00 * sx;  mvp[1]  = r10 * syP; mvp[2]  = r20 * p22; mvp[3]  = -r20;
+    mvp[4]  = r01 * sx;  mvp[5]  = r11 * syP; mvp[6]  = r21 * p22; mvp[7]  = -r21;
+    mvp[8]  = r02 * sx;  mvp[9]  = r12 * syP; mvp[10] = r22 * p22; mvp[11] = -r22;
+    mvp[12] = tx * sx;   mvp[13] = ty * syP;  mvp[14] = tz * p22 + p32; mvp[15] = -tz;
+    return { mvp, rot: [r00, r01, r02, r10, r11, r12, r20, r21, r22], camDist };
+  }
+
+  function projectWithMVP(pt, mvpObj, w, h) {
+    const m = mvpObj.mvp;
+    const x = pt[0], y = pt[1], z = pt[2];
+    const cx = m[0] * x + m[4] * y + m[8] * z + m[12];
+    const cy = m[1] * x + m[5] * y + m[9] * z + m[13];
+    const cw = m[3] * x + m[7] * y + m[11] * z + m[15];
+    const invW = cw > 0.001 ? 1 / cw : 1;
+    const ndcX = cx * invW, ndcY = cy * invW;
+    // World rotated depth (+ = closer to camera)
+    const r = mvpObj.rot;
+    const rz = r[6] * x + r[7] * y + r[8] * z;
+    return [(ndcX * 0.5 + 0.5) * w, (0.5 - ndcY * 0.5) * h, rz, invW];
+  }
+
+  // Sculpted biventricular cardiac surface parameterized by u (0=apex -> 1=AV base) & th (-PI..PI)
+  function ventSpine(u) {
+    const cx = lerp(0.42, -0.09, u) - 0.09 * Math.sin(Math.PI * u);
+    const cy = lerp(-0.98, 0.44, u);
+    const cz = lerp(0.32, -0.02, u) + 0.13 * Math.sin(Math.PI * u);
+    return [cx, cy, cz];
+  }
+
+  function wrapAngleDiff(a, b) {
+    let d = a - b;
+    while (d > Math.PI) d -= Math.PI * 2;
+    while (d < -Math.PI) d += Math.PI * 2;
+    return d;
+  }
+
+  function ventPoint(u, th, extraOut = 0) {
+    const uu = clamp(u, 0, 1);
+    const c = ventSpine(uu);
+    if (uu <= 0.001) return [c[0], c[1] - extraOut * 0.85, c[2] + extraOut * 0.52];
+    // Blunt organic ellipsoid apex growing into broad LV/RV mid-body then curving at AV collar
+    const env = Math.sqrt(uu) * (1.06 - 0.20 * uu * uu) * (1 - 0.08 * Math.pow(Math.max(0, (uu - 0.86) / 0.14), 1.6));
+    const lvWeight = Math.max(0, Math.cos(wrapAngleDiff(th, -0.15)));
+    const rvLobe = 0.24 * Math.exp(-0.5 * Math.pow(wrapAngleDiff(th, -2.18) / 0.72, 2)) * Math.pow(uu, 0.78);
+    // Anterior and posterior interventricular sulci (anatomical grooves cradling LAD & PDA)
+    const aivAngle = -1.62 + 0.14 * (1 - uu);
+    const pivAngle = 1.64 - 0.08 * (1 - uu);
+    const aivGroove = 0.082 * Math.exp(-0.5 * Math.pow(wrapAngleDiff(th, aivAngle) / 0.19, 2)) * Math.sin(uu * Math.PI);
+    const pivGroove = 0.068 * Math.exp(-0.5 * Math.pow(wrapAngleDiff(th, pivAngle) / 0.21, 2)) * Math.sin(uu * Math.PI);
+    // Diaphragmatic inferior flattening + AV sulcus waist
+    const diagFlat = 0.075 * Math.exp(-0.5 * Math.pow(wrapAngleDiff(th, 1.38) / 0.65, 2)) * (1 - 0.35 * uu);
+    const avWaist = 0.065 * Math.pow(Math.max(0, (uu - 0.84) / 0.16), 2);
+
+    const rx = (0.76 + 0.08 * lvWeight + rvLobe - aivGroove - pivGroove - avWaist) * env + extraOut;
+    const rz = (0.64 + 0.14 * rvLobe - aivGroove * 1.1 - pivGroove - diagFlat - avWaist) * env + extraOut;
+    // Slight anatomical twist along long axis
+    const tw = th + 0.14 * (1 - uu);
+    const lx = Math.cos(tw) * rx;
+    const lz = -Math.sin(tw) * rz; // th=-PI/2 -> +z anterior; th=+PI/2 -> -z posterior; th=0 -> +x left
+    // Tilt base upward-posterior slightly relative to apex
+    const tiltY = lz * 0.20 + lx * 0.12;
+    return [c[0] + lx, c[1] + tiltY - extraOut * 0.12 * (1 - uu), c[2] + lz];
+  }
+
+  function catmullRomSpline(pts, stepsPerSeg) {
+    if (pts.length < 2) return pts.slice();
+    const out = [];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[Math.max(0, i - 1)];
+      const p1 = pts[i];
+      const p2 = pts[i + 1];
+      const p3 = pts[Math.min(pts.length - 1, i + 2)];
+      const n = (i === pts.length - 2) ? stepsPerSeg + 1 : stepsPerSeg;
+      for (let s = 0; s < n; s++) {
+        const t = (i === pts.length - 2 && s === n - 1) ? 1 : s / stepsPerSeg;
+        const t2 = t * t, t3 = t2 * t;
+        out.push([
+          0.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3),
+          0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3),
+          0.5 * ((2 * p1[2]) + (-p0[2] + p2[2]) * t + (2 * p0[2] - 5 * p1[2] + 4 * p2[2] - p3[2]) * t2 + (-p0[2] + 3 * p1[2] - 3 * p2[2] + p3[2]) * t3)
+        ]);
+      }
+    }
+    return out;
+  }
+
+  function sampleCoronaryNodes(dominance, wraparound) {
+    // Parameterized [u, th, extraOut] paths resting natively on the sculpted epicardium!
+    const v = (u, th, out = 0.020) => ventPoint(u, th, out);
+    const wrapEnd = wraparound !== false
+      ? [v(0.18, -1.35, 0.022), v(0.015, -1.25, 0.024), v(0.14, 1.55, 0.022), v(0.30, 1.58, 0.020)]
+      : [v(0.22, -1.38, 0.022), v(0.06, -1.10, 0.022)];
+
+    const pdaStart = dominance === 'left' ? v(0.90, 1.58, 0.024) : v(0.88, 1.62, 0.024);
+    const lmOst = [0.02, 0.56, 0.14];
+    const bifurc = v(0.95, -1.38, 0.026);
+    const ladMid1 = v(0.78, -1.52, 0.022);
+    const ladD1Origin = v(0.62, -1.50, 0.022);
+    const ladMidEnd = v(0.38, -1.46, 0.022);
+    const lcxOm1Origin = v(0.93, 0.06, 0.024);
+    const rcaOrigin = [-0.08, 0.54, 0.18];
+    const rcaRvOrigin = v(0.84, -2.55, 0.024);
+    const rcaMidEnd = v(0.86, 2.38, 0.024);
+
+    return {
+      lm:          [lmOst, [0.04, 0.50, 0.30], bifurc],
+      'lad-prox':  [bifurc, v(0.87, -1.48, 0.024), ladMid1],
+      'lad-mid-s1':[ladMid1, v(0.70, -1.51, 0.023), ladD1Origin],
+      'lad-mid':   [ladD1Origin, v(0.50, -1.48, 0.022), ladMidEnd],
+      'lad-dist':  [ladMidEnd, ...wrapEnd],
+      s1:          [ladMid1, [-0.14, 0.18, 0.42], [-0.24, -0.02, 0.28]], // septal perforator dives inside septum
+      d1:          [ladD1Origin, v(0.54, -0.96, 0.022), v(0.42, -0.48, 0.021), v(0.28, -0.14, 0.020)],
+      ramus:       [bifurc, v(0.82, -0.82, 0.022), v(0.64, -0.44, 0.021), v(0.44, -0.18, 0.020)],
+      'lcx-prox':  [bifurc, v(0.96, -0.78, 0.024), v(0.95, -0.32, 0.024), lcxOm1Origin],
+      om1:         [lcxOm1Origin, v(0.72, 0.02, 0.022), v(0.48, -0.06, 0.021), v(0.26, -0.08, 0.020)],
+      'lcx-dist':  dominance === 'left'
+        ? [lcxOm1Origin, v(0.92, 0.58, 0.024), v(0.91, 1.12, 0.024), pdaStart]
+        : [lcxOm1Origin, v(0.91, 0.58, 0.024), v(0.85, 1.04, 0.022), v(0.68, 1.32, 0.020)],
+      'rca-prox':  [rcaOrigin, [-0.30, 0.50, 0.36], v(0.94, -2.92, 0.025), rcaRvOrigin],
+      'rv-branch': [rcaRvOrigin, v(0.64, -2.42, 0.022), v(0.42, -2.26, 0.021), v(0.24, -2.02, 0.020)],
+      'rca-mid':   [rcaRvOrigin, v(0.86, -3.02, 0.024), v(0.87, 2.78, 0.024), rcaMidEnd],
+      'rca-dist':  dominance === 'left'
+        ? [rcaMidEnd, v(0.87, 2.04, 0.022), v(0.84, 1.78, 0.020)]
+        : [rcaMidEnd, v(0.88, 1.98, 0.024), pdaStart],
+      pda:         [pdaStart, v(0.68, 1.62, 0.022), v(0.46, 1.59, 0.021), v(0.24, 1.56, 0.020)]
+    };
+  }
+
+  function norm3(a) { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }
+  function cross3(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+  function sub3(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+
+  function buildCulpritHeartGeometry(dominance, wraparound) {
+    // Vertex packing: [px, py, pz, nx, ny, nz, partId, uVal, vesselId]
+    const verts = [];
+    const tris = [];
+    const pushV = (p, n, part, uVal, vId) => {
+      const idx = verts.length / 9;
+      verts.push(p[0], p[1], p[2], n[0], n[1], n[2], part, uVal, vId);
+      return idx;
+    };
+    const pushTri = (a, b, c) => { tris.push(a, b, c); };
+    const pushTriOut = (a, b, c, outDir) => {
+      const ia = a * 9, ib = b * 9, ic = c * 9;
+      const e1x = verts[ib] - verts[ia], e1y = verts[ib + 1] - verts[ia + 1], e1z = verts[ib + 2] - verts[ia + 2];
+      const e2x = verts[ic] - verts[ia], e2y = verts[ic + 1] - verts[ia + 1], e2z = verts[ic + 2] - verts[ia + 2];
+      const fnx = e1y * e2z - e1z * e2y;
+      const fny = e1z * e2x - e1x * e2z;
+      const fnz = e1x * e2y - e1y * e2x;
+      if (fnx * outDir[0] + fny * outDir[1] + fnz * outDir[2] < 0) tris.push(a, c, b);
+      else tris.push(a, b, c);
+    };
+    const computeSmoothNormals = (vStart, tStart, tEnd) => {
+      for (let i = vStart; i < verts.length; i += 9) { verts[i + 3] = 0; verts[i + 4] = 0; verts[i + 5] = 0; }
+      for (let t = tStart; t < tEnd; t += 3) {
+        const ia = tris[t] * 9, ib = tris[t + 1] * 9, ic = tris[t + 2] * 9;
+        const ax = verts[ia], ay = verts[ia + 1], az = verts[ia + 2];
+        const e1x = verts[ib] - ax, e1y = verts[ib + 1] - ay, e1z = verts[ib + 2] - az;
+        const e2x = verts[ic] - ax, e2y = verts[ic + 1] - ay, e2z = verts[ic + 2] - az;
+        const fnx = e1y * e2z - e1z * e2y;
+        const fny = e1z * e2x - e1x * e2z;
+        const fnz = e1x * e2y - e1y * e2x;
+        for (const k of [ia, ib, ic]) { verts[k + 3] += fnx; verts[k + 4] += fny; verts[k + 5] += fnz; }
+      }
+      for (let i = vStart; i < verts.length; i += 9) {
+        const l = Math.hypot(verts[i + 3], verts[i + 4], verts[i + 5]) || 1;
+        verts[i + 3] /= l; verts[i + 4] /= l; verts[i + 5] /= l;
+      }
+    };
+
+    // 1) Sculpted Biventricular Myocardium (part = 0)
+    const vStartVent = verts.length, tStartVent = tris.length;
+    const NU = 34, NT = 56;
+    const apexIdx = pushV(ventPoint(0, 0), [0.35, -0.82, 0.44], 0, 0, 0);
+    const baseCapCenter = pushV([-0.10, 0.44, -0.02], [-0.15, 0.96, 0.22], 0, 1, 0);
+    const ventRings = [];
+    for (let i = 1; i <= NU; i++) {
+      const u = i / NU;
+      const ring = [];
+      for (let j = 0; j < NT; j++) {
+        const th = -Math.PI + (j / NT) * Math.PI * 2;
+        ring.push(pushV(ventPoint(u, th), [0, 0, 1], 0, u, 0));
+      }
+      ventRings.push(ring);
+    }
+    // Apex fan (verify outward winding against apical-inferior outward direction)
+    const ventCtr = [0.06, -0.24, 0.08];
+    const triOutFromCenter = (a, b, c, ctr) => {
+      const ia = a * 9, ib = b * 9, ic = c * 9;
+      pushTriOut(a, b, c, [
+        (verts[ia] + verts[ib] + verts[ic]) / 3 - ctr[0],
+        (verts[ia + 1] + verts[ib + 1] + verts[ic + 1]) / 3 - ctr[1],
+        (verts[ia + 2] + verts[ib + 2] + verts[ic + 2]) / 3 - ctr[2]
+      ]);
+    };
+    for (let j = 0; j < NT; j++) {
+      const j1 = (j + 1) % NT;
+      triOutFromCenter(apexIdx, ventRings[0][j], ventRings[0][j1], ventCtr);
+    }
+    for (let i = 0; i < NU - 1; i++) {
+      const uMid = (i + 1) / NU;
+      const cMid = ventSpine(uMid);
+      for (let j = 0; j < NT; j++) {
+        const j1 = (j + 1) % NT;
+        const a = ventRings[i][j], b = ventRings[i][j1], c = ventRings[i + 1][j1], d = ventRings[i + 1][j];
+        triOutFromCenter(a, b, c, cMid);
+        triOutFromCenter(a, c, d, cMid);
+      }
+    }
+    // Base top closure under atria
+    const topRing = ventRings[NU - 1];
+    for (let j = 0; j < NT; j++) {
+      const j1 = (j + 1) % NT;
+      pushTriOut(topRing[j], topRing[j1], baseCapCenter, [-0.12, 1.0, 0.15]);
+    }
+    computeSmoothNormals(vStartVent, tStartVent, tris.length);
+
+    // Helper for anatomical deformed ellipsoids (Atria, Auricles, Sinuses, Thrombus)
+    const addChamber = (center, rx, ry, rz, yawRot, tiltZ, deformFn, part) => {
+      const nLat = 16, nLon = 26;
+      const v0 = verts.length, t0 = tris.length;
+      const cy = Math.cos(yawRot), sy = Math.sin(yawRot), cz = Math.cos(tiltZ), sz = Math.sin(tiltZ);
+      const xform = p => {
+        const px = p[0] * cz - p[1] * sz, py = p[0] * sz + p[1] * cz;
+        return [center[0] + px * cy - p[2] * sy, center[1] + py, center[2] + px * sy + p[2] * cy];
+      };
+      const grid = [];
+      for (let i = 0; i <= nLat; i++) {
+        const phi = -Math.PI * 0.5 + (i / nLat) * Math.PI;
+        const row = [];
+        for (let j = 0; j < nLon; j++) {
+          const th = (j / nLon) * Math.PI * 2;
+          let lx = Math.cos(phi) * Math.cos(th) * rx;
+          let ly = Math.sin(phi) * ry;
+          let lz = Math.cos(phi) * Math.sin(th) * rz;
+          if (deformFn) { const d = deformFn(lx, ly, lz, phi, th); lx = d[0]; ly = d[1]; lz = d[2]; }
+          row.push(pushV(xform([lx, ly, lz]), [0, 1, 0], part, 0.9, 0));
+        }
+        grid.push(row);
+      }
+      for (let i = 0; i < nLat; i++) {
+        for (let j = 0; j < nLon; j++) {
+          const j1 = (j + 1) % nLon;
+          triOutFromCenter(grid[i][j], grid[i][j1], grid[i + 1][j1], center);
+          triOutFromCenter(grid[i][j], grid[i + 1][j1], grid[i + 1][j], center);
+        }
+      }
+      computeSmoothNormals(v0, t0, tris.length);
+    };
+
+    // Helper for smooth parallel-transport Bishop frame tubes (Great Vessels + Coronary Branches)
+    const addTube = (ctrlPts, rStart, rEnd, stepsPerSeg, radialSegs, part, vId, bulgeFn, capEnd) => {
+      const pts = catmullRomSpline(ctrlPts, stepsPerSeg);
+      const n = pts.length;
+      if (n < 2) return;
+      let T = norm3(sub3(pts[1], pts[0]));
+      let N = Math.abs(T[1]) < 0.88 ? cross3(T, [0, 1, 0]) : cross3(T, [1, 0, 0]);
+      N = norm3(N);
+      let B = cross3(T, N);
+      const rings = [];
+      const uMid = part === 5 ? 0.85 : 1.0;
+      for (let i = 0; i < n; i++) {
+        const f = i / (n - 1);
+        if (i > 0 && i < n - 1) T = norm3(sub3(pts[i + 1], pts[i - 1]));
+        else if (i === n - 1) T = norm3(sub3(pts[n - 1], pts[n - 2]));
+        const projN = T[0] * N[0] + T[1] * N[1] + T[2] * N[2];
+        N = norm3([N[0] - T[0] * projN, N[1] - T[1] * projN, N[2] - T[2] * projN]);
+        B = cross3(T, N);
+        const baseR = lerp(rStart, rEnd, f) * (bulgeFn ? bulgeFn(f) : 1);
+        const r = Math.max(0.005, baseR);
+        const ring = [];
+        for (let j = 0; j < radialSegs; j++) {
+          const a = (j / radialSegs) * Math.PI * 2;
+          const ca = Math.cos(a), sa = Math.sin(a);
+          const nx = ca * N[0] + sa * B[0], ny = ca * N[1] + sa * B[1], nz = ca * N[2] + sa * B[2];
+          ring.push(pushV([pts[i][0] + nx * r, pts[i][1] + ny * r, pts[i][2] + nz * r], [nx, ny, nz], part, uMid, vId));
+        }
+        rings.push(ring);
+      }
+      for (let i = 0; i < n - 1; i++) {
+        const segMid = [(pts[i][0] + pts[i + 1][0]) * 0.5, (pts[i][1] + pts[i + 1][1]) * 0.5, (pts[i][2] + pts[i + 1][2]) * 0.5];
+        for (let j = 0; j < radialSegs; j++) {
+          const j1 = (j + 1) % radialSegs;
+          triOutFromCenter(rings[i][j], rings[i + 1][j], rings[i + 1][j1], segMid);
+          triOutFromCenter(rings[i][j], rings[i + 1][j1], rings[i][j1], segMid);
+        }
+      }
+      if (capEnd) {
+        const Tlast = norm3(sub3(pts[n - 1], pts[n - 2]));
+        const cEnd = pushV(pts[n - 1], Tlast, part, uMid, vId);
+        for (let j = 0; j < radialSegs; j++) {
+          pushTriOut(rings[n - 1][j], cEnd, rings[n - 1][(j + 1) % radialSegs], Tlast);
+        }
+      }
+    };
+
+    // 2) Atria & Auricular Appendages (part = 1)
+    // Right Atrium + Right Auricle (anterior medial hook)
+    addChamber([-0.54, 0.56, -0.06], 0.34, 0.32, 0.30, 0.25, -0.15, (x, y, z) => {
+      const pect = 1 + 0.04 * Math.sin(Math.atan2(z, x) * 5) * Math.exp(-y * y * 8);
+      return [x * pect, y, z * pect];
+    }, 1);
+    addChamber([-0.34, 0.62, 0.24], 0.17, 0.14, 0.22, -0.6, 0.22, (x, y, z) => {
+      const tip = z > 0 ? (1 - 0.35 * (z / 0.22)) : 1;
+      return [x * tip, y * tip + (z > 0 ? 0.03 * z : 0), z];
+    }, 1);
+    // Left Atrium (broad posterior dome) + Left Auricle (LAA peeking anteriorly left of PA)
+    addChamber([0.20, 0.60, -0.40], 0.38, 0.26, 0.28, -0.15, 0.08, null, 1);
+    addChamber([0.46, 0.58, 0.14], 0.14, 0.12, 0.20, 0.72, -0.25, (x, y, z) => {
+      const sc = 1 + 0.08 * Math.sin(z * 16);
+      return [x * sc, y * (1 - Math.max(0, z) * 1.4), z];
+    }, 1);
+
+    // 3) Aorta: Sinus of Valsalva -> Ascending -> Aortic Arch -> Descending + 3 Supra-aortic Trunks (part = 2)
+    addTube([
+      [0.02, 0.44, 0.06],
+      [-0.02, 0.72, 0.14],
+      [-0.08, 1.04, 0.12],
+      [0.04, 1.32, -0.04],
+      [0.24, 1.32, -0.32],
+      [0.32, 0.94, -0.54],
+      [0.24, 0.22, -0.62],
+      [0.14, -0.64, -0.62]
+    ], 0.23, 0.165, 8, 20, 2, 0, f => (f < 0.16 ? 1 + 0.18 * Math.sin((f / 0.16) * Math.PI) : 1), true);
+    // Brachiocephalic, Left Common Carotid, Left Subclavian Arteries
+    addTube([[-0.03, 1.28, 0.02], [-0.14, 1.54, 0.02], [-0.20, 1.72, -0.02]], 0.075, 0.058, 4, 12, 2, 0, null, true);
+    addTube([[0.09, 1.34, -0.12], [0.10, 1.62, -0.14], [0.10, 1.76, -0.16]], 0.054, 0.046, 4, 12, 2, 0, null, true);
+    addTube([[0.21, 1.29, -0.26], [0.29, 1.56, -0.32], [0.36, 1.70, -0.36]], 0.058, 0.046, 4, 12, 2, 0, null, true);
+
+    // 4) Pulmonary Trunk (RVOT anterior crossover) + LPA + RPA (part = 3)
+    addTube([
+      [-0.22, 0.36, 0.42],
+      [-0.14, 0.64, 0.38],
+      [-0.02, 0.92, 0.24],
+      [0.06, 1.02, -0.02]
+    ], 0.21, 0.175, 6, 18, 3, 0, null, false);
+    addTube([[0.04, 1.00, 0.00], [0.30, 1.03, -0.10], [0.64, 1.02, -0.22]], 0.145, 0.115, 5, 14, 3, 0, null, true);
+    addTube([[0.04, 0.99, -0.02], [-0.26, 0.98, -0.16], [-0.66, 0.96, -0.28]], 0.140, 0.110, 5, 14, 3, 0, null, true);
+
+    // 5) Systemic & Pulmonary Veins: SVC, IVC & 4 Pulmonary Veins (part = 4)
+    addTube([[-0.52, 0.68, -0.12], [-0.48, 1.08, -0.14], [-0.46, 1.56, -0.16]], 0.145, 0.13, 5, 14, 4, 0, null, true);
+    addTube([[-0.50, 0.34, -0.28], [-0.48, 0.06, -0.38], [-0.46, -0.36, -0.44]], 0.155, 0.145, 4, 14, 4, 0, null, true);
+    addTube([[0.46, 0.66, -0.36], [0.78, 0.72, -0.38]], 0.062, 0.056, 3, 10, 4, 0, null, true);
+    addTube([[0.44, 0.48, -0.42], [0.76, 0.46, -0.44]], 0.060, 0.054, 3, 10, 4, 0, null, true);
+    addTube([[-0.08, 0.66, -0.44], [-0.36, 0.70, -0.48]], 0.058, 0.052, 3, 10, 4, 0, null, true);
+    addTube([[-0.08, 0.48, -0.48], [-0.34, 0.46, -0.52]], 0.058, 0.052, 3, 10, 4, 0, null, true);
+
+    // 6) 16 Clickable Epicardial Coronary Artery Branches (part = 5, vesselId = 1..16)
+    const nodes = sampleCoronaryNodes(dominance || 'right', wraparound);
+    const vesselList = [
+      ['lm', 0.044, 0.040], ['lad-prox', 0.038, 0.034], ['lad-mid-s1', 0.034, 0.031],
+      ['lad-mid', 0.031, 0.027], ['lad-dist', 0.027, 0.018], ['s1', 0.023, 0.015],
+      ['d1', 0.025, 0.016], ['ramus', 0.024, 0.015], ['lcx-prox', 0.036, 0.031],
+      ['om1', 0.026, 0.016], ['lcx-dist', 0.030, 0.020], ['rca-prox', 0.038, 0.034],
+      ['rv-branch', 0.023, 0.015], ['rca-mid', 0.034, 0.030], ['rca-dist', 0.030, 0.025],
+      ['pda', 0.025, 0.016]
+    ];
+    const anchors = {};
+    const midPts = {};
+    vesselList.forEach(([key, r0, r1], idx) => {
+      const pts = nodes[key];
+      anchors[key] = pts[0];
+      midPts[key] = pts[Math.floor(pts.length / 2)];
+      addTube(pts, r0, r1, 6, 10, 5, idx + 1, null, true);
+    });
+
+    // 7) Thrombus / Occlusion Clot Sphere unit template translated in Shader via uClotPos (part = 6)
+    addChamber([0, 0, 0], 0.072, 0.072, 0.072, 0, 0, (x, y, z) => {
+      const bump = 1 + 0.14 * Math.sin(x * 38) * Math.cos(z * 38);
+      return [x * bump, y * bump, z * bump];
+    }, 6);
+
+    return {
+      verts: new Float32Array(verts),
+      tris: new Uint16Array(tris),
+      vesselList,
+      anchors,
+      midPts,
+      nodes
+    };
+  }
+
+  function createCulpritHeartEngine(canvas, hudCanvas) {
+    if (!canvas) return null;
+    let gl = null;
+    try {
+      gl = canvas.getContext('webgl', { alpha: true, antialias: true, preserveDrawingBuffer: false }) ||
+           canvas.getContext('experimental-webgl', { alpha: true, antialias: true });
+    } catch (_) { gl = null; }
+    if (!gl) return null;
+
+    const vsSrc = `
+      precision highp float;
+      attribute vec3 aPos;
+      attribute vec3 aNorm;
+      attribute float aPart;
+      attribute float aU;
+      attribute float aVessel;
+      uniform mat4 uMVP;
+      uniform mat3 uRot;
+      uniform float uBeat;
+      uniform mediump float uPickMode;
+      uniform float uShowRamus;
+      uniform float uSelectedSeg;
+      uniform vec3 uClotPos;
+      uniform float uHasClot;
+      uniform mediump float uHoveredVessel;
+      uniform mediump float uCulpritVessel;
+      uniform vec4 uSegInfo[19]; // xyz = dir, w = loss + motion*10.0
+      varying vec3 vNorm;
+      varying vec3 vPos;
+      varying float vPart;
+      varying float vLoss;
+      varying float vVessel;
+      varying float vSel;
+      void main() {
+        vec3 p = aPos;
+        vec3 n = aNorm;
+        float lossOut = 0.0;
+        float selGlow = 0.0;
+        bool isClot = aPart > 5.5;
+        if (isClot) {
+          // Clot sphere
+          if (uHasClot < 0.5 || uPickMode > 0.5) {
+            gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+            vPart = aPart; vVessel = 0.0; vLoss = 0.0; vSel = 0.0; vNorm = n; vPos = p;
+            return;
+          }
+        } else if (aPart > 4.5 && aVessel > 7.5 && aVessel < 8.5 && uShowRamus < 0.5) {
+          // Hide Ramus branch smoothly unless anatomy.ramus is active
+          gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+          vPart = aPart; vVessel = aVessel; vLoss = 0.0; vSel = 0.0; vNorm = n; vPos = p;
+          return;
+        }
+        // Compute myocardial ischemia + regional systolic wall motion over ventricles (and pull attached coronaries + thrombus with beat!)
+        vec3 ctr = vec3(0.08, -0.22, 0.06);
+        float wSum = 0.0, motSum = 0.0, maxDot = -2.0;
+        if (aPart < 0.5 || (aPart > 4.5 && aPart < 5.5)) {
+          vec3 dir = normalize(p - ctr);
+          for (int i = 0; i < 19; i++) {
+            float d = dot(dir, normalize(uSegInfo[i].xyz));
+            float w = pow(max(0.0001, d + 0.18), 8.0);
+            float encoded = uSegInfo[i].w;
+            float mBin = floor(encoded * 0.1 + 0.05);
+            float mot = mBin > 3.5 ? 1.55 : (mBin > 2.5 ? 1.0 : (mBin > 1.5 ? 0.42 : (mBin > 0.5 ? 0.0 : -0.48)));
+            float lss = fract(encoded);
+            lossOut += w * lss;
+            motSum += w * mot;
+            wSum += w;
+            if (d > maxDot) {
+              maxDot = d;
+              if (abs(float(i + 1) - uSelectedSeg) < 0.3) selGlow = 1.0; else selGlow = 0.0;
+            }
+          }
+          if (wSum > 0.0001) {
+            lossOut /= wSum;
+            motSum /= wSum;
+          }
+        }
+        if (aPart < 0.5 || aPart > 4.5) {
+          // Systolic contraction toward basal-apical center + subtle physiological LV twist
+          float uEff = isClot ? 0.85 : clamp(aU, 0.0, 1.0);
+          vec3 targetP = isClot ? uClotPos : p;
+          float envU = sin(uEff * 3.14159);
+          float motScale = aPart < 0.5 ? motSum : 0.7;
+          float contract = 0.095 * uBeat * envU * motScale;
+          vec3 radial = vec3(targetP.x - ctr.x, (targetP.y - ctr.y) * 0.45, targetP.z - ctr.z);
+          targetP -= radial * contract;
+          float tw = 0.075 * uBeat * (1.0 - uEff) * envU;
+          float cx = targetP.x - ctr.x, cz = targetP.z - ctr.z;
+          targetP.x = ctr.x + cx * cos(tw) - cz * sin(tw);
+          targetP.z = ctr.z + cx * sin(tw) + cz * cos(tw);
+          p = isClot ? (targetP + aPos * (0.95 + 0.25 * uBeat)) : targetP;
+        }
+        // Subtle arterial pulse on open coronaries & fat picking radius
+        if (aPart > 4.5 && aPart < 5.5) {
+          float pulse = uPickMode > 0.5 ? 0.024 : (abs(aVessel - uHoveredVessel) < 0.3 || abs(aVessel - uCulpritVessel) < 0.3 ? 0.011 : 0.004 * uBeat);
+          p += n * pulse;
+        }
+        vNorm = normalize(uRot * n);
+        vPos = uRot * p;
+        vPart = aPart;
+        vLoss = clamp(lossOut, 0.0, 1.0);
+        vVessel = aVessel;
+        vSel = selGlow;
+        gl_Position = uMVP * vec4(p, 1.0);
+      }
+    `;
+
+    const fsSrc = `
+      precision mediump float;
+      uniform mediump float uPickMode;
+      uniform float uXray;
+      uniform float uRepMode;   // 0=occluded, 1=reperfusion, 2=scar/aneurysm
+      uniform float uVesselOcc[16];
+      uniform mediump float uHoveredVessel;
+      uniform mediump float uCulpritVessel;
+      varying vec3 vNorm;
+      varying vec3 vPos;
+      varying float vPart;
+      varying float vLoss;
+      varying float vVessel;
+      varying float vSel;
+      void main() {
+        if (uPickMode > 0.5) {
+          if (vPart > 4.5 && vPart < 5.5 && vVessel > 0.5) {
+            gl_FragColor = vec4((floor(vVessel + 0.5) * 12.0 + 4.0) / 255.0, 0.35, 0.65, 1.0);
+          } else {
+            gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0);
+          }
+          return;
+        }
+        vec3 N = normalize(gl_FrontFacing ? vNorm : -vNorm);
+        vec3 V = normalize(vec3(0.0, 0.0, 4.5) - vPos);
+        vec3 L1 = normalize(vec3(-0.42, 0.72, 0.85));
+        vec3 L2 = normalize(vec3(0.75, -0.25, 0.45));
+        float diff1 = max(dot(N, L1), 0.0);
+        float diff2 = max(dot(N, L2), 0.0) * 0.28;
+        float rim = pow(1.0 - max(dot(N, V), 0.0), 2.4);
+        vec3 H1 = normalize(L1 + V);
+        float spec = pow(max(dot(N, H1), 0.0), 34.0);
+
+        vec3 baseCol = vec3(0.72, 0.21, 0.24);
+        float alpha = uXray > 0.5 ? 0.22 : 1.0;
+
+        if (vPart < 0.5) {
+          // Ventricles: rich crimson muscle -> cyanotic ischemic plum/indigo or amber reperfusion or violet scar
+          vec3 ischCol = uRepMode > 1.5 ? vec3(0.36, 0.22, 0.42) : (uRepMode > 0.5 ? vec3(0.84, 0.54, 0.19) : vec3(0.37, 0.16, 0.68));
+          baseCol = mix(vec3(0.75, 0.22, 0.25), ischCol, smoothstep(0.12, 0.85, vLoss));
+          if (vSel > 0.5) baseCol = mix(baseCol, vec3(0.18, 0.86, 0.76), 0.36 + 0.22 * rim);
+          spec *= 0.26;
+        } else if (vPart < 1.5) {
+          // Atria & Auricles
+          baseCol = vec3(0.56, 0.20, 0.28);
+          spec *= 0.24;
+        } else if (vPart < 2.5) {
+          // Aorta + Arch + 3 Supra-Aortic Trunks
+          baseCol = vec3(0.80, 0.34, 0.34);
+          spec *= 0.40;
+        } else if (vPart < 3.5) {
+          // Pulmonary Trunk & Bifurcation
+          baseCol = vec3(0.33, 0.50, 0.70);
+          spec *= 0.36;
+        } else if (vPart < 4.5) {
+          // SVC / IVC / Pulmonary Veins
+          baseCol = vec3(0.28, 0.38, 0.60);
+          spec *= 0.32;
+        } else if (vPart < 5.5) {
+          // Coronary Arteries
+          float occ = 0.0;
+          int idx = int(floor(vVessel + 0.5)) - 1;
+          for (int k = 0; k < 16; k++) {
+            if (k == idx) occ = uVesselOcc[k];
+          }
+          baseCol = mix(vec3(0.95, 0.20, 0.22), vec3(0.42, 0.50, 0.60), occ);
+          if (abs(vVessel - uCulpritVessel) < 0.35) baseCol = vec3(0.98, 0.76, 0.20);
+          else if (abs(vVessel - uHoveredVessel) < 0.35) baseCol = vec3(0.42, 0.94, 0.82);
+          alpha = 1.0;
+          spec *= 0.62;
+        } else {
+          // Clot Thrombus Sphere
+          baseCol = vec3(0.98, 0.78, 0.18);
+          alpha = 1.0;
+          spec *= 0.85;
+        }
+
+        vec3 col = baseCol * (0.28 + 0.76 * diff1 + diff2) + vec3(1.0, 0.93, 0.89) * spec + baseCol * rim * 0.18;
+        if (vPart > 5.5 || (vPart > 4.5 && abs(vVessel - uHoveredVessel) < 0.35)) col += vec3(0.22, 0.18, 0.04);
+        gl_FragColor = vec4(clamp(col, 0.0, 1.0), alpha);
+      }
+    `;
+
+    const compile = (type, src) => {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) return null;
+      return s;
+    };
+    const vs = compile(gl.VERTEX_SHADER, vsSrc), fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+    if (!vs || !fs) return null;
+    const prog = gl.createProgram();
+    gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+
+    const loc = name => gl.getUniformLocation(prog, name);
+    const aPos = gl.getAttribLocation(prog, 'aPos');
+    const aNorm = gl.getAttribLocation(prog, 'aNorm');
+    const aPart = gl.getAttribLocation(prog, 'aPart');
+    const aU = gl.getAttribLocation(prog, 'aU');
+    const aVessel = gl.getAttribLocation(prog, 'aVessel');
+
+    const vbo = gl.createBuffer();
+    const ibo = gl.createBuffer();
+    let geoKey = '';
+    let geo = null;
+
+    const ensureGeo = anatomy => {
+      const key = `${anatomy?.dominance || 'right'}|${anatomy?.wraparound !== false}`;
+      if (key === geoKey && geo) return;
+      geoKey = key;
+      geo = buildCulpritHeartGeometry(anatomy?.dominance || 'right', anatomy?.wraparound !== false);
+      gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+      gl.bufferData(gl.ARRAY_BUFFER, geo.verts, gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, geo.tris, gl.STATIC_DRAW);
+    };
+
+    const bindAttribs = () => {
+      gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+      const stride = 9 * 4;
+      gl.enableVertexAttribArray(aPos); gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, stride, 0);
+      gl.enableVertexAttribArray(aNorm); gl.vertexAttribPointer(aNorm, 3, gl.FLOAT, false, stride, 12);
+      gl.enableVertexAttribArray(aPart); gl.vertexAttribPointer(aPart, 1, gl.FLOAT, false, stride, 24);
+      gl.enableVertexAttribArray(aU); gl.vertexAttribPointer(aU, 1, gl.FLOAT, false, stride, 28);
+      gl.enableVertexAttribArray(aVessel); gl.vertexAttribPointer(aVessel, 1, gl.FLOAT, false, stride, 32);
+    };
+
+    let lastMVP = null;
+    let lastState = null;
+    let lastModel = null;
+    let lastBeat = 0;
+
+    const uploadUniforms = (state, model, beatSys, pickMode, w, h) => {
+      const mvpObj = makeCardioMVP(state.yaw, state.pitch, state.zoom, w / Math.max(1, h));
+      lastMVP = mvpObj;
+      gl.useProgram(prog);
+      gl.uniformMatrix4fv(loc('uMVP'), false, mvpObj.mvp);
+      gl.uniformMatrix3fv(loc('uRot'), false, new Float32Array(mvpObj.rot));
+      gl.uniform1f(loc('uBeat'), beatSys || 0);
+      gl.uniform1f(loc('uPickMode'), pickMode ? 1 : 0);
+      gl.uniform1f(loc('uXray'), state.xray ? 1 : 0);
+      gl.uniform1f(loc('uShowRamus'), state.anatomy?.ramus ? 1 : 0);
+      gl.uniform1f(loc('uSelectedSeg'), state.selectedSeg || 0);
+      const repMode = state.mimic === 'aneurysm' || (state.phase >= 0.75 && state.reperfusion === 'occluded') ? 2 : (state.reperfusion !== 'occluded' ? 1 : 0);
+      gl.uniform1f(loc('uRepMode'), repMode);
+
+      const segFlat = new Float32Array(19 * 4);
+      for (let i = 0; i < 19; i++) {
+        const st = model.segStates[i];
+        const mIdx = !st ? 3 : (st.motion === 'hyperkinetic' ? 4 : st.motion === 'normal' ? 3 : st.motion === 'hypokinetic' ? 2 : st.motion === 'akinetic' ? 1 : 0);
+        const lss = st ? clamp(st.loss, 0, 0.999) : 0;
+        segFlat[i * 4] = SEGMENTS[i].dir[0];
+        segFlat[i * 4 + 1] = SEGMENTS[i].dir[1];
+        segFlat[i * 4 + 2] = SEGMENTS[i].dir[2];
+        segFlat[i * 4 + 3] = mIdx * 10 + lss;
+      }
+      gl.uniform4fv(loc('uSegInfo[0]'), segFlat);
+
+      const occArr = new Float32Array(16);
+      let culIdx = 0, hovIdx = 0;
+      geo.vesselList.forEach(([key], i) => {
+        occArr[i] = model.occ.has(key) ? 1 : 0;
+        if (state.culprit === key) culIdx = i + 1;
+        if (state.hoveredVessel === key) hovIdx = i + 1;
+      });
+      gl.uniform1fv(loc('uVesselOcc[0]'), occArr);
+      gl.uniform1f(loc('uHoveredVessel'), hovIdx);
+      gl.uniform1f(loc('uCulpritVessel'), culIdx);
+
+      const clotPt = (state.mimic === 'none' && geo.anchors[state.culprit]) ? geo.anchors[state.culprit] : [0, 0, 0];
+      gl.uniform1f(loc('uHasClot'), state.mimic === 'none' && geo.anchors[state.culprit] ? 1 : 0);
+      gl.uniform3fv(loc('uClotPos'), new Float32Array(clotPt));
+      return mvpObj;
+    };
+
+    const drawHudOverlay = (state, model, mvpObj, cssW, cssH, dpr) => {
+      if (!hudCanvas) return;
+      if (hudCanvas.width !== Math.round(cssW * dpr) || hudCanvas.height !== Math.round(cssH * dpr)) {
+        hudCanvas.width = Math.round(cssW * dpr);
+        hudCanvas.height = Math.round(cssH * dpr);
+      }
+      const ctx = hudCanvas.getContext('2d');
+      if (!ctx) return;
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, cssW, cssH);
+
+      const proj = p => projectWithMVP(p, mvpObj, cssW, cssH);
+
+      // Hexaxial frontal lead compass
+      if (state.showAxes) {
+        const cx = cssW * 0.5, cy = cssH * 0.51;
+        const sc = Math.min(cssW, cssH) * 0.34 * (state.zoom || 1);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, sc * 1.18, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(52, 211, 153, 0.22)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 5]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.font = '700 9.5px sans-serif';
+        ctx.fillStyle = 'rgba(134, 239, 172, 0.82)';
+        ctx.textAlign = 'center';
+        for (const [deg, tag] of [[0, '0° I'], [60, '+60° II'], [90, '+90° aVF'], [120, '+120° III'], [-30, '−30° aVL'], [-150, '−150° aVR']]) {
+          const rad = (deg * Math.PI) / 180;
+          const r = sc * 1.24;
+          ctx.fillText(tag, cx + Math.cos(rad) * r, cy + Math.sin(rad) * r);
+        }
+        for (const [label, dir] of [['I', [1, 0, 0]], ['II', [0.5, -0.866, 0]], ['aVL', [0.866, 0.5, 0]], ['aVF', [0, -1, 0]], ['V2', [-0.14, 0.06, 0.99]], ['V5', [0.84, -0.14, 0.52]]]) {
+          const [x1, y1] = proj([0.04, -0.08, 0.04]);
+          const [x2, y2] = proj([dir[0] * 1.28 + 0.04, dir[1] * 1.28 - 0.08, dir[2] * 1.28 + 0.04]);
+          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+          ctx.strokeStyle = label === state.focusedLead ? '#5eead4' : 'rgba(148,197,225,0.42)';
+          ctx.lineWidth = label === state.focusedLead ? 2.4 : 1.1;
+          ctx.setLineDash([4, 3]); ctx.stroke(); ctx.setLineDash([]);
+          ctx.font = '700 10px sans-serif'; ctx.fillStyle = label === state.focusedLead ? '#5eead4' : '#bfe3f7';
+          ctx.textAlign = 'left';
+          ctx.fillText(label, x2 + 4, y2 + 3);
+        }
+        ctx.restore();
+      }
+
+      // Collision-avoided coronary branch pills
+      if (state.showLabels && geo) {
+        const placed = [];
+        const items = geo.vesselList
+          .filter(([k]) => k !== 'ramus' || state.anatomy?.ramus)
+          .map(([key]) => {
+            const pt = geo.midPts[key];
+            const pr = proj(pt);
+            return { key, pr };
+          })
+          .filter(it => state.xray || it.pr[2] > -0.22)
+          .sort((a, b) => b.pr[2] - a.pr[2]);
+
+        ctx.font = '700 9.5px sans-serif';
+        for (const it of items) {
+          const isCul = state.culprit === it.key;
+          const isHov = state.hoveredVessel === it.key;
+          const tag = CULPRITS[it.key]?.tag || it.key;
+          const tw = ctx.measureText(tag).width + 9;
+          const th = 15;
+          let bx = clamp(it.pr[0] + 6, 4, cssW - tw - 4);
+          let by = clamp(it.pr[1] - 11, 4, cssH - th - 4);
+          // Push vertically to prevent overlapping labels
+          for (let tries = 0; tries < 5; tries++) {
+            const hit = placed.find(p => Math.abs(p.x - bx) < (p.w + tw) * 0.5 && Math.abs(p.y - by) < th + 2);
+            if (!hit) break;
+            by = clamp(by + (by < hit.y ? -th - 2 : th + 2), 4, cssH - th - 4);
+          }
+          placed.push({ x: bx, y: by, w: tw, h: th });
+          ctx.fillStyle = isCul ? '#dc2626' : (isHov ? '#0f766e' : 'rgba(9, 19, 30, 0.84)');
+          ctx.beginPath();
+          ctx.roundRect ? ctx.roundRect(bx, by, tw, th, 4) : ctx.rect(bx, by, tw, th);
+          ctx.fill();
+          ctx.strokeStyle = isCul ? '#fde047' : 'rgba(148, 163, 184, 0.34)';
+          ctx.lineWidth = isCul ? 1.3 : 0.8;
+          ctx.stroke();
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillText(tag, bx + 4.5, by + 11);
+        }
+      }
+
+      // 3D ST Injury Vector Arrow
+      if (state.showVector && model.vLen > 0.12) {
+        const [ox, oy] = proj([0.06, -0.10, 0.04]);
+        const vn = model.vector.map(v => v / model.vLen);
+        const [tx, ty] = proj([vn[0] * 1.05 + 0.06, vn[1] * 1.05 - 0.10, vn[2] * 1.05 + 0.04]);
+        ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(tx, ty);
+        ctx.strokeStyle = '#fde047'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.stroke();
+        const ang = Math.atan2(ty - oy, tx - ox);
+        ctx.beginPath();
+        ctx.moveTo(tx, ty);
+        ctx.lineTo(tx - 11 * Math.cos(ang - 0.45), ty - 11 * Math.sin(ang - 0.45));
+        ctx.lineTo(tx - 11 * Math.cos(ang + 0.45), ty - 11 * Math.sin(ang + 0.45));
+        ctx.closePath(); ctx.fillStyle = '#fde047'; ctx.fill();
+      }
+      ctx.restore();
+    };
+
+    function draw(state, model, beatSys) {
+      if (!state || !model) return;
+      lastState = state; lastModel = model; lastBeat = beatSys || 0;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(240, Math.round(rect.width || 480));
+      const h = Math.max(220, Math.round(rect.height || 360));
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      ensureGeo(state.anatomy);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.DEPTH_TEST);
+      if (state.xray) {
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        gl.disable(gl.CULL_FACE);
+      } else {
+        gl.disable(gl.BLEND);
+        gl.enable(gl.CULL_FACE);
+        gl.cullFace(gl.BACK);
+      }
+      const mvpObj = uploadUniforms(state, model, beatSys || 0, false, w, h);
+      bindAttribs();
+      gl.drawElements(gl.TRIANGLES, geo.tris.length, gl.UNSIGNED_SHORT, 0);
+      drawHudOverlay(state, model, mvpObj, w, h, dpr);
+    }
+
+    function pickAt(cssX, cssY) {
+      if (!geo || !lastState || !lastModel) return null;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const px = Math.round(cssX * dpr);
+      const py = canvas.height - Math.round(cssY * dpr);
+      if (px < 0 || py < 0 || px >= canvas.width || py >= canvas.height) return null;
+
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.disable(gl.BLEND);
+      gl.disable(gl.DITHER);
+      gl.enable(gl.DEPTH_TEST);
+      gl.enable(gl.CULL_FACE);
+      gl.clearColor(0, 0, 0, 1);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      uploadUniforms(lastState, lastModel, lastBeat, true, Math.max(1, rect.width), Math.max(1, rect.height));
+      bindAttribs();
+      gl.drawElements(gl.TRIANGLES, geo.tris.length, gl.UNSIGNED_SHORT, 0);
+
+      const buf = new Uint8Array(4);
+      gl.readPixels(px, py, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+      gl.enable(gl.DITHER);
+      // Immediately restore normal color frame
+      draw(lastState, lastModel, lastBeat);
+      const idx = buf[0] < 10 ? 0 : Math.floor((buf[0] + 2) / 12);
+      if (idx > 0 && idx <= geo.vesselList.length) return geo.vesselList[idx - 1][0];
+      return null;
+    }
+
+    return {
+      draw,
+      pickAt,
+      isWebGL: true,
+      getProjectedVesselHits: () => []
+    };
+  }
+
+  function renderHeartCanvas(canvas, state, model, hitListOut) {
+    // 2D fallback when WebGL context is unavailable
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(240, Math.round(rect.width || 480)), h = Math.max(220, Math.round(rect.height || 360));
+    if (canvas.width !== w * dpr || canvas.height !== h * dpr) { canvas.width = w * dpr; canvas.height = h * dpr; }
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.save();
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, w, h);
+    const mvpObj = makeCardioMVP(state.yaw, state.pitch, state.zoom, w / Math.max(1, h));
+    const proj = pt => projectWithMVP(pt, mvpObj, w, h);
+    const nodes = sampleCoronaryNodes(state.anatomy?.dominance || 'right', state.anatomy?.wraparound !== false);
+    const keys = Object.keys(nodes).filter(k => k !== 'ramus' || state.anatomy?.ramus);
+    hitListOut.length = 0;
+    for (const k of keys) {
+      const pts = nodes[k].map(proj);
+      ctx.beginPath();
+      pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+      ctx.strokeStyle = model.occ.has(k) ? '#64748b' : '#ef4444';
+      ctx.lineWidth = k === 'lm' ? 6 : 4;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+      hitListOut.push({ key: k, pts });
+    }
+    ctx.restore();
+  }
+
+  /* ── 6. Photorealistic Curved B-Mode 4-View POCUS Echo Synthesizer ── */
+  let cachedSpeckleCanvas = null;
+  function getEchoSpeckleCanvas() {
+    if (cachedSpeckleCanvas || typeof document === 'undefined') return cachedSpeckleCanvas;
+    const cv = document.createElement('canvas');
+    cv.width = 320; cv.height = 240;
+    const c = cv.getContext('2d');
+    if (c) {
+      // Anisotropic lateral-axial ultrasound speckle noise for genuine tissue grain
+      const hash = (ix, iy) => {
+        let h = (ix * 374761393 + iy * 668265263) ^ 0x5bf03635;
+        h = (h ^ (h >> 13)) * 1274126177;
+        return ((h ^ (h >> 16)) >>> 0) / 4294967295;
+      };
+      const vnoise = (x, y) => {
+        const ix = Math.floor(x), iy = Math.floor(y);
+        const fx = x - ix, fy = y - iy;
+        const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+        const a = hash(ix, iy), b = hash(ix + 1, iy), d = hash(ix, iy + 1), e = hash(ix + 1, iy + 1);
+        return lerp(lerp(a, b, ux), lerp(d, e, ux), uy);
+      };
+      const img = c.createImageData(320, 240);
+      const d = img.data;
+      for (let y = 0; y < 240; y++) {
+        for (let x = 0; x < 320; x++) {
+          const i = (y * 320 + x) * 4;
+          const dx = x - 160, dy = y - 14;
+          const rad = Math.hypot(dx, dy);
+          const ang = Math.atan2(dy, dx);
+          // Broad lateral transducer beam lobes + fine axial myofibril specular grain
+          const n1 = vnoise(x / 4.8, y / 2.0);
+          const n2 = vnoise(x / 2.1 + 19, y / 1.2 + 7);
+          const n3 = vnoise(x / 8.5 + 41, y / 4.5 + 13);
+          const ray = 0.5 + 0.5 * Math.sin(ang * 58 + n1 * 2.4);
+          const tgc = 0.88 + 0.20 * Math.exp(-Math.pow((rad - 115) / 72, 2));
+          const contrast = Math.pow(clamp(0.18 + 0.42 * n1 + 0.24 * n2 + 0.16 * n3 + 0.10 * ray, 0, 1), 0.92);
+          const val = clamp(contrast * tgc * 255, 18, 250);
+          d[i] = d[i + 1] = d[i + 2] = val;
+          d[i + 3] = 255;
+        }
+      }
+      c.putImageData(img, 0, 0);
+    }
+    cachedSpeckleCanvas = cv;
+    return cv;
+  }
+
+  function addSmoothCurveSubpath(ctx, pts) {
+    if (!pts.length) return;
+    const n = pts.length;
+    ctx.moveTo((pts[n - 1][0] + pts[0][0]) * 0.5, (pts[n - 1][1] + pts[0][1]) * 0.5);
+    for (let i = 0; i < n; i++) {
+      const p = pts[i], nxt = pts[(i + 1) % n];
+      ctx.quadraticCurveTo(p[0], p[1], (p[0] + nxt[0]) * 0.5, (p[1] + nxt[1]) * 0.5);
+    }
+    ctx.closePath();
+  }
+
+  function traceSmoothClosed(ctx, pts) {
+    if (!pts.length) return;
+    ctx.beginPath();
+    addSmoothCurveSubpath(ctx, pts);
+  }
+
+  function traceSmoothOpen(ctx, pts) {
+    if (pts.length < 2) return;
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length - 1; i++) {
+      ctx.quadraticCurveTo(pts[i][0], pts[i][1], (pts[i][0] + pts[i + 1][0]) * 0.5, (pts[i][1] + pts[i + 1][1]) * 0.5);
+    }
+    const last = pts[pts.length - 1];
+    ctx.lineTo(last[0], last[1]);
+  }
+
+  function drawEchoView(canvas, viewName, model, tPhase, state, rate = 74) {
+    if (!canvas) return;
+    const w = 320, h = 240;
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const byId = Object.fromEntries(model.segStates.map(s => [s.seg.id, s]));
+    const sp = getEchoSpeckleCanvas();
+
+    // Realistic cardiac cycle mechanics adapting to heart rate: diastole compresses at higher HR causing physiological E/A fusion
+    const ph = ((tPhase % 1) + 1) % 1;
+    const cut = systolicCutoff(rate);
+    const sys = systolicFraction(ph, rate);
+    const isLbbb = state.conduction === 'lbbb';
+    const sysSep = isLbbb
+      ? clamp(sys * 0.72 + (ph < 0.14 ? Math.sin((ph / 0.14) * Math.PI) * 0.65 : 0), 0, 1.15)
+      : sys;
+    const sysLat = isLbbb ? systolicFraction(ph - 0.08, rate) : sys;
+    const diast = Math.max(0.24, 1 - cut);
+    const fusion = clamp((rate - 90) / 55, 0, 1);
+    const eEnd = Math.min(0.95, cut + diast * lerp(0.46, 0.84, fusion));
+    const eWave = ph >= cut && ph < eEnd ? Math.sin(((ph - cut) / Math.max(0.08, eEnd - cut)) * Math.PI) : 0;
+    const aStart = lerp(cut + diast * 0.65, cut + diast * 0.25, fusion);
+    const aWave = ph >= aStart && ph < 0.97 ? Math.sin(((ph - aStart) / Math.max(0.06, 0.97 - aStart)) * Math.PI) * 0.72 : 0;
+    const mvOpen = clamp(0.06 + eWave * 0.92 + aWave * 0.78, 0.05, 1);
+    const aoEnd = Math.max(0.18, cut - 0.02);
+    const aoOpen = clamp(ph >= 0.04 && ph < aoEnd ? Math.sin(((ph - 0.04) / (aoEnd - 0.04)) * Math.PI) : 0, 0, 1);
+
+    const isLvh = state.mimic === 'lvh';
+    const isEff = state.mimic === 'pericarditis';
+    const wallMult = isLvh ? 1.42 : 1.0;
+
+    const strainColor = (m, alpha = 0.34) => !state.highlightRwma ? null
+      : m === 'akinetic' ? `rgba(239,68,68,${alpha})`
+      : m === 'dyskinetic' ? `rgba(192,132,252,${alpha})`
+      : m === 'hypokinetic' ? `rgba(245,158,11,${alpha})`
+      : m === 'hyperkinetic' ? `rgba(34,197,94,${alpha * 0.68})` : null;
+    const exc = m => m === 'dyskinetic' ? -0.075 : m === 'akinetic' ? 0.012 : m === 'hypokinetic' ? 0.11 : m === 'hyperkinetic' ? 0.33 : 0.24;
+    const thickOf = (m, base, s = sys) => {
+      const gain = m === 'akinetic' ? -1.4 : m === 'dyskinetic' ? -2.8 : m === 'hypokinetic' ? s * 1.2 : s * (m === 'hyperkinetic' ? 4.8 : 3.6);
+      return Math.max(5.5, (base * wallMult) + gain);
+    };
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#020407';
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.save();
+    // Phased-array 86-degree acoustic sector clip
+    const cxP = w * 0.5, cyP = 11, Rcone = 228;
+    ctx.beginPath();
+    ctx.moveTo(cxP, cyP);
+    ctx.arc(cxP, cyP, Rcone, 0.66, Math.PI - 0.66);
+    ctx.closePath();
+    ctx.clip();
+
+    // TGC blood pool background with delicate ultrasonic clutter
+    const bgGrad = ctx.createRadialGradient(cxP, cyP + 16, 10, cxP, cyP + 126, Rcone);
+    bgGrad.addColorStop(0, '#0a1016');
+    bgGrad.addColorStop(0.28, '#0e161e');
+    bgGrad.addColorStop(0.84, '#070c12');
+    bgGrad.addColorStop(1, '#03060a');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Core continuous B-mode renderer: fills unified evenodd tissue geometry, clips high-contrast speckle inside muscle, & softens specular margins
+    const renderSpeckledTissue = (tracePathFn, baseGrad, strainZonesFn, endocardialStrokesFn) => {
+      ctx.beginPath();
+      tracePathFn();
+      ctx.fillStyle = baseGrad;
+      ctx.fill('evenodd');
+
+      // Clip anisotropic B-mode ultrasound grain strictly inside the myocardium!
+      ctx.save();
+      ctx.beginPath();
+      tracePathFn();
+      ctx.clip('evenodd');
+      if (sp) {
+        ctx.globalCompositeOperation = 'overlay';
+        ctx.globalAlpha = 0.72;
+        ctx.drawImage(sp, 0, 0, w, h);
+      }
+      if (state.highlightRwma && strainZonesFn) {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = 1;
+        strainZonesFn();
+      }
+      ctx.restore();
+
+      if (endocardialStrokesFn) endocardialStrokesFn();
+    };
+
+    const drawCurvedLeaflet = (p0, ctrl, p1, width = 2.1) => {
+      ctx.beginPath();
+      ctx.moveTo(p0[0], p0[1]);
+      ctx.quadraticCurveTo(ctrl[0], ctrl[1], p1[0], p1[1]);
+      ctx.strokeStyle = 'rgba(232,243,252,0.88)';
+      ctx.lineWidth = width;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+    };
+
+    if (viewName === 'PLAX') {
+      const motSep = byId[2]?.motion || 'normal';
+      const motPost = byId[5]?.motion || 'normal';
+      const motRV = byId[18]?.motion || 'normal';
+      const dSep = exc(motSep) * sysSep * 26;
+      const dPost = exc(motPost) * sysLat * 26;
+      const dRV = exc(motRV) * sys * 15;
+      const thSep = thickOf(motSep, 13, sysSep);
+      const thPost = thickOf(motPost, 13, sysLat);
+      const thRV = thickOf(motRV, 7.5);
+      const eff = isEff ? 10 : 0;
+
+      // Clean dark chamber backdrop inside PLAX heart
+      ctx.fillStyle = '#020508';
+      traceSmoothClosed(ctx, [[56, 48], [248, 46], [258, 114], [244, 158], [184, 156], [56, 166]]);
+      ctx.fill();
+
+      const plaxGrad = ctx.createLinearGradient(160, 44, 160, 172);
+      plaxGrad.addColorStop(0, '#828e99');
+      plaxGrad.addColorStop(0.35, '#9eaab5');
+      plaxGrad.addColorStop(0.75, '#7c8894');
+      plaxGrad.addColorStop(1, '#98a4b0');
+
+      const ySepBot = 82 + dSep;
+      const ySepTop = ySepBot - thSep;
+      const yRVTop = Math.max(46, 52 + dRV - thRV);
+      const yRVBot = yRVTop + thRV;
+      const yPostTop = 152 - dPost;
+      const yPostBot = yPostTop + thPost;
+
+      const tracePlax = () => {
+        // RVOT Anterior free wall
+        addSmoothCurveSubpath(ctx, [[62, yRVTop], [122, yRVTop], [176, 49], [176, 56], [122, yRVBot], [62, yRVBot]]);
+        // Continuous Anteroseptum flowing into Anterior Aortic Root
+        addSmoothCurveSubpath(ctx, [[62, ySepTop], [128, ySepTop + 2], [176, ySepTop - 2], [206, 72], [242, 66], [242, 74], [206, 80], [178, ySepBot], [128, ySepBot + 3], [62, ySepBot]]);
+        // Posterior Aortic Wall -> LA Anterior Ridge
+        addSmoothCurveSubpath(ctx, [[178, 118], [208, 112], [242, 105], [242, 113], [208, 120], [178, 126]]);
+        // Continuous Inferolateral Posterior Wall flowing into LA Posterior Wall
+        addSmoothCurveSubpath(ctx, [[62, yPostTop], [128, yPostTop - 5], [178, yPostTop - 8], [214, 146], [244, 142], [244, 150], [214, 154], [178, yPostBot - 6], [128, yPostBot - 4], [62, yPostBot]]);
+      };
+
+      renderSpeckledTissue(tracePlax, plaxGrad, () => {
+        const scRV = strainColor(motRV, 0.34), scS = strainColor(motSep, 0.34), scP = strainColor(motPost, 0.34);
+        if (scRV) { ctx.fillStyle = scRV; ctx.fillRect(58, 40, 124, 24); }
+        if (scS)  { ctx.fillStyle = scS;  ctx.fillRect(58, 64, 130, 50); }
+        if (scP)  { ctx.fillStyle = scP;  ctx.fillRect(58, 116, 130, 62); }
+      }, () => {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(225,238,248,0.58)'; ctx.lineWidth = 1.4;
+        traceSmoothOpen(ctx, [[64, ySepBot], [128, ySepBot + 3], [178, ySepBot], [206, 80], [240, 74]]); ctx.stroke();
+        traceSmoothOpen(ctx, [[64, yPostTop], [128, yPostTop - 5], [178, yPostTop - 8]]); ctx.stroke();
+        ctx.restore();
+      });
+
+      // Dynamic AoV + biphasic E/A Mitral leaflets
+      drawCurvedLeaflet([190, 82], [205, 92 - aoOpen * 8], [218, 97 - aoOpen * 13], 2.0);
+      drawCurvedLeaflet([190, 118], [205, 108 + aoOpen * 8], [218, 103 + aoOpen * 13], 2.0);
+      drawCurvedLeaflet([180, 122], [162 - mvOpen * 8, 124 - mvOpen * 18], [142 - mvOpen * 11, 129 - mvOpen * 22], 2.2);
+      drawCurvedLeaflet([178, yPostTop - 8], [166 - mvOpen * 4, yPostTop - 11 + mvOpen * 4], [154 - mvOpen * 6, yPostTop - 15 + mvOpen * 8], 1.8);
+
+      // Circular Descending Thoracic Aorta behind LA + Hyperechoic Pericardium (+ Pericarditis Effusion pocket!)
+      ctx.beginPath(); ctx.arc(198, 174, 10.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#020407'; ctx.fill();
+      ctx.strokeStyle = 'rgba(218,236,248,0.68)'; ctx.lineWidth = 1.8; ctx.stroke();
+      if (eff) {
+        ctx.fillStyle = '#010305';
+        traceSmoothClosed(ctx, [[60, yPostBot - 1], [130, yPostBot - 4], [184, yPostBot - 6], [184, yPostBot - 4 + eff], [130, yPostBot - 1 + eff], [60, yPostBot + 1 + eff]]);
+        ctx.fill();
+      }
+      traceSmoothOpen(ctx, [[60, yPostBot + eff], [130, yPostBot - 2 + eff], [194, yPostBot - 4 + eff], [238, 152 + eff]]);
+      ctx.strokeStyle = 'rgba(238,248,255,0.88)'; ctx.lineWidth = 2.4; ctx.stroke();
+
+    } else if (viewName === 'PSAX') {
+      const cx = w * 0.54, cy = h * 0.56, R = 50;
+      const midIds = [7, 12, 11, 10, 9, 8];
+      const segAngleCtrs = midIds.map((id, i) => ({
+        id,
+        mot: byId[id]?.motion || 'normal',
+        ang: -Math.PI * 0.5 + (i * Math.PI) / 3
+      }));
+
+      // RV Crescent anterior-right chamber + free wall
+      traceSmoothClosed(ctx, [[cx - 56, cy - 42], [cx - 72, cy - 18], [cx - 64, cy + 12], [cx - 32, cy + 28], [cx - 36, cy - 26]]);
+      ctx.fillStyle = '#020508'; ctx.fill();
+      const dRV = exc(byId[18]?.motion || 'normal') * sys * 14;
+      const traceRvPsax = () => {
+        addSmoothCurveSubpath(ctx, [
+          [cx - 54, cy - 46], [cx - 76, cy - 20], [cx - 68, cy + 14],
+          [cx - 60 + dRV, cy + 12], [cx - 66 + dRV, cy - 18], [cx - 50 + dRV, cy - 40]
+        ]);
+      };
+      renderSpeckledTissue(traceRvPsax, '#7b8793', () => {
+        const sc = strainColor(byId[18]?.motion || 'normal', 0.34);
+        if (sc) { ctx.fillStyle = sc; ctx.fillRect(0, 0, w, h); }
+      });
+
+      const eff = isEff ? 9 : 0;
+      ctx.beginPath(); ctx.arc(cx, cy, R + 16 + eff, 0, Math.PI * 2);
+      ctx.fillStyle = eff ? '#010305' : '#020508'; ctx.fill();
+      ctx.strokeStyle = 'rgba(236,246,255,0.86)'; ctx.lineWidth = 2.4; ctx.stroke();
+
+      const N = 40;
+      const outPts = [], inPts = [];
+      for (let i = 0; i < N; i++) {
+        const a = (i / N) * Math.PI * 2;
+        let wSum = 0, rInAcc = 0, thAcc = 0;
+        for (const s of segAngleCtrs) {
+          let da = a - s.ang;
+          while (da > Math.PI) da -= Math.PI * 2;
+          while (da < -Math.PI) da += Math.PI * 2;
+          const wt = Math.exp(-0.5 * Math.pow(da / 0.62, 2));
+          wSum += wt;
+          rInAcc += wt * R * (1 - exc(s.mot) * sys * 1.12);
+          thAcc += wt * thickOf(s.mot, 14);
+        }
+        const thLocal = thAcc / (wSum || 1);
+        let rInLocal = Math.max(13, (R + 13) - thLocal - (R - rInAcc / (wSum || 1)));
+        const papAL = Math.exp(-0.5 * Math.pow(wrapAngleDiff(a, 0.72) / 0.24, 2));
+        const papPM = Math.exp(-0.5 * Math.pow(wrapAngleDiff(a, 2.28) / 0.26, 2));
+        rInLocal -= (10.5 * papAL + 11.5 * papPM);
+        outPts.push([cx + Math.cos(a) * (R + 14.5), cy + Math.sin(a) * (R + 14.5)]);
+        inPts.push([cx + Math.cos(a) * rInLocal, cy + Math.sin(a) * rInLocal]);
+      }
+
+      const tracePsaxRing = () => {
+        addSmoothCurveSubpath(ctx, outPts);
+        addSmoothCurveSubpath(ctx, inPts.slice().reverse());
+      };
+      const myoGrad = ctx.createRadialGradient(cx, cy, R * 0.45, cx, cy, R + 16);
+      myoGrad.addColorStop(0, '#9eaab5');
+      myoGrad.addColorStop(0.55, '#7a8591');
+      myoGrad.addColorStop(1, '#94a0ac');
+
+      renderSpeckledTissue(tracePsaxRing, myoGrad, () => {
+        segAngleCtrs.forEach((seg, i) => {
+          const sCol = strainColor(seg.mot, 0.34);
+          if (!sCol) return;
+          const a0 = -Math.PI * 0.66 + (i * Math.PI) / 3, a1 = a0 + Math.PI / 3;
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R + 18, a0, a1); ctx.closePath();
+          ctx.fillStyle = sCol; ctx.fill();
+        });
+      }, () => {
+        traceSmoothClosed(ctx, inPts);
+        ctx.strokeStyle = 'rgba(228,241,250,0.68)'; ctx.lineWidth = 1.4; ctx.stroke();
+      });
+
+    } else if (viewName === 'A4C') {
+      const motRV = byId[19]?.motion || 'normal';
+      const motSep = byId[9]?.motion || 'normal';
+      const motAp = byId[17]?.motion || 'normal';
+      const motLat = byId[6]?.motion || 'normal';
+      const dRV = exc(motRV) * sys * 16;
+      const dSep = exc(motSep) * sysSep * 13;
+      const dAp = exc(motAp) * sys * 15;
+      const dLat = exc(motLat) * sysLat * 21;
+      const balloon = state.mimic === 'takotsubo' ? -8 : 0;
+      const lvhAdd = isLvh ? 4 : 0;
+
+      // Closed outer pericardial silhouette
+      const outerA4C = [[150, 38], [186, 48], [212, 92], [218, 146], [208, 198], [176, 206], [148, 204], [116, 206], [84, 198], [76, 150], [88, 96], [114, 52]];
+      // Inner RV + RA cavity
+      const cavRV = [[137, 59], [114, 86], [95 + dRV * 0.85, 130], [92 + dRV * 0.35, 160], [93, 192], [118, 197], [140, 194], [141, 156], [139, 114], [139, 78]];
+      // Inner LV + LA cavity (smooth apical dome + septal/lateral walls!)
+      const cavLV = [
+        [154, 54 + dAp + lvhAdd * 0.5],
+        [178 - dLat * 0.45 - balloon * 0.5 - lvhAdd, 66 + dAp * 0.4],
+        [198 - dLat - balloon - lvhAdd, 108],
+        [198 - dLat * 0.6 - lvhAdd, 148],
+        [194, 193], [174, 197], [154, 194],
+        [154 + dSep * 0.15, 156],
+        [155 + dSep * 0.75 + lvhAdd * 0.6, 116],
+        [154 + dSep * 0.5 + lvhAdd * 0.5, 76]
+      ];
+
+      ctx.fillStyle = '#020508';
+      traceSmoothClosed(ctx, outerA4C);
+      ctx.fill();
+
+      const a4cGrad = ctx.createRadialGradient(152, 90, 18, 152, 128, 118);
+      a4cGrad.addColorStop(0, '#9ba7b3');
+      a4cGrad.addColorStop(0.55, '#76828e');
+      a4cGrad.addColorStop(1, '#8c98a4');
+
+      const traceA4C = () => {
+        addSmoothCurveSubpath(ctx, outerA4C);
+        addSmoothCurveSubpath(ctx, cavRV.slice().reverse());
+        addSmoothCurveSubpath(ctx, cavLV.slice().reverse());
+      };
+
+      renderSpeckledTissue(traceA4C, a4cGrad, () => {
+        const scRV = strainColor(motRV, 0.36), scS = strainColor(motSep, 0.36), scAp = strainColor(motAp, 0.36), scL = strainColor(motLat, 0.36);
+        if (scRV) { ctx.fillStyle = scRV; ctx.fillRect(68, 52, 56, 112); }
+        if (scS)  { ctx.fillStyle = scS;  ctx.fillRect(130, 68, 32, 94); }
+        if (scAp) { ctx.fillStyle = scAp; ctx.fillRect(114, 32, 74, 38); }
+        if (scL)  { ctx.fillStyle = scL;  ctx.fillRect(184, 62, 42, 104); }
+      }, () => {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(226,240,250,0.62)'; ctx.lineWidth = 1.3;
+        traceSmoothClosed(ctx, cavRV); ctx.stroke();
+        traceSmoothClosed(ctx, cavLV); ctx.stroke();
+        ctx.restore();
+      });
+
+      // Oblique RV Moderator band + E/A Tricuspid & Mitral leaflets
+      ctx.beginPath(); ctx.moveTo(100, 102); ctx.quadraticCurveTo(118, 94, 139, 86);
+      ctx.strokeStyle = 'rgba(205,222,235,0.52)'; ctx.lineWidth = 1.7; ctx.stroke();
+      drawCurvedLeaflet([152, 152], [161, 144 - mvOpen * 14], [170, 148 - mvOpen * 22], 2.1);
+      drawCurvedLeaflet([200, 152], [192, 145 - mvOpen * 13], [184, 148 - mvOpen * 20], 2.1);
+      drawCurvedLeaflet([143, 156], [134, 148 - mvOpen * 12], [125, 151 - mvOpen * 18], 1.8);
+      drawCurvedLeaflet([91, 156], [100, 150 - mvOpen * 11], [110, 152 - mvOpen * 16], 1.8);
+
+    } else { // A2C: Seamless Inferior (screen left) -> Apex (top) -> Anterior (screen right) + LA below
+      const motInf = byId[10]?.motion || 'normal';
+      const motAp = byId[17]?.motion || 'normal';
+      const motAnt = byId[7]?.motion || 'normal';
+      const dInf = exc(motInf) * sys * 21;
+      const dAp = exc(motAp) * sys * 15;
+      const dAnt = exc(motAnt) * sys * 21;
+      const balloon = state.mimic === 'takotsubo' ? -8 : 0;
+      const lvhAdd = isLvh ? 4 : 0;
+
+      const outerA2C = [[156, 38], [192, 54], [216, 104], [212, 158], [200, 200], [156, 205], [112, 200], [98, 158], [94, 104], [118, 54]];
+      const cavA2C = [
+        [156, 54 + dAp + lvhAdd * 0.5],
+        [182 - dAnt * 0.5 - balloon * 0.5 - lvhAdd, 68 + dAp * 0.35],
+        [198 - dAnt - balloon - lvhAdd, 114],
+        [197 - dAnt * 0.5 - lvhAdd, 154],
+        [192, 193], [156, 196], [120, 193],
+        [114 + dInf * 0.5 + lvhAdd, 154],
+        [112 + dInf + balloon + lvhAdd, 114],
+        [128 + dInf * 0.5 + balloon * 0.5 + lvhAdd, 68 + dAp * 0.35]
+      ];
+
+      ctx.fillStyle = '#020508';
+      traceSmoothClosed(ctx, outerA2C);
+      ctx.fill();
+
+      const a2cGrad = ctx.createRadialGradient(156, 92, 18, 156, 128, 112);
+      a2cGrad.addColorStop(0, '#9ba7b3');
+      a2cGrad.addColorStop(0.55, '#76828e');
+      a2cGrad.addColorStop(1, '#8c98a4');
+
+      const traceA2C = () => {
+        addSmoothCurveSubpath(ctx, outerA2C);
+        addSmoothCurveSubpath(ctx, cavA2C.slice().reverse());
+      };
+
+      renderSpeckledTissue(traceA2C, a2cGrad, () => {
+        const scInf = strainColor(motInf, 0.36), scAp = strainColor(motAp, 0.36), scAnt = strainColor(motAnt, 0.36);
+        if (scInf) { ctx.fillStyle = scInf; ctx.fillRect(88, 62, 54, 102); }
+        if (scAp)  { ctx.fillStyle = scAp;  ctx.fillRect(118, 32, 76, 40); }
+        if (scAnt) { ctx.fillStyle = scAnt; ctx.fillRect(172, 62, 54, 102); }
+      }, () => {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(226,240,250,0.64)'; ctx.lineWidth = 1.4;
+        traceSmoothClosed(ctx, cavA2C); ctx.stroke();
+        ctx.restore();
+      });
+
+      // Circular coronary sinus below inferior AV groove + dynamic MV leaflets
+      ctx.beginPath(); ctx.arc(100, 166, 4.2, 0, Math.PI * 2);
+      ctx.fillStyle = '#020407'; ctx.fill();
+      ctx.strokeStyle = 'rgba(205,222,235,0.65)'; ctx.lineWidth = 1.2; ctx.stroke();
+      drawCurvedLeaflet([111, 154], [126, 146 - mvOpen * 14], [140, 149 - mvOpen * 22], 2.1);
+      drawCurvedLeaflet([199, 154], [184, 146 - mvOpen * 14], [170, 149 - mvOpen * 22], 2.1);
+    }
+
+    // Subtle sector-wide intracavity ultrasonic speckle haze so blood pools feel alive
+    if (sp) {
+      ctx.globalAlpha = 0.08;
+      ctx.drawImage(sp, 0, 0, w, h);
+      ctx.globalAlpha = 1;
+    }
+
+    // Calibrated centimeter depth scale dots (5, 10, 15 cm)
+    ctx.fillStyle = 'rgba(186,230,253,0.72)';
+    for (const yDot of [56, 102, 148, 194]) {
+      ctx.beginPath(); ctx.arc(cxP + (yDot - cyP) * 0.78, yDot, 1.5, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+
+    // Sector arc outline & clinical telemetry
+    ctx.beginPath();
+    ctx.moveTo(cxP, cyP);
+    ctx.arc(cxP, cyP, Rcone, 0.66, Math.PI - 0.66);
+    ctx.closePath();
+    ctx.strokeStyle = 'rgba(148,197,225,0.22)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    ctx.beginPath(); ctx.arc(w - 14, 18, 3.2, 0, Math.PI * 2); ctx.fillStyle = state.echoPaused ? '#f59e0b' : '#34d399'; ctx.fill();
+    ctx.font = '700 10px monospace';
+    ctx.fillStyle = state.echoPaused ? '#fbbf24' : 'rgba(134,239,172,0.88)';
+    const spdTxt = state.echoPaused ? 'FROZEN' : (Number(state.echoSpeed || 1).toFixed(2).replace(/\.?0+$/, '') + 'x');
+    ctx.fillText(rate + ' bpm · ' + spdTxt + ' · MI 0.8', 10, h - 10);
+    ctx.fillStyle = 'rgba(148,163,184,0.86)';
+    ctx.fillText(state.highlightRwma ? 'Strain RWMA' : 'Pure B-Mode', w - 76, h - 10);
+  }
+
+  /* ── 7. SVG Renderers: 12-Lead Paper & Interactive 17-Segment AHA Bull's-Eye ── */
+  function buildLeadSvg(lead, ecgSpec, state) {
+    const W = 250, H = 96, base = 54, uy = 24;
+    const spec = ecgSpec.leads[lead];
+    let pat = '<defs><pattern id="cuGrid-' + lead + '" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" stroke="rgba(220,100,115,0.22)" stroke-width="0.7" fill="none"/></pattern></defs><rect width="' + W + '" height="' + H + '" fill="url(#cuGrid-' + lead + ')"/>';
+    let pathMain = '', pathBase = '';
+    const dur = 2400;
+    for (let t = 0; t <= dur; t += 10) {
+      const x = (t / dur) * W;
+      const y = base - leadWaveformSample(spec, t, ecgSpec, false) * uy;
+      pathMain += (t === 0 ? 'M' : ' L') + x.toFixed(1) + ',' + y.toFixed(1);
+      if (state.showCompare) {
+        const yb = base - leadWaveformSample(spec, t, ecgSpec, true) * uy;
+        pathBase += (t === 0 ? 'M' : ' L') + x.toFixed(1) + ',' + yb.toFixed(1);
+      }
+    }
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">' + pat +
+      (pathBase ? '<path d="' + pathBase + '" fill="none" stroke="#3b82f6" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.75"/>' : '') +
+      '<path d="' + pathMain + '" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+  }
+
+  function buildRhythmStripSvg(ecgSpec) {
+    const W = 1000, H = 74, base = 42, uy = 22, dur = 5000;
+    let d = '';
+    const spec = ecgSpec.leads.II;
+    for (let t = 0; t <= dur; t += 12) {
+      d += (t === 0 ? 'M' : ' L') + ((t / dur) * W).toFixed(1) + ',' + (base - leadWaveformSample(spec, t, ecgSpec, false) * uy).toFixed(1);
+    }
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg>';
+  }
+
+  function buildBullseyeSvg(model, state) {
+    const polar = (cx, cy, r, deg) => [cx + r * Math.cos((deg * Math.PI) / 180), cy + r * Math.sin((deg * Math.PI) / 180)];
+    const arcWedge = (rIn, rOut, a0, a1) => {
+      const [x1, y1] = polar(100, 100, rOut, a0), [x2, y2] = polar(100, 100, rOut, a1);
+      const [x3, y3] = polar(100, 100, rIn, a1), [x4, y4] = polar(100, 100, rIn, a0);
+      return `M${x1.toFixed(1)},${y1.toFixed(1)} A${rOut},${rOut} 0 0,1 ${x2.toFixed(1)},${y2.toFixed(1)} L${x3.toFixed(1)},${y3.toFixed(1)} A${rIn},${rIn} 0 0,0 ${x4.toFixed(1)},${y4.toFixed(1)} Z`;
+    };
+    const fillFor = (loss, motion) => {
+      if (loss > 0.65) return state.reperfusion !== 'occluded' ? '#f59e0b' : (state.phase >= 0.78 ? '#7c3aed' : '#ef4444');
+      if (loss > 0.22) return '#fb923c';
+      return motion === 'hyperkinetic' ? '#22c55e' : '#334155';
+    };
+    const radii = { basal: [56, 76], mid: [34, 55], apical: [14, 33], rv: [79, 90] };
+    let shapes = '';
+    for (const st of model.segStates) {
+      const s = st.seg;
+      const isSel = state.selectedSeg === s.id;
+      const strokeCol = isSel ? '#5eead4' : '#0f172a';
+      const strokeW = isSel ? '2.6' : '1.4';
+      if (s.ring === 'apex') {
+        shapes += `<circle class="cu-seg-wedge" data-seg-inspect="${s.id}" cx="100" cy="100" r="13" fill="${fillFor(st.loss, st.motion)}" stroke="${strokeCol}" stroke-width="${strokeW}"><title>${esc(s.name)} · ${Math.round(st.loss * 100)}% loss (${st.motion})</title></circle><text x="100" y="103" text-anchor="middle" font-size="7.5" fill="#fff" font-weight="700" pointer-events="none">17</text>`;
+      } else {
+        const [r0, r1] = radii[s.ring];
+        const midA = (s.a0 + s.a1) / 2, [tx, ty] = polar(100, 100, (r0 + r1) / 2, midA);
+        shapes += `<path class="cu-seg-wedge" data-seg-inspect="${s.id}" d="${arcWedge(r0, r1, s.a0, s.a1)}" fill="${fillFor(st.loss, st.motion)}" stroke="${strokeCol}" stroke-width="${strokeW}"><title>${esc(s.name)} · ${Math.round(st.loss * 100)}% loss (${st.motion})</title></path>` +
+          (s.id <= 19 ? `<text x="${tx.toFixed(1)}" y="${(ty + 2.3).toFixed(1)}" text-anchor="middle" font-size="${s.id >= 18 ? '5.8' : '6.8'}" fill="#f8fafc" font-weight="700" pointer-events="none">${s.id}</text>` : '');
+      }
+    }
+    return '<svg class="cu-bullseye-svg" viewBox="-12 -8 224 216" role="img" aria-label="Interactive AHA 17-segment LV and RV bullseye territory map — tap any segment to inspect supply">' + shapes +
+      '<text x="100" y="3" text-anchor="middle" font-size="8.5" fill="currentColor" font-weight="800">ANT</text>' +
+      '<text x="100" y="203" text-anchor="middle" font-size="8.5" fill="currentColor" font-weight="800">INF</text>' +
+      '<text x="-3" y="103" text-anchor="middle" font-size="8.5" fill="currentColor" font-weight="800">RV</text>' +
+      '<text x="197" y="103" text-anchor="middle" font-size="8.5" fill="currentColor" font-weight="800">LAT</text></svg>';
+  }
+
+  const STORAGE_KEY = 'em-cps-culprit-v1';
+  function loadSavedMastery() {
+    const empty = { level: 'resident', patientProfile: 'male40', stats: {}, bestStreak: 0, solvedCases: {} };
+    try {
+      if (typeof localStorage === 'undefined') return empty;
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return empty;
+      const parsed = JSON.parse(raw);
+      return Object.assign(empty, parsed && typeof parsed === 'object' ? parsed : {});
+    } catch (_) { return empty; }
+  }
+  function saveMasteryState(saved) {
+    try {
+      if (typeof localStorage === 'undefined') return;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    } catch (_) {}
+  }
+
+  /* ── 8. Main Controller & 5 Modes ── */
+  function mount(host, opts = {}) {
+    if (!host) return;
+    const savedMastery = loadSavedMastery();
+    const state = {
+      mode: opts.tab === 'challenge' ? 'drill' : (['explore', 'course', 'cases', 'drill'].includes(opts.tab) ? opts.tab : 'explore'),
+      level: ['novice', 'resident', 'fellow'].includes(savedMastery.level) ? savedMastery.level : 'resident',
+      patientProfile: PATIENT_PROFILES[savedMastery.patientProfile] ? savedMastery.patientProfile : 'male40',
+      activeCam: 'ap',
+      culprit: 'lad-prox',
+      mimic: 'none',
+      phase: 0.38,
+      reperfusion: 'occluded', // occluded | rep-early | rep-late
+      conduction: 'normal',    // normal | rbbb | lbbb
+      subendocardial: 0,
+      deWinter: false,
+      swirl: false,
+      anatomy: { dominance: 'right', wraparound: true, ramus: false },
+      rightTab: 'syndromes',   // syndromes | variants | mimics
+      activePreset: 'lad-prox',
+      yaw: CAMS.ap.yaw,
+      pitch: CAMS.ap.pitch,
+      zoom: 1,
+      spin: false,
+      showVector: true,
+      showAxes: false,
+      xray: false,
+      showLabels: true,
+      showStValues: true,
+      showSupplemental: false,
+      showCompare: false,
+      predictMode: false,
+      predictions: {},
+      predictChecked: false,
+      leadEye: null,
+      focusedLead: null,
+      selectedSeg: null,
+      hoveredVessel: null,
+      abComparePrev: null,
+      playingEvolution: false,
+      echoView: 'all', // all | PLAX | PSAX | A4C | A2C
+      highlightRwma: true,
+      echoSpeed: 1,
+      echoPaused: false,
+      rateOverride: null,
+      courseAnswers: {},
+      shiftCaseIdx: 0,
+      shiftMinutes: 0,
+      shiftActions: { repeat: false, supp: false, echo: false, trop: false, asa: false, gtn: false, fluid: false, calc: false },
+      shiftOutcome: null,
+      solvedCases: Object.assign({}, savedMastery.solvedCases || {}),
+      bestStreak: savedMastery.bestStreak || 0,
+      drillMode: opts.tab === 'challenge' ? 'osce' : 'practice',
+      drill: { deck: 'territory', mode: 'practice', idx: 0, current: null, feedback: null, score: 0, total: 0, streak: 0, stats: Object.assign({}, savedMastery.stats || {}), matrix: {}, timer: 0, running: false },
+      challenge: { level: 'core', qIdx: 0, questions: [], answers: [], done: false }
+    };
+
+    let raf = 0, alive = true, lastTime = performance.now(), echoPhase = 0, lastHitList = [];
+    const presetsById = Object.fromEntries(ALL_PRESETS.map(p => [p.id, p]));
+
+    // Create ONE persistent WebGL 3D Heart + HUD viewport box preserved across re-renders
+    const heartBox = document.createElement('div');
+    heartBox.className = 'cu-canvas-box';
+    const heartCanvas = document.createElement('canvas');
+    heartCanvas.id = 'cuHeartCanvas';
+    heartCanvas.className = 'cu-heart-canvas';
+    heartCanvas.setAttribute('aria-label', 'Interactive 3D anatomical coronary heart — drag to orbit, tap an artery to occlude it');
+    heartCanvas.setAttribute('role', 'img');
+    const hudCanvas = document.createElement('canvas');
+    hudCanvas.className = 'cu-heart-hud';
+    hudCanvas.setAttribute('aria-hidden', 'true');
+    heartBox.appendChild(heartCanvas);
+    heartBox.appendChild(hudCanvas);
+    const heartEngine = createCulpritHeartEngine(heartCanvas, hudCanvas);
+
+    function renderHeartStage(modelOpt, rateOpt) {
+      const m = modelOpt || computeModel(state);
+      const effRate = rateOpt || ecgForState(state, m).rate;
+      const beatSys = systolicFraction(echoPhase, effRate);
+      if (heartEngine) heartEngine.draw(state, m, beatSys);
+      else renderHeartCanvas(heartCanvas, state, m, lastHitList);
+    }
+
+    // Bind pointer orbit, hover GPU picking, click vessel occlusion, and wheel zoom ONCE
+    let drag = null, lastHoverCheck = 0;
+    heartCanvas.onpointerdown = ev => {
+      drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, ox: ev.clientX, oy: ev.clientY, moved: false };
+      try { heartCanvas.setPointerCapture(ev.pointerId); } catch (_) {}
+    };
+    heartCanvas.onpointermove = ev => {
+      if (drag && drag.id === ev.pointerId) {
+        if (Math.hypot(ev.clientX - drag.ox, ev.clientY - drag.oy) > 4) drag.moved = true;
+        if (drag.moved) {
+          state.yaw += (ev.clientX - drag.x) * 0.014;
+          state.pitch = clamp(state.pitch + (ev.clientY - drag.y) * 0.014, -1.35, 1.35);
+          drag.x = ev.clientX; drag.y = ev.clientY;
+          renderHeartStage();
+        }
+        return;
+      }
+      const now = performance.now();
+      if (heartEngine && now - lastHoverCheck > 45) {
+        lastHoverCheck = now;
+        const r = heartCanvas.getBoundingClientRect();
+        const hit = heartEngine.pickAt(ev.clientX - r.left, ev.clientY - r.top);
+        const nextHov = (hit && (hit !== 'ramus' || state.anatomy.ramus)) ? hit : null;
+        if (nextHov !== state.hoveredVessel) {
+          state.hoveredVessel = nextHov;
+          heartCanvas.style.cursor = nextHov ? 'pointer' : 'grab';
+          renderHeartStage();
+        }
+      }
+    };
+    heartCanvas.onpointerup = ev => {
+      if (!drag || drag.id !== ev.pointerId) return;
+      if (!drag.moved) {
+        const r = heartCanvas.getBoundingClientRect(), px = ev.clientX - r.left, py = ev.clientY - r.top;
+        let picked = heartEngine ? heartEngine.pickAt(px, py) : null;
+        if (picked === 'ramus' && !state.anatomy.ramus) picked = null;
+        if (!picked && !heartEngine) {
+          let bestD = 18;
+          for (const v of lastHitList) {
+            for (let i = 0; i < v.pts.length - 1; i++) {
+              const [ax, ay] = v.pts[i], [bx, by] = v.pts[i + 1], l2 = (bx - ax) ** 2 + (by - ay) ** 2 || 1;
+              const t = clamp(((px - ax) * (bx - ax) + (py - ay) * (by - ay)) / l2, 0, 1);
+              const d = Math.hypot(px - (ax + t * (bx - ax)), py - (ay + t * (by - ay)));
+              if (d < bestD) { bestD = d; picked = v.key; }
+            }
+          }
+        }
+        if (picked) {
+          state.culprit = picked;
+          state.mimic = 'none';
+          state.activePreset = '';
+          state.abComparePrev = null;
+          renderAll();
+        }
+      }
+      drag = null;
+    };
+    heartCanvas.onpointerleave = () => {
+      if (state.hoveredVessel) { state.hoveredVessel = null; heartCanvas.style.cursor = 'grab'; renderHeartStage(); }
+    };
+    heartCanvas.addEventListener('wheel', ev => {
+      ev.preventDefault();
+      state.zoom = clamp(state.zoom - ev.deltaY * 0.001, 0.7, 1.65);
+      renderHeartStage();
+    }, { passive: false });
+
+    function loadPresetCore(presetId) {
+      const p = presetsById[presetId];
+      if (!p) return false;
+      state.activePreset = presetId;
+      state.culprit = p.culprit || 'lad-prox';
+      state.mimic = p.mimic || 'none';
+      state.phase = p.phase !== undefined ? p.phase : 0.38;
+      state.reperfusion = p.reperfusion || 'occluded';
+      state.conduction = p.conduction || 'normal';
+      state.subendocardial = p.subendocardial || 0;
+      state.deWinter = !!p.deWinter;
+      state.swirl = !!p.swirl;
+      if (p.dominance) state.anatomy.dominance = p.dominance;
+      if (p.wraparound !== undefined) state.anatomy.wraparound = p.wraparound;
+      if (p.ramus !== undefined) state.anatomy.ramus = p.ramus;
+      state.rateOverride = null;
+      state.leadEye = null; state.focusedLead = null;
+      return true;
+    }
+
+    function applyPreset(presetId) {
+      if (!loadPresetCore(presetId)) return;
+      state.abComparePrev = null;
+      if (['lcx-prox', 'lcx-dist', 'om1', 'pda', 'rca-dist'].includes(state.culprit)) { state.yaw = 2.35; state.pitch = -0.04; state.activeCam = 'post'; }
+      else if (['rca-prox', 'rv-branch', 'rca-mid'].includes(state.culprit)) { state.yaw = -1.15; state.pitch = 0.08; state.activeCam = 'rao'; }
+      else { state.yaw = CAMS.ap.yaw; state.pitch = CAMS.ap.pitch; state.activeCam = 'ap'; }
+      state.predictions = {}; state.predictChecked = false;
+      renderAll();
+    }
+
+    function toggleABCompare() {
+      if (state.abComparePrev) {
+        const prev = state.abComparePrev;
+        state.abComparePrev = null;
+        Object.assign(state, prev, { anatomy: Object.assign({}, prev.anatomy) });
+        renderAll();
+        return;
+      }
+      const lk = findLookalike(state);
+      if (!lk || !presetsById[lk.targetId]) return;
+      const snap = {
+        culprit: state.culprit, mimic: state.mimic, phase: state.phase,
+        reperfusion: state.reperfusion, conduction: state.conduction,
+        subendocardial: state.subendocardial, deWinter: state.deWinter,
+        swirl: state.swirl, activePreset: state.activePreset,
+        rateOverride: state.rateOverride,
+        label: state.mimic !== 'none' ? (presetsById[state.activePreset]?.name || state.mimic) : (CULPRITS[state.culprit]?.short || state.culprit),
+        anatomy: Object.assign({}, state.anatomy)
+      };
+      if (loadPresetCore(lk.targetId)) {
+        state.abComparePrev = snap;
+        renderAll();
+      }
+    }
+
+    function stepProxDist(dir) {
+      const cur = CULPRITS[state.culprit];
+      if (!cur || cur.id === 'none') return;
+      const chain = PROX_DIST_CHAINS[cur.vessel] || ['lad-prox', 'lad-mid', 'lad-dist'];
+      const i = chain.indexOf(state.culprit);
+      if (i < 0) return;
+      const next = chain[clamp(i + dir, 0, chain.length - 1)];
+      if (next !== state.culprit) { state.culprit = next; state.activePreset = ''; state.mimic = 'none'; renderAll(); }
+    }
+
+    function focusLeadEye(lead) {
+      state.focusedLead = lead;
+      const dir = CHEST_LEADS_VECTORS[lead] || ({ I: { x: 1, y: 0, z: 0 }, II: { x: 0.5, y: -0.866, z: 0 }, III: { x: -0.5, y: -0.866, z: 0 }, aVR: { x: -0.866, y: 0.5, z: 0 }, aVL: { x: 0.866, y: 0.5, z: 0 }, aVF: { x: 0, y: -1, z: 0 } }[lead]);
+      if (dir) {
+        state.yaw = Math.atan2(dir.x, dir.z);
+        state.pitch = clamp(-Math.asin(clamp(dir.y, -0.95, 0.95)), -1.2, 1.2);
+      }
+      const m = computeModel(state), ecg = ecgForState(state, m), ld = ecg.leads[lead], val = ld.stMm;
+      const tMm = +(ld.tAmp * 10).toFixed(1);
+      const qrsPpMm = +Math.max(2, Math.abs((ld.rAmp - ld.sAmp) * 10)).toFixed(1);
+      const tQrsRatio = +(Math.abs(tMm) / qrsPpMm).toFixed(2);
+      const mirrors = LEAD_MIRRORS[lead] || [];
+      state.leadEye = {
+        lead, val, tMm, qrsPpMm, tQrsRatio, mirrors,
+        text: val >= 0.5 ? 'The injured wall faces ' + lead + ', so it records ST elevation (+' + val + ' mm).'
+          : val <= -0.5 ? lead + ' looks away from the injured wall and shows reciprocal ST depression (' + val + ' mm).'
+          : lead + ' is roughly perpendicular to the net ST vector (near isoelectric ' + val + ' mm).'
+      };
+      renderAll();
+    }
+
+    function gradePredictions(ecg) {
+      const stdLeads = ['I', 'II', 'III', 'aVR', 'aVL', 'aVF', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6'];
+      let correct = 0;
+      const detail = {};
+      for (const l of stdLeads) {
+        const mm = ecg.leads[l].stMm;
+        const guess = state.predictions[l] || 'flat';
+        const expected = mm >= 0.8 ? 'ste' : (mm <= -0.8 ? 'std' : 'flat');
+        const borderline = Math.abs(mm) >= 0.4 && Math.abs(mm) < 1.0;
+        const ok = guess === expected || (borderline && (guess === 'flat' || guess === (mm > 0 ? 'ste' : 'std')));
+        if (ok) correct++;
+        detail[l] = { mm, guess, expected, ok };
+      }
+      return { correct, total: 12, detail };
+    }
+
+    function makeDrillItem(deck) {
+      const pool = deck === 'territory' ? PRESET_GROUPS[0].items.slice(0, 7).concat([{ id: 'none', name: 'No occlusion', culprit: 'none', mimic: 'pericarditis' }])
+        : deck === 'signs' ? ['hyperacute-lad', 'dewinter', 'swirl', 'south-african', 'aslanger', 'wellens-a', 'lcx-prox', 'post-rep', 'lbbb-omi', 'subendo'].map(id => presetsById[id]).filter(Boolean)
+        : deck === 'echo' ? PRESET_GROUPS[0].items.slice(0, 7)
+        : ['lad-prox', 'rca-prox', 'pericarditis', 'earlyrep', 'lvh', 'hyperk', 'aneurysm', 'takotsubo'].map(id => presetsById[id]).filter(Boolean);
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      return { chosen, pool };
+    }
+
+    function buildChallengeSet(level) {
+      const src = level === 'advanced' ? ALL_PRESETS.filter(p => p.culprit !== 'none' || ['pericarditis', 'hyperk', 'takotsubo'].includes(p.id))
+        : PRESET_GROUPS[0].items.concat([presetsById['south-african'], presetsById['subendo'], presetsById['pericarditis']]);
+      const qs = [];
+      for (let i = 0; i < 10; i++) {
+        const target = src[i % src.length];
+        const choices = [target];
+        while (choices.length < 4) {
+          const cand = src[Math.floor(Math.random() * src.length)];
+          if (!choices.some(c => c.id === cand.id)) choices.push(cand);
+        }
+        choices.sort(() => Math.random() - 0.5);
+        qs.push({ type: i % 2 === 0 ? 'Find the culprit' : 'Interpret the pattern', target, choices });
+      }
+      return qs;
+    }
+
+    function renderExplore(model, ecg) {
+      const narKey = state.mimic !== 'none' ? state.mimic : (state.subendocardial >= 0.6 && state.culprit === 'none' ? 'subendo' : state.culprit);
+      const nar = NARRATIVES[narKey] || NARRATIVES['lad-prox'];
+      const leadOrder = ['I', 'aVR', 'V1', 'V4', 'II', 'aVL', 'V2', 'V5', 'III', 'aVF', 'V3', 'V6'];
+      const phaseName = state.mimic !== 'none' ? ('Mimic · ' + state.mimic.toUpperCase())
+        : state.reperfusion === 'rep-early' ? 'Reperfused · early (Wellens A)'
+        : state.reperfusion === 'rep-late' ? 'Reperfused · late (Wellens B)'
+        : state.phase < 0.20 ? 'Hyperacute phase' : state.phase < 0.55 ? 'Acute phase' : state.phase < 0.80 ? 'Evolving phase' : 'Completed infarct';
+      const rwmaGroups = ['akinetic', 'dyskinetic', 'hypokinetic', 'hyperkinetic'].map(g => {
+        const names = model.segStates.filter(s => s.motion === g).map(s => s.seg.name);
+        return names.length ? `<div class="cu-rwma-row"><span class="cu-rwma-tag cu-rwma-${g}">${g}</span><span>${esc(g === 'hyperkinetic' && names.length > 4 ? 'Remote non-ischemic segments compensate' : names.join(', '))}</span></div>` : '';
+      }).join('');
+      const predGrade = state.predictMode ? gradePredictions(ecg) : null;
+      const alertInfo = evaluateClinicalAlert(state, model, ecg);
+      const omiMath = computeOmiMetrics(ecg, state);
+      const lookalike = findLookalike(state);
+      const salvage = computeSalvageInfo(state, model);
+      const traineeLens = getTraineeLens(state.level, state, model, ecg, alertInfo, omiMath);
+      const isIschemicView = state.mimic === 'none';
+      const activeMirrors = state.focusedLead ? (LEAD_MIRRORS[state.focusedLead] || []) : [];
+
+      // Live 3-column criteria comparison verdicts
+      const isEquiv = alertInfo.cssClass === 'is-trap' && model.occ.size > 0 && state.reperfusion === 'occluded';
+      const isSec = state.mimic === 'none' && model.occ.size === 0 && state.subendocardial >= 0.45;
+      const legacyCol = alertInfo.cssClass === 'is-stemi' ? 'is-hit' : '';
+      const legacyTxt = alertInfo.cssClass === 'is-stemi' ? 'Met (Contiguous STE)' : (state.mimic !== 'none' ? 'False-Pos Risk' : 'MISSED (False Neg)');
+      const udmiCol = (alertInfo.cssClass === 'is-stemi' || isEquiv || alertInfo.cssClass === 'is-rep') ? 'is-hit' : (isSec ? 'is-warn' : '');
+      const udmiTxt = alertInfo.cssClass === 'is-stemi' ? 'Met (Primary MI)' : isEquiv ? '2025 STEMI-Equivalent' : alertInfo.cssClass === 'is-rep' ? 'High-Risk Reperfused' : isSec ? 'Secondary MI (Demand)' : 'Monitor / Non-OMI';
+      const hasRwma = model.segStates.some(s => ['akinetic', 'dyskinetic', 'hypokinetic'].includes(s.motion));
+      const pocusTxt = state.mimic === 'takotsubo' ? 'Global Apical Balloon' : hasRwma ? `Focal Deficit (${model.lvef}%)` : `Preserved (${model.lvef}%)`;
+
+      let segNoteHtml = '';
+      if (state.selectedSeg) {
+        const selSt = model.segStates.find(x => x.seg.id === state.selectedSeg);
+        if (selSt) {
+          const shares = segmentSupplyShare(selSt.seg.id, state.anatomy);
+          const shareStr = Object.entries(shares)
+            .filter(([k, v]) => k !== 'pda' && v > 0.05)
+            .sort((a, b) => b[1] - a[1])
+            .map(([k, v]) => `${CULPRITS[k]?.tag || k} ${Math.round(v * 100)}%`)
+            .join(' · ') || 'Collateralized';
+          segNoteHtml = `<div class="cu-seg-note">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:3px">
+              <strong>Seg ${selSt.seg.id} · ${esc(selSt.seg.name)}</strong>
+              <button type="button" class="cu-chip" style="min-height:24px;padding:1px 7px;font-size:11px" data-seg-inspect="${selSt.seg.id}">Close</button>
+            </div>
+            <div>Loss: <strong>${Math.round(selSt.loss * 100)}%</strong> · Wall motion: <strong>${esc(selSt.motion)}</strong> · Supply: <strong>${esc(shareStr)}</strong></div>
+          </div>`;
+        }
+      }
+
+      return `<div class="cu-triage-strip" aria-label="Bedside EM decision and drug safety alerts">
+        <div class="cu-alert-box ${alertInfo.cssClass}">
+          <div class="cu-alert-head"><span class="cu-alert-pill">${esc(alertInfo.stemiLabel)}</span><span class="cu-meta" data-triage-rate-meta>${ecg.rate} bpm${ecg.isCustomRate ? ' (manual)' : ''} · LVEF ${model.lvef}% · WMSI ${model.wmsi}</span></div>
+          <p class="cu-alert-title">${esc(alertInfo.stemiTitle)}</p>
+          <p class="cu-alert-copy">${esc(alertInfo.stemiDetail)}</p>
+        </div>
+        <div class="cu-alert-box">
+          <div class="cu-alert-head"><strong>ED Pharmacology &amp; Resus Guardrail</strong><span class="cu-meta">2025 ACS / Fifth UDMI</span></div>
+          <div class="cu-drug-tags">${alertInfo.drugs.map(d => `<span class="cu-drug-tag ${d.warn ? 'is-warn' : ''}">${esc(d.label)}</span>`).join('')}</div>
+          <p class="cu-alert-copy">${esc(nar.summary)}</p>
+        </div>
+      </div>
+
+      <div class="cu-bench">
+        <div class="cu-grid">
+          <section class="cu-card">
+            <div class="cu-stage-wrap">
+              <div class="cu-stage-top">
+                <div class="cu-cam-bar" role="group" aria-label="Camera views">${Object.keys(CAMS).map(k => {
+                  const activeCam = Math.abs(state.yaw - CAMS[k].yaw) < 0.08 && Math.abs(state.pitch - CAMS[k].pitch) < 0.08;
+                  return `<button type="button" data-cam="${k}" aria-pressed="${activeCam}" title="${esc(CAM_GANTRY_NOTES[k] || k)}">${k.toUpperCase()}</button>`;
+                }).join('')}<button type="button" data-action="spin" aria-pressed="${state.spin}">Spin</button></div>
+                <div class="cu-overlay-bar" role="group" aria-label="Heart overlays">
+                  <button type="button" data-overlay="showVector" aria-pressed="${state.showVector}">ST vector</button>
+                  <button type="button" data-overlay="showAxes" aria-pressed="${state.showAxes}">Lead axes</button>
+                  <button type="button" data-overlay="xray" aria-pressed="${state.xray}">X-ray</button>
+                  <button type="button" data-overlay="showLabels" aria-pressed="${state.showLabels}">Labels</button>
+                </div>
+              </div>
+              <div class="cu-canvas-box" data-heart-slot></div>
+              ${state.leadEye ? `<div class="cu-lead-eye-banner"><span><strong>Lead’s-eye · ${esc(state.leadEye.lead)}</strong> · Calipers: J ${state.leadEye.val >= 0 ? '+' : ''}${state.leadEye.val} mm, T ${state.leadEye.tMm >= 0 ? '+' : ''}${state.leadEye.tMm} mm, QRS ${state.leadEye.qrsPpMm} mm (T/QRS ${state.leadEye.tQrsRatio})${activeMirrors.length ? ' · Mirror pair: ' + esc(activeMirrors.join(', ')) : ''} — ${esc(state.leadEye.text)}</span><button type="button" data-action="close-lead-eye">Done</button></div>` : ''}
+              <div class="cu-clot-bar">
+                <div class="cu-clot-info">
+                  <div class="cu-clot-tag ${state.culprit === 'none' || state.mimic !== 'none' ? 'is-clear' : ''}"><span class="cu-clot-dot"></span><span>${state.mimic !== 'none' ? 'No coronary occlusion · Mimic active' : state.culprit === 'none' ? 'Patent coronaries' : 'Occlusion site'}</span></div>
+                  <div class="cu-clot-name">${esc(state.mimic !== 'none' ? (presetsById[state.activePreset]?.name || state.mimic) : (CULPRITS[state.culprit]?.label || 'None'))}</div>
+                </div>
+                <div class="cu-clot-controls">
+                  <button type="button" data-step="-1" ${state.culprit === 'none' || state.mimic !== 'none' ? 'disabled' : ''}>◀ Proximal</button>
+                  <button type="button" data-step="1" ${state.culprit === 'none' || state.mimic !== 'none' ? 'disabled' : ''}>Distal ▶</button>
+                  <button type="button" data-action="clear-clot">Remove clot</button>
+                </div>
+              </div>
+              <div class="cu-stage-foot"><span data-cam-note>${esc(state.hoveredVessel ? 'Vessel: ' + (CULPRITS[state.hoveredVessel]?.short || state.hoveredVessel) : (CAM_GANTRY_NOTES[state.activeCam] || 'Drag to orbit · scroll to zoom · tap any coronary segment'))}</span><span>Active: ${esc(phaseName)}</span></div>
+            </div>
+            <div class="cu-time-strip">
+              <div class="cu-time-top">
+                <button type="button" class="cu-btn" data-action="play-time" aria-pressed="${state.playingEvolution}">${state.playingEvolution ? '❚❚ Pause evolution' : '▶ Play time course'}</button>
+                <div class="cu-rep-group">
+                  <span>Artery</span>
+                  ${[['occluded', 'Occluded'], ['rep-early', 'Reperfused · early'], ['rep-late', '· late']].map(([k, l]) => `<button type="button" class="cu-chip" data-rep="${k}" aria-pressed="${state.reperfusion === k}">${l}</button>`).join('')}
+                </div>
+              </div>
+              <div class="cu-time-slider-wrap">
+                <input type="range" min="0" max="1" step="0.01" value="${state.phase}" data-control="phase" aria-label="Time since occlusion">
+                <div class="cu-time-labels">${[['hyper', 0.12, 'Hyperacute', 'first ~30 min'], ['acute', 0.38, 'Acute', '~1–3 h'], ['evol', 0.68, 'Evolving', '~6–12 h'], ['comp', 0.90, 'Completed', '1–3 days']].map(([, v, t, sub], i) => `<button type="button" class="cu-time-step ${(i === 0 && state.phase < 0.2) || (i === 1 && state.phase >= 0.2 && state.phase < 0.55) || (i === 2 && state.phase >= 0.55 && state.phase < 0.8) || (i === 3 && state.phase >= 0.8) ? 'is-active' : ''}" data-phase-jump="${v}"><strong>${t}</strong>${sub}</button>`).join('')}</div>
+              </div>
+              <div class="cu-salvage-row">
+                <div class="cu-salvage-track" aria-hidden="true"><div class="cu-salvage-fill" style="width:${salvage.pct}%;background:${salvage.color}"></div></div>
+                <span><strong>${esc(salvage.label)}</strong></span>
+              </div>
+            </div>
+          </section>
+
+          <aside class="cu-card cu-inspector" aria-label="Bullseye map, differential compare, and bedside pearls">
+            <div class="cu-bullseye-row">
+              <div>
+                <div class="cu-kicker">${esc(phaseName)}</div>
+                <h2 style="margin:0 0 6px;font-size:1.12rem">${esc(state.mimic !== 'none' ? (presetsById[state.activePreset]?.name || state.mimic) : (CULPRITS[state.culprit]?.label || 'Patent coronary circulation'))}</h2>
+                <div class="cu-risk-chips">${isIschemicView && model.territories.length ? model.territories.map(t => `<span class="cu-risk-chip">${esc(t.region)} ${t.pct}%</span>`).join('') : '<span class="cu-meta">Tap any AHA bullseye segment (1–19) to inspect its vessel share</span>'}</div>
+              </div>
+              ${state.predictMode && !state.predictChecked ? '<div class="cu-meta" style="text-align:center">Reveals after ST check</div>' : buildBullseyeSvg(model, state)}
+            </div>
+            ${segNoteHtml}
+            ${traineeLens ? `<div class="cu-seg-note" style="border-style:solid"><strong>${esc(traineeLens.title)}:</strong> ${esc(traineeLens.copy)}</div>` : ''}
+            <div class="cu-lookalike-box">
+              <div class="cu-lookalike-head">
+                <strong style="font-size:.82rem">#1 Lookalike: ${esc(lookalike.title)}</strong>
+                <button type="button" class="cu-btn" data-action="ab-compare" aria-pressed="${!!state.abComparePrev}">${state.abComparePrev ? '↩ Return to ' + esc(state.abComparePrev.label) : 'A/B Compare →'}</button>
+              </div>
+              <p class="cu-ctrl-help">${esc(lookalike.cue)}</p>
+            </div>
+            ${!(state.predictMode && !state.predictChecked) ? `<div class="cu-lead-summary">
+              <div class="cu-lead-line"><span class="cu-lead-tag t-ste">STE</span><span>${ecg.ste.length ? esc(ecg.ste.join(', ')) : '—'}</span></div>
+              <div class="cu-lead-line"><span class="cu-lead-tag t-minor">Minor</span><span>${ecg.minor.length ? esc(ecg.minor.join(', ')) : '—'}</span></div>
+              <div class="cu-lead-line"><span class="cu-lead-tag t-std">STD</span><span>${ecg.std.length ? esc(ecg.std.join(', ')) : '—'}</span></div>
+            </div>` : ''}
+            <div class="cu-pearl-list">${(nar.pearls || []).map(([t, b]) => `<details class="cu-pearl"><summary>${esc(t)}</summary><p>${esc(b)}</p></details>`).join('')}</div>
+            ${nar.emLinks ? `<div class="cu-em-links">${nar.emLinks.map(([h, l]) => `<a href="${h}">${esc(l)} →</a>`).join('')}</div>` : ''}
+          </aside>
+        </div>
+
+        <section class="cu-card" aria-label="12-lead ECG workstation monitor">
+          <div class="cu-card-head">
+            <div><strong>12-lead ECG</strong> <span class="cu-meta" data-ecg-rate-meta>· ${ecg.rate} bpm${ecg.isCustomRate ? ' (manual; auto ' + ecg.autoRate + ')' : ''} · PR ${ecg.prMs} ms · QRS ${ecg.qrsMs} ms</span></div>
+            <div class="cu-ecg-tools">
+              <button type="button" class="cu-btn" data-action="predict" aria-pressed="${state.predictMode}">Predict first</button>
+              <button type="button" class="cu-btn" data-action="lead-tour">Lead’s-eye tour</button>
+              <button type="button" class="cu-btn" data-overlay="showStValues" aria-pressed="${state.showStValues}">ST values</button>
+              <button type="button" class="cu-btn" data-overlay="showSupplemental" aria-pressed="${state.showSupplemental}">V4R · V7–V9</button>
+              <button type="button" class="cu-btn" data-overlay="showCompare" aria-pressed="${state.showCompare}">Baseline</button>
+            </div>
+          </div>
+          <div class="cu-ecg-body">
+            <div class="cu-omi-math" aria-label="Quantitative OMI criteria metrics">
+              <span class="cu-math-chip">Max STE V1–V4: <strong>${omiMath.maxV1V4 >= 0 ? '+' : ''}${omiMath.maxV1V4} mm</strong></span>
+              <span class="cu-math-chip">III / II Ratio: <strong>${esc(omiMath.iiiOverIi)}</strong></span>
+              <span class="cu-math-chip">aVL ST: <strong>${omiMath.avlSt >= 0 ? '+' : ''}${omiMath.avlSt} mm</strong></span>
+              <span class="cu-math-chip">V1 / V2 ST: <strong>${esc(omiMath.v1VsV2)} mm</strong></span>
+              <span class="cu-math-chip">Max T/QRS (V1–V4): <strong>${omiMath.maxTQrs}</strong></span>
+              <span class="cu-math-chip">ΣT/ΣQRS (V1–V4): <strong>${omiMath.sumTQrs}</strong></span>
+              ${omiMath.maxPost >= 0.3 ? `<span class="cu-math-chip" style="border-color:var(--cu-ste);color:var(--cu-ste)">Post V7–V9 Max: +${omiMath.maxPost} mm</span>` : ''}
+              ${omiMath.sgarbossa !== null ? `<span class="cu-math-chip" style="border-color:${omiMath.sgarbossaMet ? 'var(--cu-ste)' : 'var(--cu-line)'};color:${omiMath.sgarbossaMet ? 'var(--cu-ste)' : 'inherit'}">Mod. Sgarbossa: ${omiMath.sgarbossaMet ? 'POSITIVE' : 'Neg'} (${omiMath.sgarbossa})</span>` : ''}
+            </div>
+            <div class="cu-guideline-strip" aria-label="Guideline comparison matrix">
+              <div class="cu-verdict-chip ${legacyCol}"><strong>Legacy 2-Lead Cutoff</strong><span>${esc(legacyTxt)}</span></div>
+              <div class="cu-verdict-chip ${udmiCol}"><strong>2025 ACS / Fifth UDMI (2026)</strong><span>${esc(udmiTxt)}</span></div>
+              <div class="cu-verdict-chip ${hasRwma ? 'is-warn' : ''}"><strong>Bedside POCUS Correlation</strong><span>${esc(pocusTxt)}</span></div>
+            </div>
+            <div class="cu-ecg-rhythm-note">
+              <span>Tap any lead for calipers + mirror highlight. Einthoven (III = II − I) &amp; Goldberger exact.${ecg.terminalQrsDistortion ? ' <strong style="color:var(--cu-ste)">Terminal QRS distortion present (V2–V3)</strong>' : ''}</span>
+              <div class="cu-sex-bar" role="group" aria-label="Fifth UDMI V2-V3 patient threshold">
+                <span class="cu-meta" style="font-weight:700">V2–V3 Cutoff:</span>
+                ${Object.values(PATIENT_PROFILES).map(p => `<button type="button" class="cu-chip" style="min-height:28px;padding:2px 8px;font-size:11px" data-patient-prof="${p.id}" aria-pressed="${state.patientProfile === p.id}">${esc(p.label)} (≥${p.v23Mm})</button>`).join('')}
+              </div>
+            </div>
+            ${state.predictMode ? `<div class="cu-predict-box">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><strong>Predict before viewing the 12-lead</strong><span class="cu-meta">${state.predictChecked ? `${predGrade.correct} / 12 leads match (borderline 0.4–1.0 mm accepts either)` : 'Tap leads to cycle — → ▲ STE → ▼ STD'}</span></div>
+              <div class="cu-predict-grid">${leadOrder.map(l => {
+                const cur = state.predictions[l] || 'flat';
+                const stCls = cur === 'ste' ? 'p-ste' : cur === 'std' ? 'p-std' : '';
+                const resCls = state.predictChecked ? (predGrade.detail[l].ok ? 'p-ok' : 'p-miss') : '';
+                return `<button type="button" class="cu-pred-btn ${stCls} ${resCls}" data-pred-lead="${l}"><strong>${l}</strong><span>${cur === 'ste' ? 'STE ▲' : cur === 'std' ? 'STD ▼' : 'Flat —'}</span>${state.predictChecked ? `<small>${ecg.leads[l].stMm >= 0 ? '+' : ''}${ecg.leads[l].stMm} mm</small>` : ''}</button>`;
+              }).join('')}</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="cu-btn cu-primary" data-action="check-predict">Reveal &amp; check ECG</button><button type="button" class="cu-btn" data-action="clear-predict">Reset</button></div>
+            </div>` : ''}
+            <div class="cu-ecg-paper-wrap" ${state.predictMode && !state.predictChecked ? 'hidden' : ''}>
+              <div class="cu-ecg-grid">${leadOrder.map(l => {
+                const mm = ecg.leads[l].stMm, bCls = mm >= 0.8 ? 'is-ste' : mm <= -0.8 ? 'is-std' : 'is-flat';
+                const mirCls = activeMirrors.includes(l) ? ' is-mirror' : '';
+                return `<button type="button" class="cu-lead-cell${mirCls}" data-focus-lead="${l}" aria-pressed="${state.focusedLead === l}"><span class="cu-lead-head"><span class="cu-lead-name">${l}</span>${state.showStValues ? `<span class="cu-st-badge ${bCls}">${mm > 0 ? '+' : ''}${mm}</span>` : ''}</span>${buildLeadSvg(l, ecg, state)}</button>`;
+              }).join('')}</div>
+              <div class="cu-rhythm-cell"><button type="button" class="cu-lead-cell" style="width:100%" data-focus-lead="II"><span class="cu-lead-head"><span class="cu-lead-name">II · continuous rhythm strip</span></span>${buildRhythmStripSvg(ecg)}</button></div>
+              ${state.showSupplemental ? `<div class="cu-supp-row">${['V4R', 'V7', 'V8', 'V9'].map(l => {
+                const mm = ecg.leads[l].stMm, bCls = mm >= 0.5 ? 'is-ste' : mm <= -0.5 ? 'is-std' : 'is-flat';
+                const mirCls = activeMirrors.includes(l) ? ' is-mirror' : '';
+                return `<button type="button" class="cu-lead-cell${mirCls}" data-focus-lead="${l}" aria-pressed="${state.focusedLead === l}"><span class="cu-lead-head"><span class="cu-lead-name">${l}</span>${state.showStValues ? `<span class="cu-st-badge ${bCls}">${mm > 0 ? '+' : ''}${mm}</span>` : ''}</span>${buildLeadSvg(l, ecg, state)}</button>`;
+              }).join('')}</div>` : ''}
+            </div>
+          </div>
+        </section>
+
+        <div class="cu-mid-split">
+          <section class="cu-card" aria-label="Curved B-Mode POCUS echo windows">
+            <div class="cu-card-head">
+              <div><strong>Bedside POCUS · B-Mode TTE</strong> <span class="cu-meta">· LVEF ≈ ${model.lvef}% · WMSI ${model.wmsi}</span></div>
+              <div class="cu-ecg-tools">
+                ${['all', 'PLAX', 'PSAX', 'A4C', 'A2C'].map(v => `<button type="button" class="cu-chip" data-echo-view="${v}" aria-pressed="${state.echoView === v}">${v === 'all' ? 'All views' : v}</button>`).join('')}
+                <button type="button" class="cu-chip" data-overlay="highlightRwma" aria-pressed="${state.highlightRwma}">${state.highlightRwma ? 'Strain RWMA on' : 'Pure B-Mode'}</button>
+              </div>
+            </div>
+            <div class="cu-echo-body">
+              <div class="cu-echo-ctrl-bar" aria-label="Heart rate and echo cine playback controls">
+                <div class="cu-echo-ctrl-group">
+                  <button type="button" class="cu-chip" data-action="rate-auto" aria-pressed="${state.rateOverride === null}" title="Sync BPM automatically to infarction physiology">Auto (${ecg.autoRate})</button>
+                  <label style="display:inline-flex;align-items:center;gap:6px"><span>Rate</span><input type="range" min="40" max="160" step="1" value="${ecg.rate}" data-control="rate" aria-label="Heart rate BPM"></label>
+                  <strong class="cu-echo-hr-val" data-echo-hr-readout>${ecg.rate} bpm</strong>
+                </div>
+                <div class="cu-echo-ctrl-group" role="group" aria-label="Echo cineloop speed and freeze">
+                  <span>Cine</span>
+                  ${[[0.25, '0.25×'], [0.5, '0.5×'], [1, '1×'], [1.5, '1.5×'], [2, '2×']].map(([sp, lbl]) => `<button type="button" class="cu-chip" data-echo-speed="${sp}" aria-pressed="${!state.echoPaused && state.echoSpeed === sp}">${lbl}</button>`).join('')}
+                  <button type="button" class="cu-chip" data-action="toggle-echo-pause" aria-pressed="${state.echoPaused}">${state.echoPaused ? '▶ Live' : '❚❚ Freeze'}</button>
+                </div>
+              </div>
+              <div class="cu-echo-views ${state.echoView !== 'all' ? 'is-single' : ''}">${(state.echoView === 'all' ? ['PLAX', 'PSAX', 'A4C', 'A2C'] : [state.echoView]).map(v => `<div class="cu-echo-tile"><span class="cu-echo-label">${v}</span><canvas class="cu-echo-canvas" data-echo="${v}" aria-label="Animated ${v} B-mode ultrasound loop"></canvas></div>`).join('')}</div>
+              <div class="cu-rwma-lists">${rwmaGroups || '<span class="cu-meta">Normal vigorous global systolic thickening across all 17 LV segments and RV free wall.</span>'}</div>
+            </div>
+          </section>
+
+          <section class="cu-card" aria-label="Coronary syndromes, variants, and OMI mimics deck">
+            <div class="cu-tabs" role="tablist" aria-label="EM control tabs">
+              <button type="button" class="cu-tab-btn" role="tab" data-right-tab="syndromes" aria-selected="${state.rightTab === 'syndromes'}">Syndromes</button>
+              <button type="button" class="cu-tab-btn" role="tab" data-right-tab="variants" aria-selected="${state.rightTab === 'variants'}">Variants</button>
+              <button type="button" class="cu-tab-btn" role="tab" data-right-tab="mimics" aria-selected="${state.rightTab === 'mimics'}">OMI Mimics</button>
+            </div>
+            <div class="cu-tab-body">
+              ${state.rightTab === 'syndromes' ? PRESET_GROUPS.slice(0, 3).map(g => `<div class="cu-scen-group"><h3>${esc(g.title)}</h3><div class="cu-scen-grid">${g.items.map(item => `<button type="button" class="cu-scen-btn" data-preset="${item.id}" aria-pressed="${state.activePreset === item.id}"><strong>${esc(item.name)}</strong><small>${esc(item.sub)}</small></button>`).join('')}</div></div>`).join('')
+              : state.rightTab === 'variants' ? `
+                <div class="cu-ctrl-block"><h4>Coronary dominance</h4><p class="cu-ctrl-help">Defines PDA, posterolateral, and AV nodal artery supply (~70% right, ~20% co-dominant, ~10% left).</p><div class="cu-pill-row">${[['right', 'Right (~70%)'], ['co', 'Co (~20%)'], ['left', 'Left (~10%)']].map(([k, l]) => `<button type="button" class="cu-chip" data-dom="${k}" aria-pressed="${state.anatomy.dominance === k}">${l}</button>`).join('')}</div></div>
+                <div class="cu-ctrl-block"><label class="cu-toggle-row"><span><strong>Wraparound LAD (Type III)</strong><br><small class="cu-meta">Supplies inferior apex alongside anterior apex</small></span><input type="checkbox" data-anat="wraparound" ${state.anatomy.wraparound ? 'checked' : ''}></label></div>
+                <div class="cu-ctrl-block"><label class="cu-toggle-row"><span><strong>Ramus intermedius present</strong><br><small class="cu-meta">Third left-main trifurcation branch (~20% of hearts)</small></span><input type="checkbox" data-anat="ramus" ${state.anatomy.ramus ? 'checked' : ''}></label></div>
+                <div class="cu-ctrl-block"><h4>Diffuse subendocardial ischaemia (${state.subendocardial.toFixed(1)})</h4><p class="cu-ctrl-help">Demand/LM vector toward aVR. Combine with PDA occlusion for Aslanger physiology.</p><input type="range" min="0" max="1.5" step="0.1" value="${state.subendocardial}" data-control="subendocardial"></div>
+                <div class="cu-ctrl-block"><h4>LAD morphologies &amp; baseline block</h4><div class="cu-pill-row"><button type="button" class="cu-chip" data-overlay="deWinter" aria-pressed="${state.deWinter}">de Winter</button><button type="button" class="cu-chip" data-overlay="swirl" aria-pressed="${state.swirl}">Precordial swirl</button>${[['normal', 'Normal QRS'], ['rbbb', 'RBBB'], ['lbbb', 'LBBB']].map(([k, l]) => `<button type="button" class="cu-chip" data-cond="${k}" aria-pressed="${state.conduction === k}">${l}</button>`).join('')}</div></div>`
+              : `<div class="cu-mimic-cards">
+                  <button type="button" class="cu-mimic-card" data-mimic="none" aria-pressed="${state.mimic === 'none'}"><strong>Clear mimic (return to coronary tree)</strong><p>Restores direct coronary occlusion physics.</p></button>
+                  ${[['pericarditis', 'Pericarditis', 'Diffuse II > III STE, PR depression, no reciprocal aVL STD, pericardial effusion rim on PLAX/PSAX.'], ['earlyrep', 'Benign early repolarisation', 'V2–V4 J-point fishhook notch, normal wall thickening, no reciprocal depression.'], ['lvh', 'LVH with strain', 'Concentric thickened walls on B-mode POCUS, deep V1–V3 S waves with discordant lateral TWI.'], ['hyperk', 'Hyperkalaemia pseudo-STEMI', 'Peaked tented T waves, flat P waves, wide QRS, global contraction intact — IV Calcium 3 g first!'], ['aneurysm', 'Chronic LV aneurysm', 'Old MI thin dyskinetic scarred apex on POCUS; apply Smith T/QRS < 0.36 & ΣT/ΣQRS ≤ 0.22 rules.'], ['takotsubo', 'Takotsubo cardiomyopathy', 'Apical-mid ballooning across all 3 territories with basal hypercontractility on echo.']].map(([k, title, desc]) => `<button type="button" class="cu-mimic-card" data-mimic="${k}" aria-pressed="${state.mimic === k}"><strong>${title}</strong><p>${desc}</p></button>`).join('')}
+                </div>`}
+            </div>
+          </section>
+        </div>
+      </div>`;
+    }
+
+    function renderCourse() {
+      return `<div class="cu-subpage"><div class="cu-panel-box"><strong>EM Pocket OMI Playbook</strong><p class="cu-sub">Systematic vector physics, proximal-vs-distal branch localization, STEMI-negative OMI traps, drug guardrails, and B-mode POCUS mimics.</p></div>
+        <div class="cu-course-grid">${COURSE_MODULES.map(m => {
+          const picked = state.courseAnswers[m.id];
+          return `<article class="cu-panel-box"><strong>${esc(m.title)}</strong><span class="cu-meta">${esc(m.meta)}</span><p style="margin:0;font-size:.875rem">${esc(m.summary)}</p>
+            <p style="margin:6px 0 0;font-weight:700;font-size:.84rem">${esc(m.checkQ)}</p>
+            <div style="display:grid;gap:6px">${m.opts.map((o, i) => `<button type="button" class="cu-btn" data-course-ans="${m.id}:${i}" aria-pressed="${picked === i}">${esc(o)}</button>`).join('')}</div>
+            ${picked !== undefined ? `<p style="margin:0;font-size:.82rem;color:${picked === m.ans ? '#16a34a' : 'var(--cu-ste)'}">${picked === m.ans ? 'Correct: ' : 'Review: '}${esc(m.exp)}</p>` : ''}
+            <button type="button" class="cu-btn cu-primary" data-load-state='${esc(JSON.stringify(m.state))}'>Open in Bedside Studio →</button>
+          </article>`;
+        }).join('')}</div></div>`;
+    }
+
+    const isolatedCaseState = spec => ({
+      culprit: spec.culprit || 'lad-prox',
+      mimic: spec.mimic || 'none',
+      phase: spec.phase !== undefined ? spec.phase : 0.38,
+      reperfusion: spec.reperfusion || 'occluded',
+      conduction: spec.conduction || 'normal',
+      subendocardial: spec.subendocardial || 0,
+      deWinter: !!spec.deWinter,
+      swirl: !!spec.swirl,
+      highlightRwma: state.highlightRwma,
+      anatomy: {
+        dominance: spec.dominance || 'right',
+        wraparound: spec.wraparound !== undefined ? spec.wraparound : true,
+        ramus: !!spec.ramus
+      }
+    });
+
+    function renderShiftCases() {
+      const c = SHIFT_CASES[state.shiftCaseIdx];
+      const st = isolatedCaseState(state.shiftActions.repeat ? c.evolved : c.initial);
+      const m = computeModel(st), ecg = ecgForState(st, m);
+      const alertInfo = evaluateClinicalAlert(st, m, ecg);
+      let liveBp = c.vitals;
+      if (state.shiftActions.gtn && c.truth === 'proximal-rca' && !state.shiftActions.fluid) liveBp = 'HR 48 · BP 64/38 (RV PRELOAD CRASH!)';
+      else if (state.shiftActions.fluid && c.truth === 'proximal-rca') liveBp = 'HR 58 · BP 102/66 (Stabilized post-250 mL NS)';
+      else if (state.shiftActions.calc && c.calciumBenefit) liveBp = 'HR 66 · BP 122/76 (QRS Narrowing post-Ca²⁺)';
+      const solvedCount = Object.values(state.solvedCases || {}).filter(Boolean).length;
+      return `<div class="cu-subpage">
+        <div class="cu-shift-bar">
+          <div><strong>Resus Bay ${state.shiftCaseIdx + 1} / ${SHIFT_CASES.length} · ${esc(c.age)}</strong> <span class="cu-mastery-pill">Solved ${solvedCount}/${SHIFT_CASES.length}</span><p style="margin:3px 0 0;font-size:.875rem">${esc(c.story)}</p></div>
+          <div class="cu-vitals"><span style="${state.shiftActions.gtn && c.truth === 'proximal-rca' && !state.shiftActions.fluid ? 'color:var(--cu-ste)' : ''}">${esc(liveBp)}</span><span>Bay clock: +${state.shiftMinutes} min</span></div>
+          <div class="cu-pill-row">${SHIFT_CASES.map((sc, i) => `<button type="button" class="cu-chip" data-shift-idx="${i}" aria-pressed="${i === state.shiftCaseIdx}">${i + 1}${state.solvedCases?.[sc.id] ? ' ✓' : ''}</button>`).join('')}</div>
+        </div>
+        <div class="cu-grid">
+          <section class="cu-card"><div class="cu-card-head"><strong>Arrival / Serial 12-Lead (${ecg.rate} bpm)</strong><span class="cu-meta">${state.shiftActions.repeat ? 'Repeated ECG (+15m)' : 'Initial arrival ECG'} · ${esc(alertInfo.stemiLabel)}</span></div>
+            <div class="cu-ecg-body"><div class="cu-ecg-paper-wrap"><div class="cu-ecg-grid">${['I', 'aVR', 'V1', 'V4', 'II', 'aVL', 'V2', 'V5', 'III', 'aVF', 'V3', 'V6'].map(l => `<div class="cu-lead-cell"><span class="cu-lead-head"><span class="cu-lead-name">${l}</span><span class="cu-st-badge ${ecg.leads[l].stMm >= 0.8 ? 'is-ste' : ecg.leads[l].stMm <= -0.8 ? 'is-std' : 'is-flat'}">${ecg.leads[l].stMm > 0 ? '+' : ''}${ecg.leads[l].stMm}</span></span>${buildLeadSvg(l, ecg, { showCompare: false })}</div>`).join('')}</div>${state.shiftActions.supp ? `<div class="cu-supp-row">${['V4R', 'V7', 'V8', 'V9'].map(l => `<div class="cu-lead-cell"><span class="cu-lead-head"><span class="cu-lead-name">${l}</span><span class="cu-st-badge ${ecg.leads[l].stMm >= 0.5 ? 'is-ste' : 'is-flat'}">${ecg.leads[l].stMm > 0 ? '+' : ''}${ecg.leads[l].stMm}</span></span>${buildLeadSvg(l, ecg, { showCompare: false })}</div>`).join('')}</div>` : ''}</div></div>
+          </section>
+          <aside class="cu-panel-box">
+            <strong>Bedside Investigations &amp; Resus Drugs</strong>
+            <div class="cu-resus-grid">
+              <button type="button" class="cu-btn" data-shift-act="repeat:15" ${state.shiftActions.repeat ? 'disabled' : ''}>Repeat ECG (+15m)</button>
+              <button type="button" class="cu-btn" data-shift-act="supp:5" ${state.shiftActions.supp ? 'disabled' : ''}>V4R · V7–V9 (+5m)</button>
+              <button type="button" class="cu-btn" data-shift-act="echo:10" ${state.shiftActions.echo ? 'disabled' : ''}>B-Mode POCUS (+10m)</button>
+              <button type="button" class="cu-btn" data-shift-act="trop:45" ${state.shiftActions.trop ? 'disabled' : ''}>hs-Troponin (+45m)</button>
+              <button type="button" class="cu-btn" data-shift-act="asa:2" ${state.shiftActions.asa ? 'disabled' : ''}>Aspirin + P2Y12 (+2m)</button>
+              <button type="button" class="cu-btn" data-shift-act="gtn:3" ${state.shiftActions.gtn ? 'disabled' : ''}>SL Nitroglycerin (+3m)</button>
+              <button type="button" class="cu-btn" data-shift-act="fluid:5" ${state.shiftActions.fluid ? 'disabled' : ''}>IV Crystalloid 250 mL (+5m)</button>
+              <button type="button" class="cu-btn" data-shift-act="calc:3" ${state.shiftActions.calc ? 'disabled' : ''}>IV Calcium Gluco (+3m)</button>
+            </div>
+            ${state.shiftActions.gtn ? `<p style="margin:0;font-size:.82rem;color:${c.truth === 'proximal-rca' ? 'var(--cu-ste)' : 'var(--accent)'}"><strong>GTN:</strong> ${c.truth === 'proximal-rca' ? 'Severe preload drop (BP 64/38) due to RV infarction! Avoid nitrates in RV/inferior OMI; give IV fluids now.' : 'Nitrates tolerated without hypotension (rule out RV preload compromise first).'}</p>` : ''}
+            ${state.shiftActions.calc ? `<p style="margin:0;font-size:.82rem;color:${c.calciumBenefit ? '#16a34a' : 'var(--cu-muted)'}"><strong>Calcium:</strong> ${c.calciumBenefit ? 'Membrane stabilized (AHA 2025 3 g dose) — peaked T waves & QRS width resolving.' : 'Minimal effect when acute coronary ischemia rather than hyperkalaemia is driving ST shifts.'}</p>` : ''}
+            ${state.shiftActions.echo ? `<p style="margin:0;font-size:.82rem;color:var(--accent)"><strong>B-Mode POCUS:</strong> ${esc(c.echoNote)}</p><div class="cu-pill-row" aria-label="Echo cine speed">${[[0.5, '0.5×'], [1, '1×'], [1.5, '1.5×']].map(([sp, lbl]) => `<button type="button" class="cu-chip" data-echo-speed="${sp}" aria-pressed="${!state.echoPaused && state.echoSpeed === sp}">${lbl}</button>`).join('')}<button type="button" class="cu-chip" data-action="toggle-echo-pause" aria-pressed="${state.echoPaused}">${state.echoPaused ? '▶ Live' : '❚❚ Freeze'}</button></div><div class="cu-echo-views">${['PLAX', 'PSAX'].map(v => `<div class="cu-echo-tile"><span class="cu-echo-label">${v}</span><canvas class="cu-echo-canvas" data-shift-echo="${v}"></canvas></div>`).join('')}</div>` : ''}
+            ${state.shiftActions.trop ? `<p style="margin:0;font-size:.82rem"><strong>Lab:</strong> ${esc(c.trop)}</p>` : ''}
+            <hr style="border:0;border-top:1px solid var(--cu-line);margin:4px 0">
+            <div class="cu-pill-row">
+              <button type="button" class="cu-btn cu-danger" data-shift-decide="omi">Activate Cath Lab</button>
+              <button type="button" class="cu-btn" data-shift-decide="no">Manage Non-OMI / Mimic</button>
+            </div>
+            ${state.shiftOutcome ? `<div class="cu-panel-box" style="border-color:${state.shiftOutcome.ok ? '#16a34a' : 'var(--cu-ste)'}"><strong>${esc(state.shiftOutcome.title)}</strong><p style="margin:0;font-size:.83rem">${esc(c.culpritName)}: ${esc(c.pearl)}</p></div>` : ''}
+          </aside>
+        </div>
+      </div>`;
+    }
+
+    function renderDrillOrOsce() {
+      const topSwitch = `<div class="cu-shift-bar" style="padding:10px 14px"><div class="cu-pill-row"><strong>Practice Mode:</strong><button type="button" class="cu-chip" data-drill-sub="practice" aria-pressed="${state.drillMode === 'practice'}">Rapid Drill (Keys 1–9)</button><button type="button" class="cu-chip" data-drill-sub="osce" aria-pressed="${state.drillMode === 'osce'}">10-Case OSCE Exam</button></div><span class="cu-meta">Master coronary localization, B-mode RWMA, and mimic rules</span></div>`;
+      if (state.drillMode === 'osce') return topSwitch + renderChallengeInner();
+      return topSwitch + renderDrillInner();
+    }
+
+    function renderDrillInner() {
+      const d = state.drill;
+      if (!d.current) d.current = makeDrillItem(d.deck);
+      const { chosen, pool } = d.current;
+      const st = isolatedCaseState(chosen);
+      const m = computeModel(st), ecg = ecgForState(st, m);
+      return `<div class="cu-subpage">
+        <div class="cu-shift-bar">
+          <div class="cu-pill-row"><span>Deck:</span>${[['territory', 'Territories'], ['signs', 'OMI Signs'], ['echo', 'B-Mode POCUS'], ['mimics', 'OMI vs Mimics']].map(([k, l]) => `<button type="button" class="cu-chip" data-drill-deck="${k}" aria-pressed="${d.deck === k}">${l}</button>`).join('')}</div>
+          <div class="cu-vitals"><span>Score: ${d.score}/${d.total}</span><span>Streak: ${d.streak} (Best ${Math.max(d.streak, state.bestStreak || 0)})</span><button type="button" class="cu-btn" data-action="next-drill">New tracing →</button></div>
+        </div>
+        <div class="cu-grid">
+          <section class="cu-card"><div class="cu-card-head"><strong>${d.deck === 'echo' ? 'Identify the culprit from B-mode POCUS wall motion' : 'Identify the pattern on this 12-lead ECG'}</strong>${d.deck === 'echo' ? `<div class="cu-pill-row">${[[0.5, '0.5×'], [1, '1×'], [1.5, '1.5×']].map(([sp, lbl]) => `<button type="button" class="cu-chip" data-echo-speed="${sp}" aria-pressed="${!state.echoPaused && state.echoSpeed === sp}">${lbl}</button>`).join('')}<button type="button" class="cu-chip" data-action="toggle-echo-pause" aria-pressed="${state.echoPaused}">${state.echoPaused ? '▶ Live' : '❚❚ Freeze'}</button></div>` : ''}</div>
+            <div class="cu-ecg-body">${d.deck === 'echo' ? `<div class="cu-echo-views">${['PLAX', 'PSAX', 'A4C', 'A2C'].map(v => `<div class="cu-echo-tile"><span class="cu-echo-label">${v}</span><canvas class="cu-echo-canvas" data-drill-echo="${v}"></canvas></div>`).join('')}</div>`
+              : `<div class="cu-ecg-paper-wrap"><div class="cu-ecg-grid">${['I', 'aVR', 'V1', 'V4', 'II', 'aVL', 'V2', 'V5', 'III', 'aVF', 'V3', 'V6'].map(l => `<div class="cu-lead-cell"><span class="cu-lead-head"><span class="cu-lead-name">${l}</span></span>${buildLeadSvg(l, ecg, { showCompare: false })}</div>`).join('')}</div></div>`}</div>
+          </section>
+          <aside class="cu-panel-box">
+            <strong>Choose diagnosis (keys 1–${Math.min(9, pool.length)})</strong>
+            <div class="cu-drill-choices">${pool.map((p, i) => `<button type="button" class="cu-btn" data-drill-pick="${p.id}">${i < 9 ? (i + 1) + ' · ' : ''}${esc(p.name)}</button>`).join('')}</div>
+            ${d.feedback ? `<p style="margin:0;font-size:.84rem;color:${d.feedback.ok ? '#16a34a' : 'var(--cu-ste)'}"><strong>${d.feedback.ok ? 'Correct!' : 'Review:'}</strong> ${esc(d.feedback.msg)}</p>` : ''}
+            <details class="cu-pearl"><summary>Mastery by category</summary><div style="padding:0 12px 12px">${pool.map(p => {
+              const s = d.stats[p.id] || { ok: 0, n: 0 }, pips = Math.min(5, Math.floor((s.ok / Math.max(1, s.n)) * 5 * Math.min(1, s.n / 3)));
+              return `<div class="cu-mastery-row"><span>${esc(p.name)} (${s.ok}/${s.n})</span><span class="cu-pips">${[0, 1, 2, 3, 4].map(k => `<i class="cu-pip ${k < pips ? 'on' : ''}"></i>`).join('')}</span></div>`;
+            }).join('')}</div></details>
+          </aside>
+        </div>
+      </div>`;
+    }
+
+    function renderChallengeInner() {
+      const ch = state.challenge;
+      if (!ch.questions.length) ch.questions = buildChallengeSet(ch.level);
+      const q = ch.questions[ch.qIdx];
+      const st = isolatedCaseState(q.target);
+      const m = computeModel(st), ecg = ecgForState(st, m);
+      const score = ch.answers.filter((a, i) => a === ch.questions[i].target.id).length;
+      return `<div class="cu-subpage">
+        <div class="cu-shift-bar">
+          <div class="cu-pill-row">${[['core', 'Core territories'], ['advanced', 'Advanced OMI']].map(([k, l]) => `<button type="button" class="cu-chip" data-chal-level="${k}" aria-pressed="${ch.level === k}">${l}</button>`).join('')}</div>
+          <div class="cu-vitals"><span>Question ${ch.qIdx + 1} / 10</span><span>Score: ${score} / ${ch.answers.filter(Boolean).length}</span><button type="button" class="cu-btn" data-action="restart-chal">New 10-case set</button></div>
+        </div>
+        ${ch.done ? `<div class="cu-panel-box"><h2>OSCE Exam Complete · ${score} / 10</h2><p>Compare weak patterns back in Bedside Studio with the 3D coronary tree, B-mode TTE, and drug guardrails.</p><button type="button" class="cu-btn cu-primary" data-action="restart-chal">Try another 10 cases</button></div>`
+          : `<div class="cu-grid">
+            <section class="cu-card"><div class="cu-card-head"><strong>${esc(q.type)}</strong></div>
+              <div class="cu-ecg-body"><div class="cu-ecg-paper-wrap"><div class="cu-ecg-grid">${['I', 'aVR', 'V1', 'V4', 'II', 'aVL', 'V2', 'V5', 'III', 'aVF', 'V3', 'V6'].map(l => `<div class="cu-lead-cell"><span class="cu-lead-head"><span class="cu-lead-name">${l}</span></span>${buildLeadSvg(l, ecg, { showCompare: false })}</div>`).join('')}</div></div></div>
+            </section>
+            <aside class="cu-panel-box">
+              <strong>Which culprit or mimic produced this tracing?</strong>
+              <div style="display:grid;gap:8px">${q.choices.map(c => `<button type="button" class="cu-btn" data-chal-pick="${c.id}" aria-pressed="${ch.answers[ch.qIdx] === c.id}">${esc(c.name)} · ${esc(c.sub)}</button>`).join('')}</div>
+              ${ch.answers[ch.qIdx] ? `<p style="margin:0;font-size:.84rem;color:${ch.answers[ch.qIdx] === q.target.id ? '#16a34a' : 'var(--cu-ste)'}">${ch.answers[ch.qIdx] === q.target.id ? 'Correct!' : 'Expected: ' + esc(q.target.name)}. ${(NARRATIVES[q.target.culprit === 'none' ? q.target.mimic : q.target.culprit] || { summary: q.target.sub }).summary}</p><button type="button" class="cu-btn cu-primary" data-action="next-chal">${ch.qIdx === 9 ? 'Finish Exam' : 'Next Question →'}</button>` : ''}
+            </aside>
+          </div>`}
+      </div>`;
+    }
+
+    function persistProgress() {
+      saveMasteryState({
+        level: state.level,
+        patientProfile: state.patientProfile,
+        stats: state.drill.stats,
+        bestStreak: state.bestStreak,
+        solvedCases: state.solvedCases
+      });
+    }
+
+    function renderAll() {
+      const m = computeModel(state);
+      const ecg = ecgForState(state, m);
+      host.innerHTML = `<div class="culprit-studio">
+        <header class="cu-top">
+          <div><p class="cu-kicker">THE EM POCKET · BEDSIDE ISCHEMIA &amp; OMI STUDIO</p><h1>OMI &amp; Culprit Studio</h1><p class="cu-sub">Map coronary occlusions across 17 AHA + RV segments, catch 2025 ACS / Fifth UDMI traps, verify EM drugs, and inspect B-mode POCUS loops.</p></div>
+          <div class="cu-top-right">
+            <nav class="cu-mode-bar" role="tablist" aria-label="OMI studio workspaces">${[['explore', 'Bedside Studio'], ['course', 'OMI Playbook'], ['cases', 'Resus Bay'], ['drill', 'Drill & OSCE']].map(([k, l]) => `<button type="button" class="cu-mode-btn" role="tab" data-mode="${k}" aria-selected="${state.mode === k}">${l}</button>`).join('')}</nav>
+            <div class="cu-level-bar" role="group" aria-label="Trainee depth level">
+              <span style="font-size:.7rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--cu-muted);padding:0 5px">Depth:</span>
+              ${[['novice', 'Clerkship / Medic'], ['resident', 'EM Resident'], ['fellow', 'OMI Fellow']].map(([k, l]) => `<button type="button" class="cu-level-btn" data-level="${k}" aria-pressed="${state.level === k}">${l}</button>`).join('')}
+            </div>
+          </div>
+        </header>
+        ${state.mode === 'explore' ? renderExplore(m, ecg) : state.mode === 'course' ? renderCourse() : state.mode === 'cases' ? renderShiftCases() : renderDrillOrOsce()}
+        <p class="cu-caveat"><strong>About this simulation:</strong> Left ventricle modeled across 17 AHA segments plus 2 RV walls; limb leads synthesize I &amp; II directly and derive III, aVR, aVL, and aVF mathematically so reciprocal changes obey Einthoven and Goldberger geometry. Aligned with Fifth UDMI (2026) and 2025 ACC/AHA/ACEP/NAEMSP/SCAI ACS guidance. Educational use only — never replace clinical judgment.</p>
+      </div>`;
+      if (state.mode === 'explore') {
+        const slot = host.querySelector('[data-heart-slot]');
+        if (slot) slot.replaceWith(heartBox);
+        renderHeartStage(m);
+      }
+      drawAllEchoes(m, ecg);
+    }
+
+    function drawAllEchoes(m, ecgOpt) {
+      if (state.mode === 'explore') {
+        const rate = ecgOpt ? ecgOpt.rate : ecgForState(state, m).rate;
+        host.querySelectorAll('.cu-echo-canvas').forEach(cv => drawEchoView(cv, cv.dataset.echo, m, echoPhase, state, rate));
+      } else if (state.mode === 'cases' && state.shiftActions.echo) {
+        const c = SHIFT_CASES[state.shiftCaseIdx];
+        const st = isolatedCaseState(state.shiftActions.repeat ? c.evolved : c.initial);
+        const sm = computeModel(st), se = ecgForState(st, sm);
+        host.querySelectorAll('[data-shift-echo]').forEach(cv => drawEchoView(cv, cv.dataset.shiftEcho, sm, echoPhase, st, se.rate));
+      } else if (state.mode === 'drill' && state.drillMode === 'practice' && state.drill.deck === 'echo' && state.drill.current) {
+        const chosen = state.drill.current.chosen;
+        const st = isolatedCaseState(chosen);
+        const dm = computeModel(st), de = ecgForState(st, dm);
+        host.querySelectorAll('[data-drill-echo]').forEach(cv => drawEchoView(cv, cv.dataset.drillEcho, dm, echoPhase, st, de.rate));
+      }
+    }
+
+    function activeCaseRate() {
+      if (state.mode === 'cases' && state.shiftActions.echo) {
+        const c = SHIFT_CASES[state.shiftCaseIdx];
+        const st = isolatedCaseState(state.shiftActions.repeat ? c.evolved : c.initial);
+        const sm = computeModel(st);
+        return ecgForState(st, sm).rate;
+      }
+      if (state.mode === 'drill' && state.drillMode === 'practice' && state.drill.deck === 'echo' && state.drill.current) {
+        const st = isolatedCaseState(state.drill.current.chosen);
+        const dm = computeModel(st);
+        return ecgForState(st, dm).rate;
+      }
+      return 74;
+    }
+
+    function tick(now) {
+      if (!alive || !host.isConnected) return;
+      const dt = Math.min(0.08, (now - lastTime) / 1000);
+      lastTime = now;
+      if (state.mode === 'explore') {
+        const m = computeModel(state);
+        const curEcg = ecgForState(state, m);
+        const speedMult = state.echoPaused ? 0 : clamp(Number(state.echoSpeed || 1), 0.25, 2.5);
+        const hz = (clamp(curEcg.rate, 36, 170) / 60) * speedMult;
+        echoPhase = (echoPhase + dt * hz) % 1;
+        drawAllEchoes(m, curEcg);
+        if (state.spin) state.yaw += dt * 0.55;
+        renderHeartStage(m, curEcg.rate);
+        if (state.playingEvolution) {
+          state.phase += dt * 0.14;
+          if (state.phase > 1) { state.phase = 1; state.playingEvolution = false; renderAll(); }
+          else {
+            const slider = host.querySelector('[data-control="phase"]');
+            if (slider) slider.value = String(state.phase);
+            if (Math.floor((echoPhase - dt * hz) * 6) !== Math.floor(echoPhase * 6)) renderAll();
+          }
+        }
+      } else {
+        const rate = activeCaseRate();
+        const speedMult = state.echoPaused ? 0 : clamp(Number(state.echoSpeed || 1), 0.25, 2.5);
+        const hz = (clamp(rate, 36, 170) / 60) * speedMult;
+        echoPhase = (echoPhase + dt * hz) % 1;
+        if ((state.mode === 'cases' && state.shiftActions.echo) || (state.mode === 'drill' && state.drillMode === 'practice' && state.drill.deck === 'echo')) {
+          drawAllEchoes();
+        }
+      }
+      raf = requestAnimationFrame(tick);
+    }
+
+    host.addEventListener('click', ev => {
+      const segEl = ev.target.closest('[data-seg-inspect]');
+      if (segEl) {
+        const sid = Number(segEl.dataset.segInspect);
+        state.selectedSeg = state.selectedSeg === sid ? null : sid;
+        renderAll();
+        return;
+      }
+      const btn = ev.target.closest('button'); if (!btn) return;
+      if (btn.dataset.mode) { state.mode = btn.dataset.mode; renderAll(); return; }
+      if (btn.dataset.level) { state.level = btn.dataset.level; persistProgress(); renderAll(); return; }
+      if (btn.dataset.patientProf && PATIENT_PROFILES[btn.dataset.patientProf]) { state.patientProfile = btn.dataset.patientProf; persistProgress(); renderAll(); return; }
+      if (btn.dataset.drillSub) { state.drillMode = btn.dataset.drillSub; renderAll(); return; }
+      if (btn.dataset.preset) { applyPreset(btn.dataset.preset); return; }
+      if (btn.dataset.rightTab) { state.rightTab = btn.dataset.rightTab; renderAll(); return; }
+      if (btn.dataset.cam && CAMS[btn.dataset.cam]) {
+        state.activeCam = btn.dataset.cam;
+        state.yaw = CAMS[btn.dataset.cam].yaw;
+        state.pitch = CAMS[btn.dataset.cam].pitch;
+        host.querySelectorAll('[data-cam]').forEach(el => el.setAttribute('aria-pressed', el.dataset.cam === btn.dataset.cam ? 'true' : 'false'));
+        const noteEl = host.querySelector('[data-cam-note]');
+        if (noteEl && !state.hoveredVessel) noteEl.textContent = CAM_GANTRY_NOTES[state.activeCam] || '';
+        renderHeartStage();
+        return;
+      }
+      if (btn.dataset.overlay) { state[btn.dataset.overlay] = !state[btn.dataset.overlay]; renderAll(); return; }
+      if (btn.dataset.step) { state.abComparePrev = null; stepProxDist(Number(btn.dataset.step)); return; }
+      if (btn.dataset.rep) { state.reperfusion = btn.dataset.rep; state.abComparePrev = null; renderAll(); return; }
+      if (btn.dataset.phaseJump) { state.phase = Number(btn.dataset.phaseJump); state.playingEvolution = false; renderAll(); return; }
+      if (btn.dataset.focusLead) { focusLeadEye(btn.dataset.focusLead); return; }
+      if (btn.dataset.predLead) { const l = btn.dataset.predLead; const nx = { flat: 'ste', ste: 'std', std: 'flat' }[state.predictions[l] || 'flat']; if (nx === 'flat') delete state.predictions[l]; else state.predictions[l] = nx; state.predictChecked = false; renderAll(); return; }
+      if (btn.dataset.echoView) { state.echoView = btn.dataset.echoView; renderAll(); return; }
+      if (btn.dataset.echoSpeed) { state.echoSpeed = Number(btn.dataset.echoSpeed) || 1; state.echoPaused = false; renderAll(); return; }
+      if (btn.dataset.dom) { state.anatomy.dominance = btn.dataset.dom; renderAll(); return; }
+      if (btn.dataset.mimic) { state.mimic = btn.dataset.mimic; state.activePreset = btn.dataset.mimic === 'none' ? '' : btn.dataset.mimic; state.abComparePrev = null; renderAll(); return; }
+      if (btn.dataset.cond) { state.conduction = btn.dataset.cond; renderAll(); return; }
+      if (btn.dataset.courseAns) { const [id, i] = btn.dataset.courseAns.split(':'); state.courseAnswers[id] = Number(i); renderAll(); return; }
+      if (btn.dataset.loadState) { try { const loaded = JSON.parse(btn.dataset.loadState); Object.assign(state, { mimic: 'none', subendocardial: 0, conduction: 'normal', deWinter: false, swirl: false, reperfusion: 'occluded', phase: 0.38 }, loaded, { mode: 'explore', activePreset: '', abComparePrev: null }); if (loaded.wraparound !== undefined) state.anatomy.wraparound = loaded.wraparound; renderAll(); } catch (e) {} return; }
+      if (btn.dataset.shiftIdx !== undefined) { state.shiftCaseIdx = Number(btn.dataset.shiftIdx); state.shiftMinutes = 0; state.shiftActions = { repeat: false, supp: false, echo: false, trop: false, asa: false, gtn: false, fluid: false, calc: false }; state.shiftOutcome = null; renderAll(); return; }
+      if (btn.dataset.shiftAct) { const [k, mins] = btn.dataset.shiftAct.split(':'); state.shiftActions[k] = true; state.shiftMinutes += Number(mins); renderAll(); return; }
+      if (btn.dataset.shiftDecide) {
+        const c = SHIFT_CASES[state.shiftCaseIdx];
+        const ok = (btn.dataset.shiftDecide === 'omi') === c.isOmi;
+        if (ok) { state.solvedCases[c.id] = true; persistProgress(); }
+        state.shiftOutcome = { ok, title: ok ? (c.isOmi ? 'Cath lab activated appropriately (+' + state.shiftMinutes + ' min)' : 'Avoided false cath lab activation!') : (c.isOmi ? 'Missed OMI! Re-examine ECG & B-mode POCUS' : 'False cath lab activation on OMI mimic') };
+        renderAll(); return;
+      }
+      if (btn.dataset.drillDeck) { state.drill.deck = btn.dataset.drillDeck; state.drill.current = makeDrillItem(state.drill.deck); state.drill.feedback = null; renderAll(); return; }
+      if (btn.dataset.drillPick) {
+        const d = state.drill, cur = d.current.chosen, ok = btn.dataset.drillPick === cur.id;
+        d.total++;
+        if (ok) { d.score++; d.streak++; state.bestStreak = Math.max(state.bestStreak || 0, d.streak); }
+        else d.streak = 0;
+        d.stats[cur.id] = d.stats[cur.id] || { ok: 0, n: 0 }; d.stats[cur.id].n++; if (ok) d.stats[cur.id].ok++;
+        d.feedback = { ok, msg: cur.name + ' — ' + cur.sub };
+        if (ok) d.current = makeDrillItem(d.deck);
+        persistProgress();
+        renderAll(); return;
+      }
+      if (btn.dataset.chalLevel) { state.challenge.level = btn.dataset.chalLevel; state.challenge.questions = buildChallengeSet(state.challenge.level); state.challenge.qIdx = 0; state.challenge.answers = []; state.challenge.done = false; renderAll(); return; }
+      if (btn.dataset.chalPick) { state.challenge.answers[state.challenge.qIdx] = btn.dataset.chalPick; renderAll(); return; }
+
+      const act = btn.dataset.action;
+      if (act === 'spin') { state.spin = !state.spin; renderAll(); }
+      else if (act === 'ab-compare') { toggleABCompare(); }
+      else if (act === 'toggle-echo-pause') { state.echoPaused = !state.echoPaused; renderAll(); }
+      else if (act === 'rate-auto') { state.rateOverride = null; renderAll(); }
+      else if (act === 'clear-clot') { state.culprit = 'none'; state.mimic = 'none'; state.activePreset = ''; state.abComparePrev = null; renderAll(); }
+      else if (act === 'play-time') { if (state.phase >= 0.99) state.phase = 0; state.playingEvolution = !state.playingEvolution; renderAll(); }
+      else if (act === 'predict') { state.predictMode = !state.predictMode; state.predictChecked = false; renderAll(); }
+      else if (act === 'check-predict') { state.predictChecked = true; renderAll(); }
+      else if (act === 'clear-predict') { state.predictions = {}; state.predictChecked = false; renderAll(); }
+      else if (act === 'lead-tour') { const order = ['I', 'II', 'III', 'aVR', 'aVL', 'aVF', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6']; const i = order.indexOf(state.focusedLead); focusLeadEye(order[(i + 1) % order.length]); }
+      else if (act === 'close-lead-eye') { state.leadEye = null; state.focusedLead = null; renderAll(); }
+      else if (act === 'next-drill') { state.drill.current = makeDrillItem(state.drill.deck); state.drill.feedback = null; renderAll(); }
+      else if (act === 'next-chal') { if (state.challenge.qIdx < 9) state.challenge.qIdx++; else state.challenge.done = true; renderAll(); }
+      else if (act === 'restart-chal') { state.challenge.questions = buildChallengeSet(state.challenge.level); state.challenge.qIdx = 0; state.challenge.answers = []; state.challenge.done = false; renderAll(); }
+    });
+
+    function updateRateLiveUI() {
+      const m = computeModel(state);
+      const ecg = ecgForState(state, m);
+      const hrOut = host.querySelector('[data-echo-hr-readout]');
+      if (hrOut) hrOut.textContent = ecg.rate + ' bpm';
+      const autoBtn = host.querySelector('[data-action="rate-auto"]');
+      if (autoBtn) autoBtn.setAttribute('aria-pressed', String(state.rateOverride === null));
+      const triageMeta = host.querySelector('[data-triage-rate-meta]');
+      if (triageMeta) triageMeta.textContent = `${ecg.rate} bpm${ecg.isCustomRate ? ' (manual)' : ''} · LVEF ${m.lvef}% · WMSI ${m.wmsi}`;
+      const ecgMeta = host.querySelector('[data-ecg-rate-meta]');
+      if (ecgMeta) ecgMeta.textContent = `· ${ecg.rate} bpm${ecg.isCustomRate ? ' (manual; auto ' + ecg.autoRate + ')' : ''} · PR ${ecg.prMs} ms · QRS ${ecg.qrsMs} ms`;
+      const leadOrder = ['I', 'aVR', 'V1', 'V4', 'II', 'aVL', 'V2', 'V5', 'III', 'aVF', 'V3', 'V6'];
+      const ecgGrid = host.querySelector('.cu-ecg-grid');
+      const activeMirrors = state.focusedLead ? (LEAD_MIRRORS[state.focusedLead] || []) : [];
+      if (ecgGrid) {
+        ecgGrid.innerHTML = leadOrder.map(l => {
+          const mm = ecg.leads[l].stMm, bCls = mm >= 0.8 ? 'is-ste' : mm <= -0.8 ? 'is-std' : 'is-flat';
+          const mirCls = activeMirrors.includes(l) ? ' is-mirror' : '';
+          return `<button type="button" class="cu-lead-cell${mirCls}" data-focus-lead="${l}" aria-pressed="${state.focusedLead === l}"><span class="cu-lead-head"><span class="cu-lead-name">${l}</span>${state.showStValues ? `<span class="cu-st-badge ${bCls}">${mm > 0 ? '+' : ''}${mm}</span>` : ''}</span>${buildLeadSvg(l, ecg, state)}</button>`;
+        }).join('');
+      }
+      const strip = host.querySelector('.cu-rhythm-cell .cu-lead-cell');
+      if (strip) strip.innerHTML = `<span class="cu-lead-head"><span class="cu-lead-name">II · continuous rhythm strip</span></span>${buildRhythmStripSvg(ecg)}`;
+      drawAllEchoes(m, ecg);
+      renderHeartStage(m, ecg.rate);
+    }
+
+    host.addEventListener('input', ev => {
+      if (ev.target.dataset.control === 'phase') { state.phase = Number(ev.target.value); state.playingEvolution = false; renderAll(); }
+      else if (ev.target.dataset.control === 'subendocardial') { state.subendocardial = Number(ev.target.value); renderAll(); }
+      else if (ev.target.dataset.control === 'rate') { state.rateOverride = Number(ev.target.value); updateRateLiveUI(); }
+    });
+    host.addEventListener('change', ev => {
+      if (ev.target.dataset.anat) { state.anatomy[ev.target.dataset.anat] = !!ev.target.checked; renderAll(); }
+    });
+
+    const onResize = () => {
+      if (!alive || !host.isConnected) return;
+      if (state.mode === 'explore') renderHeartStage();
+    };
+    const onKeyDown = ev => {
+      if (!alive || !host.isConnected || state.mode !== 'drill' || state.drillMode !== 'practice') return;
+      if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+      if (ev.target && /INPUT|TEXTAREA|SELECT/.test(ev.target.tagName)) return;
+      const n = Number(ev.key);
+      if (n >= 1 && n <= 9 && state.drill.current && state.drill.current.pool[n - 1]) {
+        const pick = host.querySelector('[data-drill-pick="' + state.drill.current.pool[n - 1].id + '"]');
+        if (pick) pick.click();
+      }
+    };
+    window.addEventListener('resize', onResize);
+    document.addEventListener('keydown', onKeyDown);
+
+    if (opts.preset && presetsById[opts.preset]) {
+      loadPresetCore(opts.preset);
+    } else if (opts.preset && CULPRITS[opts.preset]) {
+      state.culprit = opts.preset;
+      state.activePreset = presetsById[opts.preset] ? opts.preset : '';
+    }
+
+    renderAll();
+    if (typeof requestAnimationFrame === 'function') raf = requestAnimationFrame(tick);
+    return () => {
+      alive = false;
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener('resize', onResize);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }
+
+  window.ECG_CULPRIT = Object.freeze({
+    SEGMENTS, CULPRITS, PRESET_GROUPS, ALL_PRESETS, COURSE_MODULES, SHIFT_CASES, LOOKALIKES,
+    PATIENT_PROFILES, CAM_GANTRY_NOTES, LEAD_MIRRORS,
+    computeModel, ecgForState, evaluateClinicalAlert, computeOmiMetrics, computeSalvageInfo, getTraineeLens, leadWaveformSample, systolicCutoff, systolicFraction, mount
+  });
+})();

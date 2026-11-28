@@ -141,6 +141,7 @@ void main(){
  if(uRegion>0.5&&uRegion<1.5){float front=smoothstep(-.05,.55,vWorld.z);float apex=smoothstep(.15,1.35,-vWorld.y)*smoothstep(-.35,.45,vWorld.x);zone=clamp(max(front*.7,apex),0.0,1.0);}
  if(uRegion>1.5&&uRegion<2.5)zone=smoothstep(.05,.95,vWorld.x);
  if(uRegion>2.5)zone=smoothstep(-.15,1.15,-vWorld.y);
+ if(uRegion>3.5)zone=smoothstep(.05,.55,-vWorld.z)*smoothstep(-.25,.65,vWorld.x);
  if(uMaterial>.5&&uMaterial<1.5){
   float broad=noise3(vSurface*5.5),fine=noise3(vSurface*30.0);
   float fibre=noise3(vec3(vSurface.x*23.0+vSurface.y*8.0,vSurface.y*4.5-vSurface.z*3.5,vSurface.z*21.0));

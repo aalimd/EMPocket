@@ -85,7 +85,7 @@ test('the route registry covers every branch the router handles', () => {
     const { api } = loadRegistry();
     const applyRoute = appJs.slice(appJs.indexOf('function applyRoute('), appJs.indexOf('function renderUnavailablePage('));
     const registered = new Set(api.ROUTE_REGISTRY.map(r => r.id));
-    for (const id of ['search', 'settings', 'learn', 'library', 'ecg-hub', 'study', 'shift', 'calc', 'ecg-explorer']) {
+    for (const id of ['search', 'settings', 'learn', 'library', 'ecg-hub', 'study', 'shift', 'calc', 'ecg-explorer', 'ecg-culprit']) {
         assert.ok(applyRoute.includes("id === '" + id + "'"), 'router handles #' + id);
         assert.ok(registered.has(id), 'registry lists #' + id);
     }

@@ -358,11 +358,14 @@ function leadVoltageAt(lead, tMs, caseData, sampleIdx) {
       var baseT = limbAmp(mags.tMag, tAng, lead);
       var tAmpL = ov.tAmp !== undefined ? ov.tAmp : baseT;
       var tEnvL = tEnvelopeForShape(dtT, tAmpL, tShape, ov);
+      var td = caseData.terminalDelay;
+      var tdLimb = td ? limbAmp(td.mag, td.ang, lead) * gauss(dt, J_MS * td.centerFrac, J_MS * td.sigmaFrac) : 0;
       v += scale * (
         limbAmp(mags.pMag, angs.pAng, lead) * pMult * envP +
         limbAmp(mags.qMag, angs.qAng, lead) * envQRS.q +
         limbAmp(mags.rMag, angs.rAng, lead) * envQRS.r +
         limbAmp(mags.sMag, angs.sAng, lead) * envQRS.s +
+        tdLimb +
         tEnvL
       ) + stBump(dt, J_MS, stMv, ov.stShape);
     } else {
@@ -374,18 +377,32 @@ function leadVoltageAt(lead, tMs, caseData, sampleIdx) {
       var qA = ov.q !== undefined ? ov.q : tab.q;
       var rA = ov.r !== undefined ? ov.r : tab.r;
       var sA = ov.s !== undefined ? ov.s : tab.s;
+      var sSlur = ov.sSlur ? ov.sSlur * gauss(dt, J_MS * 0.72, J_MS * 0.11) : 0;
       v += scale * (
         pPos + pNeg +
-        (ov.qrsShape ? (ov.qrsShape === 'rbbb' ? rbbbQrsAt(dt, J_MS) : lbbbQrsAt(dt, J_MS, ov.qrsShape === 'lbbb-positive')) * (ov.qrsScale || 1) : qA * envQRS.q + rA * envQRS.r + sA * envQRS.s) + tEnvP
+        (ov.qrsShape ? (ov.qrsShape === 'rbbb' ? rbbbQrsAt(dt, J_MS) : lbbbQrsAt(dt, J_MS, ov.qrsShape === 'lbbb-positive')) * (ov.qrsScale || 1) : qA * envQRS.q + rA * envQRS.r + sA * envQRS.s + sSlur) + tEnvP
       ) + stBump(dt, J_MS, stMv, ov.stShape);
     }
   }
   // Atrial fibrillation is signal, not optional display artifact. It remains
   // present in the clean tracing and never becomes a regular sinus P train.
   if (caseData.fibrillatory) {
-    var fAmp = lead === 'V1' ? 0.045 : (lead === 'II' ? 0.030 : 0.018);
-    v += fAmp * (0.65 * Math.sin(tMs * 2 * Math.PI / 151 + 0.7 * Math.sin(tMs / 419)) +
-      0.35 * Math.sin(tMs * 2 * Math.PI / 197 + 0.5));
+    var fibWave = 0.65 * Math.sin(tMs * 2 * Math.PI / 151 + 0.7 * Math.sin(tMs / 419)) +
+      0.35 * Math.sin(tMs * 2 * Math.PI / 197 + 0.5);
+    if (isLimb) {
+      var fibOrtho = 0.65 * Math.sin(tMs * 2 * Math.PI / 163 + 1.1) +
+        0.35 * Math.sin(tMs * 2 * Math.PI / 211 + 2.0);
+      var fI = 0.015 * fibWave + 0.010 * fibOrtho;
+      var fII = 0.030 * fibWave;
+      v += lead === 'I' ? fI :
+        lead === 'II' ? fII :
+        lead === 'III' ? fII - fI :
+        lead === 'aVR' ? -(fI + fII) / 2 :
+        lead === 'aVL' ? fI - fII / 2 :
+        fII - fI / 2;
+    } else {
+      v += (lead === 'V1' ? 0.045 : 0.018) * fibWave;
+    }
   }
   // Sine-wave hyperkalemia: fused QRS-T oscillation, no discrete P.
   if (caseData.sine) {
@@ -677,6 +694,7 @@ function basePatternCase(over) {
     noise: noise, prShiftMs: prShiftMs,
     beatTimes: bt.times, baseRR: bt.baseRR, recordMs: DEFAULTS.recordMs,
     leadOverrides: o.leadOverrides || {},
+    terminalDelay: o.terminalDelay || null,
     sine: o.sine || false, sinePeriodMs: o.sinePeriodMs, sineAmpMv: o.sineAmpMv
   };
 }
@@ -768,12 +786,12 @@ function createPatternCase(patternId, opts) {
       return basePatternCase({
         kind: 'rbbb', rate: 72, prMs: 160, qrsMs: 140, qtMs: 420,
         axisDeg: 45, seed: 2025, noise: opts.noise,
+        terminalDelay: { mag: 0.22, ang: 180, centerFrac: 0.72, sigmaFrac: 0.11 },
         leadOverrides: {
           V1: { qrsShape: 'rbbb', stMv: -0.06, tAmp: -0.18, tShape: 'normal' },
           V2: { qrsShape: 'rbbb', stMv: -0.06, tAmp: -0.20, tShape: 'normal' },
-          V5: { r: 0.85, s: -0.30, stMv: 0.04, tAmp: 0.22 },
-          V6: { r: 0.75, s: -0.25, stMv: 0.03, tAmp: 0.20 },
-          I: { sMv: -0.18, tAmp: 0.14 }
+          V5: { r: 0.85, s: -0.14, sSlur: -0.24, stMv: 0.04, tAmp: 0.22 },
+          V6: { r: 0.75, s: -0.10, sSlur: -0.22, stMv: 0.03, tAmp: 0.20 }
         }
       });
     case 'sgarbossa':

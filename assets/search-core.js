@@ -29,7 +29,19 @@
         ['anemia', 'anaemia'],
         ['edema', 'oedema'],
         ['hemorrhage', 'haemorrhage', 'bleeding'],
-        ['myocardial infarction', 'mi', 'heart attack', 'stemi', 'omi'],
+        ['myocardial infarction', 'mi', 'heart attack', 'stemi', 'omi', 'occlusion mi', 'stemi equivalent'],
+        ['wellens', 'wellens syndrome', 'biphasic t', 'lad stenosis'],
+        ['de winter', 'dewinter', 'upsloping st depression'],
+        ['sgarbossa', 'smith modified sgarbossa', 'lbbb stemi'],
+        ['brugada', 'coved st elevation'],
+        ['wpw', 'wolff parkinson white', 'preexcitation', 'pre-excitation', 'delta wave'],
+        ['torsades', 'torsades de pointes', 'tdp', 'polymorphic vt'],
+        ['v7-v9', 'v7 v9', 'posterior leads', 'posterior omi'],
+        ['v3r-v4r', 'v4r', 'right sided leads', 'right-sided leads', 'rv infarction'],
+        ['south african flag', 'd1 occlusion', 'first diagonal', 'high lateral'],
+        ['precordial swirl', 'proximal lad', 'swirl'],
+        ['aslanger', 'aslanger pattern'],
+        ['wraparound lad', 'wrap around lad'],
         ['pulmonary embolism', 'pe'],
         ['deep vein thrombosis', 'dvt'],
         ['stroke', 'cva', 'cerebrovascular accident', 'brain attack'],
@@ -74,7 +86,8 @@
         var s = String(value == null ? '' : value).toLowerCase()
             .replace(/[\u0640\u064b-\u065f\u0670]/g, '')
             .replace(/[أإآٱ]/g, 'ا')
-            .replace(/[\u2080-\u2089]/g, ch => String(ch.charCodeAt(0)-0x2080));
+            .replace(/[\u2080-\u2089]/g, ch => String(ch.charCodeAt(0)-0x2080))
+            .replace(/[\u2012-\u2015\u2212]/g, '-');
         /* Fold Latin accents (é→e) without decomposing Arabic: NFD-split a copy
            that only contains Latin, then rebuild non-Latin runs unchanged. */
         if (/[\u00c0-\u024f]/.test(s)) {

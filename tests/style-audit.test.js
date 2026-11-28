@@ -494,7 +494,7 @@ test('ECG finding regions are attached to the tracing and match authored coordin
         }
         return {count:X.cases.length, errors};
     })()`);
-    assert.equal(result.count, 69);
+    assert.equal(result.count, 73);
     assert.deepEqual(result.errors, []);
 });
 
@@ -512,7 +512,7 @@ test('Library contains every presentation and no unrelated home dashboard',async
 
 test('four destinations have coherent active states including legacy ECG and recorded routes',async t=>{
     if(!await ready(t))return;
-    for(const [route,key] of [['#library','home'],['#chest-pain','home'],['#library~saved','home'],['#learn~home','study'],['#study~saved','study'],['#learn~skills','study'],['#ecg-hub','ecg'],['#ecg','ecg'],['#ecg-explorer','ecg'],['#learn~visual-recordings','ecg'],['#shift','shift']]){
+    for(const [route,key] of [['#library','home'],['#chest-pain','home'],['#library~saved','home'],['#learn~home','study'],['#study~saved','study'],['#learn~skills','study'],['#ecg-hub','ecg'],['#ecg','ecg'],['#ecg-explorer','ecg'],['#ecg-culprit','ecg'],['#learn~visual-recordings','ecg'],['#shift','shift']]){
         await load(route);assert.equal(await evaluate(`document.querySelector('.ios-tabbar [aria-current="page"]')?.dataset.nav`),key,route);
     }
 });
@@ -529,7 +529,7 @@ test('responsive layouts and enlarged text keep document content inside the view
     if(!await ready(t))return;
     for(const width of [320,390,768,1280]){
         await cdp('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<921});
-        for(const route of ['#library','#learn~home','#learn~practice','#learn~skills','#learn~progress','#ecg-hub','#ecg-explorer','#settings','#chest-pain','#shift~chest-pain']){
+        for(const route of ['#library','#learn~home','#learn~practice','#learn~skills','#learn~progress','#ecg-hub','#ecg-explorer','#ecg-culprit','#settings','#chest-pain','#shift~chest-pain']){
             await load(route,180);
             const r=await evaluate(`({width:innerWidth,page:document.documentElement.scrollWidth,header:!!document.querySelector('h1'),nav:[...document.querySelectorAll('[data-nav]')].filter(e=>e.getClientRects().length).length})`);
             assert.ok(r.header,route+' heading missing');assert.ok(r.page<=r.width+1,width+' '+route+' overflow '+r.page);assert.equal(r.nav,4);
@@ -1046,7 +1046,7 @@ test('enlarged bold text fits the complete reading and learning flows at 320px',
     if(!await ready(t))return;
     await cdp('Emulation.setDeviceMetricsOverride',{width:320,height:740,deviceScaleFactor:1,mobile:true});
     try {
-        for(const route of ['#library','#learn~home','#learn~practice','#learn~case-resus','#learn~skills','#learn~progress','#ecg','#ecg-explorer','#study~case-chest-pain','#search~chest','#shift~chest-pain','#chest-pain']){
+        for(const route of ['#library','#learn~home','#learn~practice','#learn~case-resus','#learn~skills','#learn~progress','#ecg','#ecg-explorer','#ecg-culprit','#study~case-chest-pain','#search~chest','#shift~chest-pain','#chest-pain']){
             await load(route,200);await evaluate(`document.documentElement.style.setProperty('--type-scale','1.4');document.documentElement.setAttribute('data-weight','bold')`);
             const r=await evaluate(`({width:innerWidth,page:document.documentElement.scrollWidth,overs:[...document.querySelectorAll('#stage *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1&&getComputedStyle(e).position!=='absolute').slice(0,5).map(e=>e.className)})`);
             assert.ok(r.page<=r.width+1,route+' overflow: '+JSON.stringify(r));
@@ -1056,7 +1056,7 @@ test('enlarged bold text fits the complete reading and learning flows at 320px',
 
 test('every route names itself in the document title',async t=>{
     if(!await ready(t))return;
-    for(const [route,title] of [['#library','Library · The EM Pocket'],['#learn~home','Learn · The EM Pocket'],['#ecg-hub','ECG · The EM Pocket'],['#shift','Quick · The EM Pocket'],['#settings','Settings · The EM Pocket'],['#chest-pain','Chest Pain · The EM Pocket']]){
+    for(const [route,title] of [['#library','Library · The EM Pocket'],['#learn~home','Learn · The EM Pocket'],['#ecg-hub','ECG · The EM Pocket'],['#ecg-culprit','OMI & Culprit Studio · The EM Pocket'],['#shift','Quick · The EM Pocket'],['#settings','Settings · The EM Pocket'],['#chest-pain','Chest Pain · The EM Pocket']]){
         await load(route,300);
         assert.equal(await evaluate(`document.title`),title,route);
     }
@@ -1339,7 +1339,7 @@ test('main destinations and authored learning detail pages render without browse
  await load('#library');
  const result=await evaluate(`(async()=>{
   const errors=[];const capture=e=>errors.push(e.message);window.addEventListener('error',capture);
-  const routes=['library','learn~home','learn~tracks','learn~short','learn~practice','learn~visuals','learn~skills','learn~progress','learn~review','settings','ecg-hub','ecg','ecg-explorer','shift','calc',
+  const routes=['library','learn~home','learn~tracks','learn~short','learn~practice','learn~visuals','learn~skills','learn~progress','learn~review','settings','ecg-hub','ecg','ecg-explorer','ecg-culprit','shift','calc',
    ...window.EM_LEARNING_DATA.modules.map(m=>'learn~module-'+m.id),...window.EM_LEARNING_DATA.cases.map(c=>'learn~case-'+c.id),
    'learn~visual-abg','learn~visual-lung','learn~visual-chest','learn~visual-ecg-pairs'];
   const failures=[];
