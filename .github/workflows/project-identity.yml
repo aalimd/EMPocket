@@ -13,3 +13,25 @@ jobs:
         with:
           persist-credentials: false
       - run: sh scripts/verify-project.sh --ci
+  release:
+    name: EMPocket release validation
+    needs: identity
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: Require Node and Chrome (browser tests must not silently skip)
+        run: |
+          node --version
+          node -e 'if (Number(process.versions.node.split(".")[0]) < 22) process.exit(1)'
+          test -x /usr/bin/google-chrome
+          google-chrome --version
+      - name: Run full automated suite
+        run: node --test tests/*.test.js
+      - name: Verify exact deployment payload and Wrangler configuration without publishing
+        run: npx --yes wrangler@4.169.1 deploy --dry-run --outdir .wrangler/empocket-dry-run

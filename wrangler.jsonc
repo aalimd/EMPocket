@@ -1,0 +1,11 @@
+{
+  "name": "empocket",
+  "compatibility_date": "2026-11-27",
+  "observability": { "enabled": true },
+  "build": { "command": "node scripts/package-workers.cjs" },
+  "assets": {
+    "directory": "./.wrangler/em-pocket-workers",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}
