@@ -773,7 +773,9 @@ test('the hero crisis bar names only authored critical diagnoses and each chip o
     await evaluate(`document.querySelectorAll('.crisis-chip[data-crisis]')[1].click()`);await wait(600);
     assert.ok(await evaluate(`!document.getElementById('section-dont-miss').classList.contains('closed')`),'the section is open');
     assert.equal(await evaluate(`document.querySelector('.crisis-more')&&true`),true);
-    const lifted=await evaluate(`(async()=>{const card=document.querySelector('[data-dx="${targetIndex}"]');const want=document.querySelector('.topbar').offsetHeight+12;let delta=999;for(let i=0;i<30;i++){delta=Math.abs(card.getBoundingClientRect().top-want);if(delta<100)break;await new Promise(r=>setTimeout(r,40));}return {focused:document.activeElement===card,ring:card.classList.contains('section-focus'),delta:Math.round(delta),text:card.querySelector('h3').textContent};})()`);
+    // Compare the same fractional CSS-pixel measurement used by the wait loop.
+    // Rounding 99.5..99.99 to 100 would otherwise fail the unchanged <100 limit.
+    const lifted=await evaluate(`(async()=>{const card=document.querySelector('[data-dx="${targetIndex}"]');const want=document.querySelector('.topbar').offsetHeight+12;let delta=999;for(let i=0;i<30;i++){delta=Math.abs(card.getBoundingClientRect().top-want);if(delta<100)break;await new Promise(r=>setTimeout(r,40));}return {focused:document.activeElement===card,ring:card.classList.contains('section-focus'),delta,text:card.querySelector('h3').textContent};})()`);
     assert.equal(lifted.focused,true,'the named card takes focus');
     assert.equal(lifted.ring,true,'and keeps the jump outline');
     assert.ok(lifted.delta<100,'and is scrolled into view (delta '+lifted.delta+'px)');
