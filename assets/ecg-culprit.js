@@ -485,9 +485,11 @@
     }
 
     // Lead classifications for summary badges
+    const prof = PATIENT_PROFILES[state.patientProfile || 'male40'] || PATIENT_PROFILES.male40;
+    const v23ThreshMv = (prof.v23Mm || 2.0) / 10;
     const ste = [], minor = [], std = [];
     for (const l of allLeads) {
-      const threshold = ['V2', 'V3'].includes(l) ? 0.15 : (['V4R', 'V7', 'V8', 'V9'].includes(l) ? 0.05 : 0.10);
+      const threshold = ['V2', 'V3'].includes(l) ? v23ThreshMv : (['V4R', 'V7', 'V8', 'V9'].includes(l) ? 0.05 : 0.10);
       const val = leads[l].st;
       if (val >= threshold) ste.push(l);
       else if (val >= 0.04) minor.push(l);
@@ -644,8 +646,8 @@
     {
       title: 'Reperfusion, evolution & subendocardial',
       items: [
-        { id: 'wellens-a', name: 'Wellens A', sub: 'Early reperfusion', culprit: 'lad-mid', phase: 0.45, reperfusion: 'rep-early', mimic: 'none' },
-        { id: 'wellens-b', name: 'Wellens B', sub: 'Later reperfusion', culprit: 'lad-mid', phase: 0.65, reperfusion: 'rep-late', mimic: 'none' },
+        { id: 'wellens-a', name: 'Wellens A', sub: 'Early reperfusion', culprit: 'lad-prox', phase: 0.45, reperfusion: 'rep-early', mimic: 'none' },
+        { id: 'wellens-b', name: 'Wellens B', sub: 'Later reperfusion', culprit: 'lad-prox', phase: 0.65, reperfusion: 'rep-late', mimic: 'none' },
         { id: 'post-rep', name: 'Posterior reperfusion', sub: 'Tall T waves V1–V3', culprit: 'lcx-prox', phase: 0.65, reperfusion: 'rep-late', mimic: 'none' },
         { id: 'completed-ant', name: 'Completed anterior MI', sub: 'Late presentation', culprit: 'lad-prox', phase: 0.90, reperfusion: 'occluded', mimic: 'none' },
         { id: 'subendo', name: 'Subendocardial ischaemia', sub: 'STE aVR: not OMI', culprit: 'none', phase: 0.38, reperfusion: 'occluded', mimic: 'none', subendocardial: 1.0 }
@@ -704,22 +706,42 @@
     'lcx-prox': {
       summary: 'Circumflex occlusion targets the posterior (inferolateral) and lateral walls facing away from standard anterior leads. Expect maximal horizontal STD in V1–V3 with upright T waves, STE in V7–V9, and II ≥ III if dominant.',
       pearls: [
-        ['Posterior OMI — 2025 ACC/AHA STEMI-Equivalent', 'Horizontal STD maximal in V1–V4 with upright T waves is mirror-image posterior occlusion. Posterior leads V7–V9 (STE ≥0.5 mm; ≥1.0 mm in men <40 per Fifth UDMI for higher specificity) confirm primary PCI activation.'],
+        ['Posterior OMI — 2025 ACC/AHA STEMI-Equivalent', 'Horizontal STD maximal in V1–V4 with upright T waves is mirror-image posterior occlusion. Posterior leads V7–V9 (STE ≥0.5 mm; ≥1.0 mm in men <40 per Fourth UDMI 2018, retained in common practice) confirm primary PCI activation.'],
         ['LCx vs RCA in inferior MI', 'In inferior STE, II ≥ III and upright/isoelectric Lead I favor circumflex culpability; III > II with STD in I favors RCA.']
       ],
       emLinks: [['#ecg-explorer~posterior-omi', 'Posterior OMI Case']]
     },
     om1: {
       summary: 'Obtuse marginal (OM1) occlusion is a classic “electrically silent” OMI: standard leads often fall below 1 mm criteria. Bedside POCUS (inferolateral/anterolateral RWMA), V7–V9, and ongoing symptoms guide activation.',
-      pearls: [['Silent posterolateral OMI', 'Up to ~25% of acute circumflex/OM occlusions lack classic 1 mm STE on initial ECG; repeat serial tracings every 10–15 min and scan PSAX/A4C.']]
+      pearls: [['Silent posterolateral OMI', 'A substantial proportion of acute circumflex/OM occlusions lack classic 1 mm STE on initial ECG; repeat serial tracings every 10–15 min and scan PSAX/A4C.']]
+    },
+    'lcx-dist': {
+      summary: 'Distal LCx occlusion affects the posterolateral / basal lateral LV wall, producing posterior mirror depression in V1–V3 with V7–V9 elevation and lateral V5–V6 STE (more pronounced in left-dominant hearts).',
+      pearls: [['Posterior + lateral overlap', 'Check V7–V9 whenever V1–V3 show horizontal STD, even if standard lateral leads only show subtle shifts.']]
     },
     'rca-prox': {
       summary: 'Proximal RCA occlusion (before RV marginal branch) jeopardizes the inferior LV AND right ventricle, and frequently affects the AV nodal artery. Expect III > II STE, STD I/aVL, V4R/V1 STE discordant with V2 STD, and nodal bradycardia.',
       pearls: [
-        ['Right ventricular infarction (2025 ACS Guardrail)', 'V4R STE ≥1 mm (≥0.5 mm under Fifth UDMI V4R threshold) or V1 STE discordant with V2 STD signals preload-dependent RVMI: avoid nitrates/diuretics and support BP with small crystalloid aliquots if hypotensive.'],
-        ['Type A Aortic Dissection & PE Exclusion', 'Stanford Type A dissection can dissect into the RCA ostium (III > II inferior STEMI!) where heparin/lysis is fatal — check pulse/BP deficits and aortic root on PLAX. McConnell’s sign in PE also spares the inferior LV apex.']
+        ['Right ventricular infarction (2025 ACS Guardrail)', 'V4R STE ≥1 mm (≥0.5 mm per Fourth UDMI 2018 V4R threshold, retained in common practice) or V1 STE discordant with V2 STD signals preload-dependent RVMI: avoid nitrates/diuretics and support BP with small crystalloid aliquots if hypotensive.'],
+        ['Type A Aortic Dissection & PE Exclusion', 'Stanford Type A dissection can dissect into the RCA ostium (III > II inferior STEMI!) where anticoagulation/lysis can be catastrophic — check pulse/BP deficits and aortic root on PLAX. McConnell’s sign (RV free-wall hypokinesis with preserved RV apical contraction) suggests acute RV pressure overload such as PE; do not confuse it with inferior/RV infarction.']
       ],
       emLinks: [['#ecg-explorer~rv-infarction', 'RV Infarction Case']]
+    },
+    'rca-mid': {
+      summary: 'Mid RCA occlusion (after the RV marginal branch) spares the RV free wall while injuring the inferior LV: III > II STE, reciprocal STD in I and aVL, and posterior V7–V9 involvement if dominant.',
+      pearls: [['Watch Lead aVL', 'Reciprocal ST depression or T-wave inversion in aVL is often the earliest, most sensitive clue to inferior RCA OMI before II/III/aVF reach 1 mm.']]
+    },
+    'rv-branch': {
+      summary: 'Isolated RV acute marginal branch occlusion causes focal RV free-wall hypokinesis with STE in V4R and V1 (often discordant with V2) while sparing the inferior LV.',
+      pearls: [['Preload sensitivity', 'Even isolated RV branch ischemia can cause severe nitrate-induced hypotension; record V4R and assess IVC/RV on POCUS.']]
+    },
+    s1: {
+      summary: 'First septal perforator (S1) occlusion targets the basal interventricular septum, producing localized V1–V2 STE and conduction-system risk (new RBBB or fascicular/AV block) while sparing lateral I/aVL.',
+      pearls: [['Septal conduction risk', 'S1 supplies the proximal His-Purkinje system; watch closely for new RBBB or high-grade AV block.']]
+    },
+    none: {
+      summary: 'Unobstructed epicardial coronary circulation with normal baseline repolarization and preserved global wall thickening.',
+      pearls: [['Normal baseline vs dynamic change', 'A single normal ECG never excludes ACS; repeat tracings if ischaemic symptoms persist.']]
     },
     'rca-dist': {
       summary: 'Distal RCA (crux) occlusion spares RV free-wall STE (V1 joins V2–V3 in posterior STD) while producing inferior STE (III > II) with reciprocal I/aVL STD and V7–V9 posterior elevation.',
@@ -749,7 +771,7 @@
     },
     hyperk: {
       summary: 'Severe hyperkalaemia produces tall, narrow-based, symmetrically tented T waves, flat/absent P waves, PR/QRS prolongation, and benign-looking pseudo-STE in V1–V2. Always check K⁺ and stabilize myocardium immediately with IV calcium.',
-      pearls: [['Calcium FIRST (AHA 2025)', 'Administer IV Calcium Gluconate 3 g (30 mL 10% over 2–5 min peripherally) or Calcium Chloride 1 g (central/proximal) immediately to stabilize the membrane before shifting K⁺ with insulin/dextrose.']]
+      pearls: [['Calcium FIRST (Membrane Stabilization)', 'Give Calcium gluconate 10% 30 mL (3 g) IV over ~10 min (UK Kidney Association), or calcium chloride 10% 10 mL via a large/central vein; repeat if ECG changes persist. In cardiac arrest AHA 2025 rates IV calcium Class 2b. Shift K⁺ with insulin/dextrose.']]
     },
     aneurysm: {
       summary: 'Chronic LV aneurysm leaves persistent anterior QS waves and convex STE from scarred dyskinetic apex with small T waves (Max T/QRS < 0.36 AND Summed ΣT/ΣQRS ≤ 0.22 across V1–V4). Old ECG comparison is essential.',
@@ -758,6 +780,66 @@
     takotsubo: {
       summary: 'Stress cardiomyopathy mimics anterior+inferior STEMI on ECG, yet bedside POCUS is classic: circumferential mid-apical akinesis/ballooning crossing ALL three coronary territories with hyperkinetic basal sparing.',
       pearls: [['Angiography Mandatory & LVOTO Trap', '2025 ACS & InterTAK consensus: 12-lead ECG cannot safely rule out LAD OMI — proceed with urgent angiography, and check PLAX/A4C for SAM / LVOT obstruction before giving catecholamines or nitrates.']]
+    },
+    'earliest-inf': {
+      summary: 'Earliest inferior OMI (mid RCA): subtle inferior STE / hyperacute T waves in II, III, aVF with reciprocal ST depression or T-wave flattening/inversion in aVL before 1 mm STEMI cutoffs are met.',
+      pearls: [['Earliest clue in Lead aVL', 'Any reciprocal ST depression in aVL alongside subtle inferior hyperacute T waves is an early OMI signal — repeat serial ECGs every 10–15 min and scan the inferior wall on POCUS.']]
+    },
+    'hyperacute-lad': {
+      summary: 'Hyperacute LAD OMI (minutes after occlusion): broad, bulky, symmetric anterior T waves with minimal or sub-threshold J-point STE. Classic STEMI millimeter cutoffs are not yet met.',
+      pearls: [['Hyperacute T waves (Fifth UDMI Table 5)', 'Broad-based tall T waves localized to V1–V4 with anterior/apical RWMA on POCUS represent acute LAD occlusion before full ST elevation develops.']]
+    },
+    dewinter: {
+      summary: 'de Winter T-wave pattern (proximal LAD equivalent): 1–3 mm upsloping J-point ST depression in V2–V6 leading into tall, symmetric, hyperacute T waves (often with slight aVR STE) — an acute occlusion equivalent without classic anterior STE.',
+      pearls: [['2025 ACS / Fifth UDMI Equivalent', 'Do NOT treat upsloping V2–V6 STD as subendocardial ischemia: de Winter indicates acute proximal LAD occlusion requiring emergent primary PCI.']]
+    },
+    swirl: {
+      summary: 'Precordial swirl (proximal LAD): ST elevation in V1–V2 and aVR paired with reciprocal ST depression in V5–V6 — an anteroseptal OMI pattern that frequently fails standard contiguous-lead cutoffs.',
+      pearls: [['V1/aVR up + V5–V6 down', 'Distinguish from diffuse subendocardial ischemia by focal anteroseptal RWMA on POCUS and disproportionate V1/V2 STE.']]
+    },
+    'lbbb-omi': {
+      summary: 'Left bundle branch block with acute OMI: baseline LBBB causes secondary discordant ST shifts, so apply the 3 Smith-Modified Sgarbossa criteria across all 12 leads rather than treating LBBB itself as diagnostic.',
+      pearls: [['Smith-Modified Sgarbossa (2025 ACC/AHA)', 'Positive if ANY lead has concordant STE ≥1 mm (positive QRS), V1–V3 has concordant STD ≥1 mm, or any negative-QRS lead has discordant STE ≥1 mm AND ≥25% of the preceding S-wave depth.']]
+    },
+    'rbbb-lad': {
+      summary: 'New RBBB with proximal LAD occlusion: S1 supplies the right bundle branch, so new RBBB + anterior STE signals a large proximal LAD territory at risk of cardiogenic shock and high-grade AV block.',
+      pearls: [['Do not let RBBB mask anterior STE', 'In RBBB, V1–V2 normally show downsloping STD/TWI — any ST elevation in V1–V3 with new RBBB indicates acute anteroseptal OMI.']]
+    },
+    'wellens-a': {
+      summary: 'Wellens Type A (early spontaneous reperfusion of critical proximal–mid LAD stenosis): ST segments have largely resolved and V2–V3 show biphasic (+/−) T waves. Patient is often pain-free.',
+      pearls: [['Critical LAD stenosis — NO stress test', 'Biphasic T waves evolve into deep symmetric TWI (Type B) or re-occlude into massive anterior STEMI. Admit for urgent angiography; NEVER perform a stress test.']]
+    },
+    'wellens-b': {
+      summary: 'Wellens Type B (later spontaneous reperfusion of critical proximal–mid LAD stenosis): deep, symmetric T-wave inversion in V2–V4 without active ST elevation. High risk of impending re-occlusion.',
+      pearls: [['Urgent angiography indicated', 'Treat as high-risk unstable proximal–mid LAD lesion with DAPT/anticoagulation and urgent inpatient angiography; avoid stress testing.']]
+    },
+    'post-rep': {
+      summary: 'Posterior reperfusion (reperfused LCx / inferoposterior OMI): prior V1–V3 ST depression has settled, leaving prominent tall upright anterior T waves (mirror image of posterior T-wave inversion).',
+      pearls: [['Mirror-image posterior Wellens', 'Just like anterior Wellens, resolved STD with tall upright V1–V3 T waves after chest pain points to a critical reperfused circumflex lesion — arrange urgent angiography.']]
+    },
+    'completed-ant': {
+      summary: 'Completed / evolved anterior infarction (late presentation): deep anterior Q/QS waves, settled ST segments, and T-wave inversion reflecting completed necrosis rather than hyperacute occlusion.',
+      pearls: [['Correlate with symptom duration & prior ECG', 'Reperfusion is indicated only if ongoing ischemia or within guideline time windows; avoid mistaking an evolved or chronic infarct for a hyperacute OMI trap.']]
+    },
+    'dom-lcx': {
+      summary: 'Left-dominant circumflex occlusion jeopardizes both the posterior/lateral walls AND the inferior wall (PDA): expect II ≥ III inferior STE, V1–V4 horizontal STD, and prominent V7–V9 STE.',
+      pearls: [['Large territory in left dominance', 'Left-dominant LCx mimics a combined infero-posterolateral infarction; watch for papillary muscle dysfunction and mitral regurgitation on POCUS.']]
+    },
+    'left-main': {
+      summary: 'Total left main occlusion compromises both the LAD and circumflex territories simultaneously: widespread anterolateral STE (V2–V6, I, aVL) with reciprocal inferior STD and high cardiogenic shock risk.',
+      pearls: [['Total LM vs subtotal LM', 'Complete LM occlusion often lacks aVR STE (unlike subtotal LM / 3VD subendocardial ischemia). Prepare defibrillator pads and hemodynamic support immediately.']]
+    },
+    wraparound: {
+      summary: 'Type III wraparound distal LAD occlusion injures both the anterior and inferior apex: simultaneous V3–V6 and II/III/aVF STE without reciprocal aVL depression.',
+      pearls: [['Wraparound LAD vs pericarditis', 'Focal apical/inferior akinesis on POCUS and absent PR depression distinguish wraparound LAD from acute pericarditis.']]
+    },
+    'south-african': {
+      summary: 'First diagonal (D1) occlusion produces the South African flag pattern: STE in I, aVL, and V2 with reciprocal STD in III and aVF across non-adjacent boxes on a 3×4 ECG.',
+      pearls: [['High-lateral OMI equivalent', 'Any new aVL STE with reciprocal Lead III STD warrants emergent reperfusion even if contiguous-lead rules appear borderline.']]
+    },
+    aslanger: {
+      summary: 'Aslanger pattern (inferior OMI + multivessel subendocardial ischemia): isolated STE in Lead III (II & aVF <1 mm) + V4–V6 STD with upright/terminal-positive T waves + ST V1 > ST V2.',
+      pearls: [['3-part Aslanger criteria', 'Recognize isolated Lead III STE paired with multivessel STD as an acute inferior OMI requiring emergent cath-lab activation.']]
     }
   };
 
@@ -767,7 +849,7 @@
     { id: 'c2', title: '2 · Territories & branch points', meta: 'LAD pre-S1 vs post-D1 · Proximal vs Distal RCA', summary: 'See how moving an occlusion downstream past S1, D1, or the RV marginal branch switches V1, aVL, and V4R on and off.', state: { culprit: 'lad-prox', phase: 0.38, reperfusion: 'occluded', mimic: 'none' }, checkQ: 'Which ECG leads typically go silent when an LAD clot sits just distal to S1 and D1?', opts: ['V1 and I/aVL (+ III/aVF STD)', 'V3 and V4', 'V5 and V6'], ans: 0, exp: 'Once downstream of S1 (septum) and D1 (high lateral), V1 and I/aVL lose STE along with inferior reciprocal STD.' },
     { id: 'c3', title: '3 · Anatomical variants', meta: 'Dominance · Wraparound LAD · Ramus', summary: 'Compare Right (~70%) vs Left (~10%) dominance and Type III wraparound LAD without reciprocal aVL depression.', state: { culprit: 'lad-dist', wraparound: true, phase: 0.38, reperfusion: 'occluded', mimic: 'none' }, checkQ: 'An anterior + inferior STE ECG lacks reciprocal STD in aVL. Which culprit pattern explains this without pericarditis?', opts: ['Proximal RCA', 'Type III wraparound LAD', 'First diagonal (D1)'], ans: 1, exp: 'Wraparound LAD injures both anterior and inferior apex, pointing the net vector inferior-anteriorly without opposing aVL.' },
     { id: 'c4', title: '4 · Subtle & STEMI-negative OMI', meta: 'Flag · Swirl · Aslanger · de Winter · Sgarbossa', summary: 'Master high-risk STEMI-equivalents recognized under the 2025 ACC/AHA ACS Guideline & Fifth UDMI (2026).', state: { culprit: 'd1', phase: 0.36, reperfusion: 'occluded', mimic: 'none' }, checkQ: 'Isolated STE in III (not II/aVF) + V4–V6 STD (+terminal T) + ST V1 > V2 describes which pattern?', opts: ['de Winter', 'Aslanger pattern', 'South African flag'], ans: 1, exp: 'Aslanger combines an inferior OMI vector with diffuse subendocardial ischemia pointing toward aVR.' },
-    { id: 'c5', title: '5 · Evolution & reperfusion', meta: 'Hyperacute → Acute → Wellens A/B → Completed', summary: 'Track hyperacute T waves before STE, terminal QRS distortion, and painless Wellens reperfusion T waves.', state: { culprit: 'lad-mid', phase: 0.45, reperfusion: 'rep-early', mimic: 'none' }, checkQ: 'A chest-pain patient becomes pain-free and V2–V3 show biphasic (+/−) T waves (Wellens A). Next step?', opts: ['Discharge for outpatient exercise stress test', 'Urgent ACS care & angiography; no stress test', 'Routine troponin in 12 h only'], ans: 1, exp: 'Wellens indicates critical LAD stenosis after transient reperfusion; stress testing risks fatal re-occlusion.' },
+    { id: 'c5', title: '5 · Evolution & reperfusion', meta: 'Hyperacute → Acute → Wellens A/B → Completed', summary: 'Track hyperacute T waves before STE, terminal QRS distortion, and painless Wellens reperfusion T waves.', state: { culprit: 'lad-prox', phase: 0.45, reperfusion: 'rep-early', mimic: 'none' }, checkQ: 'A chest-pain patient becomes pain-free and V2–V3 show biphasic (+/−) T waves (Wellens A). Next step?', opts: ['Discharge for outpatient exercise stress test', 'Urgent ACS care & angiography; no stress test', 'Routine troponin in 12 h only'], ans: 1, exp: 'Wellens indicates critical LAD stenosis after transient reperfusion; stress testing risks fatal re-occlusion.' },
     { id: 'c6', title: '6 · OMI mimics & bedside POCUS', meta: 'Pericarditis · BER · LVH · HyperK · Takotsubo', summary: 'Pair ECG ratios (aVL reciprocity, PR depression, T/QRS rules) with rapid bedside echo RWMA checks.', state: { culprit: 'none', mimic: 'pericarditis' }, checkQ: 'Apical + mid-ventricular circumferential akinesis with hyperkinetic base across all coronary territories suggests?', opts: ['Proximal RCA MI', 'Takotsubo stress cardiomyopathy', 'Benign early repolarization'], ans: 1, exp: 'RWMA crossing multiple coronary territories with basal sparing is classic for Takotsubo (though urgent angiography excludes LAD OMI).' }
   ];
 
@@ -790,12 +872,12 @@
       echoNote: 'Inferolateral (posterior) akinesis, LVEF 48%.',
       trop: 'Initial hs-cTnI rising. Posterior V7–V9 immediately shows STE ≥0.5 mm (2025 ACC/AHA STEMI-Equivalent).',
       pearl: 'Horizontal STD maximal in V1–V4 with upright T waves = posterior OMI. Don’t label it “anterior ischemia” and hold for troponin!' },
-    { id: 'sc4', age: '47M', story: '3 h severe chest pressure earlier today, now completely pain-free in ED.', vitals: 'HR 70 · BP 134/80 · SpO₂ 99%', truth: 'wellens-a', culpritName: 'Critical Mid-LAD (Wellens Type A)', isOmi: true,
-      initial: { culprit: 'lad-mid', phase: 0.45, reperfusion: 'rep-early', mimic: 'none' },
-      evolved: { culprit: 'lad-mid', phase: 0.40, reperfusion: 'occluded', mimic: 'none' },
+    { id: 'sc4', age: '47M', story: '3 h severe chest pressure earlier today, now completely pain-free in ED.', vitals: 'HR 70 · BP 134/80 · SpO₂ 99%', truth: 'wellens-a', culpritName: 'Critical Proximal–Mid LAD (Wellens Type A)', isOmi: true, urgentAngioPreferred: true,
+      initial: { culprit: 'lad-prox', phase: 0.45, reperfusion: 'rep-early', mimic: 'none' },
+      evolved: { culprit: 'lad-prox', phase: 0.40, reperfusion: 'occluded', mimic: 'none' },
       echoNote: 'Mid/apical anterior hypokinesis (stunned myocardium), LVEF 50%.',
       trop: 'Mildly elevated hs-cTnI; repeat ECG after recurrent pain pseudonormalizes → acute anterior STE!',
-      pearl: 'Wellens means critical stenosis with transient reperfusion. Admit urgently for angiography and NEVER stress test.' },
+      pearl: 'Wellens means critical stenosis with transient reperfusion. Admit urgently for angiography (not necessarily immediate STEMI activation while pain-free, though emergent cath if pain recurs) and NEVER stress test.' },
     { id: 'sc5', age: '69M', story: '2 h chest pain with known HTN/multivessel risk; persistent discomfort.', vitals: 'HR 92 · BP 114/70 · SpO₂ 95%', truth: 'aslanger', culpritName: 'Aslanger Pattern (PDA OMI + Multivessel)', isOmi: true,
       initial: { culprit: 'pda', phase: 0.36, reperfusion: 'occluded', mimic: 'none', subendocardial: 0.75 },
       evolved: { culprit: 'pda', phase: 0.46, reperfusion: 'occluded', mimic: 'none', subendocardial: 0.75 },
@@ -813,7 +895,7 @@
       evolved: { culprit: 'none', mimic: 'hyperk' },
       echoNote: 'Global preserved systolic thickening (LVEF 58%, no focal coronary territory RWMA).',
       trop: 'Point-of-care K⁺ 7.8 mmol/L; IV Calcium Gluconate 3 g narrows QRS within minutes.',
-      pearl: 'Peaked narrow-based T waves + wide QRS + flattened P waves with pseudo-STE in V1–V2 = give IV Calcium Gluconate 3 g (30 mL 10%) first per AHA 2025.' }
+      pearl: 'Peaked narrow-based T waves + wide QRS + flattened P waves with pseudo-STE in V1–V2 = give IV Calcium gluconate 10% 30 mL (3 g) over ~10 min (UK Kidney Association; AHA 2025 rates IV calcium Class 2b in arrest).' }
   ];
 
   const PATIENT_PROFILES = {
@@ -868,7 +950,7 @@
         aneurysm: 'Scarred LV Aneurysm · Smith Single (<0.36) & Summed (≤0.22) Rules',
         takotsubo: 'Apical Ballooning · Crosses Coronary Territories'
       };
-      if (mimic === 'hyperk') drugs.push({ label: 'IV Calcium Gluconate 3 g (30 mL 10%) FIRST', warn: true }, { label: 'Insulin + Dextrose / Salbutamol', warn: false });
+      if (mimic === 'hyperk') drugs.push({ label: 'IV Calcium Gluconate 3 g (30 mL 10% over ~10 min, UKKA)', warn: true }, { label: 'Insulin + Dextrose / Salbutamol (AHA 2025: IV Ca 2b in arrest)', warn: false });
       else if (mimic === 'pericarditis') drugs.push({ label: 'NSAIDs + Colchicine (once AMI excluded)', warn: false }, { label: 'Screen Effusion / Tamponade', warn: false });
       else if (mimic === 'takotsubo') drugs.push({ label: 'Urgent Angio Still Required', warn: true }, { label: 'Caution Inotropes if LVOTO', warn: false });
       else drugs.push({ label: 'Compare Old ECGs & POCUS RWMA', warn: false });
@@ -913,12 +995,23 @@
       };
     }
 
-    if (rvAtRisk) drugs.push({ label: 'HOLD Nitrates / Morphine (RV Preload)', warn: true }, { label: 'Check V4R · Small Fluid Bolus if Hypotensive', warn: true });
+    const hasPostStd = (L.V1 && L.V1.stMm <= -0.5) || (L.V2 && L.V2.stMm <= -0.5) || (L.V3 && L.V3.stMm <= -0.5);
+    if (rvAtRisk) drugs.push({ label: 'HOLD Nitrates / Morphine (RV infarction, hypotension, or preload dependence; record V4R in every inferior MI)', warn: true }, { label: 'Small Fluid Bolus if Hypotensive', warn: true });
     if (['lm', 'lad-prox'].includes(state.culprit) && model.totalLoss >= 4) drugs.push({ label: 'Defib Pads + Shock Preparedness', warn: true }, { label: 'Caution Beta-Blockers in Low Output', warn: false });
-    if (postAtRisk && !rvAtRisk) drugs.push({ label: 'V7–V9 ≥0.5 mm Confirms Posterior OMI', warn: false });
+    if (omiMath.maxPost >= 0.5 && hasPostStd && !rvAtRisk) drugs.push({ label: 'V7–V9 ≥0.5 mm Confirms Posterior OMI', warn: false });
     if (state.conduction === 'lbbb') drugs.push({ label: 'Apply Smith-Modified Sgarbossa (2025 ACS)', warn: true });
-    if (state.conduction === 'rbbb') drugs.push({ label: 'RBBB + Left-Bundle Strain / HB Risk', warn: true });
-    if (drugs.length === 0) drugs.push({ label: 'Aspirin 162–325 mg chewed + Prasugrel/Ticagrelor', warn: false }, { label: 'Emergent Primary PCI (2025 ACC/AHA)', warn: true });
+    if (state.conduction === 'rbbb') drugs.push({ label: 'New RBBB with anterior OMI = large proximal LAD territory; watch for high-grade AV block', warn: true });
+    if (ecg.repPhaseMode === 'completed') {
+      drugs.push({ label: 'Correlate with Symptom Duration & Prior ECG', warn: true }, { label: 'Reperfusion Only if Ongoing Ischemia / Guideline Window', warn: false });
+      return {
+        cssClass: 'is-rep',
+        stemiLabel: 'COMPLETED / EVOLVED INFARCTION',
+        stemiTitle: 'Evolved Infarction Pattern (' + (CULPRITS[state.culprit]?.short || state.culprit) + ')',
+        stemiDetail: 'Q waves and T-wave inversion reflect late/evolved necrosis rather than hyperacute occlusion. Correlate with symptom duration, prior ECG, and ongoing ischemia before emergent activation.',
+        drugs
+      };
+    }
+    drugs.push({ label: 'Aspirin 162–325 mg chewed + P2Y12 / Anticoagulant per Cath-Lab Protocol', warn: false }, { label: 'Emergent Reperfusion (Primary PCI)', warn: true });
 
     if (meetsStemi) {
       return {
@@ -993,23 +1086,25 @@
 
     let sgarbossa = null, sgarbossaMet = false, sgarbossaRule = '';
     if (state.conduction === 'lbbb') {
-      const negQrsLeads = ['V1', 'V2', 'V3'];
-      const posQrsLeads = ['I', 'aVL', 'V5', 'V6'];
-      const concSte = Math.max(...posQrsLeads.map(k => g(k).stMm));
-      const concStd = Math.min(...negQrsLeads.map(k => g(k).stMm));
-      const discRatios = negQrsLeads.map(k => {
+      const stdLeads12 = ['I', 'II', 'III', 'aVR', 'aVL', 'aVF', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6'];
+      let concSteLead = null, concStdLead = null, bestDiscRatio = 0, bestDiscLead = null;
+      for (const k of stdLeads12) {
         const ld = g(k);
-        const sDepth = Math.max(2, Math.abs(Math.min(0, ld.sAmp) * 10));
-        return ld.stMm > 0 ? ld.stMm / sDepth : 0;
-      }).concat(posQrsLeads.map(k => {
-        const ld = g(k);
-        const rHeight = Math.max(2, Math.abs(Math.max(0, ld.rAmp) * 10));
-        return ld.stMm < 0 ? Math.abs(ld.stMm) / rHeight : 0;
-      }));
-      sgarbossa = Math.max(...discRatios);
-      if (concSte >= 1.0) { sgarbossaMet = true; sgarbossaRule = 'Concordant STE ≥1 mm'; }
-      else if (concStd <= -1.0) { sgarbossaMet = true; sgarbossaRule = 'Concordant V1–V3 STD ≥1 mm'; }
-      else if (sgarbossa >= 0.25) { sgarbossaMet = true; sgarbossaRule = 'Discordant |ST/QRS| ≥25%'; }
+        const netPosQrs = (ld.rAmp + ld.sAmp) >= 0;
+        if (netPosQrs && ld.stMm >= 1.0 && !concSteLead) concSteLead = k;
+        if (['V1', 'V2', 'V3'].includes(k) && ld.stMm <= -1.0 && !concStdLead) concStdLead = k;
+        if (!netPosQrs && ld.stMm >= 1.0) {
+          const sDepthMm = Math.abs(ld.sAmp * 10);
+          if (sDepthMm > 0) {
+            const ratio = ld.stMm / sDepthMm;
+            if (ratio > bestDiscRatio) { bestDiscRatio = ratio; bestDiscLead = k; }
+          }
+        }
+      }
+      sgarbossa = bestDiscRatio;
+      if (concSteLead) { sgarbossaMet = true; sgarbossaRule = `Concordant STE ≥1 mm (${concSteLead})`; }
+      else if (concStdLead) { sgarbossaMet = true; sgarbossaRule = `Concordant V1–V3 STD ≥1 mm (${concStdLead})`; }
+      else if (bestDiscRatio >= 0.25) { sgarbossaMet = true; sgarbossaRule = `Smith Discordant STE/|S| ≥25% (${bestDiscLead})`; }
       else { sgarbossaRule = 'No Sgarbossa trigger'; }
     }
     return {
@@ -1027,16 +1122,19 @@
   }
 
   function computeSalvageInfo(state, model) {
-    if (state.mimic !== 'none') return { pct: 100, label: 'Myocardium intact (non-ischemic mimic · assess underlying driver)', color: '#16a34a' };
-    if (model.occ.size === 0) return { pct: 100, label: 'Patent circulation · 100% viable myocardium', color: '#16a34a' };
+    if (state.mimic !== 'none') return { pct: null, label: 'Myocardium intact (non-ischemic mimic · assess underlying driver)', color: '#16a34a' };
+    if (model.occ.size === 0) return { pct: null, label: 'Patent circulation · viable myocardium', color: '#16a34a' };
     if (state.reperfusion === 'rep-early' || state.reperfusion === 'rep-late') {
-      const pct = Math.round(lerp(88, 52, clamp(state.phase, 0, 1)));
-      return { pct, label: `Reperfused · ~${pct}% myocardium salvaged (critical stenosis — prevent re-occlusion!)`, color: '#7c3aed' };
+      return { pct: null, label: 'Reperfused critical stenosis — high risk of re-occlusion; urgent angiography', color: '#7c3aed' };
     }
     const p = clamp(state.phase ?? 0.38, 0, 1);
+    if (p >= 0.80) {
+      return { pct: null, label: 'Illustrative myocardium-at-risk (teaching only): Completed / evolved phase — correlate with symptom duration & prior ECG', color: '#64748b' };
+    }
     const pct = Math.round(92 - 80 * Math.pow(p, 0.85));
     const col = pct >= 65 ? '#22c55e' : pct >= 35 ? '#f59e0b' : '#dc2626';
-    return { pct, label: `Est. Salvageable Penumbra: ~${pct}% (${p < 0.2 ? 'Golden hyperacute window' : p < 0.55 ? 'Time-critical PCI window' : 'Ongoing wavefront necrosis'})`, color: col };
+    const band = p < 0.2 ? 'Golden hyperacute window' : p < 0.55 ? 'Time-critical PCI window' : 'Ongoing wavefront necrosis';
+    return { pct, label: `Illustrative myocardium-at-risk (teaching only): ${band}`, color: col };
   }
 
   function getTraineeLens(level, state, model, ecg, alertInfo, omiMath) {
@@ -1054,7 +1152,8 @@
         return { title: 'Mastery Math (OMI Fellow)', copy: `2025 ACC/AHA confirms LBBB alone is non-diagnostic. Check all 3 Smith-Modified rules: ${omiMath.sgarbossaRule} (max |ST/QRS| ratio ${omiMath.sgarbossa}). Always inspect Concordant STE ≥1 mm & V1–V3 STD ≥1 mm.` };
       }
       if (state.mimic === 'aneurysm' || (state.culprit.startsWith('lad') && state.phase >= 0.7)) {
-        return { title: 'Mastery Math (OMI Fellow)', copy: `LV Aneurysm vs Acute LAD discriminators: Single Max T/QRS = ${omiMath.maxTQrs} (acute ≥0.36) & Summed V1–V4 ΣT/ΣQRS = ${omiMath.sumTQrs} (acute >0.22). Terminal QRS distortion further locks acute LAD OMI.` };
+        const isComp = ecg.repPhaseMode === 'completed';
+        return { title: 'Mastery Math (OMI Fellow)', copy: `LV Aneurysm vs Acute LAD discriminators: Single Max T/QRS = ${omiMath.maxTQrs} (acute ≥0.36) & Summed V1–V4 ΣT/ΣQRS = ${omiMath.sumTQrs} (acute >0.22).${isComp ? ' In evolved/completed infarction, correlate Q waves and TWI with symptom duration and prior ECGs.' : ' Terminal QRS distortion further supports acute LAD OMI.'}` };
       }
       return {
         title: 'Vector & Hemodynamic Synthesis (OMI Fellow)',
@@ -2582,7 +2681,7 @@
       echoView: 'all', // all | PLAX | PSAX | A4C | A2C
       highlightRwma: true,
       echoSpeed: 1,
-      echoPaused: false,
+      echoPaused: typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false,
       rateOverride: null,
       courseAnswers: {},
       shiftCaseIdx: 0,
@@ -2692,6 +2791,8 @@
       const p = presetsById[presetId];
       if (!p) return false;
       state.activePreset = presetId;
+      state.anatomy = { dominance: 'right', wraparound: true, ramus: false };
+      state.patientProfile = 'male40';
       state.culprit = p.culprit || 'lad-prox';
       state.mimic = p.mimic || 'none';
       state.phase = p.phase !== undefined ? p.phase : 0.38;
@@ -2791,7 +2892,7 @@
     }
 
     function makeDrillItem(deck) {
-      const pool = deck === 'territory' ? PRESET_GROUPS[0].items.slice(0, 7).concat([{ id: 'none', name: 'No occlusion', culprit: 'none', mimic: 'pericarditis' }])
+      const pool = deck === 'territory' ? PRESET_GROUPS[0].items.slice(0, 7).concat([{ id: 'none', name: 'No occlusion (pericarditis)', sub: 'Pericarditis mimic', culprit: 'none', mimic: 'pericarditis' }])
         : deck === 'signs' ? ['hyperacute-lad', 'dewinter', 'swirl', 'south-african', 'aslanger', 'wellens-a', 'lcx-prox', 'post-rep', 'lbbb-omi', 'subendo'].map(id => presetsById[id]).filter(Boolean)
         : deck === 'echo' ? PRESET_GROUPS[0].items.slice(0, 7)
         : ['lad-prox', 'rca-prox', 'pericarditis', 'earlyrep', 'lvh', 'hyperk', 'aneurysm', 'takotsubo'].map(id => presetsById[id]).filter(Boolean);
@@ -2817,8 +2918,13 @@
     }
 
     function renderExplore(model, ecg) {
-      const narKey = state.mimic !== 'none' ? state.mimic : (state.subendocardial >= 0.6 && state.culprit === 'none' ? 'subendo' : state.culprit);
-      const nar = NARRATIVES[narKey] || NARRATIVES['lad-prox'];
+      const narKey = (state.activePreset && NARRATIVES[state.activePreset]) ? state.activePreset
+        : (state.mimic !== 'none' && NARRATIVES[state.mimic]) ? state.mimic
+        : (state.subendocardial >= 0.6 && state.culprit === 'none') ? 'subendo'
+        : (state.deWinter && NARRATIVES.dewinter) ? 'dewinter'
+        : (state.swirl && NARRATIVES.swirl) ? 'swirl'
+        : state.culprit;
+      const nar = NARRATIVES[narKey] || { summary: 'No pattern notes yet for this configuration.', pearls: [] };
       const leadOrder = ['I', 'aVR', 'V1', 'V4', 'II', 'aVL', 'V2', 'V5', 'III', 'aVF', 'V3', 'V6'];
       const phaseName = state.mimic !== 'none' ? ('Mimic · ' + state.mimic.toUpperCase())
         : state.reperfusion === 'rep-early' ? 'Reperfused · early (Wellens A)'
@@ -2867,7 +2973,7 @@
         }
       }
 
-      return `<div class="cu-triage-strip" aria-label="Bedside EM decision and drug safety alerts">
+      return `<div class="cu-triage-strip" aria-label="Bedside EM decision and drug safety alerts" aria-live="polite">
         <div class="cu-alert-box ${alertInfo.cssClass}">
           <div class="cu-alert-head"><span class="cu-alert-pill">${esc(alertInfo.stemiLabel)}</span><span class="cu-meta" data-triage-rate-meta>${ecg.rate} bpm${ecg.isCustomRate ? ' (manual)' : ''} · LVEF ${model.lvef}% · WMSI ${model.wmsi}</span></div>
           <p class="cu-alert-title">${esc(alertInfo.stemiTitle)}</p>
@@ -3004,7 +3110,8 @@
             </div>` : ''}
             <div class="cu-ecg-paper-wrap" ${state.predictMode && !state.predictChecked ? 'hidden' : ''}>
               <div class="cu-ecg-grid">${leadOrder.map(l => {
-                const mm = ecg.leads[l].stMm, bCls = mm >= 0.8 ? 'is-ste' : mm <= -0.8 ? 'is-std' : 'is-flat';
+                const mm = ecg.leads[l].stMm, steThresh = ['V2', 'V3'].includes(l) ? (PATIENT_PROFILES[state.patientProfile || 'male40']?.v23Mm || 2.0) : 1.0;
+                const bCls = mm >= steThresh ? 'is-ste' : mm <= -0.8 ? 'is-std' : 'is-flat';
                 const mirCls = activeMirrors.includes(l) ? ' is-mirror' : '';
                 return `<button type="button" class="cu-lead-cell${mirCls}" data-focus-lead="${l}" aria-pressed="${state.focusedLead === l}"><span class="cu-lead-head"><span class="cu-lead-name">${l}</span>${state.showStValues ? `<span class="cu-st-badge ${bCls}">${mm > 0 ? '+' : ''}${mm}</span>` : ''}</span>${buildLeadSvg(l, ecg, state)}</button>`;
               }).join('')}</div>
@@ -3117,7 +3224,10 @@
         </div>
         <div class="cu-grid">
           <section class="cu-card"><div class="cu-card-head"><strong>Arrival / Serial 12-Lead (${ecg.rate} bpm)</strong><span class="cu-meta">${state.shiftActions.repeat ? 'Repeated ECG (+15m)' : 'Initial arrival ECG'} · ${esc(alertInfo.stemiLabel)}</span></div>
-            <div class="cu-ecg-body"><div class="cu-ecg-paper-wrap"><div class="cu-ecg-grid">${['I', 'aVR', 'V1', 'V4', 'II', 'aVL', 'V2', 'V5', 'III', 'aVF', 'V3', 'V6'].map(l => `<div class="cu-lead-cell"><span class="cu-lead-head"><span class="cu-lead-name">${l}</span><span class="cu-st-badge ${ecg.leads[l].stMm >= 0.8 ? 'is-ste' : ecg.leads[l].stMm <= -0.8 ? 'is-std' : 'is-flat'}">${ecg.leads[l].stMm > 0 ? '+' : ''}${ecg.leads[l].stMm}</span></span>${buildLeadSvg(l, ecg, { showCompare: false })}</div>`).join('')}</div>${state.shiftActions.supp ? `<div class="cu-supp-row">${['V4R', 'V7', 'V8', 'V9'].map(l => `<div class="cu-lead-cell"><span class="cu-lead-head"><span class="cu-lead-name">${l}</span><span class="cu-st-badge ${ecg.leads[l].stMm >= 0.5 ? 'is-ste' : 'is-flat'}">${ecg.leads[l].stMm > 0 ? '+' : ''}${ecg.leads[l].stMm}</span></span>${buildLeadSvg(l, ecg, { showCompare: false })}</div>`).join('')}</div>` : ''}</div></div>
+            <div class="cu-ecg-body"><div class="cu-ecg-paper-wrap"><div class="cu-ecg-grid">${['I', 'aVR', 'V1', 'V4', 'II', 'aVL', 'V2', 'V5', 'III', 'aVF', 'V3', 'V6'].map(l => {
+              const mm = ecg.leads[l].stMm, steThresh = ['V2', 'V3'].includes(l) ? (PATIENT_PROFILES[state.patientProfile || 'male40']?.v23Mm || 2.0) : 1.0;
+              return `<div class="cu-lead-cell"><span class="cu-lead-head"><span class="cu-lead-name">${l}</span><span class="cu-st-badge ${mm >= steThresh ? 'is-ste' : mm <= -0.8 ? 'is-std' : 'is-flat'}">${mm > 0 ? '+' : ''}${mm}</span></span>${buildLeadSvg(l, ecg, { showCompare: false })}</div>`;
+            }).join('')}</div>${state.shiftActions.supp ? `<div class="cu-supp-row">${['V4R', 'V7', 'V8', 'V9'].map(l => `<div class="cu-lead-cell"><span class="cu-lead-head"><span class="cu-lead-name">${l}</span><span class="cu-st-badge ${ecg.leads[l].stMm >= 0.5 ? 'is-ste' : 'is-flat'}">${ecg.leads[l].stMm > 0 ? '+' : ''}${ecg.leads[l].stMm}</span></span>${buildLeadSvg(l, ecg, { showCompare: false })}</div>`).join('')}</div>` : ''}</div></div>
           </section>
           <aside class="cu-panel-box">
             <strong>Bedside Investigations &amp; Resus Drugs</strong>
@@ -3131,13 +3241,14 @@
               <button type="button" class="cu-btn" data-shift-act="fluid:5" ${state.shiftActions.fluid ? 'disabled' : ''}>IV Crystalloid 250 mL (+5m)</button>
               <button type="button" class="cu-btn" data-shift-act="calc:3" ${state.shiftActions.calc ? 'disabled' : ''}>IV Calcium Gluco (+3m)</button>
             </div>
-            ${state.shiftActions.gtn ? `<p style="margin:0;font-size:.82rem;color:${c.truth === 'proximal-rca' ? 'var(--cu-ste)' : 'var(--accent)'}"><strong>GTN:</strong> ${c.truth === 'proximal-rca' ? 'Severe preload drop (BP 64/38) due to RV infarction! Avoid nitrates in RV/inferior OMI; give IV fluids now.' : 'Nitrates tolerated without hypotension (rule out RV preload compromise first).'}</p>` : ''}
-            ${state.shiftActions.calc ? `<p style="margin:0;font-size:.82rem;color:${c.calciumBenefit ? '#16a34a' : 'var(--cu-muted)'}"><strong>Calcium:</strong> ${c.calciumBenefit ? 'Membrane stabilized (AHA 2025 3 g dose) — peaked T waves & QRS width resolving.' : 'Minimal effect when acute coronary ischemia rather than hyperkalaemia is driving ST shifts.'}</p>` : ''}
-            ${state.shiftActions.echo ? `<p style="margin:0;font-size:.82rem;color:var(--accent)"><strong>B-Mode POCUS:</strong> ${esc(c.echoNote)}</p><div class="cu-pill-row" aria-label="Echo cine speed">${[[0.5, '0.5×'], [1, '1×'], [1.5, '1.5×']].map(([sp, lbl]) => `<button type="button" class="cu-chip" data-echo-speed="${sp}" aria-pressed="${!state.echoPaused && state.echoSpeed === sp}">${lbl}</button>`).join('')}<button type="button" class="cu-chip" data-action="toggle-echo-pause" aria-pressed="${state.echoPaused}">${state.echoPaused ? '▶ Live' : '❚❚ Freeze'}</button></div><div class="cu-echo-views">${['PLAX', 'PSAX'].map(v => `<div class="cu-echo-tile"><span class="cu-echo-label">${v}</span><canvas class="cu-echo-canvas" data-shift-echo="${v}"></canvas></div>`).join('')}</div>` : ''}
+            ${state.shiftActions.gtn ? `<p style="margin:0;font-size:.82rem;color:${c.truth === 'proximal-rca' ? 'var(--cu-ste)' : 'var(--accent)'}"><strong>GTN:</strong> ${c.truth === 'proximal-rca' ? 'Severe preload drop (BP 64/38) due to RV infarction! Avoid nitrates in RV infarction, hypotension, or preload dependence; record V4R in every inferior MI.' : 'Nitrates tolerated without hypotension (rule out RV preload compromise first).'}</p>` : ''}
+            ${state.shiftActions.calc ? `<p style="margin:0;font-size:.82rem;color:${c.calciumBenefit ? '#16a34a' : 'var(--cu-muted)'}"><strong>Calcium:</strong> ${c.calciumBenefit ? 'Membrane stabilized (UKKA 3 g / 30 mL 10% over ~10 min; AHA 2025 rates IV calcium Class 2b in arrest) — peaked T waves & QRS width resolving.' : 'Minimal effect when acute coronary ischemia rather than hyperkalaemia is driving ST shifts.'}</p>` : ''}
+            ${state.shiftActions.echo ? `<p style="margin:0;font-size:.82rem;color:var(--accent)"><strong>B-Mode POCUS:</strong> ${esc(c.echoNote)}</p><div class="cu-pill-row" aria-label="Echo cine speed">${[[0.5, '0.5×'], [1, '1×'], [1.5, '1.5×']].map(([sp, lbl]) => `<button type="button" class="cu-chip" data-echo-speed="${sp}" aria-pressed="${!state.echoPaused && state.echoSpeed === sp}">${lbl}</button>`).join('')}<button type="button" class="cu-chip" data-action="toggle-echo-pause" aria-pressed="${state.echoPaused}">${state.echoPaused ? '▶ Live' : '❚❚ Freeze'}</button></div><div class="cu-echo-views">${['PLAX', 'PSAX'].map(v => `<div class="cu-echo-tile"><span class="cu-echo-label">${v}</span><canvas class="cu-echo-canvas" data-shift-echo="${v}" aria-label="Animated ${v} B-mode ultrasound loop"></canvas></div>`).join('')}</div>` : ''}
             ${state.shiftActions.trop ? `<p style="margin:0;font-size:.82rem"><strong>Lab:</strong> ${esc(c.trop)}</p>` : ''}
             <hr style="border:0;border-top:1px solid var(--cu-line);margin:4px 0">
             <div class="cu-pill-row">
               <button type="button" class="cu-btn cu-danger" data-shift-decide="omi">Activate Cath Lab</button>
+              ${c.urgentAngioPreferred ? `<button type="button" class="cu-btn cu-primary" data-shift-decide="urgent">Admit / Urgent Angio</button>` : ''}
               <button type="button" class="cu-btn" data-shift-decide="no">Manage Non-OMI / Mimic</button>
             </div>
             ${state.shiftOutcome ? `<div class="cu-panel-box" style="border-color:${state.shiftOutcome.ok ? '#16a34a' : 'var(--cu-ste)'}"><strong>${esc(state.shiftOutcome.title)}</strong><p style="margin:0;font-size:.83rem">${esc(c.culpritName)}: ${esc(c.pearl)}</p></div>` : ''}
@@ -3165,7 +3276,7 @@
         </div>
         <div class="cu-grid">
           <section class="cu-card"><div class="cu-card-head"><strong>${d.deck === 'echo' ? 'Identify the culprit from B-mode POCUS wall motion' : 'Identify the pattern on this 12-lead ECG'}</strong>${d.deck === 'echo' ? `<div class="cu-pill-row">${[[0.5, '0.5×'], [1, '1×'], [1.5, '1.5×']].map(([sp, lbl]) => `<button type="button" class="cu-chip" data-echo-speed="${sp}" aria-pressed="${!state.echoPaused && state.echoSpeed === sp}">${lbl}</button>`).join('')}<button type="button" class="cu-chip" data-action="toggle-echo-pause" aria-pressed="${state.echoPaused}">${state.echoPaused ? '▶ Live' : '❚❚ Freeze'}</button></div>` : ''}</div>
-            <div class="cu-ecg-body">${d.deck === 'echo' ? `<div class="cu-echo-views">${['PLAX', 'PSAX', 'A4C', 'A2C'].map(v => `<div class="cu-echo-tile"><span class="cu-echo-label">${v}</span><canvas class="cu-echo-canvas" data-drill-echo="${v}"></canvas></div>`).join('')}</div>`
+            <div class="cu-ecg-body">${d.deck === 'echo' ? `<div class="cu-echo-views">${['PLAX', 'PSAX', 'A4C', 'A2C'].map(v => `<div class="cu-echo-tile"><span class="cu-echo-label">${v}</span><canvas class="cu-echo-canvas" data-drill-echo="${v}" aria-label="Animated ${v} B-mode ultrasound loop"></canvas></div>`).join('')}</div>`
               : `<div class="cu-ecg-paper-wrap"><div class="cu-ecg-grid">${['I', 'aVR', 'V1', 'V4', 'II', 'aVL', 'V2', 'V5', 'III', 'aVF', 'V3', 'V6'].map(l => `<div class="cu-lead-cell"><span class="cu-lead-head"><span class="cu-lead-name">${l}</span></span>${buildLeadSvg(l, ecg, { showCompare: false })}</div>`).join('')}</div></div>`}</div>
           </section>
           <aside class="cu-panel-box">
@@ -3350,9 +3461,18 @@
       if (btn.dataset.shiftAct) { const [k, mins] = btn.dataset.shiftAct.split(':'); state.shiftActions[k] = true; state.shiftMinutes += Number(mins); renderAll(); return; }
       if (btn.dataset.shiftDecide) {
         const c = SHIFT_CASES[state.shiftCaseIdx];
-        const ok = (btn.dataset.shiftDecide === 'omi') === c.isOmi;
-        if (ok) { state.solvedCases[c.id] = true; persistProgress(); }
-        state.shiftOutcome = { ok, title: ok ? (c.isOmi ? 'Cath lab activated appropriately (+' + state.shiftMinutes + ' min)' : 'Avoided false cath lab activation!') : (c.isOmi ? 'Missed OMI! Re-examine ECG & B-mode POCUS' : 'False cath lab activation on OMI mimic') };
+        const dec = btn.dataset.shiftDecide;
+        const ok = c.urgentAngioPreferred ? (dec === 'urgent' || dec === 'omi') : ((dec === 'omi') === c.isOmi);
+        const harmGtn = state.shiftActions.gtn && c.truth === 'proximal-rca' && !state.shiftActions.fluid;
+        const tropDelay = state.shiftActions.trop && c.isOmi;
+        const notes = [];
+        if (harmGtn) notes.push('Hazard: GTN given in RV infarction without fluids (preload crash).');
+        if (tropDelay) notes.push('Delay: waiting 45 min for troponin delayed reperfusion.');
+        if (c.urgentAngioPreferred && dec === 'omi') notes.push('Note: urgent inpatient angiography (rather than immediate STEMI activation) is standard while pain-free.');
+        if (ok && !harmGtn) { state.solvedCases[c.id] = true; persistProgress(); }
+        let title = ok ? (c.urgentAngioPreferred ? 'Urgent angiography arranged (+' + state.shiftMinutes + ' min)' : c.isOmi ? 'Cath lab activated appropriately (+' + state.shiftMinutes + ' min)' : 'Avoided false cath lab activation!') : (c.isOmi ? 'Missed OMI! Re-examine ECG & B-mode POCUS' : 'False cath lab activation on OMI mimic');
+        if (harmGtn) title = 'Decision ' + (ok ? 'right' : 'wrong') + ' — Harm from GTN in RV infarction!';
+        state.shiftOutcome = { ok: ok && !harmGtn, title: notes.length ? title + ' · ' + notes.join(' ') : title };
         renderAll(); return;
       }
       if (btn.dataset.drillDeck) { state.drill.deck = btn.dataset.drillDeck; state.drill.current = makeDrillItem(state.drill.deck); state.drill.feedback = null; renderAll(); return; }
@@ -3362,7 +3482,7 @@
         if (ok) { d.score++; d.streak++; state.bestStreak = Math.max(state.bestStreak || 0, d.streak); }
         else d.streak = 0;
         d.stats[cur.id] = d.stats[cur.id] || { ok: 0, n: 0 }; d.stats[cur.id].n++; if (ok) d.stats[cur.id].ok++;
-        d.feedback = { ok, msg: cur.name + ' — ' + cur.sub };
+        d.feedback = { ok, msg: [cur.name, cur.sub].filter(Boolean).join(' — ') };
         if (ok) d.current = makeDrillItem(d.deck);
         persistProgress();
         renderAll(); return;
@@ -3403,7 +3523,8 @@
       const activeMirrors = state.focusedLead ? (LEAD_MIRRORS[state.focusedLead] || []) : [];
       if (ecgGrid) {
         ecgGrid.innerHTML = leadOrder.map(l => {
-          const mm = ecg.leads[l].stMm, bCls = mm >= 0.8 ? 'is-ste' : mm <= -0.8 ? 'is-std' : 'is-flat';
+          const mm = ecg.leads[l].stMm, steThresh = ['V2', 'V3'].includes(l) ? (PATIENT_PROFILES[state.patientProfile || 'male40']?.v23Mm || 2.0) : 1.0;
+          const bCls = mm >= steThresh ? 'is-ste' : mm <= -0.8 ? 'is-std' : 'is-flat';
           const mirCls = activeMirrors.includes(l) ? ' is-mirror' : '';
           return `<button type="button" class="cu-lead-cell${mirCls}" data-focus-lead="${l}" aria-pressed="${state.focusedLead === l}"><span class="cu-lead-head"><span class="cu-lead-name">${l}</span>${state.showStValues ? `<span class="cu-st-badge ${bCls}">${mm > 0 ? '+' : ''}${mm}</span>` : ''}</span>${buildLeadSvg(l, ecg, state)}</button>`;
         }).join('');
@@ -3458,7 +3579,7 @@
   }
 
   window.ECG_CULPRIT = Object.freeze({
-    SEGMENTS, CULPRITS, PRESET_GROUPS, ALL_PRESETS, COURSE_MODULES, SHIFT_CASES, LOOKALIKES,
+    SEGMENTS, CULPRITS, PRESET_GROUPS, ALL_PRESETS, NARRATIVES, COURSE_MODULES, SHIFT_CASES, LOOKALIKES,
     PATIENT_PROFILES, CAM_GANTRY_NOTES, LEAD_MIRRORS,
     computeModel, ecgForState, evaluateClinicalAlert, computeOmiMetrics, computeSalvageInfo, getTraineeLens, leadWaveformSample, systolicCutoff, systolicFraction, mount
   });

@@ -322,12 +322,14 @@
             ],
             compute: function (v) {
                 if (!isFinite(v.qt) || !isFinite(v.rr) || v.qt <= 0 || v.rr <= 0) return { points: 0, band: 'Enter QT and RR', riskLevel: 'common', advice: 'Enter the measured QT and the RR interval to estimate the QTc.' };
+                if (v.qt < 200 || v.qt > 700 || v.rr < 250 || v.rr > 2500) return { points: 0, band: 'Check input range (QT 200–700 ms, RR 250–2500 ms)', riskLevel: 'urgent', advice: 'One or more inputs fall outside standard physiological bounds (QT 200–700 ms, RR 250–2500 ms). Re-verify the caliper measurement and paper speed.' };
                 const rr = v.rr / 1000;
                 const bazett = v.qt / Math.sqrt(rr);
                 const fridericia = v.qt / Math.cbrt(rr);
                 const band = 'QTc Bazett ' + bazett.toFixed(0) + ' ms · Fridericia ' + fridericia.toFixed(0) + ' ms';
-                if (bazett >= 500 || fridericia >= 500) return { points: bazett, band: band, riskLevel: 'critical', advice: 'A calculated QTc ≥500 ms needs prompt review. Confirm the QT measurement, QRS width and correction formula, and assess medications, electrolytes and rhythm. Use the resuscitation pathway for active torsades.' };
-                return { points: bazett, band: band, riskLevel: 'common', advice: 'Interpret the estimates with age, sex, heart rate and QRS width. Review the ECG intervals guide for thresholds and measurement limits.' };
+                if (bazett >= 500 || fridericia >= 500) return { points: bazett, band: band + ' (Markedly prolonged ≥500 ms)', riskLevel: 'critical', advice: 'A calculated QTc ≥500 ms needs prompt review. Confirm the QT measurement, QRS width and correction formula, and assess medications, electrolytes and rhythm. Use the resuscitation pathway for active torsades.' };
+                if (bazett >= 450 || fridericia >= 450) return { points: bazett, band: band + ' (Prolonged: ≥450 ms men / ≥460 ms women)', riskLevel: 'urgent', advice: 'QTc meets sex-specific prolonged threshold (≥450 ms men / ≥460 ms women). Review QT-prolonging medications, K⁺/Mg²⁺/Ca²⁺, and QRS duration.' };
+                return { points: bazett, band: band, riskLevel: 'common', advice: 'Within normal sex-specific limits (<450 ms men / <460 ms women). Interpret with age, heart rate, and QRS width; SQTS typically uses ≤340 ms (or ≤360 ms with supporting features).' };
             }
         }
     ];
