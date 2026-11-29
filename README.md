@@ -1,6 +1,6 @@
 # The EM Pocket — Deployment & Architecture
 
-This is a self-contained static PWA for emergency medicine cardinal presentations, ECG interpretation, and shift decision support. There is no build step, database, PHP runtime, or environment file.
+This is a self-contained static PWA for emergency medicine cardinal presentations, ECG interpretation, and shift decision support. There is no application compilation, database, PHP runtime, or environment file. Deployment stages a runtime-only package and validates it before publication.
 
 ## Documentation & Audit Index
 
@@ -14,37 +14,40 @@ Current implementation and next gates: [10 November delivery plan](docs/DELIVERY
 - **ECG Curriculum & Explorer:** [ECG Explorer](docs/ECG-EXPLORER.md) (73 teaching examples and 199 guided findings on pink ECG paper) · [ECG section technical architecture & caveats](docs/ECG-SECTION.md) · [9 September waveform accuracy review](docs/ECG-ACCURACY-2026-09-09.md) · [Single selection marker and consolidated viewer](docs/ECG-CONTROLS-2026-09-09.md) · [27-figure interactive audit](docs/ECG-INTERACTIVITY-2026-09-07.md) · [Historical 5 September ECG audit](docs/ECG-AUDIT-2026-09-05.md)
 - **Release & Hosting Verification:** [10 September release audit](docs/RELEASE-VERIFICATION-2026-09-10.md) · [Deployment verification](docs/DEPLOYMENT-VERIFICATION-2026-09-10.md)
 
-## Hostinger deployment
+## Production: Cloudflare Workers (GitHub only)
 
-1. In hPanel, open **Websites → Manage → File Manager** and open the target site's `public_html` directory (or the subdirectory used by the intended subdomain).
-2. Upload the runtime files (exclude `dev/`, `tests/`, `.git/` and audit documents), including the hidden [`.htaccess`](.htaccess) file and the full `assets` directory. `index.html` must sit directly in that web root.
-3. Enable SSL / **Force HTTPS** in hPanel before testing. Service workers and installable PWAs require HTTPS in production.
-4. If Hostinger caching is enabled, flush it once after upload. Then test the site in a private window, including a direct presentation link such as `https://your-domain.example/#dyspnea`.
+Production is the existing Worker **`empocket`**, connected to [aalimd/EMPocket](https://github.com/aalimd/EMPocket). Its custom domains are [em.zahrani.net](https://em.zahrani.net), [em.aamd.sa](https://em.aamd.sa), and [empocket.aamd.sa](https://empocket.aamd.sa) (verified 29 November 2026). Do not change custom-domain routing or create another deployment to publish routine edits. The `empocket.pages.dev` Pages project is separate and does not follow `main`.
 
-## Cloudflare Pages deployment
+The tracked [`wrangler.jsonc`](wrangler.jsonc) fixes the exact Worker name, compatibility date, static asset output, and real 404 behavior. Its custom build runs `node scripts/package-workers.cjs` for an isolated output containing only tracked runtime files; `_headers` is retained and `.htaccess`, source documentation, test files, scripts, CI metadata and Git data are excluded. Dashboard-managed domains remain managed in the dashboard.
 
-Use the same static runtime files. `_headers` supplies Pages response headers; Apache uses `.htaccess`. Neither configuration file executes application code. No `_redirects`, Wrangler configuration, Pages Functions, Worker, database, dependencies or environment variables are needed. Hash fragments are handled by the app and are not sent to the server. `robots.txt` gives crawlers a real policy, and `404.html` is the custom not-found page: with it present an unknown path answers a genuine `404` instead of the app shell with `200`.
-
-Recommended Git integration settings (repository root contains `index.html`):
-
-| Setting | Value |
+| Workers Builds setting | Value |
 | --- | --- |
-| Framework preset | None |
-| Production branch | `main` (the current repository branch) |
-| Root directory | Leave blank (repository root) |
-| Build command | `sh dev/package-pages.sh` |
-| Build output directory | `.wrangler/em-pocket-pages` |
-| Environment variables / bindings | None |
+| Repository | `aalimd/EMPocket` |
+| Production branch | `main` only |
+| Root directory | `/` (repository root) |
+| Build command | Leave empty; the tracked Wrangler custom build stages assets |
+| Deploy command | `npx --yes wrangler@4.169.1 deploy` (pin to the verified version) |
+| Non-production command | `npx --yes wrangler@4.169.1 versions upload` (version URL, not production) |
+| Asset output | `.wrangler/em-pocket-workers` (from config, never `.`) |
+| Runtime bindings | None |
 
-For a completely build-free upload, use **Pages Direct Upload** with a folder containing `index.html`, `sw.js`, `manifest.json`, `robots.txt`, `404.html`, `_headers`, `.htaccess` and the full `assets/` directory. Exclude `.git/`, `dev/`, `tests/`, `docs/` and local/editor files. Keep `index.html` at the upload root, not inside another containing directory. The same runtime folder can be uploaded to Hostinger. Do not upload the separate EM-P paid application.
+The table describes the desired pinned configuration. Confirm both dashboard commands before relying on this pin; do not change the production trigger until this repository configuration and its preview are verified. The version upload previews are public unless separately protected; this free application has no production resource bindings. Do not manually deploy from a developer machine.
 
-Run `sh dev/package-pages.sh` to prepare the runtime-only directory locally. For a Git-connected Pages project using the old root output, update both settings above before deployment. Track new runtime assets in Git so they are included. The `empocket` Direct Upload deployment can use the same directory.
+### Release procedure
 
-Pages serves this upload at the site root. Hostinger can serve the same files at a root or subdirectory. All app, manifest and service-worker URLs remain relative. The `_headers` paths describe the Pages site-root layout; mounting the app beneath a Pages path would require corresponding header-rule prefixes. Hostinger can ignore `_headers` (or omit it from its upload); Pages does not interpret `.htaccess`.
+1. Run `sh scripts/verify-project.sh --local` from the canonical checkout and create a named topic branch from current `origin/main`. Preserve the local isolation hooks.
+2. Build with `node scripts/package-workers.cjs`; run `node --test tests/*.test.js` with Chrome installed. An optional local dry run is `npx --yes wrangler@4.169.1 deploy --dry-run --outdir .wrangler/empocket-dry-run` (no publication).
+3. Push the topic branch to `origin` and open a PR to `main`. Require successful `EMPocket identity` and `EMPocket release validation` GitHub checks, preview validation, and a review. The repository owner must enforce these checks and direct-push/force-push restrictions in GitHub branch protection; workflow definitions alone do not enforce branch protection.
+4. Merge the reviewed PR. Let Workers Builds deploy only the merge commit. Check the build log, exact SHA, Worker name, version and production traffic, then the release checklist below, including that `/README.md`, `/tests/style-audit.test.js`, `/dev/audit.html` are not served as runtime assets.
+5. On a regression, stop further changes and make a reviewed revert PR to restore the previous known-good content. A production Worker rollback is an emergency owner-approved procedure; verify the recovered version and domains, and reconcile GitHub afterward. Never force push or manually overwrite the production deployment from a local tree.
 
-Both hosts revalidate the shell, JavaScript, CSS and manifest; `sw.js` additionally uses `no-store`. Image responses retain the existing seven-day browser cache. Security values match, including the existing inline-script/style and Cloudflare Analytics allowances. No `unsafe-eval` or broad CORS allowance was added. Host-managed headers, redirects and CDN behavior can differ; do not add a Cache Everything rule that overrides these policies.
+### Legacy Pages and Apache/Hostinger (not production)
 
-See Cloudflare's official [static HTML settings](https://developers.cloudflare.com/pages/framework-guides/deploy-anything/), [header syntax](https://developers.cloudflare.com/pages/configuration/headers/), and [serving/caching behavior](https://developers.cloudflare.com/pages/configuration/serving-pages/).
+The compatibility-only command `sh dev/package-pages.sh` prepares `.wrangler/em-pocket-pages`, including Apache `.htaccess`. This is not the production Worker output, and must not be uploaded to any host without an explicit owner-approved migration. All app, manifest and service-worker URLs remain relative. `_headers` rules describe the Cloudflare site-root layout; mounting under a path would require matching header-rule prefixes.
+
+The existing header rules revalidate the shell, JavaScript, CSS and manifest; `sw.js` additionally uses `no-store`. Images retain the existing seven-day browser cache. Host-managed headers, redirects and CDN behavior can differ; do not add a Cache Everything rule that overrides these policies.
+
+See Cloudflare's official [Workers Builds configuration](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/), [custom builds](https://developers.cloudflare.com/workers/wrangler/custom-builds/), and [static asset headers](https://developers.cloudflare.com/workers/static-assets/headers/).
 
 ## Release and offline updates
 

@@ -22,6 +22,7 @@ check_content() {
 }
 
 check_local() {
+    [ "$root" = '/Applications/XAMPP/xamppfiles/htdocs/EM-CPs' ] || fail 'not the canonical local checkout'
     top=$(git -C "$root" rev-parse --show-toplevel 2>/dev/null) || fail 'not a Git checkout'
     [ "$(CDPATH= cd -- "$top" && pwd -P)" = "$root" ] || fail 'not the repository root'
     [ "$(git -C "$root" remote)" = 'origin' ] || fail 'origin must be the only remote'
@@ -46,6 +47,7 @@ case "${1:---local}" in
         while read -r local_ref local_sha remote_ref remote_sha; do
             [ -n "$local_sha" ] || continue
             case "$local_ref" in '(delete)') fail 'ref deletions require explicit administrative review' ;; esac
+            case "$remote_ref" in refs/heads/main|refs/heads/production) fail 'protected branch: use a reviewed GitHub pull request' ;; esac
             identity=$(git -C "$root" show "$local_sha:.project-identity" 2>/dev/null) || fail 'pushed commit has no project identity marker'
             [ "$identity" = "$expected" ] || fail 'pushed commit belongs to another project'
             for page in index.html; do
