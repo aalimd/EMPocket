@@ -73,7 +73,7 @@ function phaseAt(cd, time, rhythm) {
   const atrial = rhythm === 'sinus' && until < 115 ? Math.sin(Math.PI * interpolate(cd.prMs - until, 45, cd.prMs)) : 0;
   const outOpen = dt >= 48 && dt < Math.max(70, qt - 50);
   const avOpen = dt < 20 || dt > qt - 12 || prev === undefined;
-  let label = outOpen ? 'Ventricular ejection'
+  let label = outOpen ? (key === 't' ? 'Late ejection → aortic valve closure (S2) near T end' : 'Ventricular ejection')
     : avOpen ? (atrial > .05 ? 'Atrial systole / late filling' : 'Ventricular filling')
     : dt < 48 ? 'Isovolumetric contraction' : 'Isovolumetric relaxation';
   return { key, fraction, atrialActive, dt, until,

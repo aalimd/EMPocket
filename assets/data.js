@@ -3973,13 +3973,14 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
         'Mimic clues: seizure at onset, migraine aura progression, hypoglycemia, systemic cancer/infection'
     ],
     exam: [
-        'Airway & vitals: oxygen saturation (avoid routine O₂ if non-hypoxic), blood pressure (do NOT overshoot drop before CT/lysis decision!), cardiac rhythm/AFib',
-        'Complete NIHSS (0–42): score systematically AND specifically note deficits poorly captured by NIHSS (truncal/gait ataxia, isolated hand weakness, hemianopia, cortical aphasia)',
+        'Prehospital / triage BE-FAST screen: Balance (ataxia), Eyes (diplopia/visual field cut), Face (droop), Arm (drift/weakness), Speech (aphasia/dysarthria), Time (last known well)',
+        'Airway & vitals: oxygen saturation (avoid routine O₂ if non-hypoxic), blood pressure (do NOT overshoot drop before CT/lysis decision!), cardiac rhythm/AFib, glucose (treat <60 mg/dL; target 140–180 mg/dL)',
+        'Complete NIHSS (0–42): score systematically (LOC, gaze, visual fields, facial palsy, motor arm/leg, ataxia, sensory, language, dysarthria, extinction) AND note deficits poorly captured by NIHSS (truncal/gait ataxia, isolated hand weakness, hemianopia, cortical aphasia)',
         'Posterior & large-vessel screen: skew deviation, nystagmus, diplopia, crossed sensory/motor signs, gaze deviation, extinction/neglect'
     ],
     workup: [
-        ['Immediate bedside', ['Stat capillary blood glucose FIRST (<60 mg/dL mimics stroke perfectly!), large-bore IV access, weight estimate, swallowing NPO until formal screen']],
-        ['Stat imaging', ['Noncontrast head CT IMMEDIATELY (exclude ICH/mass) + head & neck CTA (do NOT hold eligible ≤4.5 h IV thrombolysis to wait for CT perfusion/MRI; advanced perfusion/DWI-FLAIR guides wake-up / 4.5–9 h / EVT windows up to 24 h including basilar occlusion). Remember early noncontrast CT is often normal in acute ischemia!']],
+        ['Immediate bedside', ['Stat capillary blood glucose FIRST (treat <60 mg/dL immediately; target 140–180 mg/dL in acute stroke), large-bore IV access, weight estimate, swallowing NPO until formal screen']],
+        ['Stat imaging', ['Noncontrast head CT IMMEDIATELY (exclude ICH/mass) + head & neck CTA (do NOT hold eligible ≤4.5 h IV thrombolysis to wait for CT perfusion/MRI; advanced perfusion mismatch guides IVT 4.5–9 h or wake-up DWI-FLAIR, and EVT 6–24 h including selected large-core infarcts and basilar occlusion per 2026 AHA/ASA). Remember early noncontrast CT is often normal in acute ischemia!']],
         ['Parallel labs', ['CBC (platelets ≥100k before lysis; do NOT delay IV lysis for platelets/INR unless bleeding risk/anticoagulant history!), PT/INR, aPTT, fibrinogen, renal function (for contrast only after checking severe CKD — don’t delay CTA if LVO suspected per AHA 2026), troponin, ECG']]
     ],
     redFlags: [
@@ -3989,7 +3990,7 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
         'Cerebellar infarct edema (dysmetria, falling GCS, effaced 4th ventricle -> urgent neurosurgical decompression).'
     ],
     disposition: [
-        ['Comprehensive stroke center / Stroke unit / ICU', 'Post-thrombolysis or EVT patients require stroke ICU/unit neurochecks q15min×2h then q30min×6h, strict BP <180/105 mmHg, no antithrombotics ×24 h pending repeat head CT. Immediate transfer if thrombectomy or neurocritical care unavailable on site.'],
+        ['Comprehensive stroke center / Stroke unit / ICU', 'Post-thrombolysis or EVT patients require stroke ICU/unit neurochecks q15min×2h, q30min×6h, then hourly to 24 h; strict BP <180/105 mmHg, no antithrombotics ×24 h pending repeat head CT. Immediate transfer if thrombectomy or neurocritical care unavailable on site.'],
         ['Non-reperfusion stroke admission', 'Start swallow screen, secondary prevention (ASA 160–325 mg after ICH excluded, or DAPT if minor noncardioembolic stroke), permissive hypertension up to ~220/120 mmHg initially if no lysis/end-organ emergency.']
     ],
     pitfalls: [
@@ -4005,9 +4006,10 @@ refs: ['Rosen\u2019s Emergency Medicine, 10th ed. (2023) — thyroid disorders',
     ],
     doseScope: 'Adult acute ischemic stroke reperfusion & BP targets (AHA/ASA 2026); exclude hemorrhage, hypoglycemia, and anticoagulant/bleeding contraindications.',
     doses: [
-        ['IV Thrombolysis (eligible ≤4.5 h or advanced imaging-selected wake-up/extended window; check ALL exclusions)', ['Tenecteplase: 0.25 mg/kg IV single bolus over 5 sec (MAX 25 mg) OR Alteplase: 0.9 mg/kg IV (MAX 90 mg; 10% bolus over 1 min, 90% over 60 min)']],
+        ['IV Thrombolysis (eligible ≤4.5 h, or 4.5–9 h / wake-up via perfusion or DWI-FLAIR; check ALL exclusions)', ['Tenecteplase: 0.25 mg/kg IV single bolus over 5 sec (MAX 25 mg) — weight bands: <60 kg → 15 mg; 60–69 kg → 17.5 mg; 70–79 kg → 20 mg; 80–89 kg → 22.5 mg; ≥90 kg → 25 mg', 'Alteplase: 0.9 mg/kg IV (MAX 90 mg; 10% bolus over 1 min, remaining 90% infused over 60 min)']],
         ['Pre-lysis BP lowering ONLY if >185/110 mmHg (maintain <180/105 post-lysis for 24 h)', ['Labetalol 10–20 mg IV over 1–2 min (may repeat ×1; hold if HR <60/asthma/HF) OR Nicardipine 5 mg/h IV, titrate by 2.5 mg/h q5–15min (max 15 mg/h) — withhold thrombolysis if BP remains >185/110']],
-        ['Symptomatic post-thrombolysis hemorrhage reversal (STAT)', ['Stop lytic, stat head CT + fibrinogen: Cryoprecipitate 10 units IV over 10–30 min (target fibrinogen ≥150–200 mg/dL) ± Tranexamic acid 1000 mg IV over 10 min']]
+        ['Symptomatic post-thrombolysis hemorrhage reversal (STAT)', ['Stop lytic, stat head CT + fibrinogen: Cryoprecipitate 10 units IV over 10–30 min (target fibrinogen ≥150–200 mg/dL) ± Tranexamic acid 1000 mg IV over 10 min']],
+        ['Orolingual angioedema during/after thrombolysis', ['Stop infusion immediately, secure airway early (awake fiberoptic if tongue/oropharyngeal swelling), give IV diphenhydramine 50 mg + IV methylprednisolone 125 mg + famotidine 20 mg IV; consider icatibant 30 mg SC / C1-esterase inhibitor per local protocol']]
     ],
     refs: ["AHA/ASA acute ischemic stroke guideline (2026)"]
 },

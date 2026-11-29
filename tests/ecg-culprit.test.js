@@ -171,7 +171,8 @@ test('computeOmiMetrics and LOOKALIKES provide accurate bedside differential met
     assert.ok(eSub.leads.V2.stMm >= 1.0, 'early anterior occlusion yields measurable precordial ST change');
     const salvHyper = Culprit.computeSalvageInfo(Object.assign({}, base, { culprit: 'lad-prox', phase: 0.12 }), Culprit.computeModel(ladState));
     const salvLate = Culprit.computeSalvageInfo(Object.assign({}, base, { culprit: 'lad-prox', phase: 0.90 }), Culprit.computeModel(ladState));
-    assert.ok(salvHyper.pct > salvLate.pct + 40, 'hyperacute salvageable penumbra vastly exceeds late presentation');
+    assert.ok(typeof salvHyper.pct === 'number' && salvHyper.pct >= 65, 'hyperacute phase reflects high salvageable myocardium band');
+    assert.equal(salvLate.pct, null, 'completed phase suppresses numeric salvage percentage');
 
     // Non-overlapping RV bullseye wedges 18 & 19
     const rv18 = Culprit.SEGMENTS.find(s => s.id === 18);
@@ -212,6 +213,31 @@ test('Physiological coupling refinements: LBBB baseline vs OMI, swirl, de Winter
     const dw = evalState({ culprit: 'lad-prox', phase: 0.34, deWinter: true });
     assert.ok(dw.L.V1.st <= 0.08 && dw.L.V2.st <= -0.10, 'de Winter V1 stays subtle alongside V2-V6 upsloping STD');
     assert.equal(dw.L.V3.stShape, 'upsloping');
+
+    // LBBB + proximal RCA triggers Sgarbossa Criterion 1 via inferior leads (II/aVF)
+    const lbbbRca = evalState({ culprit: 'rca-prox', conduction: 'lbbb' });
+    assert.equal(lbbbRca.o.sgarbossaMet, true);
+    assert.match(lbbbRca.o.sgarbossaRule, /Concordant STE.*(II|III|aVF)/);
+
+    // Completed anterior MI is not mislabeled as an acute OMI trap
+    const compAnt = evalState({ culprit: 'lad-prox', phase: 0.90 });
+    assert.match(compAnt.a.stemiLabel, /COMPLETED/i);
+    assert.doesNotMatch(compAnt.a.stemiTitle, /OMI TRAP|STEMI-Equivalent|acute occlusion/i);
+
+    // Core ACS drug chips always appear on acute occlusions, and LM does not show posterior OMI chip
+    const lm = evalState({ culprit: 'lm' });
+    assert.ok(lm.a.drugs.some(d => /Aspirin/i.test(d.label)), 'LM includes Aspirin + P2Y12 chip');
+    assert.ok(lm.a.drugs.some(d => /Primary PCI/i.test(d.label)), 'LM includes Emergent Reperfusion chip');
+    assert.ok(!lm.a.drugs.some(d => /V7–V9/i.test(d.label)), 'LM without V1-V3 STD/V7-V9 STE does not show posterior OMI chip');
+
+    // Every preset and every culprit key resolves to its own narrative
+    for (const p of Culprit.ALL_PRESETS) {
+        const key = Culprit.NARRATIVES[p.id] ? p.id : (p.mimic && p.mimic !== 'none' ? p.mimic : p.culprit);
+        assert.ok(Culprit.NARRATIVES[key], `Preset ${p.id} resolves to its own narrative`);
+    }
+    for (const cKey of Object.keys(Culprit.CULPRITS)) {
+        assert.ok(Culprit.NARRATIVES[cKey], `Culprit ${cKey} resolves to its own narrative`);
+    }
 
     // Wraparound distal LAD elevates inferior leads II, III, aVF cleanly
     const wrap = evalState({ culprit: 'lad-dist', anatomy: { wraparound: true } });

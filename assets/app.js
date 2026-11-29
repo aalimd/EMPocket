@@ -2423,10 +2423,10 @@
             trigger.disabled = true;
             trigger.textContent = 'Loading atlas…';
             try {
-                await import('./cardiac-atlas-reference-data.js?v=20261128-atlas-v119');
-                await import('./cardiac-cycle.js?v=20261128-atlas-v119');
-                await import('./cardiac-atlas-model.js?v=20261128-atlas-v119');
-                await import('./cardiac-atlas.js?v=20261128-atlas-v119');
+                await import('./cardiac-atlas-reference-data.js?v=20261129-atlas-v120');
+                await import('./cardiac-cycle.js?v=20261129-atlas-v120');
+                await import('./cardiac-atlas-model.js?v=20261129-atlas-v120');
+                await import('./cardiac-atlas.js?v=20261129-atlas-v120');
                 if (!window.CARDIAC_ATLAS) throw new Error('Cardiac atlas unavailable');
                 if (trigger.isConnected) window.CARDIAC_ATLAS.open(trigger);
             } catch (error) { toast('Cardiac atlas could not load. Refresh and try again.'); }
@@ -2523,9 +2523,9 @@
         markActive('ecg-culprit'); syncNav('ecg'); setTitle('OMI & Culprit Studio');
         setStageContext('OMI & Culprit Studio');
 
-        /* ── Password gate ── */
+        /* ── Password gate (unified with Cardiac Atlas) ── */
         if (!culpritUnlocked) {
-            try { culpritUnlocked = sessionStorage.getItem('cu-gate') === '1'; } catch (_) {}
+            try { culpritUnlocked = sessionStorage.getItem('ca-atlas-unlocked') === '1' || sessionStorage.getItem('cu-gate') === '1'; } catch (_) {}
         }
         if (!culpritUnlocked) {
             stage.innerHTML =
@@ -2535,10 +2535,11 @@
                 '<h1 style="font-size:1.35rem;margin:0 0 6px">OMI &amp; Culprit Studio</h1>' +
                 '<p style="color:var(--text-secondary,#888);margin:0 0 20px;font-size:.88rem">This section is under review. Enter the access code to continue.</p>' +
                 '<form data-cu-gate autocomplete="off" style="display:flex;flex-direction:column;gap:12px;align-items:center">' +
-                '<input type="password" inputmode="numeric" maxlength="6" placeholder="Access code" ' +
+                '<label for="cu-gate-input" class="sr-only">Access code</label>' +
+                '<input id="cu-gate-input" type="password" inputmode="numeric" maxlength="6" placeholder="Access code" aria-label="Access code" ' +
                   'style="width:160px;text-align:center;padding:10px 14px;border-radius:10px;border:1px solid var(--border-secondary,#444);background:var(--bg-card,#1a1a1a);color:var(--text-primary,#fff);font-size:1.1rem;letter-spacing:.25em" autocomplete="off">' +
                 '<button type="submit" class="cu-btn" style="padding:8px 28px;font-size:.92rem">Unlock</button>' +
-                '<p data-cu-gate-err style="color:#f44;font-size:.82rem;margin:0;min-height:1.2em"></p>' +
+                '<p data-cu-gate-err role="alert" style="color:#f44;font-size:.82rem;margin:0;min-height:1.2em"></p>' +
                 '</form>' +
                 '</div></section>';
             const form = stage.querySelector('[data-cu-gate]');
@@ -2549,7 +2550,7 @@
                 ev.preventDefault();
                 if (inp.value.trim() === '1252') {
                     culpritUnlocked = true;
-                    try { sessionStorage.setItem('cu-gate', '1'); } catch (_) {}
+                    try { sessionStorage.setItem('ca-atlas-unlocked', '1'); sessionStorage.setItem('cu-gate', '1'); } catch (_) {}
                     renderCulprit(target);
                 } else {
                     err.textContent = 'Incorrect code';
@@ -2564,7 +2565,7 @@
         const host = stage.querySelector('.ecg-culprit-host');
         const requestedHash = location.hash;
         try {
-            await import('./ecg-culprit.js?v=20261128-atlas-v119');
+            await import('./ecg-culprit.js?v=20261129-atlas-v120');
             if (location.hash !== requestedHash || !host || !host.isConnected) return;
             if (!window.ECG_CULPRIT) throw new Error('OMI & Culprit Studio unavailable');
             const modes = ['explore', 'course', 'cases', 'drill', 'challenge'];
@@ -2606,7 +2607,7 @@
         else if (id === 'library') { if (target === 'saved') { recordBackContext('library', '#library~saved'); renderStudy('saved', { nav: 'home', title: 'Saved topics', stageContext: 'Saved topics in your library' }); } else renderHome(preservePosition); }
         else if (id === 'ecg-hub' && design) { recordBackContext('ecg'); currentId=null; syncNav('ecg'); setTitle('ECG'); setStageContext('ECG learning'); design.ecg(); }
         else if (id === 'study') renderStudy(target || 'due');
-        else if (id === 'shift') renderShift(target);
+        else if (id === 'shift' || id === 'quick') renderShift(target);
         else if (id === 'calc') renderCalculators(target);
         else if (id === 'ecg-explorer') renderExplorer(target);
         else if (id === 'ecg-culprit') renderCulprit(target);
@@ -3698,7 +3699,7 @@
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 const hadController = isAppWorker(navigator.serviceWorker.controller);
-                navigator.serviceWorker.register('./sw.js?v=20261128-atlas-v119').then((registration) => {
+                navigator.serviceWorker.register('./sw.js?v=20261129-atlas-v120').then((registration) => {
                     navigator.serviceWorker.ready.then((ready) => {
                         if (ready.scope === new URL('./', location.href).href) setOfflineStatus('Ready for offline use');
                     });

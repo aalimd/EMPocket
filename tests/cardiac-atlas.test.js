@@ -28,7 +28,7 @@ test('conceptual valve sequence follows depolarization without simultaneously op
 });
 test('representative coronary scenarios produce lead-specific ST deviation, and normal is restored without mutation',()=>{
  const normal=A.createCase(E,72,'sinus','lad',false);
- const cases=[['lad','V3','III'],['lcx','aVL','III'],['rca','III','aVL']];
+ const cases=[['lad','V3','III'],['lcx','V6','V2'],['rca','III','aVL']];
  for(const [artery,positive,reciprocal] of cases){const c=A.createCase(E,72,'sinus',artery,true),t=c.beatTimes[0]+c.qrsMs+42;
   assert.ok(E.leadVoltageAt(positive,t,c,1)-E.leadVoltageAt(positive,t,normal,1)>.10,artery+' elevation');
   assert.ok(E.leadVoltageAt(reciprocal,t,c,1)-E.leadVoltageAt(reciprocal,t,normal,1)<-.05,artery+' reciprocal');
