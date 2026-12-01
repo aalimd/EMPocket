@@ -307,4 +307,40 @@ test('dynamic heart rate override and systolic duty cycle adjust ECG R-R interva
     assert.ok(Culprit.systolicCutoff(48) < Culprit.systolicCutoff(74));
     assert.ok(Culprit.systolicFraction(0.19, 74) > 0.99);
     assert.equal(Culprit.systolicFraction(0.7, 74), 0);
+
+    // Pre-J QRS waveform stays uncorrupted by large acute ST elevation and de Winter slopes upward from depressed J-point
+    const normalEcg = Culprit.ecgForState(Object.assign({}, base, { culprit: 'none' }), Culprit.computeModel(Object.assign({}, base, { culprit: 'none' })));
+    const qOn = normalEcg.prMs + 40;
+    const jPt = qOn + normalEcg.qrsMs;
+    const preJ = jPt - 18;
+    const baseAtPreJ = Culprit.leadWaveformSample(normalEcg.leads.V4, preJ, normalEcg, false);
+    const steSpec = Object.assign({}, normalEcg.leads.V4, { st: 0.45, stMm: 4.5, stShape: 'convex', terminalDistort: false });
+    const steAtPreJ = Culprit.leadWaveformSample(steSpec, preJ, normalEcg, false);
+    const steAtJ = Culprit.leadWaveformSample(steSpec, jPt, normalEcg, false);
+    assert.ok(Math.abs(steAtPreJ - baseAtPreJ) < 0.02, 'pre-J QRS stays cleanly gated during acute STEMI');
+    assert.ok(steAtJ - Culprit.leadWaveformSample(normalEcg.leads.V4, jPt, normalEcg, false) >= 0.42, 'J-point hits full STE amplitude');
+
+    const dwEcg = Culprit.ecgForState(Object.assign({}, base, { culprit: 'lad-prox', phase: 0.34, deWinter: true }), autoModel);
+    const dwQon = dwEcg.prMs + 40, dwJ = dwQon + dwEcg.qrsMs;
+    assert.ok(Culprit.leadWaveformSample(dwEcg.leads.V3, dwJ, dwEcg, false) < -0.08, 'de Winter depresses J-point in V3');
+    assert.ok(Culprit.leadWaveformSample(dwEcg.leads.V3, dwJ + 115, dwEcg, false) > 1.0, 'de Winter rises into tall symmetric T wave');
+
+    // Coupled 3D cardiac cycle biomechanics, valve exclusion, conduction block, and diastolic coronary perfusion
+    const normSt = Object.assign({}, base, { culprit: 'none' });
+    const normM = Culprit.computeModel(normSt);
+    const cycSys = Culprit.computeCardiacCycleSnapshot(0.16, normSt, normM, normalEcg);
+    const cycDia = Culprit.computeCardiacCycleSnapshot(0.52, normSt, normM, normalEcg);
+    const cycP = Culprit.computeCardiacCycleSnapshot(0.84, normSt, normM, normalEcg);
+    assert.ok(cycSys.aoOpen > 0.5 && cycSys.pvOpen > 0.5 && cycSys.mvOpen === 0 && cycSys.tvOpen === 0, 'semilunar valves open strictly while AV valves stay shut in systole');
+    assert.ok(cycDia.mvOpen > 0.5 && cycDia.tvOpen > 0.5 && cycDia.aoOpen === 0 && cycDia.pvOpen === 0, 'AV valves open cleanly while semilunar valves stay shut in diastole');
+    assert.ok(cycP.beatAtria > 0.3, 'atrial systole contracts in late diastole before QRS');
+    assert.ok(cycDia.corFlowLeft > cycSys.corFlowLeft + 0.4, 'left coronary intramural perfusion peaks in diastole');
+
+    const lbbbSt = Object.assign({}, base, { culprit: 'lad-prox', conduction: 'lbbb' });
+    const lbbbM = Culprit.computeModel(lbbbSt), lbbbE = Culprit.ecgForState(lbbbSt, lbbbM);
+    const cycLbbb = Culprit.computeCardiacCycleSnapshot(0.05, lbbbSt, lbbbM, lbbbE);
+    assert.equal(cycLbbb.lbbStalled, true);
+    assert.equal(cycLbbb.rbbStalled, false);
+    assert.ok(cycLbbb.beatRV > 0.2 && cycLbbb.beatLV === 0, 'LBBB creates early RV contraction ahead of delayed LV activation');
+    assert.ok(cycLbbb.sysBP < cycSys.sysBP, 'massive anterior injury reduces systolic perfusion pressure relative to normal');
 });
