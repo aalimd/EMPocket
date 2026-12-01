@@ -1189,7 +1189,7 @@
   }
 
   function makeCardioMVP(yaw, pitch, zoom, aspect) {
-    const camDist = 5.10 / clamp(zoom || 1, 0.55, 2.2);
+    const camDist = 5.35 / clamp(zoom || 1, 0.55, 2.2);
     const f = 1 / Math.tan(18.5 * Math.PI / 180); // 37 deg FOV
     const near = 0.4, far = 20.0;
     const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
@@ -1197,8 +1197,8 @@
     const r00 = cy,      r01 = 0,   r02 = -sy;
     const r10 = -sp * sy, r11 = cp, r12 = -sp * cy;
     const r20 = cp * sy,  r21 = sp, r22 = cp * cy;
-    // Frame supra-aortic arch trunks below top pills & cardiac apex cleanly above clot dock
-    const tx = 0, ty = -0.14, tz = -camDist;
+    // Frame supra-aortic arch trunks cleanly below top HUD pills & apex above clot bar
+    const tx = 0, ty = -0.06, tz = -camDist;
     const sx = f / Math.max(0.25, aspect);
     const syP = f;
     const nf = 1 / (near - far);
@@ -1922,7 +1922,7 @@
         ctx.restore();
       }
 
-      // Collision-avoided coronary branch pills
+      // Collision-avoided coronary branch pills (hide far-side branches unless X-ray, culprit, or hovered)
       if (state.showLabels && geo) {
         const placed = [];
         const items = geo.vesselList
@@ -1932,16 +1932,16 @@
             const pr = proj(pt);
             return { key, pr };
           })
-          .filter(it => state.xray || it.pr[2] > -0.22)
+          .filter(it => state.xray || it.key === state.culprit || it.key === state.hoveredVessel || it.pr[2] > 0.02)
           .sort((a, b) => b.pr[2] - a.pr[2]);
 
-        ctx.font = '700 9.5px sans-serif';
+        ctx.font = '700 9px sans-serif';
         for (const it of items) {
           const isCul = state.culprit === it.key;
           const isHov = state.hoveredVessel === it.key;
           const tag = CULPRITS[it.key]?.tag || it.key;
-          const tw = ctx.measureText(tag).width + 9;
-          const th = 15;
+          const tw = ctx.measureText(tag).width + 8;
+          const th = 14;
           let bx = clamp(it.pr[0] + 6, 4, cssW - tw - 4);
           let by = clamp(it.pr[1] - 11, 4, cssH - th - 4);
           // Push vertically to prevent overlapping labels
@@ -2545,13 +2545,53 @@
     ctx.lineWidth = 1.2;
     ctx.stroke();
 
+    // Synchronized green ECG beat timing bar + white sweep playhead aligned to cardiac phase ph
+    const ecgX0 = 10, ecgX1 = w - 10, ecgW = ecgX1 - ecgX0, ecgBaseY = h - 25;
+    const ecgBeatOffset = u => {
+      if (u >= 0.035 && u < 0.055) return 2.2 * Math.sin(((u - 0.035) / 0.02) * Math.PI);
+      if (u >= 0.055 && u < 0.08) return -11.5 * Math.sin(((u - 0.055) / 0.025) * Math.PI);
+      if (u >= 0.08 && u < 0.105) return 2.8 * Math.sin(((u - 0.08) / 0.025) * Math.PI);
+      const tStart = Math.max(0.14, cut * 0.44), tEnd = Math.min(0.68, cut + 0.05);
+      if (u >= tStart && u < tEnd) return -3.8 * Math.sin(((u - tStart) / (tEnd - tStart)) * Math.PI);
+      if (u >= 0.85 && u < 0.96) return -1.9 * Math.sin(((u - 0.85) / 0.11) * Math.PI);
+      return 0;
+    };
+    ctx.beginPath();
+    ctx.moveTo(ecgX0, ecgBaseY);
+    ctx.lineTo(ecgX1, ecgBaseY);
+    ctx.strokeStyle = 'rgba(74,222,128,0.16)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.beginPath();
+    for (let i = 0; i <= 72; i++) {
+      const u = i / 72;
+      const gx = ecgX0 + u * ecgW;
+      const gy = ecgBaseY + ecgBeatOffset(u);
+      if (i === 0) ctx.moveTo(gx, gy); else ctx.lineTo(gx, gy);
+    }
+    ctx.strokeStyle = state.echoPaused ? 'rgba(251,191,36,0.72)' : 'rgba(74,222,128,0.88)';
+    ctx.lineWidth = 1.25;
+    ctx.stroke();
+    const curX = ecgX0 + ph * ecgW;
+    const curY = ecgBaseY + ecgBeatOffset(ph);
+    ctx.beginPath();
+    ctx.moveTo(curX, ecgBaseY - 12);
+    ctx.lineTo(curX, ecgBaseY + 4);
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(curX, curY, 2.3, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+
     ctx.beginPath(); ctx.arc(w - 14, 18, 3.2, 0, Math.PI * 2); ctx.fillStyle = state.echoPaused ? '#f59e0b' : '#34d399'; ctx.fill();
     ctx.font = '700 10px monospace';
     ctx.fillStyle = state.echoPaused ? '#fbbf24' : 'rgba(134,239,172,0.88)';
     const spdTxt = state.echoPaused ? 'FROZEN' : (Number(state.echoSpeed || 1).toFixed(2).replace(/\.?0+$/, '') + 'x');
-    ctx.fillText(rate + ' bpm · ' + spdTxt + ' · MI 0.8', 10, h - 10);
+    ctx.fillText(rate + ' bpm · ' + spdTxt + ' · MI 0.8', 10, h - 9);
     ctx.fillStyle = 'rgba(148,163,184,0.86)';
-    ctx.fillText(state.highlightRwma ? 'Strain RWMA' : 'Pure B-Mode', w - 76, h - 10);
+    ctx.fillText(state.highlightRwma ? 'Strain RWMA' : 'Pure B-Mode', w - 76, h - 9);
   }
 
   /* ── 7. SVG Renderers: 12-Lead Paper & Interactive 17-Segment AHA Bull's-Eye ── */
@@ -2593,9 +2633,9 @@
       return `M${x1.toFixed(1)},${y1.toFixed(1)} A${rOut},${rOut} 0 0,1 ${x2.toFixed(1)},${y2.toFixed(1)} L${x3.toFixed(1)},${y3.toFixed(1)} A${rIn},${rIn} 0 0,0 ${x4.toFixed(1)},${y4.toFixed(1)} Z`;
     };
     const fillFor = (loss, motion) => {
-      if (loss > 0.65) return state.reperfusion !== 'occluded' ? '#f59e0b' : (state.phase >= 0.78 ? '#7c3aed' : '#ef4444');
+      if (loss > 0.65) return state.reperfusion !== 'occluded' ? '#d97706' : (state.phase >= 0.78 ? '#7c3aed' : '#e11d48');
       if (loss > 0.22) return '#fb923c';
-      return motion === 'hyperkinetic' ? '#22c55e' : '#334155';
+      return motion === 'hyperkinetic' ? '#2c3c4f' : '#243040';
     };
     const radii = { basal: [56, 76], mid: [34, 55], apical: [14, 33], rv: [79, 90] };
     let shapes = '';
@@ -2603,9 +2643,9 @@
       const s = st.seg;
       const isSel = state.selectedSeg === s.id;
       const strokeCol = isSel ? '#5eead4' : '#0f172a';
-      const strokeW = isSel ? '2.6' : '1.4';
+      const strokeW = isSel ? '2.4' : '1.2';
       if (s.ring === 'apex') {
-        shapes += `<circle class="cu-seg-wedge" data-seg-inspect="${s.id}" cx="100" cy="100" r="13" fill="${fillFor(st.loss, st.motion)}" stroke="${strokeCol}" stroke-width="${strokeW}"><title>${esc(s.name)} · ${Math.round(st.loss * 100)}% loss (${st.motion})</title></circle><text x="100" y="103" text-anchor="middle" font-size="7.5" fill="#fff" font-weight="700" pointer-events="none">17</text>`;
+        shapes += `<circle class="cu-seg-wedge" data-seg-inspect="${s.id}" cx="100" cy="100" r="13" fill="${fillFor(st.loss, st.motion)}" stroke="${strokeCol}" stroke-width="${strokeW}"><title>${esc(s.name)} · ${Math.round(st.loss * 100)}% loss (${st.motion})</title></circle><text x="100" y="103" text-anchor="middle" font-size="7.5" fill="#f8fafc" font-weight="700" pointer-events="none">17</text>`;
       } else {
         const [r0, r1] = radii[s.ring];
         const midA = (s.a0 + s.a1) / 2, [tx, ty] = polar(100, 100, (r0 + r1) / 2, midA);
@@ -2613,16 +2653,16 @@
           (s.id <= 19 ? `<text x="${tx.toFixed(1)}" y="${(ty + 2.3).toFixed(1)}" text-anchor="middle" font-size="${s.id >= 18 ? '5.8' : '6.8'}" fill="#f8fafc" font-weight="700" pointer-events="none">${s.id}</text>` : '');
       }
     }
-    return '<svg class="cu-bullseye-svg" viewBox="-12 -8 224 216" role="img" aria-label="Interactive AHA 17-segment LV and RV bullseye territory map — tap any segment to inspect supply">' + shapes +
+    return '<div class="cu-bullseye-wrap"><svg class="cu-bullseye-svg" viewBox="-12 -8 224 216" role="img" aria-label="Interactive AHA 17-segment LV and RV bullseye territory map — tap any segment to inspect supply">' + shapes +
       '<text x="100" y="3" text-anchor="middle" font-size="8.5" fill="currentColor" font-weight="800">ANT</text>' +
       '<text x="100" y="203" text-anchor="middle" font-size="8.5" fill="currentColor" font-weight="800">INF</text>' +
       '<text x="-3" y="103" text-anchor="middle" font-size="8.5" fill="currentColor" font-weight="800">RV</text>' +
-      '<text x="197" y="103" text-anchor="middle" font-size="8.5" fill="currentColor" font-weight="800">LAT</text></svg>';
+      '<text x="197" y="103" text-anchor="middle" font-size="8.5" fill="currentColor" font-weight="800">LAT</text></svg><span class="cu-bullseye-cap">Territory</span></div>';
   }
 
   const STORAGE_KEY = 'em-cps-culprit-v1';
   function loadSavedMastery() {
-    const empty = { level: 'resident', patientProfile: 'male40', stats: {}, bestStreak: 0, solvedCases: {} };
+    const empty = { level: 'resident', patientProfile: 'male40', stats: {}, bestStreak: 0, solvedCases: {}, courseAnswers: {} };
     try {
       if (typeof localStorage === 'undefined') return empty;
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -2643,7 +2683,7 @@
     if (!host) return;
     const savedMastery = loadSavedMastery();
     const state = {
-      mode: opts.tab === 'challenge' ? 'drill' : (['explore', 'course', 'cases', 'drill'].includes(opts.tab) ? opts.tab : 'explore'),
+      mode: ['explore', 'course', 'cases', 'drill', 'challenge'].includes(opts.tab) ? opts.tab : 'explore',
       level: ['novice', 'resident', 'fellow'].includes(savedMastery.level) ? savedMastery.level : 'resident',
       patientProfile: PATIENT_PROFILES[savedMastery.patientProfile] ? savedMastery.patientProfile : 'male40',
       activeCam: 'ap',
@@ -2683,19 +2723,19 @@
       echoSpeed: 1,
       echoPaused: typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false,
       rateOverride: null,
-      courseAnswers: {},
+      courseAnswers: Object.assign({}, savedMastery.courseAnswers || {}),
+      courseFocusId: null,
       shiftCaseIdx: 0,
       shiftMinutes: 0,
       shiftActions: { repeat: false, supp: false, echo: false, trop: false, asa: false, gtn: false, fluid: false, calc: false },
       shiftOutcome: null,
       solvedCases: Object.assign({}, savedMastery.solvedCases || {}),
       bestStreak: savedMastery.bestStreak || 0,
-      drillMode: opts.tab === 'challenge' ? 'osce' : 'practice',
-      drill: { deck: 'territory', mode: 'practice', idx: 0, current: null, feedback: null, score: 0, total: 0, streak: 0, stats: Object.assign({}, savedMastery.stats || {}), matrix: {}, timer: 0, running: false },
-      challenge: { level: 'core', qIdx: 0, questions: [], answers: [], done: false }
+      drill: { deck: 'territory', mode: 'practice', explain: false, idx: 0, current: null, feedback: null, score: 0, total: 0, streak: 0, stats: Object.assign({}, savedMastery.stats || {}), sprintLeft: 60, sprintEnded: false, sprintScore: 0, sprintTotal: 0, sprintStreak: 0, running: false },
+      challenge: { level: 'core', types: ['culprit', 'place', 'predict', 'sign'], qIdx: 0, questions: [], answers: [], done: false }
     };
 
-    let raf = 0, alive = true, lastTime = performance.now(), echoPhase = 0, lastHitList = [];
+    let raf = 0, alive = true, lastTime = performance.now(), echoPhase = 0, sprintAccum = 0, lastHitList = [];
     const presetsById = Object.fromEntries(ALL_PRESETS.map(p => [p.id, p]));
 
     // Create ONE persistent WebGL 3D Heart + HUD viewport box preserved across re-renders
@@ -2713,12 +2753,56 @@
     heartBox.appendChild(hudCanvas);
     const heartEngine = createCulpritHeartEngine(heartCanvas, hudCanvas);
 
-    function renderHeartStage(modelOpt, rateOpt) {
+    function getHeartViewData(modelOpt, rateOpt) {
+      if (state.mode === 'challenge' && !state.challenge.done) {
+        const ch = state.challenge;
+        const q = ch.questions[ch.qIdx];
+        if (q && q.kind === 'place') {
+          const ans = ch.answers[ch.qIdx];
+          const submitted = !!(ans && ans.submitted);
+          const pickedVessel = ans && ans.vessel ? ans.vessel : 'none';
+          const stView = Object.assign(isolatedCaseState(q.target), {
+            culprit: submitted ? q.target.culprit : pickedVessel,
+            mimic: 'none',
+            phase: 0.38,
+            showVector: submitted,
+            showLabels: true,
+            showAxes: false,
+            xray: state.xray,
+            yaw: state.yaw,
+            pitch: state.pitch,
+            zoom: state.zoom,
+            hoveredVessel: state.hoveredVessel
+          });
+          return { st: stView, model: computeModel(stView), rate: 74 };
+        }
+        if (q && q.kind === 'predict') {
+          const ans = ch.answers[ch.qIdx];
+          const submitted = !!(ans && ans.submitted);
+          const stView = Object.assign(isolatedCaseState(q.target), {
+            showVector: submitted,
+            showLabels: true,
+            showAxes: false,
+            xray: state.xray,
+            yaw: state.yaw,
+            pitch: state.pitch,
+            zoom: state.zoom,
+            hoveredVessel: state.hoveredVessel
+          });
+          const pm = computeModel(stView);
+          return { st: stView, model: pm, rate: ecgForState(stView, pm).rate };
+        }
+      }
       const m = modelOpt || computeModel(state);
       const effRate = rateOpt || ecgForState(state, m).rate;
-      const beatSys = systolicFraction(echoPhase, effRate);
-      if (heartEngine) heartEngine.draw(state, m, beatSys);
-      else renderHeartCanvas(heartCanvas, state, m, lastHitList);
+      return { st: state, model: m, rate: effRate };
+    }
+
+    function renderHeartStage(modelOpt, rateOpt) {
+      const { st, model, rate } = getHeartViewData(modelOpt, rateOpt);
+      const beatSys = systolicFraction(echoPhase, rate);
+      if (heartEngine) heartEngine.draw(st, model, beatSys);
+      else renderHeartCanvas(heartCanvas, st, model, lastHitList);
     }
 
     // Bind pointer orbit, hover GPU picking, click vessel occlusion, and wheel zoom ONCE
@@ -2769,6 +2853,19 @@
           }
         }
         if (picked) {
+          if (state.mode === 'challenge') {
+            const ch = state.challenge;
+            const q = ch.questions[ch.qIdx];
+            if (!ch.done && q && q.kind === 'place') {
+              const curAns = ch.answers[ch.qIdx] || { vessel: null, submitted: false };
+              if (!curAns.submitted) {
+                ch.answers[ch.qIdx] = { vessel: picked, submitted: false };
+                renderAll();
+              }
+            }
+            drag = null;
+            return;
+          }
           state.culprit = picked;
           state.mimic = 'none';
           state.activePreset = '';
@@ -2875,13 +2972,13 @@
       renderAll();
     }
 
-    function gradePredictions(ecg) {
+    function gradePredictions(ecg, preds = state.predictions) {
       const stdLeads = ['I', 'II', 'III', 'aVR', 'aVL', 'aVF', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6'];
       let correct = 0;
       const detail = {};
       for (const l of stdLeads) {
         const mm = ecg.leads[l].stMm;
-        const guess = state.predictions[l] || 'flat';
+        const guess = (preds && preds[l]) || 'flat';
         const expected = mm >= 0.8 ? 'ste' : (mm <= -0.8 ? 'std' : 'flat');
         const borderline = Math.abs(mm) >= 0.4 && Math.abs(mm) < 1.0;
         const ok = guess === expected || (borderline && (guess === 'flat' || guess === (mm > 0 ? 'ste' : 'std')));
@@ -2891,33 +2988,106 @@
       return { correct, total: 12, detail };
     }
 
-    function makeDrillItem(deck) {
-      const pool = deck === 'territory' ? PRESET_GROUPS[0].items.slice(0, 7).concat([{ id: 'none', name: 'No occlusion (pericarditis)', sub: 'Pericarditis mimic', culprit: 'none', mimic: 'pericarditis' }])
+    function getDrillPool(deck) {
+      return deck === 'territory' ? PRESET_GROUPS[0].items.slice(0, 7).concat([{ id: 'none', name: 'No occlusion (pericarditis)', sub: 'Pericarditis mimic', culprit: 'none', mimic: 'pericarditis' }])
         : deck === 'signs' ? ['hyperacute-lad', 'dewinter', 'swirl', 'south-african', 'aslanger', 'wellens-a', 'lcx-prox', 'post-rep', 'lbbb-omi', 'subendo'].map(id => presetsById[id]).filter(Boolean)
         : deck === 'echo' ? PRESET_GROUPS[0].items.slice(0, 7)
         : ['lad-prox', 'rca-prox', 'pericarditis', 'earlyrep', 'lvh', 'hyperk', 'aneurysm', 'takotsubo'].map(id => presetsById[id]).filter(Boolean);
-      const chosen = pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function makeDrillItem(deck, avoidId = null) {
+      const pool = getDrillPool(deck);
+      const stats = (state.drill && state.drill.stats) || {};
+      const candidates = pool.length > 1 && avoidId ? pool.filter(p => p.id !== avoidId) : pool;
+      let totalW = 0;
+      const weights = candidates.map(p => {
+        const s = stats[p.id];
+        const w = !s || !s.n ? 3.2 : Math.max(0.6, (1.18 - s.ok / s.n) * 3.0);
+        totalW += w;
+        return w;
+      });
+      let r = Math.random() * totalW;
+      let chosen = candidates[candidates.length - 1];
+      for (let i = 0; i < candidates.length; i++) {
+        r -= weights[i];
+        if (r <= 0) { chosen = candidates[i]; break; }
+      }
       return { chosen, pool };
     }
 
-    function buildChallengeSet(level) {
-      const src = level === 'advanced' ? ALL_PRESETS.filter(p => p.culprit !== 'none' || ['pericarditis', 'hyperk', 'takotsubo'].includes(p.id))
-        : PRESET_GROUPS[0].items.concat([presetsById['south-african'], presetsById['subendo'], presetsById['pericarditis']]);
+    function buildChallengeSet(level, types = ['culprit', 'place', 'predict', 'sign']) {
+      const enabled = (types && types.length) ? types : ['culprit', 'place', 'predict', 'sign'];
+      const culpritPool = level === 'advanced'
+        ? PRESET_GROUPS[0].items.concat([presetsById['ramus'], presetsById['rv-branch'], presetsById['pda']]).filter(p => p && p.culprit && p.culprit !== 'none')
+        : PRESET_GROUPS[0].items.filter(p => p && p.culprit && p.culprit !== 'none');
+      const signPool = (level === 'advanced'
+        ? ['hyperacute-lad', 'dewinter', 'swirl', 'south-african', 'aslanger', 'wellens-a', 'wellens-b', 'lbbb-omi', 'subendo', 'pericarditis', 'hyperk', 'takotsubo']
+        : ['south-african', 'dewinter', 'wellens-a', 'subendo', 'pericarditis', 'earlyrep', 'hyperk', 'aneurysm'])
+        .map(id => presetsById[id]).filter(Boolean);
+      const mixedPool = culpritPool.concat(signPool);
+      const shufflePick = arr => arr[Math.floor(Math.random() * arr.length)];
       const qs = [];
       for (let i = 0; i < 10; i++) {
-        const target = src[i % src.length];
+        const kind = enabled[i % enabled.length];
+        const src = (kind === 'place' || kind === 'predict') ? culpritPool : kind === 'sign' ? signPool : mixedPool;
+        const target = src[(i * 3 + Math.floor(Math.random() * src.length)) % src.length];
         const choices = [target];
-        while (choices.length < 4) {
-          const cand = src[Math.floor(Math.random() * src.length)];
-          if (!choices.some(c => c.id === cand.id)) choices.push(cand);
+        if (kind === 'culprit' || kind === 'sign') {
+          let guard = 0;
+          while (choices.length < Math.min(4, src.length) && guard++ < 40) {
+            const cand = shufflePick(src);
+            if (!choices.some(c => c.id === cand.id)) choices.push(cand);
+          }
+          choices.sort(() => Math.random() - 0.5);
         }
-        choices.sort(() => Math.random() - 0.5);
-        qs.push({ type: i % 2 === 0 ? 'Find the culprit' : 'Interpret the pattern', target, choices });
+        const promptTitle = kind === 'place' ? 'Place the clot on the 3D coronary tree'
+          : kind === 'predict' ? 'Predict the 12-lead ST pattern from this occlusion'
+          : kind === 'sign' ? 'Name the high-risk OMI sign or mimic'
+          : 'Identify the culprit vessel on this 12-lead ECG';
+        qs.push({ kind, type: promptTitle, target, choices });
       }
       return qs;
     }
 
-    function renderExplore(model, ecg) {
+    function isChallengeAnswered(q, ans) {
+      if (!q || ans === undefined || ans === null) return false;
+      if (q.kind === 'place' || q.kind === 'predict') return !!ans.submitted;
+      return typeof ans === 'string' && ans.length > 0;
+    }
+
+    function isChallengeCorrect(q, ans) {
+      if (!isChallengeAnswered(q, ans)) return false;
+      if (q.kind === 'place') return ans.vessel === q.target.culprit;
+      if (q.kind === 'predict') return !!(ans.res && ans.res.correct >= 9);
+      return ans === q.target.id;
+    }
+
+    const supportsNativeSwitch = typeof HTMLInputElement !== 'undefined' && 'switch' in HTMLInputElement.prototype;
+    const switchCls = supportsNativeSwitch ? 'cu-switch' : 'cu-switch cu-switch-poly';
+
+    function renderLeadCellHtml(l, ecg, opts = {}) {
+      const showSt = opts.showSt !== false;
+      const showCompare = !!opts.showCompare;
+      const activeMirrors = opts.activeMirrors || [];
+      const focusedLead = opts.focusedLead || null;
+      const patientProfile = opts.patientProfile || state.patientProfile || 'male40';
+      const interactive = opts.interactive !== false;
+      const mm = ecg.leads[l].stMm;
+      const isSupp = ['V4R', 'V7', 'V8', 'V9'].includes(l);
+      const steThresh = isSupp ? 0.5 : (['V2', 'V3'].includes(l) ? (PATIENT_PROFILES[patientProfile]?.v23Mm || 2.0) : 1.0);
+      const stdThresh = isSupp ? -0.5 : -0.8;
+      const badgeCls = showSt ? (mm >= steThresh ? 'is-ste' : mm <= stdThresh ? 'is-std' : '') : '';
+      const showVal = showSt && (mm >= steThresh || mm <= stdThresh || Math.abs(mm) >= 0.4);
+      const pillTxt = showVal ? `${l} ${mm > 0 ? '+' : ''}${mm}` : l;
+      const mirCls = activeMirrors.includes(l) ? ' is-mirror' : '';
+      const head = `<span class="cu-lead-head"><span class="cu-lead-pill ${badgeCls}">${esc(pillTxt)}</span></span>`;
+      const svg = buildLeadSvg(l, ecg, { showCompare });
+      return interactive
+        ? `<button type="button" class="cu-lead-cell${mirCls}" data-focus-lead="${l}" aria-pressed="${focusedLead === l}">${head}${svg}</button>`
+        : `<div class="cu-lead-cell">${head}${svg}</div>`;
+    }
+
+    function computeExploreContext(model, ecg) {
       const narKey = (state.activePreset && NARRATIVES[state.activePreset]) ? state.activePreset
         : (state.mimic !== 'none' && NARRATIVES[state.mimic]) ? state.mimic
         : (state.subendocardial >= 0.6 && state.culprit === 'none') ? 'subendo'
@@ -2925,25 +3095,44 @@
         : (state.swirl && NARRATIVES.swirl) ? 'swirl'
         : state.culprit;
       const nar = NARRATIVES[narKey] || { summary: 'No pattern notes yet for this configuration.', pearls: [] };
-      const leadOrder = ['I', 'aVR', 'V1', 'V4', 'II', 'aVL', 'V2', 'V5', 'III', 'aVF', 'V3', 'V6'];
       const phaseName = state.mimic !== 'none' ? ('Mimic · ' + state.mimic.toUpperCase())
         : state.reperfusion === 'rep-early' ? 'Reperfused · early (Wellens A)'
         : state.reperfusion === 'rep-late' ? 'Reperfused · late (Wellens B)'
         : state.phase < 0.20 ? 'Hyperacute phase' : state.phase < 0.55 ? 'Acute phase' : state.phase < 0.80 ? 'Evolving phase' : 'Completed infarct';
-      const rwmaGroups = ['akinetic', 'dyskinetic', 'hypokinetic', 'hyperkinetic'].map(g => {
-        const names = model.segStates.filter(s => s.motion === g).map(s => s.seg.name);
-        return names.length ? `<div class="cu-rwma-row"><span class="cu-rwma-tag cu-rwma-${g}">${g}</span><span>${esc(g === 'hyperkinetic' && names.length > 4 ? 'Remote non-ischemic segments compensate' : names.join(', '))}</span></div>` : '';
-      }).join('');
-      const predGrade = state.predictMode ? gradePredictions(ecg) : null;
       const alertInfo = evaluateClinicalAlert(state, model, ecg);
       const omiMath = computeOmiMetrics(ecg, state);
       const lookalike = findLookalike(state);
       const salvage = computeSalvageInfo(state, model);
       const traineeLens = getTraineeLens(state.level, state, model, ecg, alertInfo, omiMath);
-      const isIschemicView = state.mimic === 'none';
-      const activeMirrors = state.focusedLead ? (LEAD_MIRRORS[state.focusedLead] || []) : [];
+      return { nar, phaseName, alertInfo, omiMath, lookalike, salvage, traineeLens };
+    }
 
-      // Live 3-column criteria comparison verdicts
+    function renderTimeLabelsHtml() {
+      return [['hyper', 0.12, 'Hyperacute', 'first ~30 min'], ['acute', 0.38, 'Acute', '~1–3 h'], ['evol', 0.68, 'Evolving', '~6–12 h'], ['comp', 0.90, 'Completed', '1–3 days']]
+        .map(([, v, t, sub], i) => `<button type="button" class="cu-time-step ${(i === 0 && state.phase < 0.2) || (i === 1 && state.phase >= 0.2 && state.phase < 0.55) || (i === 2 && state.phase >= 0.55 && state.phase < 0.8) || (i === 3 && state.phase >= 0.8) ? 'is-active' : ''}" data-phase-jump="${v}"><strong>${t}</strong>${sub}</button>`)
+        .join('');
+    }
+
+    function renderSalvageHtml(model, salvage) {
+      if (state.mimic !== 'none' || model.occ.size === 0) return '';
+      return `<div class="cu-salvage-inline">
+        ${salvage.pct !== null ? `<div class="cu-salvage-track" aria-hidden="true"><div class="cu-salvage-fill" style="width:${salvage.pct}%;background:${salvage.color}"></div></div>` : ''}
+        <span><strong>${esc(salvage.label)}</strong></span>
+      </div>`;
+    }
+
+    function renderRwmaHtml(model) {
+      return ['akinetic', 'dyskinetic', 'hypokinetic', 'hyperkinetic'].map(g => {
+        const names = model.segStates.filter(s => s.motion === g).map(s => s.seg.name);
+        return names.length ? `<div class="cu-rwma-row"><span class="cu-rwma-tag cu-rwma-${g}">${g}</span><span>${esc(g === 'hyperkinetic' && names.length > 4 ? 'Remote non-ischemic segments compensate' : names.join(', '))}</span></div>` : '';
+      }).join('') || '<span class="cu-meta">Normal vigorous global systolic thickening across all 17 LV segments and RV free wall.</span>';
+    }
+
+    function renderEcgBodyHtml(model, ecg, ctx) {
+      const leadOrder = ['I', 'aVR', 'V1', 'V4', 'II', 'aVL', 'V2', 'V5', 'III', 'aVF', 'V3', 'V6'];
+      const predGrade = state.predictMode ? gradePredictions(ecg) : null;
+      const activeMirrors = state.focusedLead ? (LEAD_MIRRORS[state.focusedLead] || []) : [];
+      const { alertInfo, omiMath } = ctx;
       const isEquiv = alertInfo.cssClass === 'is-trap' && model.occ.size > 0 && state.reperfusion === 'occluded';
       const isSec = state.mimic === 'none' && model.occ.size === 0 && state.subendocardial >= 0.45;
       const legacyCol = alertInfo.cssClass === 'is-stemi' ? 'is-hit' : '';
@@ -2953,6 +3142,52 @@
       const hasRwma = model.segStates.some(s => ['akinetic', 'dyskinetic', 'hypokinetic'].includes(s.motion));
       const pocusTxt = state.mimic === 'takotsubo' ? 'Global Apical Balloon' : hasRwma ? `Focal Deficit (${model.lvef}%)` : `Preserved (${model.lvef}%)`;
 
+      return `${state.predictMode ? `<div class="cu-predict-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><strong>Predict before viewing the 12-lead</strong><span class="cu-meta">${state.predictChecked ? `${predGrade.correct} / 12 leads match (borderline 0.4–1.0 mm accepts either)` : 'Tap leads to cycle — → ▲ STE → ▼ STD'}</span></div>
+          <div class="cu-predict-grid">${leadOrder.map(l => {
+            const cur = state.predictions[l] || 'flat';
+            const stCls = cur === 'ste' ? 'p-ste' : cur === 'std' ? 'p-std' : '';
+            const resCls = state.predictChecked ? (predGrade.detail[l].ok ? 'p-ok' : 'p-miss') : '';
+            return `<button type="button" class="cu-pred-btn ${stCls} ${resCls}" data-pred-lead="${l}"><strong>${l}</strong><span>${cur === 'ste' ? 'STE ▲' : cur === 'std' ? 'STD ▼' : 'Flat —'}</span>${state.predictChecked ? `<small>${ecg.leads[l].stMm >= 0 ? '+' : ''}${ecg.leads[l].stMm} mm</small>` : ''}</button>`;
+          }).join('')}</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="cu-btn cu-primary" data-action="check-predict">Reveal &amp; check ECG</button><button type="button" class="cu-btn" data-action="clear-predict">Reset</button></div>
+        </div>` : ''}
+        <div class="cu-ecg-paper-wrap" ${state.predictMode && !state.predictChecked ? 'hidden' : ''}>
+          <div class="cu-ecg-grid">${leadOrder.map(l => renderLeadCellHtml(l, ecg, { showSt: state.showStValues, showCompare: state.showCompare, activeMirrors, focusedLead: state.focusedLead })).join('')}</div>
+          <div class="cu-rhythm-cell"><button type="button" class="cu-lead-cell" style="width:100%" data-focus-lead="II"><span class="cu-lead-head"><span class="cu-lead-pill">II · rhythm strip</span></span>${buildRhythmStripSvg(ecg)}</button></div>
+          ${state.showSupplemental ? `<div class="cu-supp-row">${['V4R', 'V7', 'V8', 'V9'].map(l => renderLeadCellHtml(l, ecg, { showSt: state.showStValues, showCompare: state.showCompare, activeMirrors, focusedLead: state.focusedLead })).join('')}</div>` : ''}
+        </div>
+        <div class="cu-ecg-foot">
+          <span>Click any lead to see the heart from its electrode &amp; calipers.${ecg.terminalQrsDistortion ? ' <strong style="color:var(--cu-ste)">Terminal QRS distortion present (V2–V3)</strong>' : ''}</span>
+          <div class="cu-sex-bar">
+            <span class="cu-meta">V2–V3 cutoff:</span>
+            <div class="cu-seg-track" role="group" aria-label="Fifth UDMI V2-V3 patient threshold">
+              ${Object.values(PATIENT_PROFILES).map(p => `<button type="button" class="cu-seg-btn" data-patient-prof="${p.id}" aria-pressed="${state.patientProfile === p.id}">${esc(p.label)} ≥${p.v23Mm}</button>`).join('')}
+            </div>
+          </div>
+        </div>
+        <div class="cu-ecg-criteria">
+          <div class="cu-guideline-strip" aria-label="Guideline comparison matrix">
+            <div class="cu-verdict-chip ${legacyCol}"><strong>Legacy 2-Lead Cutoff</strong><span>${esc(legacyTxt)}</span></div>
+            <div class="cu-verdict-chip ${udmiCol}"><strong>2025 ACS / Fifth UDMI (2026)</strong><span>${esc(udmiTxt)}</span></div>
+            <div class="cu-verdict-chip ${hasRwma ? 'is-warn' : ''}"><strong>Bedside POCUS Correlation</strong><span>${esc(pocusTxt)}</span></div>
+          </div>
+          <div class="cu-omi-math" aria-label="Quantitative OMI criteria metrics">
+            <span class="cu-math-chip">Max V1–V4: <strong>${omiMath.maxV1V4 >= 0 ? '+' : ''}${omiMath.maxV1V4} mm</strong></span>
+            <span class="cu-math-chip">III/II: <strong>${esc(omiMath.iiiOverIi)}</strong></span>
+            <span class="cu-math-chip">aVL: <strong>${omiMath.avlSt >= 0 ? '+' : ''}${omiMath.avlSt} mm</strong></span>
+            <span class="cu-math-chip">V1/V2: <strong>${esc(omiMath.v1VsV2)} mm</strong></span>
+            <span class="cu-math-chip">Max T/QRS: <strong>${omiMath.maxTQrs}</strong></span>
+            <span class="cu-math-chip">ΣT/ΣQRS: <strong>${omiMath.sumTQrs}</strong></span>
+            ${omiMath.maxPost >= 0.3 ? `<span class="cu-math-chip" style="border-color:var(--cu-ste);color:var(--cu-ste)">V7–V9: +${omiMath.maxPost} mm</span>` : ''}
+            ${omiMath.sgarbossa !== null ? `<span class="cu-math-chip" style="border-color:${omiMath.sgarbossaMet ? 'var(--cu-ste)' : 'var(--cu-line)'};color:${omiMath.sgarbossaMet ? 'var(--cu-ste)' : 'inherit'}">Sgarbossa: ${omiMath.sgarbossaMet ? 'POS' : 'Neg'} (${omiMath.sgarbossa})</span>` : ''}
+          </div>
+        </div>`;
+    }
+
+    function renderInspectorHtml(model, ecg, ctx) {
+      const { nar, phaseName, alertInfo, lookalike, traineeLens } = ctx;
+      const isIschemicView = state.mimic === 'none';
       let segNoteHtml = '';
       if (state.selectedSeg) {
         const selSt = model.segStates.find(x => x.seg.id === state.selectedSeg);
@@ -2972,204 +3207,227 @@
           </div>`;
         }
       }
-
-      return `<div class="cu-triage-strip" aria-label="Bedside EM decision and drug safety alerts" aria-live="polite">
-        <div class="cu-alert-box ${alertInfo.cssClass}">
-          <div class="cu-alert-head"><span class="cu-alert-pill">${esc(alertInfo.stemiLabel)}</span><span class="cu-meta" data-triage-rate-meta>${ecg.rate} bpm${ecg.isCustomRate ? ' (manual)' : ''} · LVEF ${model.lvef}% · WMSI ${model.wmsi}</span></div>
+      return `<div class="cu-triage-banner ${alertInfo.cssClass}" aria-live="polite">
+          <div class="cu-alert-head"><span class="cu-alert-pill">${esc(alertInfo.stemiLabel)}</span><span class="cu-mono-meta" data-triage-rate-meta>${ecg.rate} bpm${ecg.isCustomRate ? ' (manual)' : ''} · LVEF ${model.lvef}%</span></div>
           <p class="cu-alert-title">${esc(alertInfo.stemiTitle)}</p>
           <p class="cu-alert-copy">${esc(alertInfo.stemiDetail)}</p>
         </div>
-        <div class="cu-alert-box">
-          <div class="cu-alert-head"><strong>ED Pharmacology &amp; Resus Guardrail</strong><span class="cu-meta">2025 ACS / Fifth UDMI</span></div>
-          <div class="cu-drug-tags">${alertInfo.drugs.map(d => `<span class="cu-drug-tag ${d.warn ? 'is-warn' : ''}">${esc(d.label)}</span>`).join('')}</div>
-          <p class="cu-alert-copy">${esc(nar.summary)}</p>
+        <div class="cu-bullseye-row">
+          <div>
+            <div class="cu-kicker">Culprit · ${esc(phaseName)}</div>
+            <h2 class="cu-culprit-title">${esc(state.mimic !== 'none' ? (presetsById[state.activePreset]?.name || state.mimic) : (CULPRITS[state.culprit]?.label || 'Patent coronary circulation'))}</h2>
+            <div class="cu-risk-chips">${isIschemicView && model.territories.length ? model.territories.map(t => `<span class="cu-risk-chip">${esc(t.region)} ${t.pct}%</span>`).join('') : '<span class="cu-meta">Tap bullseye segments 1–19 to inspect supply</span>'}</div>
+          </div>
+          ${state.predictMode && !state.predictChecked ? '<div class="cu-meta" style="text-align:center">Bullseye reveals after ST check</div>' : buildBullseyeSvg(model, state)}
         </div>
-      </div>
+        ${segNoteHtml}
+        ${traineeLens ? `<div class="cu-seg-note" style="border-style:solid"><strong>${esc(traineeLens.title)}:</strong> ${esc(traineeLens.copy)}</div>` : ''}
+        ${!(state.predictMode && !state.predictChecked) ? `<div class="cu-lead-summary">
+          <div class="cu-lead-line"><span class="cu-lead-tag t-ste">STE</span><span>${ecg.ste.length ? esc(ecg.ste.join(', ')) : '—'}</span></div>
+          <div class="cu-lead-line"><span class="cu-lead-tag t-minor">Minor</span><span>${ecg.minor.length ? esc(ecg.minor.join(', ')) : '—'}</span></div>
+          <div class="cu-lead-line"><span class="cu-lead-tag t-std">STD</span><span>${ecg.std.length ? esc(ecg.std.join(', ')) : '—'}</span></div>
+        </div>` : '<p class="cu-meta" style="margin:0">ST findings are hidden until you reveal your prediction.</p>'}
+        <p class="cu-narrative-callout">${esc(nar.summary)}</p>
+        <div class="cu-drug-block">
+          <span class="cu-rep-label">ED Pharmacology &amp; Guardrails</span>
+          <div class="cu-drug-tags">${alertInfo.drugs.map(d => `<span class="cu-drug-tag ${d.warn ? 'is-warn' : ''}">${esc(d.label)}</span>`).join('')}</div>
+        </div>
+        <div class="cu-lookalike-box">
+          <div class="cu-lookalike-head">
+            <strong style="font-size:.8rem">#1 Lookalike: ${esc(lookalike.title)}</strong>
+            <button type="button" class="cu-btn" data-action="ab-compare" aria-pressed="${!!state.abComparePrev}">${state.abComparePrev ? '↩ Return to ' + esc(state.abComparePrev.label) : 'A/B Compare →'}</button>
+          </div>
+          <p class="cu-ctrl-help">${esc(lookalike.cue)}</p>
+        </div>
+        ${(nar.pearls && nar.pearls.length) ? `<div class="cu-pearl-list">${nar.pearls.map(([t, b]) => `<details class="cu-pearl"><summary>${esc(t)}</summary><p>${esc(b)}</p></details>`).join('')}</div>` : ''}
+        ${nar.emLinks ? `<div class="cu-em-links">${nar.emLinks.map(([h, l]) => `<a href="${h}">${esc(l)} →</a>`).join('')}</div>` : ''}`;
+    }
 
-      <div class="cu-bench">
-        <div class="cu-grid">
-          <section class="cu-card">
+    function renderCamBarHtml(withSpin = false) {
+      return `<div class="cu-cam-float">
+        <div class="cu-cam-bar" role="group" aria-label="Camera views">${Object.keys(CAMS).map(k => {
+          const activeCam = Math.abs(state.yaw - CAMS[k].yaw) < 0.08 && Math.abs(state.pitch - CAMS[k].pitch) < 0.08;
+          return `<button type="button" data-cam="${k}" aria-pressed="${activeCam}" title="${esc(CAM_GANTRY_NOTES[k] || k)}">${k.toUpperCase()}</button>`;
+        }).join('')}</div>
+        ${withSpin ? `<button type="button" class="cu-spin-btn" data-action="spin" aria-pressed="${state.spin}">Spin</button>` : ''}
+      </div>`;
+    }
+
+    function renderExplore(model, ecg) {
+      const ctx = computeExploreContext(model, ecg);
+      const { phaseName, salvage } = ctx;
+      const activeMirrors = state.focusedLead ? (LEAD_MIRRORS[state.focusedLead] || []) : [];
+      const vesselNames = { lm: 'Left main', lad: 'Left anterior descending', s1: 'First septal', d1: 'First diagonal', ramus: 'Ramus intermedius', lcx: 'Left circumflex', om1: 'Obtuse marginal', rca: 'Right coronary artery', rv: 'RV branch', pda: 'Posterior descending' };
+      const curVessel = CULPRITS[state.culprit]?.vessel;
+      const clotEyebrow = state.mimic !== 'none' ? 'No occlusion · Mimic active' : state.culprit === 'none' ? 'Patent coronaries' : ('Occlusion · ' + (vesselNames[curVessel] || 'Coronary tree'));
+      const tabPanelAttr = tabKey => (state.rightTab === tabKey ? 'tabindex="0"' : 'hidden="until-found"');
+
+      return `<div class="cu-explore-grid">
+        <div class="cu-main-col">
+          <section class="cu-card" aria-label="Interactive 3D coronary heart">
             <div class="cu-stage-wrap">
-              <div class="cu-stage-top">
-                <div class="cu-cam-bar" role="group" aria-label="Camera views">${Object.keys(CAMS).map(k => {
-                  const activeCam = Math.abs(state.yaw - CAMS[k].yaw) < 0.08 && Math.abs(state.pitch - CAMS[k].pitch) < 0.08;
-                  return `<button type="button" data-cam="${k}" aria-pressed="${activeCam}" title="${esc(CAM_GANTRY_NOTES[k] || k)}">${k.toUpperCase()}</button>`;
-                }).join('')}<button type="button" data-action="spin" aria-pressed="${state.spin}">Spin</button></div>
-                <div class="cu-overlay-bar" role="group" aria-label="Heart overlays">
-                  <button type="button" data-overlay="showVector" aria-pressed="${state.showVector}">ST vector</button>
-                  <button type="button" data-overlay="showAxes" aria-pressed="${state.showAxes}">Lead axes</button>
-                  <button type="button" data-overlay="xray" aria-pressed="${state.xray}">X-ray</button>
-                  <button type="button" data-overlay="showLabels" aria-pressed="${state.showLabels}">Labels</button>
-                </div>
+              ${renderCamBarHtml(true)}
+              <div class="cu-overlay-bar" role="group" aria-label="Heart overlays">
+                <button type="button" data-overlay="showVector" aria-pressed="${state.showVector}">ST vector</button>
+                <button type="button" data-overlay="showAxes" aria-pressed="${state.showAxes}">Lead axes</button>
+                <button type="button" data-overlay="xray" aria-pressed="${state.xray}">X-ray</button>
+                <button type="button" data-overlay="showLabels" aria-pressed="${state.showLabels}">Labels</button>
               </div>
               <div class="cu-canvas-box" data-heart-slot></div>
-              ${state.leadEye ? `<div class="cu-lead-eye-banner"><span><strong>Lead’s-eye · ${esc(state.leadEye.lead)}</strong> · Calipers: J ${state.leadEye.val >= 0 ? '+' : ''}${state.leadEye.val} mm, T ${state.leadEye.tMm >= 0 ? '+' : ''}${state.leadEye.tMm} mm, QRS ${state.leadEye.qrsPpMm} mm (T/QRS ${state.leadEye.tQrsRatio})${activeMirrors.length ? ' · Mirror pair: ' + esc(activeMirrors.join(', ')) : ''} — ${esc(state.leadEye.text)}</span><button type="button" data-action="close-lead-eye">Done</button></div>` : ''}
+              ${state.leadEye ? `<div class="cu-lead-eye-banner"><span><strong>Lead’s-eye · ${esc(state.leadEye.lead)}</strong> · J ${state.leadEye.val >= 0 ? '+' : ''}${state.leadEye.val} mm, T ${state.leadEye.tMm >= 0 ? '+' : ''}${state.leadEye.tMm} mm (T/QRS ${state.leadEye.tQrsRatio})${activeMirrors.length ? ' · Mirror: ' + esc(activeMirrors.join(', ')) : ''} — ${esc(state.leadEye.text)}</span><button type="button" data-action="close-lead-eye">Done</button></div>` : ''}
               <div class="cu-clot-bar">
+                <span class="cu-clot-dot-ring ${state.culprit === 'none' || state.mimic !== 'none' ? 'is-clear' : ''}" aria-hidden="true"></span>
                 <div class="cu-clot-info">
-                  <div class="cu-clot-tag ${state.culprit === 'none' || state.mimic !== 'none' ? 'is-clear' : ''}"><span class="cu-clot-dot"></span><span>${state.mimic !== 'none' ? 'No coronary occlusion · Mimic active' : state.culprit === 'none' ? 'Patent coronaries' : 'Occlusion site'}</span></div>
+                  <div class="cu-clot-tag">${esc(clotEyebrow)}</div>
                   <div class="cu-clot-name">${esc(state.mimic !== 'none' ? (presetsById[state.activePreset]?.name || state.mimic) : (CULPRITS[state.culprit]?.label || 'None'))}</div>
                 </div>
                 <div class="cu-clot-controls">
-                  <button type="button" data-step="-1" ${state.culprit === 'none' || state.mimic !== 'none' ? 'disabled' : ''}>◀ Proximal</button>
-                  <button type="button" data-step="1" ${state.culprit === 'none' || state.mimic !== 'none' ? 'disabled' : ''}>Distal ▶</button>
-                  <button type="button" data-action="clear-clot">Remove clot</button>
+                  <button type="button" data-step="-1" aria-label="Move clot proximally" title="Move clot proximally" ${state.culprit === 'none' || state.mimic !== 'none' ? 'disabled' : ''}>◀</button>
+                  <button type="button" data-step="1" aria-label="Move clot distally" title="Move clot distally" ${state.culprit === 'none' || state.mimic !== 'none' ? 'disabled' : ''}>▶</button>
+                  <button type="button" data-action="clear-clot" aria-label="Remove clot" title="Remove clot">×</button>
                 </div>
               </div>
-              <div class="cu-stage-foot"><span data-cam-note>${esc(state.hoveredVessel ? 'Vessel: ' + (CULPRITS[state.hoveredVessel]?.short || state.hoveredVessel) : (CAM_GANTRY_NOTES[state.activeCam] || 'Drag to orbit · scroll to zoom · tap any coronary segment'))}</span><span>Active: ${esc(phaseName)}</span></div>
-            </div>
-            <div class="cu-time-strip">
-              <div class="cu-time-top">
-                <button type="button" class="cu-btn" data-action="play-time" aria-pressed="${state.playingEvolution}">${state.playingEvolution ? '❚❚ Pause evolution' : '▶ Play time course'}</button>
-                <div class="cu-rep-group">
-                  <span>Artery</span>
-                  ${[['occluded', 'Occluded'], ['rep-early', 'Reperfused · early'], ['rep-late', '· late']].map(([k, l]) => `<button type="button" class="cu-chip" data-rep="${k}" aria-pressed="${state.reperfusion === k}">${l}</button>`).join('')}
-                </div>
-              </div>
-              <div class="cu-time-slider-wrap">
-                <input type="range" min="0" max="1" step="0.01" value="${state.phase}" data-control="phase" aria-label="Time since occlusion">
-                <div class="cu-time-labels">${[['hyper', 0.12, 'Hyperacute', 'first ~30 min'], ['acute', 0.38, 'Acute', '~1–3 h'], ['evol', 0.68, 'Evolving', '~6–12 h'], ['comp', 0.90, 'Completed', '1–3 days']].map(([, v, t, sub], i) => `<button type="button" class="cu-time-step ${(i === 0 && state.phase < 0.2) || (i === 1 && state.phase >= 0.2 && state.phase < 0.55) || (i === 2 && state.phase >= 0.55 && state.phase < 0.8) || (i === 3 && state.phase >= 0.8) ? 'is-active' : ''}" data-phase-jump="${v}"><strong>${t}</strong>${sub}</button>`).join('')}</div>
-              </div>
-              <div class="cu-salvage-row">
-                <div class="cu-salvage-track" aria-hidden="true"><div class="cu-salvage-fill" style="width:${salvage.pct}%;background:${salvage.color}"></div></div>
-                <span><strong>${esc(salvage.label)}</strong></span>
-              </div>
+              <div class="cu-stage-hint" data-cam-note>${esc(state.hoveredVessel ? 'Vessel: ' + (CULPRITS[state.hoveredVessel]?.short || state.hoveredVessel) : 'Drag to rotate · scroll to zoom · click any artery to occlude it')}</div>
             </div>
           </section>
 
-          <aside class="cu-card cu-inspector" aria-label="Bullseye map, differential compare, and bedside pearls">
-            <div class="cu-bullseye-row">
-              <div>
-                <div class="cu-kicker">${esc(phaseName)}</div>
-                <h2 style="margin:0 0 6px;font-size:1.12rem">${esc(state.mimic !== 'none' ? (presetsById[state.activePreset]?.name || state.mimic) : (CULPRITS[state.culprit]?.label || 'Patent coronary circulation'))}</h2>
-                <div class="cu-risk-chips">${isIschemicView && model.territories.length ? model.territories.map(t => `<span class="cu-risk-chip">${esc(t.region)} ${t.pct}%</span>`).join('') : '<span class="cu-meta">Tap any AHA bullseye segment (1–19) to inspect its vessel share</span>'}</div>
+          <section class="cu-card cu-timeline" aria-label="Infarction evolution timeline">
+            <div class="cu-timeline-row">
+              <button type="button" class="cu-play-circle" data-action="play-time" aria-pressed="${state.playingEvolution}" aria-label="${state.playingEvolution ? 'Pause time course' : 'Play time course'}" title="${state.playingEvolution ? 'Pause evolution' : 'Play evolution'}">${state.playingEvolution ? '❚❚' : '▶'}</button>
+              <div class="cu-time-slider-wrap">
+                <input type="range" class="cu-range" min="0" max="1" step="0.01" value="${state.phase}" style="--attr-min:0;--attr-max:1;--control-value:${state.phase}" data-control="phase" aria-label="Time since occlusion" aria-valuetext="${esc(phaseName)}">
+                <div class="cu-time-labels" data-cu-time-labels>${renderTimeLabelsHtml()}</div>
               </div>
-              ${state.predictMode && !state.predictChecked ? '<div class="cu-meta" style="text-align:center">Reveals after ST check</div>' : buildBullseyeSvg(model, state)}
-            </div>
-            ${segNoteHtml}
-            ${traineeLens ? `<div class="cu-seg-note" style="border-style:solid"><strong>${esc(traineeLens.title)}:</strong> ${esc(traineeLens.copy)}</div>` : ''}
-            <div class="cu-lookalike-box">
-              <div class="cu-lookalike-head">
-                <strong style="font-size:.82rem">#1 Lookalike: ${esc(lookalike.title)}</strong>
-                <button type="button" class="cu-btn" data-action="ab-compare" aria-pressed="${!!state.abComparePrev}">${state.abComparePrev ? '↩ Return to ' + esc(state.abComparePrev.label) : 'A/B Compare →'}</button>
+              <div class="cu-rep-group">
+                <span class="cu-rep-label">Artery</span>
+                <div class="cu-seg-track" role="group" aria-label="Artery reperfusion status">
+                  ${[['occluded', 'Occluded'], ['rep-early', 'Reperfused · early'], ['rep-late', '· late']].map(([k, l]) => `<button type="button" class="cu-seg-btn" data-rep="${k}" aria-pressed="${state.reperfusion === k}">${l}</button>`).join('')}
+                </div>
               </div>
-              <p class="cu-ctrl-help">${esc(lookalike.cue)}</p>
             </div>
-            ${!(state.predictMode && !state.predictChecked) ? `<div class="cu-lead-summary">
-              <div class="cu-lead-line"><span class="cu-lead-tag t-ste">STE</span><span>${ecg.ste.length ? esc(ecg.ste.join(', ')) : '—'}</span></div>
-              <div class="cu-lead-line"><span class="cu-lead-tag t-minor">Minor</span><span>${ecg.minor.length ? esc(ecg.minor.join(', ')) : '—'}</span></div>
-              <div class="cu-lead-line"><span class="cu-lead-tag t-std">STD</span><span>${ecg.std.length ? esc(ecg.std.join(', ')) : '—'}</span></div>
-            </div>` : ''}
-            <div class="cu-pearl-list">${(nar.pearls || []).map(([t, b]) => `<details class="cu-pearl"><summary>${esc(t)}</summary><p>${esc(b)}</p></details>`).join('')}</div>
-            ${nar.emLinks ? `<div class="cu-em-links">${nar.emLinks.map(([h, l]) => `<a href="${h}">${esc(l)} →</a>`).join('')}</div>` : ''}
-          </aside>
-        </div>
+            <div data-cu-salvage-slot>${renderSalvageHtml(model, salvage)}</div>
+          </section>
 
-        <section class="cu-card" aria-label="12-lead ECG workstation monitor">
-          <div class="cu-card-head">
-            <div><strong>12-lead ECG</strong> <span class="cu-meta" data-ecg-rate-meta>· ${ecg.rate} bpm${ecg.isCustomRate ? ' (manual; auto ' + ecg.autoRate + ')' : ''} · PR ${ecg.prMs} ms · QRS ${ecg.qrsMs} ms</span></div>
-            <div class="cu-ecg-tools">
-              <button type="button" class="cu-btn" data-action="predict" aria-pressed="${state.predictMode}">Predict first</button>
-              <button type="button" class="cu-btn" data-action="lead-tour">Lead’s-eye tour</button>
-              <button type="button" class="cu-btn" data-overlay="showStValues" aria-pressed="${state.showStValues}">ST values</button>
-              <button type="button" class="cu-btn" data-overlay="showSupplemental" aria-pressed="${state.showSupplemental}">V4R · V7–V9</button>
-              <button type="button" class="cu-btn" data-overlay="showCompare" aria-pressed="${state.showCompare}">Baseline</button>
-            </div>
-          </div>
-          <div class="cu-ecg-body">
-            <div class="cu-omi-math" aria-label="Quantitative OMI criteria metrics">
-              <span class="cu-math-chip">Max STE V1–V4: <strong>${omiMath.maxV1V4 >= 0 ? '+' : ''}${omiMath.maxV1V4} mm</strong></span>
-              <span class="cu-math-chip">III / II Ratio: <strong>${esc(omiMath.iiiOverIi)}</strong></span>
-              <span class="cu-math-chip">aVL ST: <strong>${omiMath.avlSt >= 0 ? '+' : ''}${omiMath.avlSt} mm</strong></span>
-              <span class="cu-math-chip">V1 / V2 ST: <strong>${esc(omiMath.v1VsV2)} mm</strong></span>
-              <span class="cu-math-chip">Max T/QRS (V1–V4): <strong>${omiMath.maxTQrs}</strong></span>
-              <span class="cu-math-chip">ΣT/ΣQRS (V1–V4): <strong>${omiMath.sumTQrs}</strong></span>
-              ${omiMath.maxPost >= 0.3 ? `<span class="cu-math-chip" style="border-color:var(--cu-ste);color:var(--cu-ste)">Post V7–V9 Max: +${omiMath.maxPost} mm</span>` : ''}
-              ${omiMath.sgarbossa !== null ? `<span class="cu-math-chip" style="border-color:${omiMath.sgarbossaMet ? 'var(--cu-ste)' : 'var(--cu-line)'};color:${omiMath.sgarbossaMet ? 'var(--cu-ste)' : 'inherit'}">Mod. Sgarbossa: ${omiMath.sgarbossaMet ? 'POSITIVE' : 'Neg'} (${omiMath.sgarbossa})</span>` : ''}
-            </div>
-            <div class="cu-guideline-strip" aria-label="Guideline comparison matrix">
-              <div class="cu-verdict-chip ${legacyCol}"><strong>Legacy 2-Lead Cutoff</strong><span>${esc(legacyTxt)}</span></div>
-              <div class="cu-verdict-chip ${udmiCol}"><strong>2025 ACS / Fifth UDMI (2026)</strong><span>${esc(udmiTxt)}</span></div>
-              <div class="cu-verdict-chip ${hasRwma ? 'is-warn' : ''}"><strong>Bedside POCUS Correlation</strong><span>${esc(pocusTxt)}</span></div>
-            </div>
-            <div class="cu-ecg-rhythm-note">
-              <span>Tap any lead for calipers + mirror highlight. Einthoven (III = II − I) &amp; Goldberger exact.${ecg.terminalQrsDistortion ? ' <strong style="color:var(--cu-ste)">Terminal QRS distortion present (V2–V3)</strong>' : ''}</span>
-              <div class="cu-sex-bar" role="group" aria-label="Fifth UDMI V2-V3 patient threshold">
-                <span class="cu-meta" style="font-weight:700">V2–V3 Cutoff:</span>
-                ${Object.values(PATIENT_PROFILES).map(p => `<button type="button" class="cu-chip" style="min-height:28px;padding:2px 8px;font-size:11px" data-patient-prof="${p.id}" aria-pressed="${state.patientProfile === p.id}">${esc(p.label)} (≥${p.v23Mm})</button>`).join('')}
+          <section class="cu-card" aria-label="12-lead ECG workstation monitor">
+            <div class="cu-card-head">
+              <div class="cu-card-title">
+                <h2>12-Lead ECG</h2>
+                <span class="cu-mono-meta" data-ecg-rate-meta>${ecg.rate} bpm${ecg.isCustomRate ? ' (manual · auto ' + ecg.autoRate + ')' : ''} · PR ${ecg.prMs} ms · QRS ${ecg.qrsMs} ms</span>
+              </div>
+              <div class="cu-ecg-tools">
+                <button type="button" class="cu-btn" data-action="predict" aria-pressed="${state.predictMode}"><span class="cu-toggle-dot" aria-hidden="true"></span>Predict first</button>
+                <button type="button" class="cu-btn" data-action="lead-tour">Lead’s-eye tour</button>
+                <button type="button" class="cu-btn" data-overlay="showStValues" aria-pressed="${state.showStValues}"><span class="cu-toggle-dot" aria-hidden="true"></span>ST values</button>
+                <button type="button" class="cu-btn" data-overlay="showSupplemental" aria-pressed="${state.showSupplemental}"><span class="cu-toggle-dot" aria-hidden="true"></span>V4R · V7–V9</button>
+                <button type="button" class="cu-btn" data-overlay="showCompare" aria-pressed="${state.showCompare}">Baseline</button>
               </div>
             </div>
-            ${state.predictMode ? `<div class="cu-predict-box">
-              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><strong>Predict before viewing the 12-lead</strong><span class="cu-meta">${state.predictChecked ? `${predGrade.correct} / 12 leads match (borderline 0.4–1.0 mm accepts either)` : 'Tap leads to cycle — → ▲ STE → ▼ STD'}</span></div>
-              <div class="cu-predict-grid">${leadOrder.map(l => {
-                const cur = state.predictions[l] || 'flat';
-                const stCls = cur === 'ste' ? 'p-ste' : cur === 'std' ? 'p-std' : '';
-                const resCls = state.predictChecked ? (predGrade.detail[l].ok ? 'p-ok' : 'p-miss') : '';
-                return `<button type="button" class="cu-pred-btn ${stCls} ${resCls}" data-pred-lead="${l}"><strong>${l}</strong><span>${cur === 'ste' ? 'STE ▲' : cur === 'std' ? 'STD ▼' : 'Flat —'}</span>${state.predictChecked ? `<small>${ecg.leads[l].stMm >= 0 ? '+' : ''}${ecg.leads[l].stMm} mm</small>` : ''}</button>`;
-              }).join('')}</div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="cu-btn cu-primary" data-action="check-predict">Reveal &amp; check ECG</button><button type="button" class="cu-btn" data-action="clear-predict">Reset</button></div>
-            </div>` : ''}
-            <div class="cu-ecg-paper-wrap" ${state.predictMode && !state.predictChecked ? 'hidden' : ''}>
-              <div class="cu-ecg-grid">${leadOrder.map(l => {
-                const mm = ecg.leads[l].stMm, steThresh = ['V2', 'V3'].includes(l) ? (PATIENT_PROFILES[state.patientProfile || 'male40']?.v23Mm || 2.0) : 1.0;
-                const bCls = mm >= steThresh ? 'is-ste' : mm <= -0.8 ? 'is-std' : 'is-flat';
-                const mirCls = activeMirrors.includes(l) ? ' is-mirror' : '';
-                return `<button type="button" class="cu-lead-cell${mirCls}" data-focus-lead="${l}" aria-pressed="${state.focusedLead === l}"><span class="cu-lead-head"><span class="cu-lead-name">${l}</span>${state.showStValues ? `<span class="cu-st-badge ${bCls}">${mm > 0 ? '+' : ''}${mm}</span>` : ''}</span>${buildLeadSvg(l, ecg, state)}</button>`;
-              }).join('')}</div>
-              <div class="cu-rhythm-cell"><button type="button" class="cu-lead-cell" style="width:100%" data-focus-lead="II"><span class="cu-lead-head"><span class="cu-lead-name">II · continuous rhythm strip</span></span>${buildRhythmStripSvg(ecg)}</button></div>
-              ${state.showSupplemental ? `<div class="cu-supp-row">${['V4R', 'V7', 'V8', 'V9'].map(l => {
-                const mm = ecg.leads[l].stMm, bCls = mm >= 0.5 ? 'is-ste' : mm <= -0.5 ? 'is-std' : 'is-flat';
-                const mirCls = activeMirrors.includes(l) ? ' is-mirror' : '';
-                return `<button type="button" class="cu-lead-cell${mirCls}" data-focus-lead="${l}" aria-pressed="${state.focusedLead === l}"><span class="cu-lead-head"><span class="cu-lead-name">${l}</span>${state.showStValues ? `<span class="cu-st-badge ${bCls}">${mm > 0 ? '+' : ''}${mm}</span>` : ''}</span>${buildLeadSvg(l, ecg, state)}</button>`;
-              }).join('')}</div>` : ''}
-            </div>
-          </div>
-        </section>
+            <div class="cu-ecg-body" data-cu-ecg-body>${renderEcgBodyHtml(model, ecg, ctx)}</div>
+          </section>
 
-        <div class="cu-mid-split">
           <section class="cu-card" aria-label="Curved B-Mode POCUS echo windows">
             <div class="cu-card-head">
-              <div><strong>Bedside POCUS · B-Mode TTE</strong> <span class="cu-meta">· LVEF ≈ ${model.lvef}% · WMSI ${model.wmsi}</span></div>
+              <div class="cu-card-title">
+                <h2>Echo · TTE</h2>
+                <span class="cu-mono-meta" data-echo-head-meta>LVEF ≈ ${model.lvef}% · WMSI ${model.wmsi}</span>
+              </div>
               <div class="cu-ecg-tools">
-                ${['all', 'PLAX', 'PSAX', 'A4C', 'A2C'].map(v => `<button type="button" class="cu-chip" data-echo-view="${v}" aria-pressed="${state.echoView === v}">${v === 'all' ? 'All views' : v}</button>`).join('')}
-                <button type="button" class="cu-chip" data-overlay="highlightRwma" aria-pressed="${state.highlightRwma}">${state.highlightRwma ? 'Strain RWMA on' : 'Pure B-Mode'}</button>
+                <div class="cu-seg-track" role="group" aria-label="Echo view filter">
+                  ${['all', 'PLAX', 'PSAX', 'A4C', 'A2C'].map(v => `<button type="button" class="cu-seg-btn" data-echo-view="${v}" aria-pressed="${state.echoView === v}">${v === 'all' ? 'All views' : v}</button>`).join('')}
+                </div>
+                <button type="button" class="cu-btn" data-overlay="highlightRwma" aria-pressed="${state.highlightRwma}"><span class="cu-toggle-dot" aria-hidden="true"></span>Highlight RWMA</button>
               </div>
             </div>
             <div class="cu-echo-body">
               <div class="cu-echo-ctrl-bar" aria-label="Heart rate and echo cine playback controls">
                 <div class="cu-echo-ctrl-group">
                   <button type="button" class="cu-chip" data-action="rate-auto" aria-pressed="${state.rateOverride === null}" title="Sync BPM automatically to infarction physiology">Auto (${ecg.autoRate})</button>
-                  <label style="display:inline-flex;align-items:center;gap:6px"><span>Rate</span><input type="range" min="40" max="160" step="1" value="${ecg.rate}" data-control="rate" aria-label="Heart rate BPM"></label>
+                  <label style="display:inline-flex;align-items:center;gap:6px"><span>Rate</span><input type="range" class="cu-range is-accent" min="40" max="160" step="1" value="${ecg.rate}" style="--attr-min:40;--attr-max:160;--control-value:${ecg.rate}" data-control="rate" aria-label="Heart rate BPM"></label>
                   <strong class="cu-echo-hr-val" data-echo-hr-readout>${ecg.rate} bpm</strong>
                 </div>
                 <div class="cu-echo-ctrl-group" role="group" aria-label="Echo cineloop speed and freeze">
-                  <span>Cine</span>
-                  ${[[0.25, '0.25×'], [0.5, '0.5×'], [1, '1×'], [1.5, '1.5×'], [2, '2×']].map(([sp, lbl]) => `<button type="button" class="cu-chip" data-echo-speed="${sp}" aria-pressed="${!state.echoPaused && state.echoSpeed === sp}">${lbl}</button>`).join('')}
+                  <span class="cu-meta">Cine</span>
+                  <div class="cu-seg-track">
+                    ${[[0.25, '0.25×'], [0.5, '0.5×'], [1, '1×'], [1.5, '1.5×'], [2, '2×']].map(([sp, lbl]) => `<button type="button" class="cu-seg-btn" data-echo-speed="${sp}" aria-pressed="${!state.echoPaused && state.echoSpeed === sp}">${lbl}</button>`).join('')}
+                  </div>
                   <button type="button" class="cu-chip" data-action="toggle-echo-pause" aria-pressed="${state.echoPaused}">${state.echoPaused ? '▶ Live' : '❚❚ Freeze'}</button>
                 </div>
               </div>
               <div class="cu-echo-views ${state.echoView !== 'all' ? 'is-single' : ''}">${(state.echoView === 'all' ? ['PLAX', 'PSAX', 'A4C', 'A2C'] : [state.echoView]).map(v => `<div class="cu-echo-tile"><span class="cu-echo-label">${v}</span><canvas class="cu-echo-canvas" data-echo="${v}" aria-label="Animated ${v} B-mode ultrasound loop"></canvas></div>`).join('')}</div>
-              <div class="cu-rwma-lists">${rwmaGroups || '<span class="cu-meta">Normal vigorous global systolic thickening across all 17 LV segments and RV free wall.</span>'}</div>
+              <div class="cu-rwma-lists" data-cu-rwma>${renderRwmaHtml(model)}</div>
+              <p class="cu-echo-callout">The wall motion abnormality follows the jeopardized coronary territory, matching the ECG. It appears within seconds of occlusion, often before diagnostic ST elevation.</p>
             </div>
           </section>
+        </div>
 
-          <section class="cu-card" aria-label="Coronary syndromes, variants, and OMI mimics deck">
-            <div class="cu-tabs" role="tablist" aria-label="EM control tabs">
-              <button type="button" class="cu-tab-btn" role="tab" data-right-tab="syndromes" aria-selected="${state.rightTab === 'syndromes'}">Syndromes</button>
-              <button type="button" class="cu-tab-btn" role="tab" data-right-tab="variants" aria-selected="${state.rightTab === 'variants'}">Variants</button>
-              <button type="button" class="cu-tab-btn" role="tab" data-right-tab="mimics" aria-selected="${state.rightTab === 'mimics'}">OMI Mimics</button>
+        <div class="cu-side-col">
+          <aside class="cu-card cu-inspector" data-cu-inspector aria-label="Culprit findings, triage, and bedside pearls">${renderInspectorHtml(model, ecg, ctx)}</aside>
+
+          <section class="cu-card" aria-label="Scenarios, anatomy, and modifiers">
+            <div class="cu-tabs" role="tablist" aria-label="Control panels">
+              <button type="button" class="cu-tab-btn" id="cu-tab-syndromes" role="tab" data-right-tab="syndromes" aria-selected="${state.rightTab === 'syndromes'}">Scenarios</button>
+              <button type="button" class="cu-tab-btn" id="cu-tab-variants" role="tab" data-right-tab="variants" aria-selected="${state.rightTab === 'variants'}">Anatomy</button>
+              <button type="button" class="cu-tab-btn" id="cu-tab-mimics" role="tab" data-right-tab="mimics" aria-selected="${state.rightTab === 'mimics'}">Modifiers</button>
             </div>
-            <div class="cu-tab-body">
-              ${state.rightTab === 'syndromes' ? PRESET_GROUPS.slice(0, 3).map(g => `<div class="cu-scen-group"><h3>${esc(g.title)}</h3><div class="cu-scen-grid">${g.items.map(item => `<button type="button" class="cu-scen-btn" data-preset="${item.id}" aria-pressed="${state.activePreset === item.id}"><strong>${esc(item.name)}</strong><small>${esc(item.sub)}</small></button>`).join('')}</div></div>`).join('')
-              : state.rightTab === 'variants' ? `
-                <div class="cu-ctrl-block"><h4>Coronary dominance</h4><p class="cu-ctrl-help">Defines PDA, posterolateral, and AV nodal artery supply (~70% right, ~20% co-dominant, ~10% left).</p><div class="cu-pill-row">${[['right', 'Right (~70%)'], ['co', 'Co (~20%)'], ['left', 'Left (~10%)']].map(([k, l]) => `<button type="button" class="cu-chip" data-dom="${k}" aria-pressed="${state.anatomy.dominance === k}">${l}</button>`).join('')}</div></div>
-                <div class="cu-ctrl-block"><label class="cu-toggle-row"><span><strong>Wraparound LAD (Type III)</strong><br><small class="cu-meta">Supplies inferior apex alongside anterior apex</small></span><input type="checkbox" data-anat="wraparound" ${state.anatomy.wraparound ? 'checked' : ''}></label></div>
-                <div class="cu-ctrl-block"><label class="cu-toggle-row"><span><strong>Ramus intermedius present</strong><br><small class="cu-meta">Third left-main trifurcation branch (~20% of hearts)</small></span><input type="checkbox" data-anat="ramus" ${state.anatomy.ramus ? 'checked' : ''}></label></div>
-                <div class="cu-ctrl-block"><h4>Diffuse subendocardial ischaemia (${state.subendocardial.toFixed(1)})</h4><p class="cu-ctrl-help">Demand/LM vector toward aVR. Combine with PDA occlusion for Aslanger physiology.</p><input type="range" min="0" max="1.5" step="0.1" value="${state.subendocardial}" data-control="subendocardial"></div>
-                <div class="cu-ctrl-block"><h4>LAD morphologies &amp; baseline block</h4><div class="cu-pill-row"><button type="button" class="cu-chip" data-overlay="deWinter" aria-pressed="${state.deWinter}">de Winter</button><button type="button" class="cu-chip" data-overlay="swirl" aria-pressed="${state.swirl}">Precordial swirl</button>${[['normal', 'Normal QRS'], ['rbbb', 'RBBB'], ['lbbb', 'LBBB']].map(([k, l]) => `<button type="button" class="cu-chip" data-cond="${k}" aria-pressed="${state.conduction === k}">${l}</button>`).join('')}</div></div>`
-              : `<div class="cu-mimic-cards">
-                  <button type="button" class="cu-mimic-card" data-mimic="none" aria-pressed="${state.mimic === 'none'}"><strong>Clear mimic (return to coronary tree)</strong><p>Restores direct coronary occlusion physics.</p></button>
-                  ${[['pericarditis', 'Pericarditis', 'Diffuse II > III STE, PR depression, no reciprocal aVL STD, pericardial effusion rim on PLAX/PSAX.'], ['earlyrep', 'Benign early repolarisation', 'V2–V4 J-point fishhook notch, normal wall thickening, no reciprocal depression.'], ['lvh', 'LVH with strain', 'Concentric thickened walls on B-mode POCUS, deep V1–V3 S waves with discordant lateral TWI.'], ['hyperk', 'Hyperkalaemia pseudo-STEMI', 'Peaked tented T waves, flat P waves, wide QRS, global contraction intact — IV Calcium 3 g first!'], ['aneurysm', 'Chronic LV aneurysm', 'Old MI thin dyskinetic scarred apex on POCUS; apply Smith T/QRS < 0.36 & ΣT/ΣQRS ≤ 0.22 rules.'], ['takotsubo', 'Takotsubo cardiomyopathy', 'Apical-mid ballooning across all 3 territories with basal hypercontractility on echo.']].map(([k, title, desc]) => `<button type="button" class="cu-mimic-card" data-mimic="${k}" aria-pressed="${state.mimic === k}"><strong>${title}</strong><p>${desc}</p></button>`).join('')}
-                </div>`}
+
+            <div role="tabpanel" aria-labelledby="cu-tab-syndromes" data-tabpanel="syndromes" ${tabPanelAttr('syndromes')}>
+              <div class="cu-tab-body">
+                ${PRESET_GROUPS.map(g => `<div class="cu-scen-group"><h3>${esc(g.title)}</h3><div class="cu-scen-grid">${g.items.map(item => `<button type="button" class="cu-scen-btn" data-preset="${item.id}" aria-pressed="${state.activePreset === item.id}"><strong>${esc(item.name)}</strong><small>${esc(item.sub)}</small></button>`).join('')}</div></div>`).join('')}
+              </div>
+            </div>
+
+            <div role="tabpanel" aria-labelledby="cu-tab-variants" data-tabpanel="variants" ${tabPanelAttr('variants')}>
+              <div class="cu-tab-body">
+                <div class="cu-ctrl-block">
+                  <h3>Coronary dominance</h3>
+                  <p class="cu-ctrl-help">Defines PDA, posterolateral, and AV nodal artery supply (~70% right, ~20% co-dominant, ~10% left).</p>
+                  <div class="cu-seg-track" role="group" aria-label="Coronary dominance">
+                    ${[['right', 'Right · ~70%'], ['co', 'Co · ~20%'], ['left', 'Left · ~10%']].map(([k, l]) => `<button type="button" class="cu-seg-btn" data-dom="${k}" aria-pressed="${state.anatomy.dominance === k}">${l}</button>`).join('')}
+                  </div>
+                </div>
+                <div class="cu-ctrl-block">
+                  <label class="cu-toggle-row" for="cu-wrap-toggle">
+                    <span><strong>LAD wraps around the apex</strong><br><small class="cu-meta">Type III LAD supplies inferior apex alongside anterior apex</small></span>
+                    <input id="cu-wrap-toggle" type="checkbox" switch class="${switchCls}" data-anat="wraparound" ${state.anatomy.wraparound ? 'checked' : ''} ${supportsNativeSwitch ? '' : `role="switch" aria-checked="${!!state.anatomy.wraparound}"`}>
+                  </label>
+                </div>
+                <div class="cu-ctrl-block">
+                  <label class="cu-toggle-row" for="cu-ramus-toggle">
+                    <span><strong>Ramus intermedius present</strong><br><small class="cu-meta">Third left-main trifurcation branch (~20% of hearts)</small></span>
+                    <input id="cu-ramus-toggle" type="checkbox" switch class="${switchCls}" data-anat="ramus" ${state.anatomy.ramus ? 'checked' : ''} ${supportsNativeSwitch ? '' : `role="switch" aria-checked="${!!state.anatomy.ramus}"`}>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div role="tabpanel" aria-labelledby="cu-tab-mimics" data-tabpanel="mimics" ${tabPanelAttr('mimics')}>
+              <div class="cu-tab-body">
+                <div class="cu-ctrl-block">
+                  <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
+                    <label for="cu-subendo-range" style="font-size:.82rem;font-weight:700">Diffuse subendocardial ischaemia</label>
+                    <span class="cu-mono-meta" data-subendo-val>${state.subendocardial.toFixed(1)}</span>
+                  </div>
+                  <input id="cu-subendo-range" type="range" class="cu-range is-isch" min="0" max="1.5" step="0.1" value="${state.subendocardial}" style="--attr-min:0;--attr-max:1.5;--control-value:${state.subendocardial}" data-control="subendocardial">
+                  <p class="cu-ctrl-help">Multivessel / LM demand vector toward aVR. Combine with PDA occlusion for Aslanger physiology.</p>
+                </div>
+                <div class="cu-ctrl-block">
+                  <h3>OMI mimics</h3>
+                  <div class="cu-seg-track cu-mimic-seg" role="group" aria-label="OMI mimic selector">
+                    ${[['none', 'None'], ['pericarditis', 'Pericarditis'], ['earlyrep', 'Early repol'], ['lvh', 'LVH'], ['hyperk', 'Hyper-K'], ['aneurysm', 'LV aneurysm'], ['takotsubo', 'Takotsubo']].map(([k, lbl]) => `<button type="button" class="cu-seg-btn" data-mimic="${k}" aria-pressed="${state.mimic === k}">${lbl}</button>`).join('')}
+                  </div>
+                  <p class="cu-ctrl-help">Conditions that alter ST segments without a focal epicardial occlusion. Clicking an artery restores occlusion physics.</p>
+                </div>
+                <div class="cu-ctrl-block">
+                  <h3>LAD morphologies &amp; baseline block</h3>
+                  <div class="cu-pill-row">
+                    <button type="button" class="cu-chip" data-overlay="deWinter" aria-pressed="${state.deWinter}">de Winter</button>
+                    <button type="button" class="cu-chip" data-overlay="swirl" aria-pressed="${state.swirl}">Precordial swirl</button>
+                  </div>
+                  <div class="cu-seg-track" role="group" aria-label="Baseline QRS conduction">
+                    ${[['normal', 'Normal QRS'], ['rbbb', 'RBBB'], ['lbbb', 'LBBB']].map(([k, l]) => `<button type="button" class="cu-seg-btn" data-cond="${k}" aria-pressed="${state.conduction === k}">${l}</button>`).join('')}
+                  </div>
+                </div>
+              </div>
             </div>
           </section>
         </div>
@@ -3177,16 +3435,64 @@
     }
 
     function renderCourse() {
-      return `<div class="cu-subpage"><div class="cu-panel-box"><strong>EM Pocket OMI Playbook</strong><p class="cu-sub">Systematic vector physics, proximal-vs-distal branch localization, STEMI-negative OMI traps, drug guardrails, and B-mode POCUS mimics.</p></div>
-        <div class="cu-course-grid">${COURSE_MODULES.map(m => {
-          const picked = state.courseAnswers[m.id];
-          return `<article class="cu-panel-box"><strong>${esc(m.title)}</strong><span class="cu-meta">${esc(m.meta)}</span><p style="margin:0;font-size:.875rem">${esc(m.summary)}</p>
-            <p style="margin:6px 0 0;font-weight:700;font-size:.84rem">${esc(m.checkQ)}</p>
-            <div style="display:grid;gap:6px">${m.opts.map((o, i) => `<button type="button" class="cu-btn" data-course-ans="${m.id}:${i}" aria-pressed="${picked === i}">${esc(o)}</button>`).join('')}</div>
-            ${picked !== undefined ? `<p style="margin:0;font-size:.82rem;color:${picked === m.ans ? '#16a34a' : 'var(--cu-ste)'}">${picked === m.ans ? 'Correct: ' : 'Review: '}${esc(m.exp)}</p>` : ''}
-            <button type="button" class="cu-btn cu-primary" data-load-state='${esc(JSON.stringify(m.state))}'>Open in Bedside Studio →</button>
-          </article>`;
-        }).join('')}</div></div>`;
+      const answeredCount = Object.keys(state.courseAnswers).length;
+      const passedCount = COURSE_MODULES.filter(m => state.courseAnswers[m.id] === m.ans).length;
+      const pct = Math.round((answeredCount / COURSE_MODULES.length) * 100);
+      return `<div class="cu-subpage"><div class="cu-explore-grid">
+        <div class="cu-main-col">
+          <div class="cu-panel-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+              <div>
+                <div class="cu-kicker">OMI Playbook · Structured Reasoning</div>
+                <h2 style="margin:0;font-size:1.15rem">From injury vectors to the cath lab</h2>
+              </div>
+              <span class="cu-mastery-pill">${passedCount}/${COURSE_MODULES.length} passed</span>
+            </div>
+            <p class="cu-sub">Six focused modules covering vector physics, branch localization, anatomical variants, STEMI-negative OMI equivalents, reperfusion evolution, and B-mode POCUS mimics.</p>
+          </div>
+          <div class="cu-course-grid">${COURSE_MODULES.map((m, idx) => {
+            const picked = state.courseAnswers[m.id];
+            const isRight = picked !== undefined && picked === m.ans;
+            const statusText = picked === undefined ? `Module ${idx + 1}` : (isRight ? '✓ Passed' : '✕ Review');
+            const statusCls = picked === undefined ? '' : (isRight ? 'is-ok' : 'is-bad');
+            const targetCls = state.courseFocusId === m.id ? ' is-target' : '';
+            return `<article class="cu-panel-box cu-course-card${targetCls}" id="cu-mod-${m.id}" data-course-card="${m.id}">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+                <strong>${esc(m.title)}</strong>
+                <span class="cu-status-badge ${statusCls}">${statusText}</span>
+              </div>
+              <span class="cu-mono-meta">${esc(m.meta)}</span>
+              <p style="margin:0;font-size:.84rem;line-height:1.48">${esc(m.summary)}</p>
+              <p style="margin:4px 0 0;font-weight:700;font-size:.81rem">${esc(m.checkQ)}</p>
+              <div style="display:grid;gap:5px">${m.opts.map((o, i) => {
+                const chosen = picked === i;
+                const optCls = chosen ? (i === m.ans ? ' is-correct' : ' is-wrong') : (picked !== undefined && i === m.ans ? ' is-correct-hint' : '');
+                return `<button type="button" class="cu-btn${optCls}" style="justify-content:flex-start;text-align:left" data-course-ans="${m.id}:${i}" aria-pressed="${chosen}">${esc(o)}</button>`;
+              }).join('')}</div>
+              ${picked !== undefined ? `<p style="margin:0;font-size:.8rem;color:${isRight ? 'var(--cu-ok)' : 'var(--cu-ste)'}">${isRight ? 'Correct: ' : 'Review: '}${esc(m.exp)}</p>` : ''}
+              <button type="button" class="cu-btn cu-primary" data-load-state='${esc(JSON.stringify(m.state))}'>Open in Explore →</button>
+            </article>`;
+          }).join('')}</div>
+        </div>
+        <aside class="cu-side-col">
+          <div class="cu-panel-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+              <span class="cu-kicker" style="margin:0">Course Map</span>
+              <span class="cu-mastery-pill">${answeredCount} / ${COURSE_MODULES.length} checked</span>
+            </div>
+            <div class="cu-progress-track" aria-hidden="true"><div class="cu-progress-fill" style="width:${pct}%"></div></div>
+            <div style="display:grid;gap:6px">${COURSE_MODULES.map(m => {
+              const picked = state.courseAnswers[m.id];
+              const ok = picked === m.ans;
+              return `<button type="button" class="cu-map-row" data-course-jump="${m.id}" aria-pressed="${state.courseFocusId === m.id}">
+                <span>${esc(m.title)}</span>
+                <span class="cu-mono-meta" style="color:${picked === undefined ? 'var(--cu-muted)' : ok ? 'var(--cu-ok)' : 'var(--cu-ste)'}">${picked === undefined ? 'Pending' : ok ? '✓ Pass' : 'Review'}</span>
+              </button>`;
+            }).join('')}</div>
+            ${answeredCount > 0 ? `<button type="button" class="cu-btn" data-action="reset-course">Reset course progress</button>` : ''}
+          </div>
+        </aside>
+      </div></div>`;
     }
 
     const isolatedCaseState = spec => ({
@@ -3216,105 +3522,275 @@
       else if (state.shiftActions.fluid && c.truth === 'proximal-rca') liveBp = 'HR 58 · BP 102/66 (Stabilized post-250 mL NS)';
       else if (state.shiftActions.calc && c.calciumBenefit) liveBp = 'HR 66 · BP 122/76 (QRS Narrowing post-Ca²⁺)';
       const solvedCount = Object.values(state.solvedCases || {}).filter(Boolean).length;
+      const leadOrder = ['I', 'aVR', 'V1', 'V4', 'II', 'aVL', 'V2', 'V5', 'III', 'aVF', 'V3', 'V6'];
       return `<div class="cu-subpage">
         <div class="cu-shift-bar">
-          <div><strong>Resus Bay ${state.shiftCaseIdx + 1} / ${SHIFT_CASES.length} · ${esc(c.age)}</strong> <span class="cu-mastery-pill">Solved ${solvedCount}/${SHIFT_CASES.length}</span><p style="margin:3px 0 0;font-size:.875rem">${esc(c.story)}</p></div>
+          <div style="min-width:0;flex:1 1 280px"><strong>Resus Bay ${state.shiftCaseIdx + 1} / ${SHIFT_CASES.length} · ${esc(c.age)}</strong> <span class="cu-mastery-pill">Solved ${solvedCount}/${SHIFT_CASES.length}</span><p style="margin:3px 0 0;font-size:.84rem">${esc(c.story)}</p></div>
           <div class="cu-vitals"><span style="${state.shiftActions.gtn && c.truth === 'proximal-rca' && !state.shiftActions.fluid ? 'color:var(--cu-ste)' : ''}">${esc(liveBp)}</span><span>Bay clock: +${state.shiftMinutes} min</span></div>
-          <div class="cu-pill-row">${SHIFT_CASES.map((sc, i) => `<button type="button" class="cu-chip" data-shift-idx="${i}" aria-pressed="${i === state.shiftCaseIdx}">${i + 1}${state.solvedCases?.[sc.id] ? ' ✓' : ''}</button>`).join('')}</div>
+          <div class="cu-pill-row">
+            <div class="cu-seg-track" role="group" aria-label="Resus Bay cases">${SHIFT_CASES.map((sc, i) => `<button type="button" class="cu-seg-btn" data-shift-idx="${i}" aria-pressed="${i === state.shiftCaseIdx}" title="${esc(sc.age + ' · ' + sc.story)}">${i + 1}${state.solvedCases?.[sc.id] ? ' ✓' : ''}</button>`).join('')}</div>
+            <button type="button" class="cu-btn" data-action="random-case">Random case</button>
+          </div>
         </div>
-        <div class="cu-grid">
-          <section class="cu-card"><div class="cu-card-head"><strong>Arrival / Serial 12-Lead (${ecg.rate} bpm)</strong><span class="cu-meta">${state.shiftActions.repeat ? 'Repeated ECG (+15m)' : 'Initial arrival ECG'} · ${esc(alertInfo.stemiLabel)}</span></div>
-            <div class="cu-ecg-body"><div class="cu-ecg-paper-wrap"><div class="cu-ecg-grid">${['I', 'aVR', 'V1', 'V4', 'II', 'aVL', 'V2', 'V5', 'III', 'aVF', 'V3', 'V6'].map(l => {
-              const mm = ecg.leads[l].stMm, steThresh = ['V2', 'V3'].includes(l) ? (PATIENT_PROFILES[state.patientProfile || 'male40']?.v23Mm || 2.0) : 1.0;
-              return `<div class="cu-lead-cell"><span class="cu-lead-head"><span class="cu-lead-name">${l}</span><span class="cu-st-badge ${mm >= steThresh ? 'is-ste' : mm <= -0.8 ? 'is-std' : 'is-flat'}">${mm > 0 ? '+' : ''}${mm}</span></span>${buildLeadSvg(l, ecg, { showCompare: false })}</div>`;
-            }).join('')}</div>${state.shiftActions.supp ? `<div class="cu-supp-row">${['V4R', 'V7', 'V8', 'V9'].map(l => `<div class="cu-lead-cell"><span class="cu-lead-head"><span class="cu-lead-name">${l}</span><span class="cu-st-badge ${ecg.leads[l].stMm >= 0.5 ? 'is-ste' : 'is-flat'}">${ecg.leads[l].stMm > 0 ? '+' : ''}${ecg.leads[l].stMm}</span></span>${buildLeadSvg(l, ecg, { showCompare: false })}</div>`).join('')}</div>` : ''}</div></div>
+        <div class="cu-explore-grid">
+          <section class="cu-card">
+            <div class="cu-card-head">
+              <div class="cu-card-title"><h2>${state.shiftActions.repeat ? 'Serial 12-Lead (+15 min)' : 'Arrival 12-Lead'}</h2><span class="cu-mono-meta">${ecg.rate} bpm · PR ${ecg.prMs} ms · QRS ${ecg.qrsMs} ms · ${esc(alertInfo.stemiLabel)}</span></div>
+            </div>
+            <div class="cu-ecg-body"><div class="cu-ecg-paper-wrap"><div class="cu-ecg-grid">${leadOrder.map(l => renderLeadCellHtml(l, ecg, { interactive: false })).join('')}</div>${state.shiftActions.supp ? `<div class="cu-supp-row">${['V4R', 'V7', 'V8', 'V9'].map(l => renderLeadCellHtml(l, ecg, { interactive: false })).join('')}</div>` : ''}</div></div>
           </section>
-          <aside class="cu-panel-box">
-            <strong>Bedside Investigations &amp; Resus Drugs</strong>
-            <div class="cu-resus-grid">
-              <button type="button" class="cu-btn" data-shift-act="repeat:15" ${state.shiftActions.repeat ? 'disabled' : ''}>Repeat ECG (+15m)</button>
-              <button type="button" class="cu-btn" data-shift-act="supp:5" ${state.shiftActions.supp ? 'disabled' : ''}>V4R · V7–V9 (+5m)</button>
-              <button type="button" class="cu-btn" data-shift-act="echo:10" ${state.shiftActions.echo ? 'disabled' : ''}>B-Mode POCUS (+10m)</button>
-              <button type="button" class="cu-btn" data-shift-act="trop:45" ${state.shiftActions.trop ? 'disabled' : ''}>hs-Troponin (+45m)</button>
-              <button type="button" class="cu-btn" data-shift-act="asa:2" ${state.shiftActions.asa ? 'disabled' : ''}>Aspirin + P2Y12 (+2m)</button>
-              <button type="button" class="cu-btn" data-shift-act="gtn:3" ${state.shiftActions.gtn ? 'disabled' : ''}>SL Nitroglycerin (+3m)</button>
-              <button type="button" class="cu-btn" data-shift-act="fluid:5" ${state.shiftActions.fluid ? 'disabled' : ''}>IV Crystalloid 250 mL (+5m)</button>
-              <button type="button" class="cu-btn" data-shift-act="calc:3" ${state.shiftActions.calc ? 'disabled' : ''}>IV Calcium Gluco (+3m)</button>
+          <aside class="cu-side-col">
+            <div class="cu-panel-box">
+              <strong>Bedside Investigations &amp; Resus Drugs</strong>
+              <div class="cu-resus-grid">
+                <button type="button" class="cu-btn" data-shift-act="repeat:15" ${state.shiftActions.repeat ? 'disabled' : ''}>Repeat ECG (+15m)</button>
+                <button type="button" class="cu-btn" data-shift-act="supp:5" ${state.shiftActions.supp ? 'disabled' : ''}>V4R · V7–V9 (+5m)</button>
+                <button type="button" class="cu-btn" data-shift-act="echo:10" ${state.shiftActions.echo ? 'disabled' : ''}>B-Mode POCUS (+10m)</button>
+                <button type="button" class="cu-btn" data-shift-act="trop:45" ${state.shiftActions.trop ? 'disabled' : ''}>hs-Troponin (+45m)</button>
+                <button type="button" class="cu-btn" data-shift-act="asa:2" ${state.shiftActions.asa ? 'disabled' : ''}>Aspirin + P2Y12 (+2m)</button>
+                <button type="button" class="cu-btn" data-shift-act="gtn:3" ${state.shiftActions.gtn ? 'disabled' : ''}>SL Nitroglycerin (+3m)</button>
+                <button type="button" class="cu-btn" data-shift-act="fluid:5" ${state.shiftActions.fluid ? 'disabled' : ''}>IV Crystalloid 250 mL (+5m)</button>
+                <button type="button" class="cu-btn" data-shift-act="calc:3" ${state.shiftActions.calc ? 'disabled' : ''}>IV Calcium Gluco (+3m)</button>
+              </div>
+              ${state.shiftActions.gtn ? `<p style="margin:0;font-size:.8rem;color:${c.truth === 'proximal-rca' ? 'var(--cu-ste)' : 'var(--accent)'}"><strong>GTN:</strong> ${c.truth === 'proximal-rca' ? 'Severe preload drop (BP 64/38) due to RV infarction! Avoid nitrates in RV infarction, hypotension, or preload dependence; record V4R in every inferior MI.' : 'Nitrates tolerated without hypotension (rule out RV preload compromise first).'}</p>` : ''}
+              ${state.shiftActions.calc ? `<p style="margin:0;font-size:.8rem;color:${c.calciumBenefit ? 'var(--cu-ok)' : 'var(--cu-muted)'}"><strong>Calcium:</strong> ${c.calciumBenefit ? 'Membrane stabilized (UKKA 3 g / 30 mL 10% over ~10 min; AHA 2025 rates IV calcium Class 2b in arrest) — peaked T waves & QRS width resolving.' : 'Minimal effect when acute coronary ischemia rather than hyperkalaemia is driving ST shifts.'}</p>` : ''}
+              ${state.shiftActions.echo ? `<p style="margin:0;font-size:.8rem;color:var(--accent)"><strong>B-Mode POCUS:</strong> ${esc(c.echoNote)}</p><div class="cu-pill-row" aria-label="Echo cine speed"><div class="cu-seg-track">${[[0.5, '0.5×'], [1, '1×'], [1.5, '1.5×']].map(([sp, lbl]) => `<button type="button" class="cu-seg-btn" data-echo-speed="${sp}" aria-pressed="${!state.echoPaused && state.echoSpeed === sp}">${lbl}</button>`).join('')}</div><button type="button" class="cu-chip" data-action="toggle-echo-pause" aria-pressed="${state.echoPaused}">${state.echoPaused ? '▶ Live' : '❚❚ Freeze'}</button></div><div class="cu-echo-views" style="grid-template-columns:repeat(2,minmax(0,1fr))">${['PLAX', 'PSAX'].map(v => `<div class="cu-echo-tile"><span class="cu-echo-label">${v}</span><canvas class="cu-echo-canvas" data-shift-echo="${v}" aria-label="Animated ${v} B-mode ultrasound loop"></canvas></div>`).join('')}</div>` : ''}
+              ${state.shiftActions.trop ? `<p style="margin:0;font-size:.8rem"><strong>Lab:</strong> ${esc(c.trop)}</p>` : ''}
+              <hr style="border:0;border-top:1px solid var(--cu-line);margin:2px 0">
+              <div class="cu-pill-row">
+                <button type="button" class="cu-btn cu-danger" data-shift-decide="omi">Activate Cath Lab</button>
+                ${c.urgentAngioPreferred ? `<button type="button" class="cu-btn cu-primary" data-shift-decide="urgent">Admit / Urgent Angio</button>` : ''}
+                <button type="button" class="cu-btn" data-shift-decide="no">Manage Non-OMI / Mimic</button>
+              </div>
+              ${state.shiftOutcome ? `<div class="cu-panel-box" style="padding:12px;border-color:${state.shiftOutcome.ok ? 'var(--cu-ok)' : 'var(--cu-ste)'}"><strong>${esc(state.shiftOutcome.title)}</strong><p style="margin:0;font-size:.8rem">${esc(c.culpritName)}: ${esc(c.pearl)}</p></div>` : ''}
             </div>
-            ${state.shiftActions.gtn ? `<p style="margin:0;font-size:.82rem;color:${c.truth === 'proximal-rca' ? 'var(--cu-ste)' : 'var(--accent)'}"><strong>GTN:</strong> ${c.truth === 'proximal-rca' ? 'Severe preload drop (BP 64/38) due to RV infarction! Avoid nitrates in RV infarction, hypotension, or preload dependence; record V4R in every inferior MI.' : 'Nitrates tolerated without hypotension (rule out RV preload compromise first).'}</p>` : ''}
-            ${state.shiftActions.calc ? `<p style="margin:0;font-size:.82rem;color:${c.calciumBenefit ? '#16a34a' : 'var(--cu-muted)'}"><strong>Calcium:</strong> ${c.calciumBenefit ? 'Membrane stabilized (UKKA 3 g / 30 mL 10% over ~10 min; AHA 2025 rates IV calcium Class 2b in arrest) — peaked T waves & QRS width resolving.' : 'Minimal effect when acute coronary ischemia rather than hyperkalaemia is driving ST shifts.'}</p>` : ''}
-            ${state.shiftActions.echo ? `<p style="margin:0;font-size:.82rem;color:var(--accent)"><strong>B-Mode POCUS:</strong> ${esc(c.echoNote)}</p><div class="cu-pill-row" aria-label="Echo cine speed">${[[0.5, '0.5×'], [1, '1×'], [1.5, '1.5×']].map(([sp, lbl]) => `<button type="button" class="cu-chip" data-echo-speed="${sp}" aria-pressed="${!state.echoPaused && state.echoSpeed === sp}">${lbl}</button>`).join('')}<button type="button" class="cu-chip" data-action="toggle-echo-pause" aria-pressed="${state.echoPaused}">${state.echoPaused ? '▶ Live' : '❚❚ Freeze'}</button></div><div class="cu-echo-views">${['PLAX', 'PSAX'].map(v => `<div class="cu-echo-tile"><span class="cu-echo-label">${v}</span><canvas class="cu-echo-canvas" data-shift-echo="${v}" aria-label="Animated ${v} B-mode ultrasound loop"></canvas></div>`).join('')}</div>` : ''}
-            ${state.shiftActions.trop ? `<p style="margin:0;font-size:.82rem"><strong>Lab:</strong> ${esc(c.trop)}</p>` : ''}
-            <hr style="border:0;border-top:1px solid var(--cu-line);margin:4px 0">
-            <div class="cu-pill-row">
-              <button type="button" class="cu-btn cu-danger" data-shift-decide="omi">Activate Cath Lab</button>
-              ${c.urgentAngioPreferred ? `<button type="button" class="cu-btn cu-primary" data-shift-decide="urgent">Admit / Urgent Angio</button>` : ''}
-              <button type="button" class="cu-btn" data-shift-decide="no">Manage Non-OMI / Mimic</button>
+            <div class="cu-panel-box">
+              <span class="cu-kicker" style="margin:0">Bay Roster · ${SHIFT_CASES.length} Vignettes</span>
+              <div style="display:grid;gap:6px">${SHIFT_CASES.map((sc, i) => {
+                const done = !!state.solvedCases?.[sc.id];
+                const snippet = sc.story.length > 48 ? sc.story.slice(0, 48).trimEnd() + '…' : sc.story;
+                return `<button type="button" class="cu-map-row" data-shift-idx="${i}" aria-pressed="${i === state.shiftCaseIdx}">
+                  <span style="min-width:0;text-align:left"><strong>${i + 1}. ${esc(sc.age)}</strong> · ${esc(snippet)}</span>
+                  <span class="cu-mono-meta" style="color:${done ? 'var(--cu-ok)' : 'var(--cu-muted)'}">${done ? '✓ Solved' : 'Open'}</span>
+                </button>`;
+              }).join('')}</div>
             </div>
-            ${state.shiftOutcome ? `<div class="cu-panel-box" style="border-color:${state.shiftOutcome.ok ? '#16a34a' : 'var(--cu-ste)'}"><strong>${esc(state.shiftOutcome.title)}</strong><p style="margin:0;font-size:.83rem">${esc(c.culpritName)}: ${esc(c.pearl)}</p></div>` : ''}
           </aside>
         </div>
       </div>`;
     }
 
-    function renderDrillOrOsce() {
-      const topSwitch = `<div class="cu-shift-bar" style="padding:10px 14px"><div class="cu-pill-row"><strong>Practice Mode:</strong><button type="button" class="cu-chip" data-drill-sub="practice" aria-pressed="${state.drillMode === 'practice'}">Rapid Drill (Keys 1–9)</button><button type="button" class="cu-chip" data-drill-sub="osce" aria-pressed="${state.drillMode === 'osce'}">10-Case OSCE Exam</button></div><span class="cu-meta">Master coronary localization, B-mode RWMA, and mimic rules</span></div>`;
-      if (state.drillMode === 'osce') return topSwitch + renderChallengeInner();
-      return topSwitch + renderDrillInner();
-    }
-
-    function renderDrillInner() {
+    function renderDrill() {
       const d = state.drill;
       if (!d.current) d.current = makeDrillItem(d.deck);
       const { chosen, pool } = d.current;
       const st = isolatedCaseState(chosen);
       const m = computeModel(st), ecg = ecgForState(st, m);
+      const leadOrder = ['I', 'aVR', 'V1', 'V4', 'II', 'aVL', 'V2', 'V5', 'III', 'aVF', 'V3', 'V6'];
+      const isSprint = d.mode === 'sprint';
+      const overall = pool.reduce((acc, p) => {
+        const s = d.stats[p.id] || { ok: 0, n: 0 };
+        acc.ok += s.ok;
+        acc.n += s.n;
+        return acc;
+      }, { ok: 0, n: 0 });
+      const masteryPct = overall.n ? Math.round((overall.ok / overall.n) * 100) : 0;
+      const sprintAcc = d.sprintTotal ? Math.round((d.sprintScore / d.sprintTotal) * 100) : 0;
+
       return `<div class="cu-subpage">
         <div class="cu-shift-bar">
-          <div class="cu-pill-row"><span>Deck:</span>${[['territory', 'Territories'], ['signs', 'OMI Signs'], ['echo', 'B-Mode POCUS'], ['mimics', 'OMI vs Mimics']].map(([k, l]) => `<button type="button" class="cu-chip" data-drill-deck="${k}" aria-pressed="${d.deck === k}">${l}</button>`).join('')}</div>
-          <div class="cu-vitals"><span>Score: ${d.score}/${d.total}</span><span>Streak: ${d.streak} (Best ${Math.max(d.streak, state.bestStreak || 0)})</span><button type="button" class="cu-btn" data-action="next-drill">New tracing →</button></div>
+          <div class="cu-pill-row">
+            <div class="cu-seg-track" role="group" aria-label="Drill pacing">
+              <button type="button" class="cu-seg-btn" data-drill-mode="practice" aria-pressed="${!isSprint}">Practice</button>
+              <button type="button" class="cu-seg-btn" data-drill-mode="sprint" aria-pressed="${isSprint}">60s Sprint</button>
+            </div>
+            <div class="cu-seg-track" role="group" aria-label="Drill deck">${[['territory', 'Territories'], ['signs', 'OMI Signs'], ['echo', 'B-Mode POCUS'], ['mimics', 'OMI vs Mimics']].map(([k, l]) => `<button type="button" class="cu-seg-btn" data-drill-deck="${k}" aria-pressed="${d.deck === k}">${l}</button>`).join('')}</div>
+          </div>
+          <div class="cu-vitals">
+            ${isSprint ? `<span class="cu-mastery-pill" data-drill-timer>⏱ ${d.sprintLeft}s</span><span>Sprint: ${d.sprintScore}/${d.sprintTotal}</span><button type="button" class="cu-btn cu-primary" data-action="start-sprint">${d.running ? 'Restart 60s' : (d.sprintEnded ? 'Try again (60s)' : 'Start 60s sprint')}</button>`
+              : `<label class="cu-switch-label" style="gap:6px"><input type="checkbox" ${supportsNativeSwitch ? 'switch' : 'role="switch"'} aria-checked="${!!d.explain}" class="${switchCls}" data-drill-explain ${d.explain ? 'checked' : ''}><span style="font-family:var(--cu-sans);font-weight:650;font-size:.77rem">Explain every answer</span></label><span>Score: ${d.score}/${d.total}</span><span>Streak: ${d.streak}</span><button type="button" class="cu-btn" data-action="next-drill">New tracing →</button>`}
+          </div>
         </div>
-        <div class="cu-grid">
-          <section class="cu-card"><div class="cu-card-head"><strong>${d.deck === 'echo' ? 'Identify the culprit from B-mode POCUS wall motion' : 'Identify the pattern on this 12-lead ECG'}</strong>${d.deck === 'echo' ? `<div class="cu-pill-row">${[[0.5, '0.5×'], [1, '1×'], [1.5, '1.5×']].map(([sp, lbl]) => `<button type="button" class="cu-chip" data-echo-speed="${sp}" aria-pressed="${!state.echoPaused && state.echoSpeed === sp}">${lbl}</button>`).join('')}<button type="button" class="cu-chip" data-action="toggle-echo-pause" aria-pressed="${state.echoPaused}">${state.echoPaused ? '▶ Live' : '❚❚ Freeze'}</button></div>` : ''}</div>
-            <div class="cu-ecg-body">${d.deck === 'echo' ? `<div class="cu-echo-views">${['PLAX', 'PSAX', 'A4C', 'A2C'].map(v => `<div class="cu-echo-tile"><span class="cu-echo-label">${v}</span><canvas class="cu-echo-canvas" data-drill-echo="${v}" aria-label="Animated ${v} B-mode ultrasound loop"></canvas></div>`).join('')}</div>`
-              : `<div class="cu-ecg-paper-wrap"><div class="cu-ecg-grid">${['I', 'aVR', 'V1', 'V4', 'II', 'aVL', 'V2', 'V5', 'III', 'aVF', 'V3', 'V6'].map(l => `<div class="cu-lead-cell"><span class="cu-lead-head"><span class="cu-lead-name">${l}</span></span>${buildLeadSvg(l, ecg, { showCompare: false })}</div>`).join('')}</div></div>`}</div>
-          </section>
-          <aside class="cu-panel-box">
-            <strong>Choose diagnosis (keys 1–${Math.min(9, pool.length)})</strong>
-            <div class="cu-drill-choices">${pool.map((p, i) => `<button type="button" class="cu-btn" data-drill-pick="${p.id}">${i < 9 ? (i + 1) + ' · ' : ''}${esc(p.name)}</button>`).join('')}</div>
-            ${d.feedback ? `<p style="margin:0;font-size:.84rem;color:${d.feedback.ok ? '#16a34a' : 'var(--cu-ste)'}"><strong>${d.feedback.ok ? 'Correct!' : 'Review:'}</strong> ${esc(d.feedback.msg)}</p>` : ''}
-            <details class="cu-pearl"><summary>Mastery by category</summary><div style="padding:0 12px 12px">${pool.map(p => {
-              const s = d.stats[p.id] || { ok: 0, n: 0 }, pips = Math.min(5, Math.floor((s.ok / Math.max(1, s.n)) * 5 * Math.min(1, s.n / 3)));
-              return `<div class="cu-mastery-row"><span>${esc(p.name)} (${s.ok}/${s.n})</span><span class="cu-pips">${[0, 1, 2, 3, 4].map(k => `<i class="cu-pip ${k < pips ? 'on' : ''}"></i>`).join('')}</span></div>`;
-            }).join('')}</div></details>
+        ${isSprint && d.sprintEnded ? `<div class="cu-panel-box cu-drill-banner is-ok" style="padding:14px 16px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <strong>60-Second Sprint Complete · ${d.sprintScore} / ${d.sprintTotal} (${sprintAcc}% · Streak ${d.sprintStreak})</strong>
+            <button type="button" class="cu-btn cu-primary" data-action="start-sprint">Run another 60s sprint</button>
+          </div>
+        </div>` : ''}
+        <div class="cu-explore-grid">
+          <div class="cu-main-col">
+            <section class="cu-card"><div class="cu-card-head"><div class="cu-card-title"><h2>${d.deck === 'echo' ? 'Identify the culprit from B-mode POCUS wall motion' : 'Identify the pattern on this 12-lead ECG'}</h2><span class="cu-mono-meta">${ecg.rate} bpm</span></div>${d.deck === 'echo' ? `<div class="cu-pill-row"><div class="cu-seg-track">${[[0.5, '0.5×'], [1, '1×'], [1.5, '1.5×']].map(([sp, lbl]) => `<button type="button" class="cu-seg-btn" data-echo-speed="${sp}" aria-pressed="${!state.echoPaused && state.echoSpeed === sp}">${lbl}</button>`).join('')}</div><button type="button" class="cu-chip" data-action="toggle-echo-pause" aria-pressed="${state.echoPaused}">${state.echoPaused ? '▶ Live' : '❚❚ Freeze'}</button></div>` : ''}</div>
+              <div class="cu-ecg-body">${d.deck === 'echo' ? `<div class="cu-echo-views">${['PLAX', 'PSAX', 'A4C', 'A2C'].map(v => `<div class="cu-echo-tile"><span class="cu-echo-label">${v}</span><canvas class="cu-echo-canvas" data-drill-echo="${v}" aria-label="Animated ${v} B-mode ultrasound loop"></canvas></div>`).join('')}</div>`
+                : `<div class="cu-ecg-paper-wrap"><div class="cu-ecg-grid">${leadOrder.map(l => renderLeadCellHtml(l, ecg, { showSt: false, interactive: false })).join('')}</div></div>`}</div>
+            </section>
+            <section class="cu-panel-box" aria-label="Diagnosis choices">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                <strong>Choose diagnosis (keys 1–${Math.min(9, pool.length)})</strong>
+                <span class="cu-mono-meta">Best streak ${Math.max(d.streak, state.bestStreak || 0)}</span>
+              </div>
+              <div class="cu-drill-choices">${pool.map((p, i) => {
+                const picked = d.feedback && d.feedback.pickedId === p.id;
+                const cls = d.feedback && d.feedback.hold && p.id === curIdOrNull(d) ? ' is-correct'
+                  : (picked && !d.feedback.ok ? ' is-wrong' : '');
+                return `<button type="button" class="cu-btn${cls}" style="justify-content:flex-start;text-align:left" data-drill-pick="${p.id}" ${isSprint && d.sprintEnded ? 'disabled' : ''}>${i < 9 ? (i + 1) + ' · ' : ''}${esc(p.name)}</button>`;
+              }).join('')}</div>
+              ${d.feedback ? `<div class="cu-drill-banner ${d.feedback.ok ? 'is-ok' : 'is-bad'}">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                  <span><strong>${d.feedback.ok ? 'Correct!' : 'Review:'}</strong> ${esc(d.feedback.msg)}</span>
+                  ${d.feedback.hold ? `<button type="button" class="cu-btn cu-primary" data-action="next-drill">Next tracing →</button>` : ''}
+                </div>
+              </div>` : ''}
+            </section>
+          </div>
+          <aside class="cu-side-col">
+            <div class="cu-panel-box">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                <span class="cu-kicker" style="margin:0">Mastery</span>
+                <span class="cu-mastery-pill">${masteryPct}% · ${overall.ok}/${overall.n}</span>
+              </div>
+              <div class="cu-progress-track" aria-hidden="true"><div class="cu-progress-fill" style="width:${masteryPct}%"></div></div>
+              <div>${pool.map(p => {
+                const s = d.stats[p.id] || { ok: 0, n: 0 }, pips = Math.min(5, Math.floor((s.ok / Math.max(1, s.n)) * 5 * Math.min(1, s.n / 3)));
+                return `<div class="cu-mastery-row"><span>${esc(p.name)}</span><span style="display:inline-flex;align-items:center;gap:8px;flex:none"><span class="cu-mono-meta">${s.ok}/${s.n}</span><span class="cu-pips">${[0, 1, 2, 3, 4].map(k => `<i class="cu-pip ${k < pips ? 'on' : ''}"></i>`).join('')}</span></span></div>`;
+              }).join('')}</div>
+              ${overall.n > 0 ? `<button type="button" class="cu-btn" data-action="reset-drill-stats">Reset mastery stats</button>` : ''}
+            </div>
           </aside>
         </div>
       </div>`;
     }
 
-    function renderChallengeInner() {
+    function curIdOrNull(d) {
+      return d && d.current && d.current.chosen ? d.current.chosen.id : null;
+    }
+
+    function renderChallenge() {
       const ch = state.challenge;
-      if (!ch.questions.length) ch.questions = buildChallengeSet(ch.level);
+      if (!ch.questions.length) ch.questions = buildChallengeSet(ch.level, ch.types);
       const q = ch.questions[ch.qIdx];
       const st = isolatedCaseState(q.target);
       const m = computeModel(st), ecg = ecgForState(st, m);
-      const score = ch.answers.filter((a, i) => a === ch.questions[i].target.id).length;
+      const ans = ch.answers[ch.qIdx];
+      const answeredCount = ch.questions.filter((qq, i) => isChallengeAnswered(qq, ch.answers[i])).length;
+      const score = ch.questions.filter((qq, i) => isChallengeCorrect(qq, ch.answers[i])).length;
+      const leadOrder = ['I', 'aVR', 'V1', 'V4', 'II', 'aVL', 'V2', 'V5', 'III', 'aVF', 'V3', 'V6'];
+      const qTypeOpts = [['culprit', 'Name the culprit'], ['place', 'Place the clot'], ['predict', 'Predict the 12-lead'], ['sign', 'Name the sign']];
+      const vesselChoices = [
+        ['lm', 'LM'], ['lad-prox', 'pLAD'], ['lad-mid-s1', 'mLAD'], ['lad-dist', 'dLAD'],
+        ['s1', 'S1'], ['d1', 'D1'], ['lcx-prox', 'pLCx'], ['om1', 'OM1'], ['lcx-dist', 'dLCx'],
+        ['rca-prox', 'pRCA'], ['rv-branch', 'RV'], ['rca-mid', 'mRCA'], ['rca-dist', 'dRCA'], ['pda', 'PDA']
+      ];
+      const narTarget = NARRATIVES[q.target.culprit === 'none' ? q.target.mimic : q.target.culprit] || { summary: q.target.sub };
+      const qAnswered = isChallengeAnswered(q, ans);
+      const qCorrect = isChallengeCorrect(q, ans);
+
+      let leftHtml = '';
+      let rightHtml = '';
+      if (!ch.done) {
+        if (q.kind === 'place') {
+          const pickedV = ans && ans.vessel;
+          leftHtml = `<div class="cu-main-col">
+            <section class="cu-card" aria-label="Target 12-lead ECG">
+              <div class="cu-card-head"><div class="cu-card-title"><h2>Target 12-Lead ECG · Find the Culprit Artery</h2><span class="cu-mono-meta">${ecg.rate} bpm</span></div></div>
+              <div class="cu-ecg-body"><div class="cu-ecg-paper-wrap"><div class="cu-ecg-grid">${leadOrder.map(l => renderLeadCellHtml(l, ecg, { showSt: qAnswered, interactive: false })).join('')}</div></div></div>
+            </section>
+            <section class="cu-card" aria-label="Interactive 3D coronary tree placement">
+              <div class="cu-card-head"><div class="cu-card-title"><h2>Interactive 3D Coronary Tree</h2><span class="cu-mono-meta">${qAnswered ? ('Truth: ' + esc(CULPRITS[q.target.culprit]?.label || q.target.culprit)) : (pickedV ? ('Selected: ' + esc(CULPRITS[pickedV]?.short || pickedV)) : 'Click an artery')}</span></div></div>
+              <div class="cu-stage-wrap">
+                ${renderCamBarHtml(false)}
+                <div class="cu-canvas-box" data-heart-slot></div>
+              </div>
+              <div class="cu-vessel-pills" role="group" aria-label="Or pick vessel directly">${vesselChoices.map(([vk, lbl]) => `<button type="button" class="cu-btn${qAnswered && vk === q.target.culprit ? ' is-correct' : (qAnswered && pickedV === vk && !qCorrect ? ' is-wrong' : '')}" data-chal-vessel="${vk}" aria-pressed="${pickedV === vk}" ${qAnswered ? 'disabled' : ''}>${lbl}</button>`).join('')}</div>
+            </section>
+          </div>`;
+          rightHtml = `<aside class="cu-panel-box">
+            <strong>${esc(q.type)}</strong>
+            <p class="cu-ctrl-help" style="margin:0">Examine the 12-lead ECG above, rotate or tap an artery on the 3D heart (or select a vessel chip), then lock in your localization.</p>
+            <div class="cu-panel-box" style="padding:10px 12px;background:var(--cu-bg)">
+              <span class="cu-kicker" style="margin:0">Selected vessel</span>
+              <strong>${pickedV ? esc(CULPRITS[pickedV]?.label || pickedV) : 'None selected yet'}</strong>
+            </div>
+            ${!qAnswered ? `<button type="button" class="cu-btn cu-primary" data-action="chal-check-place" ${pickedV ? '' : 'disabled'}>Lock in clot location</button>`
+              : `<div class="cu-drill-banner ${qCorrect ? 'is-ok' : 'is-bad'}"><strong>${qCorrect ? 'Exact culprit!' : 'Expected: ' + esc(CULPRITS[q.target.culprit]?.label || q.target.name)}</strong><p style="margin:4px 0 0">${esc(narTarget.summary)}</p></div>
+                 <button type="button" class="cu-btn cu-primary" data-action="next-chal">${ch.qIdx === 9 ? 'Finish Exam' : 'Next Question →'}</button>`}
+          </aside>`;
+        } else if (q.kind === 'predict') {
+          const predObj = (ans && ans.preds) || {};
+          const res = ans && ans.res;
+          leftHtml = `<div class="cu-main-col">
+            <section class="cu-card" aria-label="Occluded 3D coronary tree">
+              <div class="cu-card-head"><div class="cu-card-title"><h2>Occluded Artery · ${esc(q.target.name)}</h2><span class="cu-mono-meta">${esc(q.target.sub)}</span></div></div>
+              <div class="cu-stage-wrap">
+                ${renderCamBarHtml(false)}
+                <div class="cu-canvas-box" data-heart-slot></div>
+              </div>
+            </section>
+            <section class="cu-card" aria-label="Predict ST shifts grid">
+              <div class="cu-card-head"><div class="cu-card-title"><h2>Predict Each Lead (Tap: Flat → STE ↑ → STD ↓)</h2><span class="cu-mono-meta">${Object.keys(predObj).length} tagged</span></div></div>
+              <div class="cu-ecg-body">
+                <div class="cu-predict-grid">${leadOrder.map(l => {
+                  const val = predObj[l] || 'flat';
+                  const lbl = val === 'ste' ? '↑ STE' : val === 'std' ? '↓ STD' : '— Flat';
+                  const gr = qAnswered && res ? res.detail[l] : null;
+                  const mark = gr ? (gr.ok ? ' ✓' : ' → ' + gr.expected.toUpperCase()) : '';
+                  return `<button type="button" class="cu-pred-cell" data-pred-pick="${val}" data-chal-pred-lead="${l}" ${qAnswered ? 'disabled' : ''}><strong>${l}</strong><span>${lbl}${mark}</span></button>`;
+                }).join('')}</div>
+                ${qAnswered ? `<div class="cu-ecg-paper-wrap" style="margin-top:10px"><div class="cu-ecg-grid">${leadOrder.map(l => renderLeadCellHtml(l, ecg, { showSt: true, interactive: false })).join('')}</div></div>` : ''}
+              </div>
+            </section>
+          </div>`;
+          rightHtml = `<aside class="cu-panel-box">
+            <strong>${esc(q.type)}</strong>
+            <p class="cu-ctrl-help" style="margin:0">Based on the occluded artery on the 3D heart above, predict which leads show ST elevation (↑ STE), reciprocal ST depression (↓ STD), or stay flat. Passing threshold: ≥9/12 accurate.</p>
+            ${!qAnswered ? `<div class="cu-pill-row">
+              <button type="button" class="cu-btn cu-primary" data-action="chal-check-predict">Check 12-lead predictions</button>
+              <button type="button" class="cu-btn" data-action="chal-clear-predict">Clear</button>
+            </div>`
+              : `<div class="cu-drill-banner ${qCorrect ? 'is-ok' : 'is-bad'}"><strong>${res.correct} / 12 leads accurate · ${qCorrect ? 'Passed!' : 'Needs ≥9/12'}</strong><p style="margin:4px 0 0">${esc(narTarget.summary)}</p></div>
+                 <button type="button" class="cu-btn cu-primary" data-action="next-chal">${ch.qIdx === 9 ? 'Finish Exam' : 'Next Question →'}</button>`}
+          </aside>`;
+        } else {
+          leftHtml = `<section class="cu-card"><div class="cu-card-head"><div class="cu-card-title"><h2>${esc(q.type)}</h2><span class="cu-mono-meta">${ecg.rate} bpm</span></div></div>
+            <div class="cu-ecg-body"><div class="cu-ecg-paper-wrap"><div class="cu-ecg-grid">${leadOrder.map(l => renderLeadCellHtml(l, ecg, { showSt: qAnswered, interactive: false })).join('')}</div></div></div>
+          </section>`;
+          rightHtml = `<aside class="cu-panel-box">
+            <strong>${q.kind === 'sign' ? 'Which OMI sign or STEMI mimic is this?' : 'Which culprit vessel or pattern produced this tracing?'}</strong>
+            <div style="display:grid;gap:7px">${q.choices.map(c => {
+              const cls = qAnswered && c.id === q.target.id ? ' is-correct'
+                : (qAnswered && ans === c.id && c.id !== q.target.id ? ' is-wrong' : '');
+              return `<button type="button" class="cu-btn${cls}" style="justify-content:flex-start;text-align:left" data-chal-pick="${c.id}" aria-pressed="${ans === c.id}">${esc(c.name)} · ${esc(c.sub)}</button>`;
+            }).join('')}</div>
+            ${qAnswered ? `<div class="cu-drill-banner ${qCorrect ? 'is-ok' : 'is-bad'}"><strong>${qCorrect ? 'Correct!' : 'Expected: ' + esc(q.target.name)}</strong><p style="margin:4px 0 0">${esc(narTarget.summary)}</p></div><button type="button" class="cu-btn cu-primary" data-action="next-chal">${ch.qIdx === 9 ? 'Finish Exam' : 'Next Question →'}</button>` : ''}
+          </aside>`;
+        }
+      }
+
       return `<div class="cu-subpage">
         <div class="cu-shift-bar">
-          <div class="cu-pill-row">${[['core', 'Core territories'], ['advanced', 'Advanced OMI']].map(([k, l]) => `<button type="button" class="cu-chip" data-chal-level="${k}" aria-pressed="${ch.level === k}">${l}</button>`).join('')}</div>
-          <div class="cu-vitals"><span>Question ${ch.qIdx + 1} / 10</span><span>Score: ${score} / ${ch.answers.filter(Boolean).length}</span><button type="button" class="cu-btn" data-action="restart-chal">New 10-case set</button></div>
+          <div class="cu-pill-row">
+            <div class="cu-seg-track" role="group" aria-label="Challenge difficulty">${[['core', 'Core territories'], ['advanced', 'Advanced OMI']].map(([k, l]) => `<button type="button" class="cu-seg-btn" data-chal-level="${k}" aria-pressed="${ch.level === k}">${l}</button>`).join('')}</div>
+            <div class="cu-pill-row" role="group" aria-label="Challenge question types">${qTypeOpts.map(([k, lbl]) => `<button type="button" class="cu-chip" data-chal-type="${k}" aria-pressed="${ch.types.includes(k)}">${lbl}</button>`).join('')}</div>
+          </div>
+          <div class="cu-vitals"><span>Question ${ch.qIdx + 1} / 10</span><span>Score: ${score} / ${answeredCount}</span><button type="button" class="cu-btn" data-action="restart-chal">New 10-case set</button></div>
         </div>
-        ${ch.done ? `<div class="cu-panel-box"><h2>OSCE Exam Complete · ${score} / 10</h2><p>Compare weak patterns back in Bedside Studio with the 3D coronary tree, B-mode TTE, and drug guardrails.</p><button type="button" class="cu-btn cu-primary" data-action="restart-chal">Try another 10 cases</button></div>`
-          : `<div class="cu-grid">
-            <section class="cu-card"><div class="cu-card-head"><strong>${esc(q.type)}</strong></div>
-              <div class="cu-ecg-body"><div class="cu-ecg-paper-wrap"><div class="cu-ecg-grid">${['I', 'aVR', 'V1', 'V4', 'II', 'aVL', 'V2', 'V5', 'III', 'aVF', 'V3', 'V6'].map(l => `<div class="cu-lead-cell"><span class="cu-lead-head"><span class="cu-lead-name">${l}</span></span>${buildLeadSvg(l, ecg, { showCompare: false })}</div>`).join('')}</div></div></div>
-            </section>
-            <aside class="cu-panel-box">
-              <strong>Which culprit or mimic produced this tracing?</strong>
-              <div style="display:grid;gap:8px">${q.choices.map(c => `<button type="button" class="cu-btn" data-chal-pick="${c.id}" aria-pressed="${ch.answers[ch.qIdx] === c.id}">${esc(c.name)} · ${esc(c.sub)}</button>`).join('')}</div>
-              ${ch.answers[ch.qIdx] ? `<p style="margin:0;font-size:.84rem;color:${ch.answers[ch.qIdx] === q.target.id ? '#16a34a' : 'var(--cu-ste)'}">${ch.answers[ch.qIdx] === q.target.id ? 'Correct!' : 'Expected: ' + esc(q.target.name)}. ${(NARRATIVES[q.target.culprit === 'none' ? q.target.mimic : q.target.culprit] || { summary: q.target.sub }).summary}</p><button type="button" class="cu-btn cu-primary" data-action="next-chal">${ch.qIdx === 9 ? 'Finish Exam' : 'Next Question →'}</button>` : ''}
-            </aside>
-          </div>`}
+        ${ch.done ? `<div class="cu-panel-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <h2 style="margin:0">Challenge Complete · ${score} / 10</h2>
+            <button type="button" class="cu-btn cu-primary" data-action="restart-chal">Try another 10 cases</button>
+          </div>
+          <p class="cu-ctrl-help" style="margin:0">Review any missed item below or open it straight in Explore with live 3D anatomy and drug guardrails.</p>
+          <div class="cu-chal-summary-list">${ch.questions.map((qq, i) => {
+            const ok = isChallengeCorrect(qq, ch.answers[i]);
+            return `<div class="cu-map-row">
+              <span><strong>Q${i + 1}</strong> · ${esc(qq.target.name)} <span class="cu-mono-meta">(${esc(qq.kind)})</span></span>
+              <span style="display:inline-flex;align-items:center;gap:8px;flex:none">
+                <span class="cu-status-badge ${ok ? 'is-ok' : 'is-bad'}">${ok ? '✓ Pass' : '✕ Review'}</span>
+                <button type="button" class="cu-chip" data-load-state='${esc(JSON.stringify(qq.target))}'>Explore →</button>
+              </span>
+            </div>`;
+          }).join('')}</div>
+        </div>`
+          : `<div class="cu-explore-grid">${leftHtml}${rightHtml}</div>`}
       </div>`;
     }
 
@@ -3324,7 +3800,8 @@
         patientProfile: state.patientProfile,
         stats: state.drill.stats,
         bestStreak: state.bestStreak,
-        solvedCases: state.solvedCases
+        solvedCases: state.solvedCases,
+        courseAnswers: state.courseAnswers
       });
     }
 
@@ -3333,21 +3810,34 @@
       const ecg = ecgForState(state, m);
       host.innerHTML = `<div class="culprit-studio">
         <header class="cu-top">
-          <div><p class="cu-kicker">THE EM POCKET · BEDSIDE ISCHEMIA &amp; OMI STUDIO</p><h1>OMI &amp; Culprit Studio</h1><p class="cu-sub">Map coronary occlusions across 17 AHA + RV segments, catch 2025 ACS / Fifth UDMI traps, verify EM drugs, and inspect B-mode POCUS loops.</p></div>
+          <div class="cu-top-brand">
+            <p class="cu-kicker">The EM Pocket · Bedside Ischemia &amp; OMI Studio</p>
+            <h1>OMI &amp; Culprit Studio</h1>
+            <p class="cu-sub">Occlude an artery. Watch the 12-lead, POCUS &amp; OMI criteria answer.</p>
+          </div>
           <div class="cu-top-right">
-            <nav class="cu-mode-bar" role="tablist" aria-label="OMI studio workspaces">${[['explore', 'Bedside Studio'], ['course', 'OMI Playbook'], ['cases', 'Resus Bay'], ['drill', 'Drill & OSCE']].map(([k, l]) => `<button type="button" class="cu-mode-btn" role="tab" data-mode="${k}" aria-selected="${state.mode === k}">${l}</button>`).join('')}</nav>
+            <div class="cu-mode-bar" role="tablist" aria-label="Studio modes">${[['explore', 'Explore'], ['course', 'OMI Playbook'], ['cases', 'Resus Bay'], ['drill', 'Drill'], ['challenge', 'Challenge']].map(([k, l]) => `<button type="button" class="cu-mode-btn" role="tab" data-mode="${k}" aria-selected="${state.mode === k}">${l}</button>`).join('')}</div>
             <div class="cu-level-bar" role="group" aria-label="Trainee depth level">
-              <span style="font-size:.7rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--cu-muted);padding:0 5px">Depth:</span>
-              ${[['novice', 'Clerkship / Medic'], ['resident', 'EM Resident'], ['fellow', 'OMI Fellow']].map(([k, l]) => `<button type="button" class="cu-level-btn" data-level="${k}" aria-pressed="${state.level === k}">${l}</button>`).join('')}
+              <span class="cu-level-lbl">Depth</span>
+              ${[['novice', 'Medic', 'Clerkship / Medic'], ['resident', 'Resident', 'EM Resident'], ['fellow', 'Fellow', 'OMI Fellow']].map(([k, shortL, fullL]) => `<button type="button" class="cu-level-btn" data-level="${k}" aria-pressed="${state.level === k}" title="${fullL}">${shortL}</button>`).join('')}
             </div>
           </div>
         </header>
-        ${state.mode === 'explore' ? renderExplore(m, ecg) : state.mode === 'course' ? renderCourse() : state.mode === 'cases' ? renderShiftCases() : renderDrillOrOsce()}
-        <p class="cu-caveat"><strong>About this simulation:</strong> Left ventricle modeled across 17 AHA segments plus 2 RV walls; limb leads synthesize I &amp; II directly and derive III, aVR, aVL, and aVF mathematically so reciprocal changes obey Einthoven and Goldberger geometry. Aligned with Fifth UDMI (2026) and 2025 ACC/AHA/ACEP/NAEMSP/SCAI ACS guidance. Educational use only — never replace clinical judgment.</p>
+        ${state.mode === 'explore' ? renderExplore(m, ecg) : state.mode === 'course' ? renderCourse() : state.mode === 'cases' ? renderShiftCases() : state.mode === 'challenge' ? renderChallenge() : renderDrill()}
+        <details class="cu-about">
+          <summary>About the model &amp; clinical scope</summary>
+          <div class="cu-about-grid">
+            <p><strong>What it simulates.</strong> The left ventricle is modeled across 17 AHA segments plus 2 RV walls. Each artery owns a share of regional perfusion that shifts with dominance, wraparound LAD, and ramus anatomy.</p>
+            <p><strong>How the ECG is made.</strong> Limb leads synthesize I and II directly and derive III, aVR, aVL, and aVF algebraically so reciprocal shifts obey Einthoven and Goldberger geometry. Precordial leads combine 3D vector projection with regional wall proximity.</p>
+            <p><strong>Time course &amp; Echo.</strong> Hyperacute T waves precede acute ST elevation, terminal QRS distortion, Q waves, and Wellens reperfusion patterns. Four B-mode POCUS windows derive systolic thickening, RWMA grades, LVEF, and WMSI directly from segmental perfusion loss.</p>
+            <p><strong>Limits &amp; Guidelines.</strong> Aligned with Fifth UDMI (2026) and 2025 ACC/AHA/ACEP/NAEMSP/SCAI ACS guidance. Teaching simulation with idealized amplitudes — always correlate with real patient presentation, serial tracings, and institutional protocols.</p>
+          </div>
+        </details>
+        <p class="cu-caveat">Educational simulation only — never replaces clinical judgment or institutional protocols.</p>
       </div>`;
-      if (state.mode === 'explore') {
-        const slot = host.querySelector('[data-heart-slot]');
-        if (slot) slot.replaceWith(heartBox);
+      const slot = host.querySelector('[data-heart-slot]');
+      if (slot) {
+        slot.replaceWith(heartBox);
         renderHeartStage(m);
       }
       drawAllEchoes(m, ecg);
@@ -3362,7 +3852,7 @@
         const st = isolatedCaseState(state.shiftActions.repeat ? c.evolved : c.initial);
         const sm = computeModel(st), se = ecgForState(st, sm);
         host.querySelectorAll('[data-shift-echo]').forEach(cv => drawEchoView(cv, cv.dataset.shiftEcho, sm, echoPhase, st, se.rate));
-      } else if (state.mode === 'drill' && state.drillMode === 'practice' && state.drill.deck === 'echo' && state.drill.current) {
+      } else if (state.mode === 'drill' && state.drill.deck === 'echo' && state.drill.current) {
         const chosen = state.drill.current.chosen;
         const st = isolatedCaseState(chosen);
         const dm = computeModel(st), de = ecgForState(st, dm);
@@ -3377,7 +3867,7 @@
         const sm = computeModel(st);
         return ecgForState(st, sm).rate;
       }
-      if (state.mode === 'drill' && state.drillMode === 'practice' && state.drill.deck === 'echo' && state.drill.current) {
+      if (state.mode === 'drill' && state.drill.deck === 'echo' && state.drill.current) {
         const st = isolatedCaseState(state.drill.current.chosen);
         const dm = computeModel(st);
         return ecgForState(st, dm).rate;
@@ -3403,8 +3893,11 @@
           if (state.phase > 1) { state.phase = 1; state.playingEvolution = false; renderAll(); }
           else {
             const slider = host.querySelector('[data-control="phase"]');
-            if (slider) slider.value = String(state.phase);
-            if (Math.floor((echoPhase - dt * hz) * 6) !== Math.floor(echoPhase * 6)) renderAll();
+            if (slider) {
+              slider.value = String(state.phase);
+              slider.style.setProperty('--control-value', String(state.phase));
+            }
+            if (Math.floor((echoPhase - dt * hz) * 6) !== Math.floor(echoPhase * 6)) syncExploreLiveUI(m, curEcg);
           }
         }
       } else {
@@ -3412,8 +3905,26 @@
         const speedMult = state.echoPaused ? 0 : clamp(Number(state.echoSpeed || 1), 0.25, 2.5);
         const hz = (clamp(rate, 36, 170) / 60) * speedMult;
         echoPhase = (echoPhase + dt * hz) % 1;
-        if ((state.mode === 'cases' && state.shiftActions.echo) || (state.mode === 'drill' && state.drillMode === 'practice' && state.drill.deck === 'echo')) {
+        if ((state.mode === 'cases' && state.shiftActions.echo) || (state.mode === 'drill' && state.drill.deck === 'echo')) {
           drawAllEchoes();
+        }
+        if (state.mode === 'challenge' && host.querySelector('#cuHeartCanvas')) {
+          renderHeartStage();
+        }
+        if (state.mode === 'drill' && state.drill.mode === 'sprint' && state.drill.running) {
+          sprintAccum += dt;
+          if (sprintAccum >= 1) {
+            const whole = Math.floor(sprintAccum);
+            sprintAccum -= whole;
+            state.drill.sprintLeft = Math.max(0, state.drill.sprintLeft - whole);
+            const tEl = host.querySelector('[data-drill-timer]');
+            if (tEl) tEl.textContent = '⏱ ' + state.drill.sprintLeft + 's';
+            if (state.drill.sprintLeft <= 0) {
+              state.drill.running = false;
+              state.drill.sprintEnded = true;
+              renderAll();
+            }
+          }
         }
       }
       raf = requestAnimationFrame(tick);
@@ -3428,10 +3939,28 @@
         return;
       }
       const btn = ev.target.closest('button'); if (!btn) return;
-      if (btn.dataset.mode) { state.mode = btn.dataset.mode; renderAll(); return; }
+      if (btn.dataset.mode) {
+        if (state.mode === 'drill') state.drill.running = false;
+        state.mode = btn.dataset.mode;
+        renderAll();
+        return;
+      }
       if (btn.dataset.level) { state.level = btn.dataset.level; persistProgress(); renderAll(); return; }
       if (btn.dataset.patientProf && PATIENT_PROFILES[btn.dataset.patientProf]) { state.patientProfile = btn.dataset.patientProf; persistProgress(); renderAll(); return; }
-      if (btn.dataset.drillSub) { state.drillMode = btn.dataset.drillSub; renderAll(); return; }
+      if (btn.dataset.drillSub) { state.mode = btn.dataset.drillSub === 'osce' ? 'challenge' : 'drill'; renderAll(); return; }
+      if (btn.dataset.drillMode) {
+        state.drill.mode = btn.dataset.drillMode === 'sprint' ? 'sprint' : 'practice';
+        state.drill.running = false;
+        state.drill.sprintLeft = 60;
+        state.drill.sprintEnded = false;
+        state.drill.sprintScore = 0;
+        state.drill.sprintTotal = 0;
+        state.drill.sprintStreak = 0;
+        state.drill.feedback = null;
+        sprintAccum = 0;
+        renderAll();
+        return;
+      }
       if (btn.dataset.preset) { applyPreset(btn.dataset.preset); return; }
       if (btn.dataset.rightTab) { state.rightTab = btn.dataset.rightTab; renderAll(); return; }
       if (btn.dataset.cam && CAMS[btn.dataset.cam]) {
@@ -3455,7 +3984,14 @@
       if (btn.dataset.dom) { state.anatomy.dominance = btn.dataset.dom; renderAll(); return; }
       if (btn.dataset.mimic) { state.mimic = btn.dataset.mimic; state.activePreset = btn.dataset.mimic === 'none' ? '' : btn.dataset.mimic; state.abComparePrev = null; renderAll(); return; }
       if (btn.dataset.cond) { state.conduction = btn.dataset.cond; renderAll(); return; }
-      if (btn.dataset.courseAns) { const [id, i] = btn.dataset.courseAns.split(':'); state.courseAnswers[id] = Number(i); renderAll(); return; }
+      if (btn.dataset.courseAns) { const [id, i] = btn.dataset.courseAns.split(':'); state.courseAnswers[id] = Number(i); persistProgress(); renderAll(); return; }
+      if (btn.dataset.courseJump) {
+        state.courseFocusId = btn.dataset.courseJump;
+        renderAll();
+        const card = host.querySelector('#cu-mod-' + btn.dataset.courseJump);
+        if (card && typeof card.scrollIntoView === 'function') card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
       if (btn.dataset.loadState) { try { const loaded = JSON.parse(btn.dataset.loadState); Object.assign(state, { mimic: 'none', subendocardial: 0, conduction: 'normal', deWinter: false, swirl: false, reperfusion: 'occluded', phase: 0.38 }, loaded, { mode: 'explore', activePreset: '', abComparePrev: null }); if (loaded.wraparound !== undefined) state.anatomy.wraparound = loaded.wraparound; renderAll(); } catch (e) {} return; }
       if (btn.dataset.shiftIdx !== undefined) { state.shiftCaseIdx = Number(btn.dataset.shiftIdx); state.shiftMinutes = 0; state.shiftActions = { repeat: false, supp: false, echo: false, trop: false, asa: false, gtn: false, fluid: false, calc: false }; state.shiftOutcome = null; renderAll(); return; }
       if (btn.dataset.shiftAct) { const [k, mins] = btn.dataset.shiftAct.split(':'); state.shiftActions[k] = true; state.shiftMinutes += Number(mins); renderAll(); return; }
@@ -3475,23 +4011,93 @@
         state.shiftOutcome = { ok: ok && !harmGtn, title: notes.length ? title + ' · ' + notes.join(' ') : title };
         renderAll(); return;
       }
-      if (btn.dataset.drillDeck) { state.drill.deck = btn.dataset.drillDeck; state.drill.current = makeDrillItem(state.drill.deck); state.drill.feedback = null; renderAll(); return; }
-      if (btn.dataset.drillPick) {
-        const d = state.drill, cur = d.current.chosen, ok = btn.dataset.drillPick === cur.id;
-        d.total++;
-        if (ok) { d.score++; d.streak++; state.bestStreak = Math.max(state.bestStreak || 0, d.streak); }
-        else d.streak = 0;
-        d.stats[cur.id] = d.stats[cur.id] || { ok: 0, n: 0 }; d.stats[cur.id].n++; if (ok) d.stats[cur.id].ok++;
-        d.feedback = { ok, msg: [cur.name, cur.sub].filter(Boolean).join(' — ') };
-        if (ok) d.current = makeDrillItem(d.deck);
-        persistProgress();
-        renderAll(); return;
+      if (btn.dataset.drillDeck) {
+        state.drill.deck = btn.dataset.drillDeck;
+        state.drill.running = false;
+        state.drill.sprintLeft = 60;
+        state.drill.sprintEnded = false;
+        sprintAccum = 0;
+        state.drill.current = makeDrillItem(state.drill.deck);
+        state.drill.feedback = null;
+        renderAll();
+        return;
       }
-      if (btn.dataset.chalLevel) { state.challenge.level = btn.dataset.chalLevel; state.challenge.questions = buildChallengeSet(state.challenge.level); state.challenge.qIdx = 0; state.challenge.answers = []; state.challenge.done = false; renderAll(); return; }
+      if (btn.dataset.drillPick) {
+        const d = state.drill;
+        if (d.mode === 'sprint' && d.sprintEnded) return;
+        if (d.mode === 'practice' && d.feedback && d.feedback.hold) return;
+        if (d.mode === 'sprint' && !d.running) { d.running = true; sprintAccum = 0; }
+        const cur = d.current.chosen, ok = btn.dataset.drillPick === cur.id;
+        d.total++;
+        if (d.mode === 'sprint') d.sprintTotal++;
+        if (ok) {
+          d.score++; d.streak++;
+          if (d.mode === 'sprint') { d.sprintScore++; d.sprintStreak++; }
+          state.bestStreak = Math.max(state.bestStreak || 0, d.streak);
+        } else {
+          d.streak = 0;
+          if (d.mode === 'sprint') d.sprintStreak = 0;
+        }
+        d.stats[cur.id] = d.stats[cur.id] || { ok: 0, n: 0 };
+        d.stats[cur.id].n++;
+        if (ok) d.stats[cur.id].ok++;
+        const hold = d.mode === 'practice' && (!!d.explain || !ok);
+        d.feedback = { ok, pickedId: btn.dataset.drillPick, hold, msg: [cur.name, cur.sub].filter(Boolean).join(' — ') };
+        if (!hold) d.current = makeDrillItem(d.deck, cur.id);
+        persistProgress();
+        renderAll();
+        return;
+      }
+      if (btn.dataset.chalLevel) {
+        state.challenge.level = btn.dataset.chalLevel;
+        state.challenge.questions = buildChallengeSet(state.challenge.level, state.challenge.types);
+        state.challenge.qIdx = 0; state.challenge.answers = []; state.challenge.done = false;
+        renderAll();
+        return;
+      }
+      if (btn.dataset.chalType) {
+        const k = btn.dataset.chalType;
+        const curTypes = state.challenge.types || ['culprit', 'place', 'predict', 'sign'];
+        if (curTypes.includes(k) && curTypes.length > 1) state.challenge.types = curTypes.filter(x => x !== k);
+        else if (!curTypes.includes(k)) state.challenge.types = curTypes.concat([k]);
+        state.challenge.questions = buildChallengeSet(state.challenge.level, state.challenge.types);
+        state.challenge.qIdx = 0; state.challenge.answers = []; state.challenge.done = false;
+        renderAll();
+        return;
+      }
+      if (btn.dataset.chalVessel) {
+        const ch = state.challenge;
+        const curAns = ch.answers[ch.qIdx] || { vessel: null, submitted: false };
+        if (!curAns.submitted) {
+          ch.answers[ch.qIdx] = { vessel: btn.dataset.chalVessel, submitted: false };
+          renderAll();
+        }
+        return;
+      }
+      if (btn.dataset.chalPredLead) {
+        const ch = state.challenge;
+        const curAns = ch.answers[ch.qIdx] || { preds: {}, submitted: false };
+        if (!curAns.submitted) {
+          const l = btn.dataset.chalPredLead;
+          const preds = Object.assign({}, curAns.preds || {});
+          const nx = { flat: 'ste', ste: 'std', std: 'flat' }[preds[l] || 'flat'];
+          if (nx === 'flat') delete preds[l]; else preds[l] = nx;
+          ch.answers[ch.qIdx] = { preds, submitted: false };
+          renderAll();
+        }
+        return;
+      }
       if (btn.dataset.chalPick) { state.challenge.answers[state.challenge.qIdx] = btn.dataset.chalPick; renderAll(); return; }
 
       const act = btn.dataset.action;
       if (act === 'spin') { state.spin = !state.spin; renderAll(); }
+      else if (act === 'reset-course') { state.courseAnswers = {}; state.courseFocusId = null; persistProgress(); renderAll(); }
+      else if (act === 'random-case') {
+        const unsolved = SHIFT_CASES.map((sc, idx) => ({ sc, idx })).filter(x => !state.solvedCases?.[x.sc.id] && x.idx !== state.shiftCaseIdx);
+        const pool = unsolved.length ? unsolved : SHIFT_CASES.map((sc, idx) => ({ sc, idx })).filter(x => x.idx !== state.shiftCaseIdx);
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        if (pick) { state.shiftCaseIdx = pick.idx; state.shiftMinutes = 0; state.shiftActions = { repeat: false, supp: false, echo: false, trop: false, asa: false, gtn: false, fluid: false, calc: false }; state.shiftOutcome = null; renderAll(); }
+      }
       else if (act === 'ab-compare') { toggleABCompare(); }
       else if (act === 'toggle-echo-pause') { state.echoPaused = !state.echoPaused; renderAll(); }
       else if (act === 'rate-auto') { state.rateOverride = null; renderAll(); }
@@ -3502,56 +4108,148 @@
       else if (act === 'clear-predict') { state.predictions = {}; state.predictChecked = false; renderAll(); }
       else if (act === 'lead-tour') { const order = ['I', 'II', 'III', 'aVR', 'aVL', 'aVF', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6']; const i = order.indexOf(state.focusedLead); focusLeadEye(order[(i + 1) % order.length]); }
       else if (act === 'close-lead-eye') { state.leadEye = null; state.focusedLead = null; renderAll(); }
-      else if (act === 'next-drill') { state.drill.current = makeDrillItem(state.drill.deck); state.drill.feedback = null; renderAll(); }
+      else if (act === 'next-drill') { state.drill.current = makeDrillItem(state.drill.deck, state.drill.current?.chosen?.id); state.drill.feedback = null; renderAll(); }
+      else if (act === 'start-sprint') {
+        state.drill.mode = 'sprint';
+        state.drill.sprintLeft = 60;
+        state.drill.sprintEnded = false;
+        state.drill.sprintScore = 0;
+        state.drill.sprintTotal = 0;
+        state.drill.sprintStreak = 0;
+        state.drill.feedback = null;
+        state.drill.running = true;
+        sprintAccum = 0;
+        state.drill.current = makeDrillItem(state.drill.deck, state.drill.current?.chosen?.id);
+        renderAll();
+      }
+      else if (act === 'reset-drill-stats') {
+        state.drill.stats = {}; state.drill.score = 0; state.drill.total = 0; state.drill.streak = 0; state.bestStreak = 0;
+        persistProgress(); renderAll();
+      }
+      else if (act === 'chal-check-place') {
+        const ch = state.challenge;
+        const curAns = ch.answers[ch.qIdx];
+        if (curAns && curAns.vessel) { curAns.submitted = true; renderAll(); }
+      }
+      else if (act === 'chal-check-predict') {
+        const ch = state.challenge;
+        const q = ch.questions[ch.qIdx];
+        if (q) {
+          const st = isolatedCaseState(q.target);
+          const qm = computeModel(st), qEcg = ecgForState(st, qm);
+          const curAns = ch.answers[ch.qIdx] || { preds: {} };
+          ch.answers[ch.qIdx] = { preds: curAns.preds || {}, submitted: true, res: gradePredictions(qEcg, curAns.preds || {}) };
+          renderAll();
+        }
+      }
+      else if (act === 'chal-clear-predict') {
+        state.challenge.answers[state.challenge.qIdx] = { preds: {}, submitted: false };
+        renderAll();
+      }
       else if (act === 'next-chal') { if (state.challenge.qIdx < 9) state.challenge.qIdx++; else state.challenge.done = true; renderAll(); }
-      else if (act === 'restart-chal') { state.challenge.questions = buildChallengeSet(state.challenge.level); state.challenge.qIdx = 0; state.challenge.answers = []; state.challenge.done = false; renderAll(); }
+      else if (act === 'restart-chal') { state.challenge.questions = buildChallengeSet(state.challenge.level, state.challenge.types); state.challenge.qIdx = 0; state.challenge.answers = []; state.challenge.done = false; renderAll(); }
     });
 
-    function updateRateLiveUI() {
-      const m = computeModel(state);
-      const ecg = ecgForState(state, m);
+    function syncExploreLiveUI(modelOpt, ecgOpt) {
+      if (state.mode !== 'explore') return;
+      const m = modelOpt || computeModel(state);
+      const ecg = ecgOpt || ecgForState(state, m);
+      const ctx = computeExploreContext(m, ecg);
+
+      const phaseSlider = host.querySelector('[data-control="phase"]');
+      if (phaseSlider) phaseSlider.setAttribute('aria-valuetext', ctx.phaseName);
+      const timeLabels = host.querySelector('[data-cu-time-labels]');
+      if (timeLabels) timeLabels.innerHTML = renderTimeLabelsHtml();
+      const salvageSlot = host.querySelector('[data-cu-salvage-slot]');
+      if (salvageSlot) salvageSlot.innerHTML = renderSalvageHtml(m, ctx.salvage);
+
+      const rateSlider = host.querySelector('[data-control="rate"]');
+      if (rateSlider) rateSlider.style.setProperty('--control-value', String(ecg.rate));
       const hrOut = host.querySelector('[data-echo-hr-readout]');
       if (hrOut) hrOut.textContent = ecg.rate + ' bpm';
       const autoBtn = host.querySelector('[data-action="rate-auto"]');
       if (autoBtn) autoBtn.setAttribute('aria-pressed', String(state.rateOverride === null));
-      const triageMeta = host.querySelector('[data-triage-rate-meta]');
-      if (triageMeta) triageMeta.textContent = `${ecg.rate} bpm${ecg.isCustomRate ? ' (manual)' : ''} · LVEF ${m.lvef}% · WMSI ${m.wmsi}`;
       const ecgMeta = host.querySelector('[data-ecg-rate-meta]');
-      if (ecgMeta) ecgMeta.textContent = `· ${ecg.rate} bpm${ecg.isCustomRate ? ' (manual; auto ' + ecg.autoRate + ')' : ''} · PR ${ecg.prMs} ms · QRS ${ecg.qrsMs} ms`;
-      const leadOrder = ['I', 'aVR', 'V1', 'V4', 'II', 'aVL', 'V2', 'V5', 'III', 'aVF', 'V3', 'V6'];
-      const ecgGrid = host.querySelector('.cu-ecg-grid');
-      const activeMirrors = state.focusedLead ? (LEAD_MIRRORS[state.focusedLead] || []) : [];
-      if (ecgGrid) {
-        ecgGrid.innerHTML = leadOrder.map(l => {
-          const mm = ecg.leads[l].stMm, steThresh = ['V2', 'V3'].includes(l) ? (PATIENT_PROFILES[state.patientProfile || 'male40']?.v23Mm || 2.0) : 1.0;
-          const bCls = mm >= steThresh ? 'is-ste' : mm <= -0.8 ? 'is-std' : 'is-flat';
-          const mirCls = activeMirrors.includes(l) ? ' is-mirror' : '';
-          return `<button type="button" class="cu-lead-cell${mirCls}" data-focus-lead="${l}" aria-pressed="${state.focusedLead === l}"><span class="cu-lead-head"><span class="cu-lead-name">${l}</span>${state.showStValues ? `<span class="cu-st-badge ${bCls}">${mm > 0 ? '+' : ''}${mm}</span>` : ''}</span>${buildLeadSvg(l, ecg, state)}</button>`;
-        }).join('');
-      }
-      const strip = host.querySelector('.cu-rhythm-cell .cu-lead-cell');
-      if (strip) strip.innerHTML = `<span class="cu-lead-head"><span class="cu-lead-name">II · continuous rhythm strip</span></span>${buildRhythmStripSvg(ecg)}`;
+      if (ecgMeta) ecgMeta.textContent = `${ecg.rate} bpm${ecg.isCustomRate ? ' (manual · auto ' + ecg.autoRate + ')' : ''} · PR ${ecg.prMs} ms · QRS ${ecg.qrsMs} ms`;
+      const echoMeta = host.querySelector('[data-echo-head-meta]');
+      if (echoMeta) echoMeta.textContent = `LVEF ≈ ${m.lvef}% · WMSI ${m.wmsi}`;
+      const rwmaEl = host.querySelector('[data-cu-rwma]');
+      if (rwmaEl) rwmaEl.innerHTML = renderRwmaHtml(m);
+      const subendoVal = host.querySelector('[data-subendo-val]');
+      if (subendoVal) subendoVal.textContent = state.subendocardial.toFixed(1);
+
+      const ecgBody = host.querySelector('[data-cu-ecg-body]');
+      if (ecgBody) ecgBody.innerHTML = renderEcgBodyHtml(m, ecg, ctx);
+      const inspector = host.querySelector('[data-cu-inspector]');
+      if (inspector) inspector.innerHTML = renderInspectorHtml(m, ecg, ctx);
+
       drawAllEchoes(m, ecg);
       renderHeartStage(m, ecg.rate);
     }
 
     host.addEventListener('input', ev => {
-      if (ev.target.dataset.control === 'phase') { state.phase = Number(ev.target.value); state.playingEvolution = false; renderAll(); }
-      else if (ev.target.dataset.control === 'subendocardial') { state.subendocardial = Number(ev.target.value); renderAll(); }
-      else if (ev.target.dataset.control === 'rate') { state.rateOverride = Number(ev.target.value); updateRateLiveUI(); }
+      if (ev.target && ev.target.type === 'range') {
+        ev.target.style.setProperty('--control-value', String(ev.target.value));
+      }
+      if (ev.target.dataset.control === 'phase') { state.phase = Number(ev.target.value); state.playingEvolution = false; syncExploreLiveUI(); }
+      else if (ev.target.dataset.control === 'subendocardial') { state.subendocardial = Number(ev.target.value); syncExploreLiveUI(); }
+      else if (ev.target.dataset.control === 'rate') { state.rateOverride = Number(ev.target.value); syncExploreLiveUI(); }
     });
     host.addEventListener('change', ev => {
-      if (ev.target.dataset.anat) { state.anatomy[ev.target.dataset.anat] = !!ev.target.checked; renderAll(); }
+      if (ev.target.dataset.anat) {
+        state.anatomy[ev.target.dataset.anat] = !!ev.target.checked;
+        if (!supportsNativeSwitch) ev.target.setAttribute('aria-checked', String(!!ev.target.checked));
+        renderAll();
+      } else if (ev.target.dataset.drillExplain !== undefined) {
+        state.drill.explain = !!ev.target.checked;
+        if (!supportsNativeSwitch) ev.target.setAttribute('aria-checked', String(!!ev.target.checked));
+        renderAll();
+      }
+    });
+    host.addEventListener('beforematch', ev => {
+      const panel = ev.target && ev.target.closest ? ev.target.closest('[data-tabpanel]') : null;
+      if (panel && panel.dataset.tabpanel && state.rightTab !== panel.dataset.tabpanel) {
+        state.rightTab = panel.dataset.tabpanel;
+        renderAll();
+      }
+    }, true);
+    host.addEventListener('keydown', ev => {
+      const tab = ev.target && ev.target.closest ? ev.target.closest('[role="tab"]') : null;
+      if (!tab) return;
+      const list = tab.closest('[role="tablist"]');
+      if (!list) return;
+      const tabs = Array.from(list.querySelectorAll('[role="tab"]'));
+      const i = tabs.indexOf(tab);
+      if (i < 0) return;
+      let nextIdx = -1;
+      if (ev.key === 'ArrowRight') nextIdx = (i + 1) % tabs.length;
+      else if (ev.key === 'ArrowLeft') nextIdx = (i - 1 + tabs.length) % tabs.length;
+      else if (ev.key === 'Home') nextIdx = 0;
+      else if (ev.key === 'End') nextIdx = tabs.length - 1;
+      if (nextIdx < 0) return;
+      ev.preventDefault();
+      const targetTab = tabs[nextIdx];
+      const modeKey = targetTab.dataset.mode;
+      const rightKey = targetTab.dataset.rightTab;
+      targetTab.click();
+      const selector = modeKey ? `[data-mode="${modeKey}"]` : (rightKey ? `[data-right-tab="${rightKey}"]` : null);
+      const refocus = selector ? host.querySelector(selector) : null;
+      if (refocus) refocus.focus();
     });
 
     const onResize = () => {
       if (!alive || !host.isConnected) return;
-      if (state.mode === 'explore') renderHeartStage();
+      if (host.querySelector('#cuHeartCanvas')) renderHeartStage();
     };
     const onKeyDown = ev => {
-      if (!alive || !host.isConnected || state.mode !== 'drill' || state.drillMode !== 'practice') return;
+      if (!alive || !host.isConnected || state.mode !== 'drill') return;
       if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
       if (ev.target && /INPUT|TEXTAREA|SELECT/.test(ev.target.tagName)) return;
+      if (state.drill.feedback && state.drill.feedback.hold && (ev.key === 'Enter' || ev.key === 'n' || ev.key === 'N')) {
+        const nx = host.querySelector('[data-action="next-drill"]');
+        if (nx) { ev.preventDefault(); nx.click(); }
+        return;
+      }
       const n = Number(ev.key);
       if (n >= 1 && n <= 9 && state.drill.current && state.drill.current.pool[n - 1]) {
         const pick = host.querySelector('[data-drill-pick="' + state.drill.current.pool[n - 1].id + '"]');

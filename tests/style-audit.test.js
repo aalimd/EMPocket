@@ -447,26 +447,26 @@ test('practice cards keep category labels readable and use vector affordances', 
     })()`;
     const collect = async () => (await evaluate(script)).rows;
 
-    const light = await collect();
-    assert.ok(light.length >= 5, 'expected the practice board to render its cases, saw ' + light.length);
-    for (const row of light) {
+    const dark = await collect();
+    assert.ok(dark.length >= 5, 'expected the practice board to render its cases, saw ' + dark.length);
+    for (const row of dark) {
         assert.ok(asNumber(row.ratio, 'domain ratio') >= 4.5,
-            'light: the ' + row.domain + ' category label measures ' + row.ratio + ':1 at ' + row.size +
+            'dark: the ' + row.domain + ' category label measures ' + row.ratio + ':1 at ' + row.size +
             ', under the 4.5:1 that small text needs');
         assert.ok(row.arrowIsVector,
             'the ' + row.domain + ' card affordance is a "' + row.arrowGlyph + '" text glyph, not a vector icon');
     }
 
-    await evaluate(`document.documentElement.setAttribute('data-theme', 'dark'); 'ok'`);
-    await wait(400);
-    const dark = await collect();
-    assert.equal(dark.length, light.length, 'the same cards should be present in dark mode');
-    for (const row of dark) {
-        assert.ok(asNumber(row.ratio, 'domain ratio') >= 4.5,
-            'dark: the ' + row.domain + ' category label measures ' + row.ratio + ':1 at ' + row.size);
-        assert.ok(row.arrowIsVector, 'the ' + row.domain + ' card affordance must stay a vector in dark mode');
-    }
     await evaluate(`document.documentElement.setAttribute('data-theme', 'light'); 'ok'`);
+    await wait(400);
+    const light = await collect();
+    assert.equal(light.length, dark.length, 'the same cards should be present in light mode');
+    for (const row of light) {
+        assert.ok(asNumber(row.ratio, 'domain ratio') >= 4.5,
+            'light: the ' + row.domain + ' category label measures ' + row.ratio + ':1 at ' + row.size);
+        assert.ok(row.arrowIsVector, 'the ' + row.domain + ' card affordance must stay a vector in light mode');
+    }
+    await evaluate(`document.documentElement.setAttribute('data-theme', 'dark'); 'ok'`);
 });
 
 test('ECG finding regions are attached to the tracing and match authored coordinates in every case', async t => {
@@ -677,7 +677,7 @@ test('Quick preserves all authored approach, red-flag, workup, differential and 
 
 test('light and dark accents meet text contrast and retain independent clinical urgency colours',async t=>{
     if(!await ready(t))return;await load('#library');
-    const r=await evaluate(`(()=>{function lum(v){return v.match(/[\\d.]+/g).slice(0,3).map(Number).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}).reduce((a,x,i)=>a+x*[.2126,.7152,.0722][i],0);}function ratio(a,b){const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05);}const root=document.documentElement,errors=[],p=document.createElement('span');document.body.append(p);function color(t){p.style.color='var('+t+')';return getComputedStyle(p).color;}for(const theme of ['light','dark'])for(const accent of ['emerald','ocean','violet','rose','amber','teal']){root.dataset.theme=theme;root.dataset.accent=accent;for(const [a,b] of [['--ink','--card'],['--ink','--bg'],['--ink-soft','--bg'],['--accent','--card'],['--accent','--accent-light'],['--on-fill','--accent'],['--critical','--critical-bg'],['--critical','--card'],['--ink-soft','--critical-bg'],['--emergent','--emergent-bg'],['--common','--common-bg']]){const n=ratio(color(a),color(b));if(n<4.5)errors.push(theme+'/'+accent+' '+a+' '+n);}}p.remove();root.dataset.theme='light';root.dataset.accent='emerald';return errors;})()`);assert.deepEqual(r,[]);
+    const r=await evaluate(`(()=>{function lum(v){return v.match(/[\\d.]+/g).slice(0,3).map(Number).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}).reduce((a,x,i)=>a+x*[.2126,.7152,.0722][i],0);}function ratio(a,b){const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05);}const root=document.documentElement,errors=[],p=document.createElement('span');document.body.append(p);function color(t){p.style.color='var('+t+')';return getComputedStyle(p).color;}for(const theme of ['light','dark'])for(const accent of ['emerald','ocean','violet','rose','amber','teal']){root.dataset.theme=theme;root.dataset.accent=accent;for(const [a,b] of [['--ink','--card'],['--ink','--bg'],['--ink-soft','--bg'],['--accent','--card'],['--accent','--accent-light'],['--on-fill','--accent'],['--critical','--critical-bg'],['--critical','--card'],['--ink-soft','--critical-bg'],['--emergent','--emergent-bg'],['--common','--common-bg']]){const n=ratio(color(a),color(b));if(n<4.5)errors.push(theme+'/'+accent+' '+a+' '+n);}}p.remove();root.dataset.theme='dark';root.dataset.accent='emerald';return errors;})()`);assert.deepEqual(r,[]);
 });
 
 test('opaque mobile navigation and print rules prevent ECG paper from interfering with controls',async t=>{
