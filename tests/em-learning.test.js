@@ -1,6 +1,18 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 function load(){const saved=new Map(),calls=[];let failAt=Infinity,writes=0,blocked=false;const storage={getItem(k){calls.push(k);if(blocked)throw Error('blocked');return saved.get(k)??null;},setItem(k,v){calls.push(k);if(blocked||++writes===failAt)throw Error('quota');saved.set(k,v);},removeItem(k){saved.delete(k);}};const ctx={window:{},localStorage:storage};vm.createContext(ctx);for(const file of ['em-learning-data.js','em-learning.js'])vm.runInContext(fs.readFileSync('assets/'+file,'utf8'),ctx);return {api:ctx.window.EM_LEARNING,data:ctx.window.EM_LEARNING_DATA,saved,calls,block(){blocked=true;},fail(n){failAt=n;writes=0;}};}
+
+/* Loads both modules into a host with a real (minimal) DOM event system, with
+   the requested order, so the deferred-module race can be reproduced here. */
+function loadWithEvents(order){
+    const listeners={};
+    const ctx={console:{error(){},warn(){}},setTimeout:(f)=>f(),Event:function(t){this.type=t;}};
+    ctx.window={addEventListener:(k,f)=>{(listeners[k]=listeners[k]||[]).push(f);},dispatchEvent:e=>{(listeners[e.type]||[]).slice().forEach(f=>f());}};
+    ctx.document={addEventListener(){}};
+    vm.createContext(ctx);
+    for(const file of order)vm.runInContext(fs.readFileSync('assets/'+file,'utf8'),ctx);
+    return {api:()=>ctx.window.EM_LEARNING,data:()=>ctx.window.EM_LEARNING_DATA};
+}
 const backup=values=>({app:'EM Pocket free',version:1,values});
 test('evolving cases have stable decisions, explained choices and traceable sources', () => {
     const {data} = load();
@@ -101,3 +113,27 @@ test('delayed recall survives early case retries and retains legacy attempts', (
     const invalid=api.exportBackup();invalid.values[key].cases[c.id].decisions.vasopressor.due='soon';
     assert.throws(()=>api.validateBackup(JSON.stringify(invalid)),/Invalid workspace progress/);
 });
+test('the learning workspace publishes even if its data module runs first',()=>{
+    /* Regression: em-learning.js read EM_LEARNING_DATA at top level and exited
+       when it was absent. A slower document (in-place reload racing the debug
+       protocol, cold browser) could execute the deferred modules out of order,
+       leaving window.EM_LEARNING undefined and every consumer throwing
+       "Cannot read properties of undefined". Both load orders must work. */
+    const dataFirst=loadWithEvents(['em-learning-data.js','em-learning.js']);
+    assert.ok(dataFirst.api(),'data-first order must publish EM_LEARNING');
+    assert.ok(dataFirst.api().searchItems().length>0);
+
+    const dataLate=loadWithEvents(['em-learning.js','em-learning-data.js']);
+    assert.ok(dataLate.api(),'learning-first order must still publish once the data arrives');
+    assert.ok(dataLate.api().searchItems().length>0);
+    assert.equal(dataLate.api().activeCase(),null);
+});
+test('a host without the DOM event system does not crash the learning module',()=>{
+    const ctx={window:{}};vm.createContext(ctx);
+    vm.runInContext(fs.readFileSync('assets/em-learning.js','utf8'),ctx);
+    assert.equal(ctx.window.EM_LEARNING,undefined,'nothing to wait on, so nothing is published');
+    vm.runInContext(fs.readFileSync('assets/em-learning-data.js','utf8'),ctx);
+    assert.equal(ctx.window.EM_LEARNING,undefined,'without events the module stays dormant rather than throwing');
+    assert.ok(ctx.window.EM_LEARNING_DATA,'the data itself is still published');
+});
+

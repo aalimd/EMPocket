@@ -1196,3 +1196,11 @@ window.EM_LEARNING_DATA = {
   ],
   "checked": "2026-10-08"
 };
+/* Announce readiness: em-learning.js may have executed before this module if a
+   slower document ran deferred modules out of the usual order. It listens for
+   this event, so publishing the data alone is not enough — it must be
+   observable. Guarded so a non-DOM host (unit-test sandbox) still publishes the
+   data without throwing. */
+try {
+  window.dispatchEvent(new Event('em-learning-data-ready'));
+} catch (_) { /* no DOM event system here; the data is still published above */ }
