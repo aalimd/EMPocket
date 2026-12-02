@@ -1,8 +1,49 @@
 /* The EM Pocket learning workspace. Local content, local progress, no accounts. */
 (function () {
     'use strict';
-    const D = window.EM_LEARNING_DATA;
-    if (!D) return;
+
+    /* This module is a deferred ES module and reads its data (EM_LEARNING_DATA,
+       also declared as an optional module in app.js) at top level. Module
+       execution order is the load contract, but a slower document (an in-place
+       reload racing CDP, or a cold browser) can still run this file before the
+       data module. Exiting early left window.EM_LEARNING undefined, which then
+       surfaced as "Cannot read properties of undefined" in every consumer
+       instead of a diagnosable boot problem. Wait for the data instead of
+       giving up: dispatch immediately when it is already present, otherwise
+       listen for the module that publishes it, with a bounded fallback so the
+       app never hangs if the data module truly never arrives. */
+    let initialized = false;
+    function initialize() {
+        if (initialized) return;
+        const D = window.EM_LEARNING_DATA;
+        if (!D) return;
+        initialized = true;
+        build(D);
+    }
+    if (window.EM_LEARNING_DATA) {
+        initialize();
+    } else {
+        /* A minimal host (a unit-test sandbox) may not implement the DOM event
+           system. Guard every registration so the module never throws on a
+           non-browser host; where listeners are unavailable there is nothing to
+           wait on, so we simply do not publish EM_LEARNING. */
+        if (typeof window.addEventListener === 'function') {
+            window.addEventListener('em-learning-data-ready', initialize);
+            /* The data module is a sibling startup script; if the whole document
+               has already finished and it is still absent, it genuinely failed to
+               load. Warn loudly rather than staying silent forever. */
+            window.addEventListener('load', function () {
+                setTimeout(function () {
+                    if (!initialized) console.error('EM Pocket boot: EM_LEARNING_DATA never arrived; the learning workspace is unavailable.');
+                }, 0);
+            });
+        }
+        if (typeof document !== 'undefined' && document && typeof document.addEventListener === 'function') {
+            document.addEventListener('readystatechange', initialize);
+        }
+    }
+
+    function build(D) {
     const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const progressKey = 'em-workspace-progress-v1';
     const backupKeys = ['em-cps-learning','em-cps-prefs','em-student-progress','em-ecg-learning-v1','em-ecg-practice-v1','em-learning-focus-v1',progressKey];
@@ -306,7 +347,7 @@
     let recordingsPromise = null;
     function loadRecordings() {
         if (!recordingsPromise) {
-            recordingsPromise = import('./ecg-recordings.js?v=20261129-atlas-v120')
+            recordingsPromise = import('./ecg-recordings.js?v=20261201-atlas-v126')
                 .catch(function (error) { recordingsPromise = null; throw error; });
         }
         return recordingsPromise || Promise.resolve();
@@ -561,4 +602,5 @@
     }
     function searchItems(){return [...D.cases.map(c=>({cpId:'learn',target:'case-'+c.id,title:c.title,sub:c.domain+' evolving case',kind:'Practice'})),...D.modules.map(m=>({cpId:'learn',target:'module-'+m.id,title:m.title,sub:m.kind,kind:'Skills'})),...visuals.map(([id,title,text])=>({cpId:'learn',target:'visual-'+id,title,sub:text,kind:'Visual learning'})),{cpId:'learn',target:'progress',title:'Export or import learning backup',sub:'Progress, saved notes and preferences',kind:'My progress'}];}
     window.EM_LEARNING={recordingFigure,activeCase,mount,homeHtml,reassessmentHtml,evidenceContext,searchItems,progress,saveProgress,normalizeProgress,attemptRecord,reviewItems,validateBackup,exportBackup,importBackup,mergeExisting,backupKeys,visuals};
+    }
 }());

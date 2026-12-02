@@ -2423,10 +2423,10 @@
             trigger.disabled = true;
             trigger.textContent = 'Loading atlas…';
             try {
-                await import('./cardiac-atlas-reference-data.js?v=20261129-atlas-v120');
-                await import('./cardiac-cycle.js?v=20261129-atlas-v120');
-                await import('./cardiac-atlas-model.js?v=20261129-atlas-v120');
-                await import('./cardiac-atlas.js?v=20261129-atlas-v120');
+                await import('./cardiac-atlas-reference-data.js?v=20261201-atlas-v126');
+                await import('./cardiac-cycle.js?v=20261201-atlas-v126');
+                await import('./cardiac-atlas-model.js?v=20261201-atlas-v126');
+                await import('./cardiac-atlas.js?v=20261201-atlas-v126');
                 if (!window.CARDIAC_ATLAS) throw new Error('Cardiac atlas unavailable');
                 if (trigger.isConnected) window.CARDIAC_ATLAS.open(trigger);
             } catch (error) { toast('Cardiac atlas could not load. Refresh and try again.'); }
@@ -2533,13 +2533,13 @@
                 '<div style="max-width:360px;width:100%;text-align:center;padding:32px 24px">' +
                 '<p class="cu-kicker" style="margin-bottom:12px">THE EM POCKET · BEDSIDE ISCHEMIA &amp; OMI STUDIO</p>' +
                 '<h1 style="font-size:1.35rem;margin:0 0 6px">OMI &amp; Culprit Studio</h1>' +
-                '<p style="color:var(--text-secondary,#888);margin:0 0 20px;font-size:.88rem">This section is under review. Enter the access code to continue.</p>' +
+                '<p style="color:var(--ink-soft);margin:0 0 20px;font-size:.88rem">This section is under review. Enter the access code to continue.</p>' +
                 '<form data-cu-gate autocomplete="off" style="display:flex;flex-direction:column;gap:12px;align-items:center">' +
                 '<label for="cu-gate-input" class="sr-only">Access code</label>' +
                 '<input id="cu-gate-input" type="password" inputmode="numeric" maxlength="6" placeholder="Access code" aria-label="Access code" ' +
-                  'style="width:160px;text-align:center;padding:10px 14px;border-radius:10px;border:1px solid var(--border-secondary,#444);background:var(--bg-card,#1a1a1a);color:var(--text-primary,#fff);font-size:1.1rem;letter-spacing:.25em" autocomplete="off">' +
-                '<button type="submit" class="cu-btn" style="padding:8px 28px;font-size:.92rem">Unlock</button>' +
-                '<p data-cu-gate-err role="alert" style="color:#f44;font-size:.82rem;margin:0;min-height:1.2em"></p>' +
+                  'style="width:160px;text-align:center;padding:10px 14px;border-radius:10px;border:1px solid var(--control-line);background:var(--card);color:var(--ink);font-size:1.1rem;letter-spacing:.25em" autocomplete="off">' +
+                '<button type="submit" class="cu-btn cu-primary" style="padding:8px 28px;font-size:.92rem">Unlock</button>' +
+                '<p data-cu-gate-err role="alert" style="color:var(--critical);font-size:.82rem;margin:0;min-height:1.2em"></p>' +
                 '</form>' +
                 '</div></section>';
             const form = stage.querySelector('[data-cu-gate]');
@@ -2565,7 +2565,7 @@
         const host = stage.querySelector('.ecg-culprit-host');
         const requestedHash = location.hash;
         try {
-            await import('./ecg-culprit.js?v=20261129-atlas-v120');
+            await import('./ecg-culprit.js?v=20261201-atlas-v126');
             if (location.hash !== requestedHash || !host || !host.isConnected) return;
             if (!window.ECG_CULPRIT) throw new Error('OMI & Culprit Studio unavailable');
             const modes = ['explore', 'course', 'cases', 'drill', 'challenge'];
@@ -2943,7 +2943,7 @@
     function normalizePrefs(value) {
         if (prefsStore) return prefsStore.normalizePrefs(value);
         const prefs = isRecord(value) ? value : {};
-        return { theme: prefs.theme === 'dark' ? 'dark' : 'light', accent: normalizeAccent(prefs.accent), scale: nearestScale(prefs.scale), bold: typeof prefs.bold === 'boolean' ? prefs.bold : false, sidebar: prefs.sidebar === true };
+        return { theme: prefs.theme === 'light' ? 'light' : 'dark', accent: normalizeAccent(prefs.accent), scale: nearestScale(prefs.scale), bold: typeof prefs.bold === 'boolean' ? prefs.bold : false, sidebar: prefs.sidebar === true };
     }
     let prefsStorageAvailable = true;
     function syncPrefsAvailability() { if (prefsStore) prefsStorageAvailable = prefsStore.storageAvailable(); }
@@ -3699,7 +3699,7 @@
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 const hadController = isAppWorker(navigator.serviceWorker.controller);
-                navigator.serviceWorker.register('./sw.js?v=20261129-atlas-v120').then((registration) => {
+                navigator.serviceWorker.register('./sw.js?v=20261201-atlas-v126').then((registration) => {
                     navigator.serviceWorker.ready.then((ready) => {
                         if (ready.scope === new URL('./', location.href).href) setOfflineStatus('Ready for offline use');
                     });

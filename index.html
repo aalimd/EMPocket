@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light" data-accent="emerald">
+<html lang="en" data-theme="dark" data-accent="emerald">
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -8,26 +8,26 @@
 <meta name="format-detection" content="telephone=no">
 <title>The EM Pocket — Emergency Medicine Reference</title>
 <meta name="description" content="A focused emergency medicine reference for chest pain, dyspnea, abdominal pain, and more. Frameworks informed by Rosen's Emergency Medicine and current guidelines; not affiliated with or endorsed by Elsevier.">
-<meta name="theme-color" content="#f6f8f7" id="themeColor">
-<link rel="manifest" href="manifest.json?v=20261129-atlas-v120">
-<link rel="icon" href="assets/icon.svg?v=20261129-atlas-v120" type="image/svg+xml">
-<link rel="icon" href="assets/icon-192.png?v=20261129-atlas-v120" type="image/png" sizes="192x192">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=20261129-atlas-v120" sizes="180x180">
+<meta name="theme-color" content="#0a0f16" id="themeColor">
+<link rel="manifest" href="manifest.json?v=20261201-atlas-v126">
+<link rel="icon" href="assets/icon.svg?v=20261201-atlas-v126" type="image/svg+xml">
+<link rel="icon" href="assets/icon-192.png?v=20261201-atlas-v126" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=20261201-atlas-v126" sizes="180x180">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="preload" href="assets/fonts/PlusJakartaSans-Variable.ttf?v=20261129-atlas-v120" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="assets/app.css?v=20261129-atlas-v120">
-<link rel="stylesheet" href="assets/cardiac-atlas.css?v=20261129-atlas-v120">
-<link rel="stylesheet" href="assets/ecg-culprit.css?v=20261129-atlas-v120">
+<link rel="preload" href="assets/fonts/PlusJakartaSans-Variable.ttf?v=20261201-atlas-v126" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="assets/app.css?v=20261201-atlas-v126">
+<link rel="stylesheet" href="assets/cardiac-atlas.css?v=20261201-atlas-v126">
+<link rel="stylesheet" href="assets/ecg-culprit.css?v=20261201-atlas-v126">
 <script>
 (function () {
     try {
         var ACCENTS = ['emerald', 'ocean', 'violet', 'rose', 'amber', 'teal'];
         var p = JSON.parse(localStorage.getItem('em-cps-prefs') || '{}');
         var r = document.documentElement;
-        var theme = p.theme === 'dark' ? 'dark' : 'light';
-        r.setAttribute('data-theme', theme === 'light' ? 'light' : 'dark');
+        var theme = p.theme === 'light' ? 'light' : 'dark';
+        r.setAttribute('data-theme', theme);
         var accent = ACCENTS.indexOf(p.accent) !== -1 ? p.accent : 'emerald';
         r.setAttribute('data-accent', accent);
         if (p.bold === true) r.setAttribute('data-weight', 'bold');
@@ -49,7 +49,7 @@
 <nav class="sidebar" id="sidebar" aria-label="Main navigation">
     <div class="side-head">
     <button class="brand" id="brandBtn" type="button" title="All presentations">
-        <span class="brand-mark" aria-hidden="true"><img src="assets/icon-192.png?v=20261129-atlas-v120" alt="" width="44" height="44"></span>
+        <span class="brand-mark" aria-hidden="true"><img src="assets/icon-192.png?v=20261201-atlas-v126" alt="" width="44" height="44"></span>
         <span class="brand-text">
             <strong>The EM Pocket</strong>
             <span>Emergency medicine</span>
@@ -150,8 +150,8 @@
         <div class="reading-option-row"><span>Bold text</span><button type="button" class="pref-btn reading-bold" id="boldBtn" aria-label="Bold reading text" aria-pressed="false"><strong>B</strong><span>Bold</span></button></div>
         <fieldset class="reading-field"><legend>Appearance</legend>
             <div class="reading-modes">
-                <button type="button" class="pref-btn" id="themeLight" aria-pressed="true">Light</button>
-                <button type="button" class="pref-btn" id="themeBtn" aria-pressed="false">Dark</button>
+                <button type="button" class="pref-btn" id="themeLight" aria-pressed="false">Light</button>
+                <button type="button" class="pref-btn" id="themeBtn" aria-pressed="true">Dark</button>
             </div>
         </fieldset>
         <fieldset class="reading-field"><legend id="accentLabel">Accent color</legend>
@@ -228,14 +228,14 @@
 <div class="toast" id="toast" role="status"></div>
 <noscript><p class="noscript">The EM Pocket needs JavaScript enabled to show presentations.</p></noscript>
 
-<script type="module" src="assets/ecg-svg.js?v=20261129-atlas-v120"></script>
-<script type="module" src="assets/ecg-engine.js?v=20261129-atlas-v120"></script>
-<script type="module" src="assets/ecg-case-tracings.js?v=20261129-atlas-v120"></script>
-<script type="module" src="assets/ecg-interactive.js?v=20261129-atlas-v120"></script>
-<script type="module" src="assets/ecg-curriculum.js?v=20261129-atlas-v120"></script><script type="module" src="assets/ecg-explorer.js?v=20261129-atlas-v120"></script>
-<script type="module" src="assets/data.js?v=20261129-atlas-v120"></script>
-<script type="module" src="assets/evidence.js?v=20261129-atlas-v120"></script>
-<script type="module" src="assets/student-learning.js?v=20261129-atlas-v120"></script><script type="module" src="assets/em-learning-data.js?v=20261129-atlas-v120"></script><script type="module" src="assets/em-learning.js?v=20261129-atlas-v120"></script><script type="module" src="assets/shift-tools.js?v=20261129-atlas-v120"></script><script type="module" src="assets/search-core.js?v=20261129-atlas-v120"></script><script type="module" src="assets/learning-store.js?v=20261129-atlas-v120"></script><script type="module" src="assets/prefs-store.js?v=20261129-atlas-v120"></script><script type="module" src="assets/search-index.js?v=20261129-atlas-v120"></script><script type="module" src="assets/agreement-store.js?v=20261129-atlas-v120"></script><script type="module" src="assets/navigation-store.js?v=20261129-atlas-v120"></script><script type="module" src="assets/app.js?v=20261129-atlas-v120"></script>
-<script type="module" src="assets/design.js?v=20261129-atlas-v120"></script>
+<script type="module" src="assets/ecg-svg.js?v=20261201-atlas-v126"></script>
+<script type="module" src="assets/ecg-engine.js?v=20261201-atlas-v126"></script>
+<script type="module" src="assets/ecg-case-tracings.js?v=20261201-atlas-v126"></script>
+<script type="module" src="assets/ecg-interactive.js?v=20261201-atlas-v126"></script>
+<script type="module" src="assets/ecg-curriculum.js?v=20261201-atlas-v126"></script><script type="module" src="assets/ecg-explorer.js?v=20261201-atlas-v126"></script>
+<script type="module" src="assets/data.js?v=20261201-atlas-v126"></script>
+<script type="module" src="assets/evidence.js?v=20261201-atlas-v126"></script>
+<script type="module" src="assets/student-learning.js?v=20261201-atlas-v126"></script><script type="module" src="assets/em-learning-data.js?v=20261201-atlas-v126"></script><script type="module" src="assets/em-learning.js?v=20261201-atlas-v126"></script><script type="module" src="assets/shift-tools.js?v=20261201-atlas-v126"></script><script type="module" src="assets/search-core.js?v=20261201-atlas-v126"></script><script type="module" src="assets/learning-store.js?v=20261201-atlas-v126"></script><script type="module" src="assets/prefs-store.js?v=20261201-atlas-v126"></script><script type="module" src="assets/search-index.js?v=20261201-atlas-v126"></script><script type="module" src="assets/agreement-store.js?v=20261201-atlas-v126"></script><script type="module" src="assets/navigation-store.js?v=20261201-atlas-v126"></script><script type="module" src="assets/app.js?v=20261201-atlas-v126"></script>
+<script type="module" src="assets/design.js?v=20261201-atlas-v126"></script>
 </body>
 </html>

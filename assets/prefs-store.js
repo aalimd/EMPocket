@@ -32,7 +32,7 @@
     function normalizePrefs(value) {
         const prefs = isRecord(value) ? value : {};
         return {
-            theme: prefs.theme === 'dark' ? 'dark' : 'light',
+            theme: prefs.theme === 'light' ? 'light' : 'dark',
             accent: normalizeAccent(prefs.accent),
             scale: nearestScale(prefs.scale),
             bold: typeof prefs.bold === 'boolean' ? prefs.bold : false,

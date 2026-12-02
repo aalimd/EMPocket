@@ -157,8 +157,15 @@ async function ensureBrowser() {
 
 async function evaluate(expression) {
     const r = await cdp('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
-    if (r.error) return { __error: r.error.message };
-    if (r.result && r.result.exceptionDetails) return { __error: String(r.result.exceptionDetails.text || 'exception') };
+    /* Surface the real exception instead of returning a {__error} object that
+       callers then dereference, which turns any in-page throw into a confusing
+       "Cannot read properties of undefined" one frame later. */
+    if (r.error) throw new Error('Runtime.evaluate failed: ' + r.error.message + '\n' + expression.slice(0, 200));
+    if (r.result && r.result.exceptionDetails) {
+        const d = r.result.exceptionDetails;
+        const text = (d.exception && (d.exception.description || d.exception.value)) || d.text || 'exception';
+        throw new Error('in-page exception: ' + String(text) + '\n' + expression.slice(0, 200));
+    }
     return r.result && r.result.result ? r.result.result.value : undefined;
 }
 
@@ -169,6 +176,20 @@ async function appReady() {
         assert.ok(Date.now()<deadline,'app did not finish booting');
         await wait(25);
     }
+}
+/* Forces a real document replacement and waits for the app to boot in it.
+   CDP Page.reload does not create a new document in this pipe harness — an
+   in-page performance.timeOrigin marker survives it — so a distinct URL is
+   used instead. Tests that verify persistence across a reload depend on this;
+   without it they silently read the same live document and prove nothing. */
+async function reloadPage(hash) {
+    await cdp('Page.navigate', { url: baseUrl + '?reload=' + Date.now() + (hash || '') });
+    const deadline=Date.now()+5000;
+    while(!await evaluate(`document.readyState==='complete' && !!window.EM_POCKET_UI && !!window.POCKET_DESIGN && !!document.querySelector('#stage h1')`)) {
+        assert.ok(Date.now()<deadline,'app did not reboot after reload');
+        await wait(25);
+    }
+    return acceptTestNotice();
 }
 async function acceptTestNotice() {
     await appReady();
@@ -447,26 +468,26 @@ test('practice cards keep category labels readable and use vector affordances', 
     })()`;
     const collect = async () => (await evaluate(script)).rows;
 
-    const light = await collect();
-    assert.ok(light.length >= 5, 'expected the practice board to render its cases, saw ' + light.length);
-    for (const row of light) {
+    const dark = await collect();
+    assert.ok(dark.length >= 5, 'expected the practice board to render its cases, saw ' + dark.length);
+    for (const row of dark) {
         assert.ok(asNumber(row.ratio, 'domain ratio') >= 4.5,
-            'light: the ' + row.domain + ' category label measures ' + row.ratio + ':1 at ' + row.size +
+            'dark: the ' + row.domain + ' category label measures ' + row.ratio + ':1 at ' + row.size +
             ', under the 4.5:1 that small text needs');
         assert.ok(row.arrowIsVector,
             'the ' + row.domain + ' card affordance is a "' + row.arrowGlyph + '" text glyph, not a vector icon');
     }
 
-    await evaluate(`document.documentElement.setAttribute('data-theme', 'dark'); 'ok'`);
-    await wait(400);
-    const dark = await collect();
-    assert.equal(dark.length, light.length, 'the same cards should be present in dark mode');
-    for (const row of dark) {
-        assert.ok(asNumber(row.ratio, 'domain ratio') >= 4.5,
-            'dark: the ' + row.domain + ' category label measures ' + row.ratio + ':1 at ' + row.size);
-        assert.ok(row.arrowIsVector, 'the ' + row.domain + ' card affordance must stay a vector in dark mode');
-    }
     await evaluate(`document.documentElement.setAttribute('data-theme', 'light'); 'ok'`);
+    await wait(400);
+    const light = await collect();
+    assert.equal(light.length, dark.length, 'the same cards should be present in light mode');
+    for (const row of light) {
+        assert.ok(asNumber(row.ratio, 'domain ratio') >= 4.5,
+            'light: the ' + row.domain + ' category label measures ' + row.ratio + ':1 at ' + row.size);
+        assert.ok(row.arrowIsVector, 'the ' + row.domain + ' card affordance must stay a vector in light mode');
+    }
+    await evaluate(`document.documentElement.setAttribute('data-theme', 'dark'); 'ok'`);
 });
 
 test('ECG finding regions are attached to the tracing and match authored coordinates in every case', async t => {
@@ -592,8 +613,7 @@ test('failed note saves keep the draft guarded and cannot continue or replace th
     if(!await ready(t))return;
     for(const route of ['#chest-pain','#ecg']){
         await load(route);
-        await cdp('Page.reload');await wait(450);
-        await acceptTestNotice();
+        await reloadPage(route);
         await evaluate(`(()=>{const n=document.getElementById('studyNote');n.value='Previously saved note';n.dispatchEvent(new Event('input',{bubbles:true}));document.getElementById('saveNote').click();})()`);
         assert.equal(await evaluate(`JSON.parse(localStorage.getItem('em-cps-learning')).notes[${JSON.stringify(route.slice(1))}]`),'Previously saved note',route+' baseline is persisted');
         await evaluate(`(()=>{const n=document.getElementById('studyNote');
@@ -613,8 +633,7 @@ test('failed note saves keep the draft guarded and cannot continue or replace th
         assert.equal(await evaluate(`location.hash`),'#settings');
         await evaluate(`window.restoreNoteStorage();location.hash=${JSON.stringify(route.slice(1))}`);await wait(100);
         assert.equal(await evaluate(`document.getElementById('studyNote').value`),'Previously saved note',route+' discard must restore the previous note in this session too');
-        await cdp('Page.reload');await wait(450);
-        await acceptTestNotice();
+        await reloadPage(route);
         assert.equal(await evaluate(`document.getElementById('studyNote').value`),'Previously saved note','failed save must not change persistent data');
         await evaluate(`(()=>{const original=Storage.prototype.setItem;window.restoreNoteStorage=()=>{Storage.prototype.setItem=original;};Storage.prototype.setItem=function(key,value){if(key==='em-cps-learning')throw new DOMException('Storage full','QuotaExceededError');return original.call(this,key,value);};const n=document.getElementById('studyNote');n.value='Saved after storage recovered';n.dispatchEvent(new Event('input',{bubbles:true}));location.hash='settings';})()`);await wait(100);
         await evaluate(`document.querySelector('[data-note-save]').click()`);
@@ -677,7 +696,7 @@ test('Quick preserves all authored approach, red-flag, workup, differential and 
 
 test('light and dark accents meet text contrast and retain independent clinical urgency colours',async t=>{
     if(!await ready(t))return;await load('#library');
-    const r=await evaluate(`(()=>{function lum(v){return v.match(/[\\d.]+/g).slice(0,3).map(Number).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}).reduce((a,x,i)=>a+x*[.2126,.7152,.0722][i],0);}function ratio(a,b){const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05);}const root=document.documentElement,errors=[],p=document.createElement('span');document.body.append(p);function color(t){p.style.color='var('+t+')';return getComputedStyle(p).color;}for(const theme of ['light','dark'])for(const accent of ['emerald','ocean','violet','rose','amber','teal']){root.dataset.theme=theme;root.dataset.accent=accent;for(const [a,b] of [['--ink','--card'],['--ink','--bg'],['--ink-soft','--bg'],['--accent','--card'],['--accent','--accent-light'],['--on-fill','--accent'],['--critical','--critical-bg'],['--critical','--card'],['--ink-soft','--critical-bg'],['--emergent','--emergent-bg'],['--common','--common-bg']]){const n=ratio(color(a),color(b));if(n<4.5)errors.push(theme+'/'+accent+' '+a+' '+n);}}p.remove();root.dataset.theme='light';root.dataset.accent='emerald';return errors;})()`);assert.deepEqual(r,[]);
+    const r=await evaluate(`(()=>{function lum(v){return v.match(/[\\d.]+/g).slice(0,3).map(Number).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}).reduce((a,x,i)=>a+x*[.2126,.7152,.0722][i],0);}function ratio(a,b){const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05);}const root=document.documentElement,errors=[],p=document.createElement('span');document.body.append(p);function color(t){p.style.color='var('+t+')';return getComputedStyle(p).color;}for(const theme of ['light','dark'])for(const accent of ['emerald','ocean','violet','rose','amber','teal']){root.dataset.theme=theme;root.dataset.accent=accent;for(const [a,b] of [['--ink','--card'],['--ink','--bg'],['--ink-soft','--bg'],['--accent','--card'],['--accent','--accent-light'],['--on-fill','--accent'],['--critical','--critical-bg'],['--critical','--card'],['--ink-soft','--critical-bg'],['--emergent','--emergent-bg'],['--common','--common-bg']]){const n=ratio(color(a),color(b));if(n<4.5)errors.push(theme+'/'+accent+' '+a+' '+n);}}p.remove();root.dataset.theme='dark';root.dataset.accent='emerald';return errors;})()`);assert.deepEqual(r,[]);
 });
 
 test('opaque mobile navigation and print rules prevent ECG paper from interfering with controls',async t=>{
@@ -1168,12 +1187,35 @@ test('opening a case can be resumed before answering and while session storage i
 test('opening an unanswered case persists a valid resume session for reload', async t => {
     if (!await ready(t)) return;
     await load('#learn~home');
-    await cdp('Page.reload');await wait(650);
-    const result=await evaluate(`(()=>{const c=window.EM_LEARNING_DATA.cases[0];window.EM_LEARNING.mount(document.getElementById('stage'),'case-'+c.id);return {id:c.id,stored:JSON.parse(sessionStorage.getItem('em-workspace-session-v1'))};})()`);
+    /* Mark the current document so the reload can be proven to have happened:
+       a no-op reload would silently test the same live document instead of
+       persisted state, which is exactly the bug this test exists to catch. */
+    await evaluate(`window.__t0=performance.timeOrigin`);
+    const beforeT0=await evaluate(`window.__t0`);
+    await reloadPage('#learn~home');
+    const result=await evaluate(`(async()=>{
+        const deadline=Date.now()+8000;
+        while(!(window.EM_LEARNING_DATA && window.EM_LEARNING && document.getElementById('stage'))){
+            if(Date.now()>=deadline)throw new Error('learning workspace did not publish within 8s');
+            await new Promise(r=>setTimeout(r,25));
+        }
+        const c=window.EM_LEARNING_DATA.cases[0];
+        window.EM_LEARNING.mount(document.getElementById('stage'),'case-'+c.id);
+        return {id:c.id,reloaded:performance.timeOrigin!==${JSON.stringify(beforeT0)},stored:JSON.parse(sessionStorage.getItem('em-workspace-session-v1'))};
+    })()`);
+    assert.equal(result.reloaded,true,'the document must actually reload, not stay in place');
+    assert.ok(result.stored, 'the session must be persisted before asserting on it');
     assert.equal(result.stored[result.id].index,0);
     assert.deepEqual(result.stored[result.id].answers,[]);
-    await cdp('Page.reload');await wait(650);
-    const resumed=await evaluate(`window.EM_LEARNING.activeCase()`);
+    await reloadPage('#learn~home');
+    const resumed=await evaluate(`(async()=>{
+        const deadline=Date.now()+8000;
+        while(!(window.EM_LEARNING && window.EM_LEARNING_DATA)){
+            if(Date.now()>=deadline)throw new Error('learning workspace did not resume within 8s');
+            await new Promise(r=>setTimeout(r,25));
+        }
+        return window.EM_LEARNING.activeCase();
+    })()`);
     assert.equal(resumed.id,result.id);
     assert.equal(resumed.index,0);
 });
@@ -1205,7 +1247,7 @@ test('connection changes update Library and Settings without changing offline re
 test('startup performance exposes a usable library and defers recorded ECG evaluation', async t => {
     if (!await ready(t)) return;
     await load('#library');
-    await cdp('Page.reload');
+    await cdp('Page.navigate', { url: baseUrl + '?perf=' + Date.now() + '#library' });
     const deadline=Date.now()+5000;
     while(!await evaluate(`!!document.querySelector('#presentationLibrary') && document.readyState==='complete'`)){
         assert.ok(Date.now()<deadline,'library becomes ready within five seconds');await wait(25);
@@ -1232,7 +1274,7 @@ test('recording download failure recovers after a user reload when the file is a
     }
     try{
         // Start with a fresh document so a previously evaluated module cannot mask failure.
-        await cdp('Page.reload');
+        await cdp('Page.navigate', { url: baseUrl + '?fresh=' + Date.now() + '#library' });
         await until(`document.readyState==='complete' && !!document.querySelector('#presentationLibrary')`);
         await cdp('Network.enable');
         await cdp('Network.setBlockedURLs',{urls:['*ecg-recordings.js*']});

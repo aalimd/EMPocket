@@ -149,12 +149,12 @@ test('the extracted prefs store is the single source for accents and scales', ()
     assert.equal(prefs.normalizeAccent('ocean'), 'ocean');
     assert.equal(prefs.normalizeAccent('nope'), 'emerald', 'unknown accents fall back to emerald');
     assert.equal(prefs.nearestScale(1.2), 1.25);
-    assert.deepEqual({ ...prefs.normalizePrefs({ theme: 'dark', accent: 'rose', scale: 2, bold: true, sidebar: true }) },
-        { theme: 'dark', accent: 'rose', scale: 1.4, bold: true, sidebar: true },
+    assert.deepEqual({ ...prefs.normalizePrefs({ theme: 'light', accent: 'rose', scale: 2, bold: true, sidebar: true }) },
+        { theme: 'light', accent: 'rose', scale: 1.4, bold: true, sidebar: true },
         'normalization clamps scale and keeps valid fields');
     assert.deepEqual({ ...prefs.normalizePrefs('junk') },
-        { theme: 'light', accent: 'emerald', scale: 1, bold: false, sidebar: false },
-        'non-object input becomes defaults');
+        { theme: 'dark', accent: 'emerald', scale: 1, bold: false, sidebar: false },
+        'non-object input becomes dark-default prefs');
     assert.equal(prefs.savePrefs({ theme: 'dark', accent: 'ocean', scale: 1.12, bold: false, sidebar: false }), true);
     assert.equal(JSON.parse(memory.get('em-cps-prefs')).accent, 'ocean');
     assert.equal(prefs.loadPrefs().theme, 'dark');
