@@ -4,6 +4,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
+const { createHash } = require('node:crypto');
 const root = path.resolve(__dirname, '..');
 const outputRoot = path.join(root, '.wrangler');
 const output = path.join(outputRoot, 'em-pocket-workers');
@@ -69,6 +70,12 @@ function packageRelease() {
             fs.mkdirSync(path.dirname(dest), { recursive: true });
             fs.copyFileSync(regularFile(file), dest, fs.constants.COPYFILE_EXCL);
         }
+        // Public build fingerprint, generated only in the isolated release output.
+        const sha = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
+        const dirty = Boolean(execFileSync('git', ['status', '--porcelain', '--untracked-files=no', '--', ...topFiles, 'assets/'], { cwd: root, encoding: 'utf8' }).trim());
+        if (dirty && process.env.CI) fail('CI runtime payload differs from the checked-out commit');
+        const hashes = Object.fromEntries([...files].sort().map(file => [file, createHash('sha256').update(fs.readFileSync(path.join(site, file))).digest('hex')]));
+        fs.writeFileSync(path.join(site, 'release.json'), JSON.stringify({ project: 'aalimd/EMPocket', commit: dirty ? null : sha, files: hashes }) + '\n', { flag: 'wx' });
         if (fs.existsSync(output)) { fs.renameSync(output, previous); moved = true; }
         try { fs.renameSync(site, output); }
         catch (error) {

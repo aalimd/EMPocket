@@ -1,0 +1,5 @@
+#!/bin/sh
+# Retain the existing local hook delegator when switching to this topic branch.
+set -eu
+root=$(git rev-parse --show-toplevel)
+exec sh "$root/scripts/verify-project.sh" --content
