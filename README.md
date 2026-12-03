@@ -55,7 +55,7 @@ See Cloudflare's official [Workers Builds configuration](https://developers.clou
 
 ## Release and offline updates
 
-The current asset token is `20261201-atlas-v126`; `CACHE_VERSION` is `v325` in `sw.js`. When changing shipped assets, update the token in `index.html`, `manifest.json`, `sw.js`, the registration in `assets/app.js`, and local preview references, then increment the worker cache version. Upload the release together. Configuration-only header changes do not need a worker version bump.
+The current asset token is `20261202-atlas-v134`; `CACHE_VERSION` is `v333` in `sw.js`. When changing shipped assets, update the token in `index.html`, `manifest.json`, `sw.js`, the registration in `assets/app.js`, and local preview references, then increment the worker cache version. Upload the release together. Configuration-only header changes do not need a worker version bump.
 
 The worker precaches the canonical `./` shell because Pages redirects `/index.html` to `/`. Direct hash routes and offline `/index.html` requests fall back to that shell. Required asset failure or a mismatched MIME type prevents a new worker from activating. Runtime refreshes also validate MIME types before replacing cached assets; optional icon failure does not prevent core offline use. A new worker claims the app and notifies users to refresh. The worker handles only this app's entry points and shipped asset paths, including at the domain root. New cache names encode the exact installation path, preserving case and punctuation. Cleanup touches only that exact namespace; it does not clear saved progress or other apps' caches. Ambiguous legacy cache names are intentionally retained during this one-time naming change.
 
@@ -70,6 +70,17 @@ Do not change the installation origin/path when replacing an existing Hostinger 
 - Verify an update from the previous installed release, refresh after the update message, and confirm saved progress remains.
 - On actual Android/iOS devices, verify installation, icons, standalone launch, touch ECG controls and offline reopening.
 - Inspect response headers for `/`, `sw.js`, `manifest.json`, `assets/app.js`, `assets/app.css` and an icon. Confirm there is only one effective Cache-Control policy per response and no server/cache-rule overrides.
+
+### Repository hooks
+
+This checkout ships two tracked hooks in `.githooks/`:
+
+- `pre-commit` runs the fast content identity check (`verify-project.sh --content`) so a foreign or broken payload is refused before the commit is recorded.
+- `pre-push` runs the full identity check (`verify-project.sh --push`), which also refuses the protected `main`/`production` branches, ref deletions and any destination that is not the sole `origin`.
+
+After cloning, enable them once with `sh scripts/install-hooks.sh`. The script installs thin delegators into `.git/hooks/` and deliberately leaves any existing environment-managed hook (the workspace isolation guard) in place, so it never replaces a guard this project does not own. Do not set `core.hooksPath` to `.githooks`, because that would skip the environment guard.
+
+`.gitattributes` normalizes line endings (`eol=lf`) and marks binary asset types, so a Windows or Linux contributor cannot introduce spurious CRLF-only diffs.
 
 ## Local verification
 

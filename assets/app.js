@@ -1244,7 +1244,7 @@
         };
         const calcHref = topCalc ? '#calc~' + esc(topCalc[0]) : '#calc';
         const calcLabel = topCalc ? topCalc[1] : 'Calculators';
-        const culpritBtn = culpritPreset ? '<a class="review-btn" href="#ecg-culprit~' + esc(culpritPreset) + '"><span>3D Culprit &amp; POCUS</span></a>' : '';
+        const culpritBtn = culpritPreset ? '<a class="review-btn" href="#ecg-culprit~' + esc(culpritPreset) + '"><span>3D Vector &amp; POCUS</span></a>' : '';
         const ecgBtn = (!culpritPreset && ECG_FROM_PRESENTATIONS[cp.id]) ? '<a class="review-btn" href="#ecg"><span>ECG Guide</span></a>' : '';
         const dosesSection = hasDoses
             ? '<section class="shift-disposition">' + step(6, 'Doses &amp; targets') + dosesHtml(cp) + '</section>'
@@ -1807,7 +1807,7 @@
             ? '<button type="button" class="related-chip" data-ecg="1"><span class="chip-ico" data-cat="ecg" aria-hidden="true">' + semanticSvg(SEMANTIC_ICONS['ecg'], 'badge-svg') + '</span>ECG Guide</button>'
             : '';
         const culpritChip = culprit
-            ? '<button type="button" class="related-chip" data-hash="ecg-culprit~' + esc(culprit) + '"><span class="chip-ico" data-cat="ecg" aria-hidden="true">' + semanticSvg(SEMANTIC_ICONS['ecg'], 'badge-svg') + '</span>3D Culprit &amp; POCUS</button>'
+            ? '<button type="button" class="related-chip" data-hash="ecg-culprit~' + esc(culprit) + '"><span class="chip-ico" data-cat="ecg" aria-hidden="true">' + semanticSvg(SEMANTIC_ICONS['ecg'], 'badge-svg') + '</span>3D Vector &amp; POCUS</button>'
             : '';
         const calcChips = calcs.map(function (c) {
             return '<button type="button" class="related-chip" data-hash="calc~' + esc(c[0]) + '"><span class="chip-ico" data-cat="generic" aria-hidden="true">' + semanticSvg(SEMANTIC_ICONS['workup'] || SEMANTIC_ICONS['generic'], 'badge-svg') + '</span>' + esc(c[1]) + '</button>';
@@ -2423,10 +2423,10 @@
             trigger.disabled = true;
             trigger.textContent = 'Loading atlas…';
             try {
-                await import('./cardiac-atlas-reference-data.js?v=20261201-atlas-v126');
-                await import('./cardiac-cycle.js?v=20261201-atlas-v126');
-                await import('./cardiac-atlas-model.js?v=20261201-atlas-v126');
-                await import('./cardiac-atlas.js?v=20261201-atlas-v126');
+                await import('./cardiac-atlas-reference-data.js?v=20261202-atlas-v134');
+                await import('./cardiac-cycle.js?v=20261202-atlas-v134');
+                await import('./cardiac-atlas-model.js?v=20261202-atlas-v134');
+                await import('./cardiac-atlas.js?v=20261202-atlas-v134');
                 if (!window.CARDIAC_ATLAS) throw new Error('Cardiac atlas unavailable');
                 if (trigger.isConnected) window.CARDIAC_ATLAS.open(trigger);
             } catch (error) { toast('Cardiac atlas could not load. Refresh and try again.'); }
@@ -2520,8 +2520,8 @@
         disposeCulprit();
         recordBackContext('ecg');
         currentId = null;
-        markActive('ecg-culprit'); syncNav('ecg'); setTitle('OMI & Culprit Studio');
-        setStageContext('OMI & Culprit Studio');
+        markActive('ecg-culprit'); syncNav('ecg'); setTitle('Cardiac Vector & POCUS Lab');
+        setStageContext('Cardiac Vector & POCUS Lab');
 
         /* ── Password gate (unified with Cardiac Atlas) ── */
         if (!culpritUnlocked) {
@@ -2531,8 +2531,8 @@
             stage.innerHTML =
                 '<section class="ecg-culprit-host" style="display:flex;align-items:center;justify-content:center;min-height:60vh">' +
                 '<div style="max-width:360px;width:100%;text-align:center;padding:32px 24px">' +
-                '<p class="cu-kicker" style="margin-bottom:12px">THE EM POCKET · BEDSIDE ISCHEMIA &amp; OMI STUDIO</p>' +
-                '<h1 style="font-size:1.35rem;margin:0 0 6px">OMI &amp; Culprit Studio</h1>' +
+                '<p class="cu-kicker" style="margin-bottom:12px">THE EM POCKET · EMERGENT CARDIOLOGY WORKSTATION</p>' +
+                '<h1 style="font-size:1.35rem;margin:0 0 6px">Cardiac Vector &amp; POCUS Lab</h1>' +
                 '<p style="color:var(--ink-soft);margin:0 0 20px;font-size:.88rem">This section is under review. Enter the access code to continue.</p>' +
                 '<form data-cu-gate autocomplete="off" style="display:flex;flex-direction:column;gap:12px;align-items:center">' +
                 '<label for="cu-gate-input" class="sr-only">Access code</label>' +
@@ -2561,22 +2561,22 @@
             return;
         }
 
-        stage.innerHTML = '<section class="ecg-culprit-host"><div class="culprit-studio"><header class="cu-top"><div><p class="cu-kicker">THE EM POCKET · BEDSIDE ISCHEMIA &amp; OMI STUDIO</p><h1>OMI &amp; Culprit Studio</h1><p class="cu-sub">Loading 3D coronary arteries, STEMI-vs-OMI alerts, 17-segment territory, and B-mode POCUS…</p></div></header></div></section>';
+        stage.innerHTML = '<section class="ecg-culprit-host"><div class="culprit-studio"><header class="cu-top"><div><p class="cu-kicker">THE EM POCKET · EMERGENT CARDIOLOGY WORKSTATION</p><h1>Cardiac Vector &amp; POCUS Lab</h1><p class="cu-sub">Loading 3D myocardial vectors, Fifth UDMI triggers, 17-segment perfusion &amp; B-mode POCUS…</p></div></header></div></section>';
         const host = stage.querySelector('.ecg-culprit-host');
         const requestedHash = location.hash;
         try {
-            await import('./ecg-culprit.js?v=20261201-atlas-v126');
+            await import('./ecg-culprit.js?v=20261202-atlas-v134');
             if (location.hash !== requestedHash || !host || !host.isConnected) return;
-            if (!window.ECG_CULPRIT) throw new Error('OMI & Culprit Studio unavailable');
+            if (!window.ECG_CULPRIT) throw new Error('Cardiac Vector & POCUS Lab unavailable');
             const modes = ['explore', 'course', 'cases', 'drill', 'challenge'];
             const opts = target && modes.includes(target) ? { tab: target } : (target ? { tab: 'explore', preset: target } : {});
             culpritCleanup = window.ECG_CULPRIT.mount(host, opts);
             window.scrollTo({ top: 0 });
-            stage.focus({ preventScroll: true }); announce('Viewing OMI & Culprit Studio');
+            stage.focus({ preventScroll: true }); announce('Viewing Cardiac Vector & POCUS Lab');
         } catch (error) {
             if (location.hash !== requestedHash) return;
-            console.error('OMI & Culprit Studio could not open', error);
-            stage.innerHTML = '<section role="alert"><h1>OMI &amp; Culprit Studio could not open</h1><p>Reload to try again. Your saved progress will be kept.</p><button type="button" data-culprit-reload>Reload Studio</button><button type="button" data-culprit-home>Back to library</button></section>';
+            console.error('Cardiac Vector & POCUS Lab could not open', error);
+            stage.innerHTML = '<section role="alert"><h1>Cardiac Vector &amp; POCUS Lab could not open</h1><p>Reload to try again. Your saved progress will be kept.</p><button type="button" data-culprit-reload>Reload Workstation</button><button type="button" data-culprit-home>Back to library</button></section>';
             stage.querySelector('[data-culprit-reload]').onclick = () => location.reload();
             stage.querySelector('[data-culprit-home]').onclick = showHome;
         }
@@ -3699,7 +3699,7 @@
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 const hadController = isAppWorker(navigator.serviceWorker.controller);
-                navigator.serviceWorker.register('./sw.js?v=20261201-atlas-v126').then((registration) => {
+                navigator.serviceWorker.register('./sw.js?v=20261202-atlas-v134').then((registration) => {
                     navigator.serviceWorker.ready.then((ready) => {
                         if (ready.scope === new URL('./', location.href).href) setOfflineStatus('Ready for offline use');
                     });

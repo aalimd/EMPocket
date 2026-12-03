@@ -1,5 +1,7 @@
 #!/bin/sh
-# Retain the existing local hook delegator when switching to this topic branch.
+# Fail the commit before it is recorded if this checkout or its runtime payload
+# belongs to another project. Fast content check only; the full identity check
+# (paths, remotes, protected branches) still runs on push in pre-push.
 set -eu
 root=$(git rev-parse --show-toplevel)
 exec sh "$root/scripts/verify-project.sh" --content

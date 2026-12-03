@@ -271,22 +271,22 @@ function tEnvelopeForShape(dtT, tAmp, tShape, ov) {
         : gauss(dtT, T_CENTER_MS, T_SIGMA_DOWN_MS));
   }
 }
-/* Convex ST bump (dome) centered J+30ms, normalized so bump(J) = stMv.
-   Positive = STE, negative = STD. Tall T on top gives upsloping look. */
+/* Convex ST dome/bridge from J into the T wave: avoids mid-ST saddle dips
+   while holding exact J-point height and smooth QRS termination. */
 function stBump(dt, J_MS, stMv, shape) {
   if (!stMv) return 0;
-  if (shape === 'upsloping' || shape === 'horizontal') {
-    var afterJ = dt - J_MS;
-    // Join the terminal QRS to the J level without altering the R/S peaks.
-    if (afterJ < 0) return stMv * Math.exp(-0.5 * Math.pow(afterJ / 8, 2));
-    if (shape === 'upsloping') return stMv * Math.max(0, 1 - afterJ / 160);
+  var afterJ = dt - J_MS;
+  // Join the terminal QRS to the J level without altering the R/S peaks.
+  if (afterJ < 0) return stMv * Math.exp(-0.5 * Math.pow(afterJ / 8, 2));
+  if (shape === 'upsloping') return stMv * Math.max(0, 1 - afterJ / 160);
+  if (shape === 'horizontal') {
     if (afterJ <= 65) return stMv;
-    var fade = Math.max(0, Math.min(1, (afterJ - 65) / 90));
-    return stMv * (1 - fade * fade * (3 - 2 * fade));
+    var fadeH = Math.max(0, Math.min(1, (afterJ - 65) / 90));
+    return stMv * (1 - fadeH * fadeH * (3 - 2 * fadeH));
   }
-  var c = J_MS + 30, sig = 35;
-  var atJ = Math.exp(-0.5 * Math.pow(30 / sig, 2)); // 0.692
-  return (stMv / atJ) * gauss(dt, c, sig);
+  var sustain = afterJ <= 50 ? 1 : 1 - (function (f) { return f * f * (3 - 2 * f); })(Math.min(1, (afterJ - 50) / 130));
+  var dome = 1 + 0.12 * Math.sin(Math.PI * Math.min(1, afterJ / 115));
+  return stMv * dome * sustain;
 }
 // Broad LBBB depolarization, with two lateral R peaks rather than a
 // stretched narrow-QRS template. Points are fractions of the QRS interval.
