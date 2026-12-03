@@ -31,7 +31,7 @@ The tracked [`wrangler.jsonc`](wrangler.jsonc) fixes the exact Worker name, comp
 | Asset output | `.wrangler/em-pocket-workers` (from config, never `.`) |
 | Runtime bindings | None |
 
-The table describes the desired pinned configuration. Confirm both dashboard commands before relying on this pin; do not change the production trigger until this repository configuration and its preview are verified. The version upload previews are public unless separately protected; this free application has no production resource bindings. Do not manually deploy from a developer machine.
+The production and non-production commands in the table were configured in the Cloudflare dashboard on 3 December 2026. Use `versions upload` for this static-only Worker: the beta `wrangler preview` command requires a separate `previews` configuration and failed on this project. Version upload previews are public unless separately protected; this free application has no production resource bindings. Do not manually deploy from a developer machine.
 
 ### Release procedure
 
