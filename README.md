@@ -27,11 +27,11 @@ The tracked [`wrangler.jsonc`](wrangler.jsonc) fixes the exact Worker name, comp
 | Root directory | `/` (repository root) |
 | Build command | Leave empty; the tracked Wrangler custom build stages assets |
 | Deploy command | `npx --yes wrangler@4.169.1 deploy` (pin to the verified version) |
-| Non-production command | `npx --yes wrangler@4.169.1 versions upload` (version URL, not production) |
+| Non-production command | `npx --yes wrangler@4.169.1 preview` (isolated branch preview, not production) |
 | Asset output | `.wrangler/em-pocket-workers` (from config, never `.`) |
 | Runtime bindings | None |
 
-The production and non-production commands in the table were configured in the Cloudflare dashboard on 3 December 2026. Use `versions upload` for this static-only Worker: the beta `wrangler preview` command requires a separate `previews` configuration and failed on this project. Version upload previews are public unless separately protected; this free application has no production resource bindings. Do not manually deploy from a developer machine.
+The pinned commands must agree with the Cloudflare dashboard. The static-only Worker declares an empty `previews` block so the branch-preview command works without introducing production bindings or routes. Existing branch previews may have their own build settings; keep those aligned with the Previews Base configuration. Preview URLs are public unless separately protected. Do not manually deploy from a developer machine.
 
 ### Release procedure
 

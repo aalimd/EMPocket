@@ -24,6 +24,7 @@ test('Worker configuration uses the isolated EMPocket runtime output, never the 
     assert.equal(config.assets.directory, './.wrangler/em-pocket-workers');
     assert.equal(config.assets.not_found_handling, '404-page');
     assert.equal(config.build.command, 'node scripts/package-workers.cjs');
+    assert.deepEqual(config.previews, {}, 'Previews have no production bindings or routes');
     for (const key of ['main', 'routes', 'route', 'account_id', 'vars', 'env', 'kv_namespaces', 'd1_databases', 'r2_buckets']) assert.ok(!(key in config), key);
 });
 
