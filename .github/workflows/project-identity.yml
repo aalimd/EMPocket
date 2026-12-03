@@ -1,7 +1,13 @@
 name: Project identity
 on:
   push:
+    branches: [main]
   pull_request:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: empocket-validation-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
@@ -13,6 +19,13 @@ jobs:
         with:
           persist-credentials: false
       - run: sh scripts/verify-project.sh --ci
+      - name: Verify release revision when runtime assets change
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          node scripts/check-release-revision.cjs "$BASE_SHA"
   release:
     name: EMPocket release validation
     needs: identity
@@ -32,6 +45,24 @@ jobs:
           test -x /usr/bin/google-chrome
           google-chrome --version
       - name: Run full automated suite
-        run: node --test tests/*.test.js
+        run: node scripts/test-release.cjs
       - name: Verify exact deployment payload and Wrangler configuration without publishing
         run: npx --yes wrangler@4.169.1 deploy --dry-run --outdir .wrangler/empocket-dry-run
+  production:
+    name: EMPocket production verification
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: release
+    concurrency:
+      group: empocket-production-verification
+      cancel-in-progress: true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: node scripts/package-workers.cjs
+      - run: node scripts/verify-live-release.cjs

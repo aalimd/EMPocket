@@ -3,6 +3,7 @@
   "compatibility_date": "2026-11-27",
   "observability": { "enabled": true },
   "build": { "command": "node scripts/package-workers.cjs" },
+  "previews": {},
   "assets": {
     "directory": "./.wrangler/em-pocket-workers",
     "html_handling": "auto-trailing-slash",
