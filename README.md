@@ -67,6 +67,17 @@ Do not change the installation origin/path when replacing an existing Hostinger 
 - On actual Android/iOS devices, verify installation, icons, standalone launch, touch ECG controls and offline reopening.
 - Inspect response headers for `/`, `sw.js`, `manifest.json`, `assets/app.js`, `assets/app.css` and an icon. Confirm there is only one effective Cache-Control policy per response and no server/cache-rule overrides.
 
+### Repository hooks
+
+This checkout ships two tracked hooks in `.githooks/`:
+
+- `pre-commit` runs the fast content identity check (`verify-project.sh --content`) so a foreign or broken payload is refused before the commit is recorded.
+- `pre-push` runs the full identity check (`verify-project.sh --push`), which also refuses the protected `main`/`production` branches, ref deletions and any destination that is not the sole `origin`.
+
+After cloning, enable them once with `sh scripts/install-hooks.sh`. The script installs thin delegators into `.git/hooks/` and deliberately leaves any existing environment-managed hook (the workspace isolation guard) in place, so it never replaces a guard this project does not own. Do not set `core.hooksPath` to `.githooks`, because that would skip the environment guard.
+
+`.gitattributes` normalizes line endings (`eol=lf`) and marks binary asset types, so a Windows or Linux contributor cannot introduce spurious CRLF-only diffs.
+
 ## Local verification
 
 Run `node --test tests/*.test.js`. Deployment tests check local references, PNG dimensions, release-token consistency, header parity and worker offline/install behavior. The rule matcher is a local model, not Cloudflare’s production parser. Serve `dev/explorer.html` locally for ECG interaction checks. The older `dev/audit.html` uses `new Function` and is blocked by the production CSP; do not weaken CSP to run it. See [deployment verification](docs/DEPLOYMENT-VERIFICATION-2026-09-10.md) for results and manual checks.
