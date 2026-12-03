@@ -92,13 +92,13 @@
         }
         if(extras.ecgExplorer&&Array.isArray(extras.ecgExplorer.cases))extras.ecgExplorer.cases.forEach(c=>idx.unshift({cpId:'ecg-explorer',target:c.id,title:c.name,sub:c.category+' · '+c.id.replace(/-/g,' ')+' · '+c.summary,kind:'Interactive ECG'}));
         idx.unshift(
-            {cpId:'ecg-culprit',target:'explore',title:'OMI & Culprit Studio',sub:'Interactive 3D coronaries, STEMI-vs-OMI traps, EM drug guardrails, 17-segment territory & B-mode POCUS',kind:'Interactive ECG Studio'},
-            {cpId:'ecg-culprit',target:'aslanger',title:'Aslanger Pattern · OMI Studio',sub:'Inferior OMI + multivessel subendocardial ischemia simulator (isolated III STE + V4-V6 STD)',kind:'Interactive ECG Studio'},
-            {cpId:'ecg-culprit',target:'dewinter',title:'de Winter T Waves · OMI Studio',sub:'LAD occlusion equivalent: upsloping STD + tall hyperacute anterior T waves',kind:'Interactive ECG Studio'},
-            {cpId:'ecg-culprit',target:'wellens-a',title:'Wellens Syndrome · OMI Studio',sub:'Reperfused proximal LAD biphasic & deeply inverted V2-V4 T waves',kind:'Interactive ECG Studio'},
-            {cpId:'ecg-culprit',target:'south-african',title:'South African Flag Sign · OMI Studio',sub:'First diagonal (D1) occlusion: I, aVL, V2 STE with reciprocal III STD',kind:'Interactive ECG Studio'},
-            {cpId:'ecg-culprit',target:'course',title:'OMI Playbook · Culprit Studio',sub:'Guided 6-module EM reasoning playbook on ST vectors, branch points & mimics',kind:'Interactive ECG Studio'},
-            {cpId:'ecg-culprit',target:'cases',title:'Resus Bay Cases · OMI Studio',sub:'Interactive ED resuscitation bay: GTN vs fluid guardrails, IV Calcium, serial ECG & B-mode POCUS',kind:'Interactive ECG Studio'}
+            {cpId:'ecg-culprit',target:'explore',title:'Cardiac Vector & POCUS Lab',sub:'Interactive 3D flow, STEMI-vs-OMI patterns, ED pharmacology safety, 17-segment map & B-mode TTE',kind:'Interactive Cardiology'},
+            {cpId:'ecg-culprit',target:'aslanger',title:'Aslanger Pattern · Vector Lab',sub:'Inferior OMI + multivessel demand ischemia simulator (isolated III STE + V4-V6 STD)',kind:'Interactive Cardiology'},
+            {cpId:'ecg-culprit',target:'dewinter',title:'de Winter T Waves · Vector Lab',sub:'LAD occlusion equivalent: upsloping STD + tall hyperacute anterior T waves',kind:'Interactive Cardiology'},
+            {cpId:'ecg-culprit',target:'wellens-a',title:'Wellens Syndrome · Vector Lab',sub:'Reperfused proximal LAD biphasic & deeply inverted V2-V4 T waves',kind:'Interactive Cardiology'},
+            {cpId:'ecg-culprit',target:'south-african',title:'South African Flag Sign · Vector Lab',sub:'First diagonal (D1) occlusion: I, aVL, V2 STE with reciprocal III STD',kind:'Interactive Cardiology'},
+            {cpId:'ecg-culprit',target:'course',title:'Vector Guide · Vector Lab',sub:'Guided 6-module EM reasoning guide on ST vectors, branch points & mimics',kind:'Interactive Cardiology'},
+            {cpId:'ecg-culprit',target:'cases',title:'ED Resus Cases · Vector Lab',sub:'Interactive ED resuscitation bay: GTN vs fluid guardrails, IV Calcium, serial ECG & B-mode POCUS',kind:'Interactive Cardiology'}
         );
         if(extras.studentLearning&&Array.isArray(extras.studentLearning.cases))extras.studentLearning.cases.forEach(c=>idx.unshift({cpId:'study',target:'case-'+c.id,title:c.title,sub:'Short case · '+c.stem,kind:'Short case'}));
         if(extras.emLearning&&typeof extras.emLearning.searchItems==='function') idx.unshift(...extras.emLearning.searchItems());

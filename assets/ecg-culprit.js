@@ -1,5 +1,5 @@
-/* Coronary Culprit Studio — interactive 3D coronary tree, AHA 17-segment LV + RV supply model,
- * Einthoven/Goldberger 12-lead + V4R/V7-V9 ECG synthesis, animated bedside TTE, and 5 learning modes.
+/* Cardiac Vector & POCUS Lab (The EM Pocket) — 3D electromechanical heart, AHA 17-segment LV + RV
+ * perfusion model, Einthoven/Goldberger 12-lead + V4R/V7-V9 synthesizer, B-mode TTE, and 5 EM modules.
  * Educational simulation only; not a diagnostic instrument or patient record. */
 (function () {
   'use strict';
@@ -453,9 +453,9 @@
       } else if (repState === 'rep-late') {
         repPhaseMode = 'wellens-b';
         stGain = 0.01;
-        tGain = 0.62;
+        tGain = 0.78;
         tDir = -1;
-        qLossFrac = phase > 0.55 ? 0.35 : 0;
+        qLossFrac = 0;
       } else {
         if (phase < 0.20) {
           repPhaseMode = 'hyperacute';
@@ -470,13 +470,13 @@
         } else if (phase < 0.80) {
           repPhaseMode = 'evolving';
           stGain = lerp(0.25, 0.11, (phase - 0.55) / 0.25);
-          tGain = 0.45;
-          tDir = -0.75;
+          tGain = 0.56;
+          tDir = -0.82;
           qLossFrac = lerp(0.2, 0.65, (phase - 0.55) / 0.25);
         } else {
           repPhaseMode = 'completed';
           stGain = 0.06;
-          tGain = 0.56;
+          tGain = 0.68;
           tDir = -1;
           qLossFrac = 0.85;
         }
@@ -601,7 +601,8 @@
         } else if (mimic === 'aneurysm') {
           if (['V1', 'V2', 'V3', 'V4'].includes(l)) { rAmp = 0.10; sAmp = -0.95; st = 0.18; baseT = 0.12; tDelta = 0.04; }
         } else if (mimic === 'takotsubo') {
-          if (['V2', 'V3', 'V4', 'V5'].includes(l)) { st = 0.16; tDelta = -0.48; }
+          if (['V2', 'V3', 'V4', 'V5'].includes(l)) { st = 0.16; tDelta = -0.78; }
+          else if (l === 'V6') { tDelta = -0.55; }
           if (l === 'V1') st = 0.0;
         }
 
@@ -621,7 +622,7 @@
           }
         }
         if (cond === 'rbbb' && ['V1', 'V2'].includes(l)) {
-          baseT = -0.18; st += -0.05;
+          baseT = -0.18; st += -0.04;
         }
       }
 
@@ -636,16 +637,25 @@
       };
     }
 
-    // Lead classifications for summary badges
+    // Lead classifications for summary badges (respecting expected discordant LBBB ST offsets)
     const prof = PATIENT_PROFILES[state.patientProfile || 'male40'] || PATIENT_PROFILES.male40;
     const v23ThreshMv = (prof.v23Mm || 2.0) / 10;
     const ste = [], minor = [], std = [];
     for (const l of allLeads) {
-      const threshold = ['V2', 'V3'].includes(l) ? v23ThreshMv : (['V4R', 'V7', 'V8', 'V9'].includes(l) ? 0.05 : 0.10);
-      const val = leads[l].st;
-      if (val >= threshold) ste.push(l);
-      else if (val >= 0.04) minor.push(l);
-      else if (val <= -0.05) std.push(l);
+      const ld = leads[l];
+      const val = ld.st;
+      if (cond === 'lbbb') {
+        const netPos = (ld.rAmp + ld.sAmp) >= 0;
+        const sAbs = Math.abs(ld.sAmp);
+        if ((netPos && val >= 0.10) || (!netPos && sAbs > 0 && (val / sAbs) >= 0.25)) ste.push(l);
+        else if (!netPos && sAbs > 0 && (val / sAbs) >= 0.15) minor.push(l);
+        else if ((['V1', 'V2', 'V3'].includes(l) && val <= -0.10) || (!netPos && val <= -0.10) || (netPos && val <= -0.12)) std.push(l);
+      } else {
+        const threshold = ['V2', 'V3'].includes(l) ? v23ThreshMv : (['V4R', 'V7', 'V8', 'V9'].includes(l) ? 0.05 : 0.10);
+        if (val >= threshold) ste.push(l);
+        else if (val >= 0.04) minor.push(l);
+        else if (val <= -0.05) std.push(l);
+      }
     }
 
     const autoRate = rate;
@@ -703,7 +713,7 @@
     const q = baselineOnly ? 0 : spec.qDepth;
     const cond = baselineOnly ? 'normal' : ecgSpec.cond;
     if (cond === 'lbbb' && baseLead === 'I') {
-      v += 0.98 * gauss(dt, qrs * 0.34, qrs * 0.16) + 0.92 * gauss(dt, qrs * 0.70, qrs * 0.17);
+      v += 0.96 * gauss(dt, qrs * 0.28, qrs * 0.105) + 0.90 * gauss(dt, qrs * 0.58, qrs * 0.105);
     } else {
       if (q) v += q * gauss(dt, 18, 8.5);
       v += r * gauss(dt, qrs * 0.42, Math.max(9, qrs * 0.11));
@@ -750,11 +760,11 @@
     // QRS depolarization wave
     const cond = baselineOnly ? 'normal' : ecgSpec.cond;
     if (cond === 'lbbb' && ['V1', 'V2', 'V3'].includes(leadSpec.lead)) {
-      v += -1.05 * gauss(dt, qrs * 0.56, qrs * 0.22);
+      v += 0.12 * gauss(dt, 14, 6) + (s || -1.80) * gauss(dt, qrs * 0.44, qrs * 0.125);
     } else if (cond === 'lbbb' && ['V5', 'V6'].includes(leadSpec.lead)) {
-      v += 0.98 * gauss(dt, qrs * 0.34, qrs * 0.16) + 0.92 * gauss(dt, qrs * 0.70, qrs * 0.17);
+      v += 0.96 * gauss(dt, qrs * 0.28, qrs * 0.105) + 0.90 * gauss(dt, qrs * 0.58, qrs * 0.105);
     } else if (cond === 'rbbb' && ['V1', 'V2'].includes(leadSpec.lead)) {
-      v += 0.34 * gauss(dt, qrs * 0.18, 9) - 0.52 * gauss(dt, qrs * 0.40, 11) + 0.92 * gauss(dt, qrs * 0.74, 16);
+      v += 0.34 * gauss(dt, qrs * 0.16, 8) - 0.52 * gauss(dt, qrs * 0.36, 9.5) + 0.92 * gauss(dt, qrs * 0.64, 12.5);
     } else {
       if (q) v += q * gauss(dt, 18, 8.5);
       v += r * gauss(dt, qrs * 0.42, Math.max(9, qrs * 0.11));
@@ -762,8 +772,8 @@
       v += sVal * gauss(dt, qrs * 0.72, cond === 'rbbb' && ['V5', 'V6'].includes(leadSpec.lead) ? 18 : 9);
     }
 
-    // J-point early repol fishhook notch
-    if (!baselineOnly && leadSpec.notch) v += 0.14 * gauss(dt, qrs - 4, 5.5);
+    // J-point early repol fishhook notch placed just on terminal R downstroke before J-point
+    if (!baselineOnly && leadSpec.notch) v += 0.14 * gauss(dt, qrs - 12, 3.5);
 
     // ST segment elevation / depression & T wave
     v += stSegmentSample(st, dt, qrs, leadSpec.stShape);
@@ -775,52 +785,52 @@
   /* ── 3. Curated Presets (All 29 Clinical Culprit Scenarios) & Guided Content ── */
   const PRESET_GROUPS = [
     {
-      title: 'Classic territories',
+      title: 'Primary coronary territories',
       items: [
-        { id: 'lad-prox', name: 'Proximal LAD', sub: 'Before S1 and D1', culprit: 'lad-prox', phase: 0.38, reperfusion: 'occluded', mimic: 'none', dominance: 'right', wraparound: true },
-        { id: 'lad-mid', name: 'Mid LAD', sub: 'After D1, no wrap', culprit: 'lad-mid', phase: 0.38, reperfusion: 'occluded', mimic: 'none', dominance: 'right', wraparound: false },
-        { id: 'wraparound', name: 'Wraparound LAD', sub: 'Distal, wraps apex', culprit: 'lad-dist', phase: 0.38, reperfusion: 'occluded', mimic: 'none', dominance: 'right', wraparound: true },
-        { id: 'rca-prox', name: 'Proximal RCA', sub: 'With RV infarction', culprit: 'rca-prox', phase: 0.38, reperfusion: 'occluded', mimic: 'none', dominance: 'right', wraparound: true },
-        { id: 'rca-dist', name: 'Distal RCA', sub: 'Inferoposterior', culprit: 'rca-dist', phase: 0.38, reperfusion: 'occluded', mimic: 'none', dominance: 'right', wraparound: true },
-        { id: 'lcx-prox', name: 'Circumflex', sub: 'Posterior OMI', culprit: 'lcx-prox', phase: 0.38, reperfusion: 'occluded', mimic: 'none', dominance: 'right', wraparound: true },
-        { id: 'dom-lcx', name: 'Dominant circumflex', sub: 'Left-dominant system', culprit: 'lcx-prox', phase: 0.38, reperfusion: 'occluded', mimic: 'none', dominance: 'left', wraparound: true },
-        { id: 'left-main', name: 'Left main', sub: 'Total occlusion', culprit: 'lm', phase: 0.38, reperfusion: 'occluded', mimic: 'none', dominance: 'right', wraparound: true }
+        { id: 'lad-prox', name: 'Proximal LAD', sub: 'Pre-S1 proximal LAD trunk', culprit: 'lad-prox', phase: 0.38, reperfusion: 'occluded', mimic: 'none', dominance: 'right', wraparound: true },
+        { id: 'lad-mid', name: 'Mid LAD', sub: 'Distal to D1 · spares apex', culprit: 'lad-mid', phase: 0.38, reperfusion: 'occluded', mimic: 'none', dominance: 'right', wraparound: false },
+        { id: 'wraparound', name: 'Wraparound LAD', sub: 'Type III apical wraparound', culprit: 'lad-dist', phase: 0.38, reperfusion: 'occluded', mimic: 'none', dominance: 'right', wraparound: true },
+        { id: 'rca-prox', name: 'Proximal RCA', sub: 'RV free-wall preload risk', culprit: 'rca-prox', phase: 0.38, reperfusion: 'occluded', mimic: 'none', dominance: 'right', wraparound: true },
+        { id: 'rca-dist', name: 'Distal RCA', sub: 'Inferoposterior · spares RV', culprit: 'rca-dist', phase: 0.38, reperfusion: 'occluded', mimic: 'none', dominance: 'right', wraparound: true },
+        { id: 'lcx-prox', name: 'Circumflex', sub: 'Posterolateral circumflex', culprit: 'lcx-prox', phase: 0.38, reperfusion: 'occluded', mimic: 'none', dominance: 'right', wraparound: true },
+        { id: 'dom-lcx', name: 'Dominant circumflex', sub: 'LCx supplies PDA & inf wall', culprit: 'lcx-prox', phase: 0.38, reperfusion: 'occluded', mimic: 'none', dominance: 'left', wraparound: true },
+        { id: 'left-main', name: 'Left main', sub: 'Critical bifurcation trunk', culprit: 'lm', phase: 0.38, reperfusion: 'occluded', mimic: 'none', dominance: 'right', wraparound: true }
       ]
     },
     {
-      title: 'Subtle & advanced OMI',
+      title: 'STEMI-negative OMI patterns',
       items: [
-        { id: 'hyperacute-lad', name: 'Hyperacute T waves', sub: 'Minutes after LAD occlusion', culprit: 'lad-prox', phase: 0.12, reperfusion: 'occluded', mimic: 'none' },
-        { id: 'earliest-inf', name: 'Earliest inferior OMI', sub: 'Watch aVL', culprit: 'rca-mid', phase: 0.11, reperfusion: 'occluded', mimic: 'none' },
-        { id: 'south-african', name: 'South African flag', sub: 'First diagonal (D1)', culprit: 'd1', phase: 0.36, reperfusion: 'occluded', mimic: 'none' },
-        { id: 'ramus', name: 'Ramus intermedius', sub: 'High lateral, subtle', culprit: 'ramus', phase: 0.36, reperfusion: 'occluded', mimic: 'none', ramus: true },
-        { id: 'aslanger', name: 'Aslanger pattern', sub: 'Inferior OMI + multivessel', culprit: 'pda', phase: 0.38, reperfusion: 'occluded', mimic: 'none', subendocardial: 0.75 },
-        { id: 'dewinter', name: 'de Winter T waves', sub: 'Proximal LAD equivalent', culprit: 'lad-prox', phase: 0.34, reperfusion: 'occluded', mimic: 'none', deWinter: true },
-        { id: 'swirl', name: 'Precordial swirl', sub: 'STE V1–V2, STD V5–V6', culprit: 'lad-prox', phase: 0.38, reperfusion: 'occluded', mimic: 'none', swirl: true },
-        { id: 'om1', name: 'Obtuse marginal', sub: 'The “silent” OMI', culprit: 'om1', phase: 0.36, reperfusion: 'occluded', mimic: 'none' },
-        { id: 'lbbb-omi', name: 'LBBB + OMI', sub: 'Smith-modified Sgarbossa', culprit: 'lad-prox', phase: 0.38, reperfusion: 'occluded', mimic: 'none', conduction: 'lbbb' },
-        { id: 'rbbb-lad', name: 'New RBBB + LAD', sub: 'S1 supplies the bundle', culprit: 'lad-prox', phase: 0.38, reperfusion: 'occluded', mimic: 'none', conduction: 'rbbb' }
+        { id: 'hyperacute-lad', name: 'Hyperacute T waves', sub: 'Ultra-early anterior occlusion', culprit: 'lad-prox', phase: 0.12, reperfusion: 'occluded', mimic: 'none' },
+        { id: 'earliest-inf', name: 'Earliest inferior OMI', sub: 'Subtle early reciprocal aVL', culprit: 'rca-mid', phase: 0.11, reperfusion: 'occluded', mimic: 'none' },
+        { id: 'south-african', name: 'South African flag', sub: 'High-lateral D1 branch', culprit: 'd1', phase: 0.36, reperfusion: 'occluded', mimic: 'none' },
+        { id: 'ramus', name: 'Ramus intermedius', sub: 'LM trifurcation high-lateral', culprit: 'ramus', phase: 0.36, reperfusion: 'occluded', mimic: 'none', ramus: true },
+        { id: 'aslanger', name: 'Aslanger pattern', sub: 'Focal PDA + diffuse demand', culprit: 'pda', phase: 0.38, reperfusion: 'occluded', mimic: 'none', subendocardial: 0.75 },
+        { id: 'dewinter', name: 'de Winter T waves', sub: 'STD-to-tall-T LAD equivalent', culprit: 'lad-prox', phase: 0.34, reperfusion: 'occluded', mimic: 'none', deWinter: true },
+        { id: 'swirl', name: 'Precordial swirl', sub: 'Septal V1–V2 STE + lat STD', culprit: 'lad-prox', phase: 0.38, reperfusion: 'occluded', mimic: 'none', swirl: true },
+        { id: 'om1', name: 'Obtuse marginal', sub: 'Lateral ECG-occult lesion', culprit: 'om1', phase: 0.36, reperfusion: 'occluded', mimic: 'none' },
+        { id: 'lbbb-omi', name: 'LBBB + OMI', sub: 'Discordance rule in LBBB', culprit: 'lad-prox', phase: 0.38, reperfusion: 'occluded', mimic: 'none', conduction: 'lbbb' },
+        { id: 'rbbb-lad', name: 'New RBBB + LAD', sub: 'Proximal septal RBB block', culprit: 'lad-prox', phase: 0.38, reperfusion: 'occluded', mimic: 'none', conduction: 'rbbb' }
       ]
     },
     {
-      title: 'Reperfusion, evolution & subendocardial',
+      title: 'Evolution, reperfusion & demand',
       items: [
-        { id: 'wellens-a', name: 'Wellens A', sub: 'Early reperfusion', culprit: 'lad-prox', phase: 0.45, reperfusion: 'rep-early', mimic: 'none' },
-        { id: 'wellens-b', name: 'Wellens B', sub: 'Later reperfusion', culprit: 'lad-prox', phase: 0.65, reperfusion: 'rep-late', mimic: 'none' },
-        { id: 'post-rep', name: 'Posterior reperfusion', sub: 'Tall T waves V1–V3', culprit: 'lcx-prox', phase: 0.65, reperfusion: 'rep-late', mimic: 'none' },
-        { id: 'completed-ant', name: 'Completed anterior MI', sub: 'Late presentation', culprit: 'lad-prox', phase: 0.90, reperfusion: 'occluded', mimic: 'none' },
-        { id: 'subendo', name: 'Subendocardial ischaemia', sub: 'STE aVR: not OMI', culprit: 'none', phase: 0.38, reperfusion: 'occluded', mimic: 'none', subendocardial: 1.0 }
+        { id: 'wellens-a', name: 'Wellens A', sub: 'Biphasic V2–V4 T-wave shift', culprit: 'lad-prox', phase: 0.45, reperfusion: 'rep-early', mimic: 'none' },
+        { id: 'wellens-b', name: 'Wellens B', sub: 'Deep symmetric TWI V2–V4', culprit: 'lad-prox', phase: 0.65, reperfusion: 'rep-late', mimic: 'none' },
+        { id: 'post-rep', name: 'Posterior reperfusion', sub: 'Tall reciprocal T in V1–V3', culprit: 'lcx-prox', phase: 0.65, reperfusion: 'rep-late', mimic: 'none' },
+        { id: 'completed-ant', name: 'Completed anterior MI', sub: 'Established Q waves & TWI', culprit: 'lad-prox', phase: 0.90, reperfusion: 'occluded', mimic: 'none' },
+        { id: 'subendo', name: 'Subendocardial ischaemia', sub: 'Diffuse STD + aVR elevation', culprit: 'none', phase: 0.38, reperfusion: 'occluded', mimic: 'none', subendocardial: 1.0 }
       ]
     },
     {
-      title: 'OMI mimics',
+      title: 'Structural & metabolic mimics',
       items: [
-        { id: 'pericarditis', name: 'Pericarditis', sub: 'Diffuse STE, PR depression', culprit: 'none', mimic: 'pericarditis' },
-        { id: 'earlyrep', name: 'Early repolarisation', sub: 'J-point notch, V2–V4', culprit: 'none', mimic: 'earlyrep' },
-        { id: 'lvh', name: 'LVH with strain', sub: 'Discordant STE V1–V3', culprit: 'none', mimic: 'lvh' },
-        { id: 'hyperk', name: 'Hyperkalaemia', sub: 'Peaked, narrow T waves', culprit: 'none', mimic: 'hyperk' },
-        { id: 'aneurysm', name: 'LV aneurysm', sub: 'Old MI, persistent STE', culprit: 'none', mimic: 'aneurysm' },
-        { id: 'takotsubo', name: 'Takotsubo', sub: 'Apical ballooning', culprit: 'none', mimic: 'takotsubo' }
+        { id: 'pericarditis', name: 'Pericarditis', sub: 'PR-depressed concavities', culprit: 'none', mimic: 'pericarditis' },
+        { id: 'earlyrep', name: 'Early repolarisation', sub: 'Benign terminal J-notching', culprit: 'none', mimic: 'earlyrep' },
+        { id: 'lvh', name: 'LVH with strain', sub: 'Hypertrophy voltage strain', culprit: 'none', mimic: 'lvh' },
+        { id: 'hyperk', name: 'Hyperkalaemia', sub: 'Symmetric narrow tented T', culprit: 'none', mimic: 'hyperk' },
+        { id: 'aneurysm', name: 'LV aneurysm', sub: 'Chronic dyskinetic apex', culprit: 'none', mimic: 'aneurysm' },
+        { id: 'takotsubo', name: 'Takotsubo', sub: 'Circumferential stress ballooning', culprit: 'none', mimic: 'takotsubo' }
       ]
     }
   ];
@@ -1014,44 +1024,44 @@
 
   const SHIFT_CASES = [
     { id: 'sc1', age: '58M', story: 'Crushing retrosternal pressure 70 min, diaphoretic, vomiting.', vitals: 'HR 52 · BP 86/54 · SpO₂ 95%', truth: 'proximal-rca', culpritName: 'Proximal RCA + RV Infarction', isOmi: true,
-      initial: { culprit: 'rca-prox', phase: 0.30, reperfusion: 'occluded', mimic: 'none' },
-      evolved: { culprit: 'rca-prox', phase: 0.42, reperfusion: 'occluded', mimic: 'none' },
+      initial: { culprit: 'rca-prox', phase: 0.30, reperfusion: 'occluded', mimic: 'none', rateOverride: 52 },
+      evolved: { culprit: 'rca-prox', phase: 0.42, reperfusion: 'occluded', mimic: 'none', rateOverride: 52 },
       echoNote: 'Inferior akinesis + RV free-wall hypokinesis (TAPSE 13 mm), intact Ao root (no dissection flap), LVEF 44%. Avoid nitrates!',
       trop: 'Initial hs-cTnI: mildly elevated (still early). Waiting 45 min delayed RV resuscitation & cath.',
       pearl: 'III > II + STD I/aVL + V4R STE = proximal RCA with RV infarction. Treat hypotension with cautious crystalloid, not GTN.' },
     { id: 'sc2', age: '61M', story: '45 min epigastric heaviness thought to be indigestion; pain ongoing 7/10.', vitals: 'HR 66 · BP 138/82 · SpO₂ 97%', truth: 'south-african', culpritName: 'First Diagonal (D1) — South African Flag', isOmi: true,
-      initial: { culprit: 'd1', phase: 0.16, reperfusion: 'occluded', mimic: 'none' },
-      evolved: { culprit: 'd1', phase: 0.38, reperfusion: 'occluded', mimic: 'none' },
+      initial: { culprit: 'd1', phase: 0.16, reperfusion: 'occluded', mimic: 'none', rateOverride: 66 },
+      evolved: { culprit: 'd1', phase: 0.38, reperfusion: 'occluded', mimic: 'none', rateOverride: 66 },
       echoNote: 'Basal/mid anterolateral hypokinesis, LVEF 52%.',
       trop: 'hs-cTnI rises sharply; early ECG already showed hyperacute aVL/V2 T + III STD.',
       pearl: 'D1 occlusion produces aVL + I + V2 STE and reciprocal III STD across non-adjacent 3×4 boxes.' },
     { id: 'sc3', age: '64F', story: '1 h interscapular & substernal chest discomfort with nausea.', vitals: 'HR 78 · BP 126/78 · SpO₂ 97%', truth: 'lcx-post', culpritName: 'Circumflex — Isolated Posterior OMI', isOmi: true,
-      initial: { culprit: 'lcx-prox', phase: 0.35, reperfusion: 'occluded', mimic: 'none' },
-      evolved: { culprit: 'lcx-prox', phase: 0.44, reperfusion: 'occluded', mimic: 'none' },
+      initial: { culprit: 'lcx-prox', phase: 0.35, reperfusion: 'occluded', mimic: 'none', rateOverride: 78 },
+      evolved: { culprit: 'lcx-prox', phase: 0.44, reperfusion: 'occluded', mimic: 'none', rateOverride: 78 },
       echoNote: 'Inferolateral (posterior) akinesis, LVEF 48%.',
       trop: 'Initial hs-cTnI rising. Posterior V7–V9 immediately shows STE ≥0.5 mm (2025 ACC/AHA STEMI-Equivalent).',
       pearl: 'Horizontal STD maximal in V1–V4 with upright T waves = posterior OMI. Don’t label it “anterior ischemia” and hold for troponin!' },
     { id: 'sc4', age: '47M', story: '3 h severe chest pressure earlier today, now completely pain-free in ED.', vitals: 'HR 70 · BP 134/80 · SpO₂ 99%', truth: 'wellens-a', culpritName: 'Critical Proximal–Mid LAD (Wellens Type A)', isOmi: true, urgentAngioPreferred: true,
-      initial: { culprit: 'lad-prox', phase: 0.45, reperfusion: 'rep-early', mimic: 'none' },
-      evolved: { culprit: 'lad-prox', phase: 0.40, reperfusion: 'occluded', mimic: 'none' },
+      initial: { culprit: 'lad-prox', phase: 0.45, reperfusion: 'rep-early', mimic: 'none', rateOverride: 70 },
+      evolved: { culprit: 'lad-prox', phase: 0.40, reperfusion: 'occluded', mimic: 'none', rateOverride: 70 },
       echoNote: 'Mid/apical anterior hypokinesis (stunned myocardium), LVEF 50%.',
       trop: 'Mildly elevated hs-cTnI; repeat ECG after recurrent pain pseudonormalizes → acute anterior STE!',
       pearl: 'Wellens means critical stenosis with transient reperfusion. Admit urgently for angiography (not necessarily immediate STEMI activation while pain-free, though emergent cath if pain recurs) and NEVER stress test.' },
     { id: 'sc5', age: '69M', story: '2 h chest pain with known HTN/multivessel risk; persistent discomfort.', vitals: 'HR 92 · BP 114/70 · SpO₂ 95%', truth: 'aslanger', culpritName: 'Aslanger Pattern (PDA OMI + Multivessel)', isOmi: true,
-      initial: { culprit: 'pda', phase: 0.36, reperfusion: 'occluded', mimic: 'none', subendocardial: 0.75 },
-      evolved: { culprit: 'pda', phase: 0.46, reperfusion: 'occluded', mimic: 'none', subendocardial: 0.75 },
+      initial: { culprit: 'pda', phase: 0.36, reperfusion: 'occluded', mimic: 'none', subendocardial: 0.75, rateOverride: 92 },
+      evolved: { culprit: 'pda', phase: 0.46, reperfusion: 'occluded', mimic: 'none', subendocardial: 0.75, rateOverride: 92 },
       echoNote: 'Inferior akinesis + mild global hypokinesis, LVEF 38%.',
       trop: 'Rising hs-cTnI; misses 2-lead inferior STEMI criteria yet represents acute inferior OMI.',
       pearl: 'Isolated III STE (without II/aVF ≥1 mm) + V4–V6 STD + ST V1 > V2 = Aslanger pattern (urgent cath lab!).' },
     { id: 'sc6', age: '28M', story: '2 d sharp pleuritic chest pain worse supine, better leaning forward, post-URI.', vitals: 'HR 102 · BP 122/74 · T 37.7°C', truth: 'pericarditis', culpritName: 'Acute Pericarditis (Mimic — No OMI)', isOmi: false,
-      initial: { culprit: 'none', mimic: 'pericarditis' },
-      evolved: { culprit: 'none', mimic: 'pericarditis' },
+      initial: { culprit: 'none', mimic: 'pericarditis', rateOverride: 102 },
+      evolved: { culprit: 'none', mimic: 'pericarditis', rateOverride: 102 },
       echoNote: 'Normal vigorous global wall motion (WMSI 1.00, LVEF 64%) with small anechoic pericardial effusion.',
       trop: 'hs-cTnI within normal range (exclude myopericarditis if elevated).',
       pearl: 'Diffuse STE with II > III, PR depression / aVR PR elevation, no aVL reciprocal STD, and normal POCUS wall motion distinguish pericarditis.' },
     { id: 'sc7', age: '63M', story: 'Dialysis patient missed 2 sessions; progressive weakness and chest heaviness.', vitals: 'HR 58 · BP 118/72 · SpO₂ 96%', truth: 'hyperk', culpritName: 'Severe Hyperkalaemia (Pseudo-STEMI Mimic)', isOmi: false, calciumBenefit: true,
-      initial: { culprit: 'none', mimic: 'hyperk' },
-      evolved: { culprit: 'none', mimic: 'hyperk' },
+      initial: { culprit: 'none', mimic: 'hyperk', rateOverride: 58 },
+      evolved: { culprit: 'none', mimic: 'hyperk', rateOverride: 58 },
       echoNote: 'Global preserved systolic thickening (LVEF 58%, no focal coronary territory RWMA).',
       trop: 'Point-of-care K⁺ 7.8 mmol/L; IV Calcium Gluconate 3 g narrows QRS within minutes.',
       pearl: 'Peaked narrow-based T waves + wide QRS + flattened P waves with pseudo-STE in V1–V2 = give IV Calcium gluconate 10% 30 mL (3 g) over ~10 min (UK Kidney Association; AHA 2025 rates IV calcium Class 2b in arrest).' }
@@ -2081,25 +2091,25 @@
         float fiber = sin(vRawPos.x * 28.0 + vRawPos.y * 20.0 + vRawPos.z * 22.0) * 0.025;
 
         vec3 baseCol = vec3(0.74, 0.20, 0.23);
-        float glassAlpha = uBodyAlpha < 0.9 ? clamp(uBodyAlpha * (0.30 + 1.38 * rim), 0.08, 0.64) : 1.0;
+        float glassAlpha = uBodyAlpha < 0.9 ? clamp(uBodyAlpha * (0.20 + 1.35 * rim), 0.05, 0.56) : 1.0;
         float alpha = glassAlpha;
 
         if (vPart < 0.5) {
-          // Ventricles: rich oxygenated muscle + subtle epicardial AV/AIV groove adipose tissue -> hypoxic dusk/amber/scar
-          vec3 ischCol = uRepMode > 1.5 ? vec3(0.47, 0.42, 0.49) : (uRepMode > 0.5 ? vec3(0.83, 0.52, 0.20) : vec3(0.32, 0.14, 0.44));
-          vec3 borderTint = uRepMode > 0.5 ? ischCol : vec3(0.48, 0.15, 0.34);
+          // Ventricles: translucent biophotonic arterial muscle + subtle AV/AIV groove tone -> hyper-contrast hypoxic crimson/amber/scar
+          vec3 ischCol = uRepMode > 1.5 ? vec3(0.45, 0.48, 0.58) : (uRepMode > 0.5 ? vec3(0.90, 0.56, 0.16) : vec3(0.46, 0.10, 0.38));
+          vec3 borderTint = uRepMode > 0.5 ? ischCol : vec3(0.84, 0.24, 0.22);
           float lw = smoothstep(0.10, 0.86, vLoss);
-          float avFat = exp(-pow(abs(vRawPos.y - 0.34) * 5.2, 2.0)) * 0.42;
-          float aivFat = exp(-pow(abs(vRawPos.x - 0.01) * 9.0, 2.0)) * smoothstep(-0.1, 0.55, vRawPos.z) * smoothstep(-0.6, 0.3, vRawPos.y) * 0.34;
-          vec3 healthy = mix(vec3(0.76, 0.20, 0.23), vec3(0.84, 0.62, 0.38), clamp((avFat + aivFat) * 0.42, 0.0, 0.32));
+          float avFat = exp(-pow(abs(vRawPos.y - 0.34) * 5.2, 2.0)) * 0.40;
+          float aivFat = exp(-pow(abs(vRawPos.x - 0.01) * 9.0, 2.0)) * smoothstep(-0.1, 0.55, vRawPos.z) * smoothstep(-0.6, 0.3, vRawPos.y) * 0.32;
+          vec3 healthy = mix(vec3(0.62, 0.22, 0.30), vec3(0.32, 0.68, 0.64), 0.16 * rim) + vec3(avFat + aivFat) * 0.18;
           baseCol = mix(healthy, mix(borderTint, ischCol, lw), lw);
           baseCol *= (1.0 + fiber);
-          if (uBodyAlpha < 0.9) alpha = clamp(uBodyAlpha * (0.28 + 1.45 * rim) + lw * 0.18, 0.09, 0.72);
-          if (vSel > 0.5) baseCol = mix(baseCol, vec3(0.16, 0.84, 0.74), 0.34 + 0.22 * rim);
-          spec *= 0.34;
+          if (uBodyAlpha < 0.9) alpha = clamp(uBodyAlpha * (0.20 + 1.42 * rim) + lw * 0.18, 0.06, 0.66);
+          if (vSel > 0.5) baseCol = mix(baseCol, vec3(0.16, 0.86, 0.72), 0.38 + 0.24 * rim);
+          spec *= 0.36;
         } else if (vPart < 1.5) {
           // Atria & Auricles
-          baseCol = vec3(0.56, 0.19, 0.26) * (1.0 + fiber * 0.8);
+          baseCol = vec3(0.50, 0.21, 0.31) * (1.0 + fiber * 0.8);
           spec *= 0.28;
         } else if (vPart < 2.5) {
           // Aorta + Arch + 3 Supra-Aortic Trunks
@@ -2146,8 +2156,8 @@
         } else {
           // Translucent Septum Sheet dividing RV & LV cleanly
           baseCol = vec3(0.58, 0.22, 0.28);
-          alpha = 0.20 + 0.14 * rim;
-          spec *= 0.22;
+          alpha = 0.13 + 0.10 * rim;
+          spec *= 0.20;
         }
 
         vec3 sss = vPart < 1.5 ? vec3(0.32, 0.05, 0.06) * rim * 0.42 : vec3(0.0);
@@ -2294,7 +2304,7 @@
       gl.uniform1f(loc('uPaPulse'), c.paPulse || 0);
       gl.uniform4f(loc('uValveOpen'), c.tvOpen || 0, c.pvOpen || 0, c.mvOpen || 0, c.aoOpen || 0);
       gl.uniform1f(loc('uEffusion'), state.mimic === 'pericarditis' ? 1 : 0);
-      gl.uniform1f(loc('uBodyAlpha'), state.xray ? 0.22 : (isTranslucentView(state) ? 0.30 : 1.0));
+      gl.uniform1f(loc('uBodyAlpha'), state.xray ? 0.20 : (isTranslucentView(state) ? 0.26 : 1.0));
       gl.uniform1f(loc('uPickMode'), pickMode ? 1 : 0);
       gl.uniform1f(loc('uShowRamus'), state.anatomy?.ramus ? 1 : 0);
       gl.uniform1f(loc('uSelectedSeg'), state.selectedSeg || 0);
@@ -2351,44 +2361,42 @@
         hudPlaced.push({ x: cp[0] - 12, y: cp[1] - 12, w: 24, h: 24 });
       }
 
-      // 1) Hemodynamic Blood Circulation Layer (Venous Cyan/Blue + Arterial Ruby/Red + Directional Chevrons)
+      // 1) Streamlined Hemodynamic Circulation (Venous Cyan/Blue + Arterial Ruby/Red + Gentle Directional Chevrons)
       if (state.showBloodFlow && geo) {
-        const strokeStream = (pts, col, glowCol, zone, flowRate, count, isDashed = false) => {
+        const strokeStream = (pts, col, glowCol, zone, flowRate, count, subtle = false) => {
           const p2 = pts.map(pt => projDef(pt, zone));
           ctx.save();
           ctx.beginPath();
           p2.forEach(([x, y], idx) => idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
           ctx.strokeStyle = glowCol;
-          ctx.lineWidth = isDashed ? 1.2 : 1.7;
+          ctx.lineWidth = subtle ? 1.05 : 1.45;
           ctx.lineCap = 'round';
-          if (isDashed) ctx.setLineDash([4, 4]);
           ctx.stroke();
-          ctx.setLineDash([]);
 
-          if (flowRate > 0.04) {
-            const speed = (0.35 + flowRate * 1.15);
+          if (flowRate > 0.04 && count > 0) {
+            const speed = (0.20 + flowRate * 0.55);
             for (let k = 0; k < count; k++) {
               const t = ((flowClock * speed + k / count) % 1 + 1) % 1;
-              const pPrev = projDef(samplePolyline(pts, Math.max(0, t - 0.05)), zone);
+              const pPrev = projDef(samplePolyline(pts, Math.max(0, t - 0.055)), zone);
               const pCur = projDef(samplePolyline(pts, t), zone);
               const dx = pCur[0] - pPrev[0], dy = pCur[1] - pPrev[1];
               const segLen = Math.hypot(dx, dy);
-              const alpha = clamp(0.42 + 0.56 * flowRate + (pCur[2] > 0 ? 0.10 : -0.16), 0.20, 0.96);
+              const alpha = clamp((subtle ? 0.26 : 0.38) + 0.50 * flowRate + (pCur[2] > 0 ? 0.08 : -0.14), 0.16, 0.90);
               ctx.globalAlpha = alpha;
               ctx.beginPath();
               ctx.moveTo(pPrev[0], pPrev[1]);
               ctx.lineTo(pCur[0], pCur[1]);
               ctx.strokeStyle = col;
-              ctx.lineWidth = 1.9 + flowRate * 1.3;
+              ctx.lineWidth = (subtle ? 1.3 : 1.75) + flowRate * 1.05;
               ctx.stroke();
               if (segLen > 0.6) {
                 const ang = Math.atan2(dy, dx);
-                const tip = 3.6 + flowRate * 1.6;
+                const tip = (subtle ? 2.8 : 3.4) + flowRate * 1.3;
                 ctx.beginPath();
-                ctx.moveTo(pCur[0] + Math.cos(ang) * 1.8, pCur[1] + Math.sin(ang) * 1.8);
-                ctx.lineTo(pCur[0] - Math.cos(ang - 0.58) * tip, pCur[1] - Math.sin(ang - 0.58) * tip);
+                ctx.moveTo(pCur[0] + Math.cos(ang) * 1.6, pCur[1] + Math.sin(ang) * 1.6);
+                ctx.lineTo(pCur[0] - Math.cos(ang - 0.56) * tip, pCur[1] - Math.sin(ang - 0.56) * tip);
                 ctx.lineTo(pCur[0] - Math.cos(ang) * (tip * 0.42), pCur[1] - Math.sin(ang) * (tip * 0.42));
-                ctx.lineTo(pCur[0] - Math.cos(ang + 0.58) * tip, pCur[1] - Math.sin(ang + 0.58) * tip);
+                ctx.lineTo(pCur[0] - Math.cos(ang + 0.56) * tip, pCur[1] - Math.sin(ang + 0.56) * tip);
                 ctx.closePath();
                 ctx.fillStyle = '#f8fafc';
                 ctx.fill();
@@ -2398,55 +2406,51 @@
           ctx.restore();
         };
 
-        const venousFlow = clamp(0.48 + (c.beatAtria || 0) * 0.45, 0.42, 1);
-        const rvIn = clamp(0.18 + (c.tvOpen || 0) * 0.95, 0.08, 1);
-        const rvOut = clamp(0.10 + (c.pvOpen || 0) * 1.05, 0.08, 1);
-        const pulmRet = clamp(0.50 + (c.mvOpen || 0) * 0.35, 0.45, 1);
-        const lvIn = clamp(0.16 + (c.mvOpen || 0) * 0.98, 0.08, 1);
-        const lvOut = clamp(0.08 + (c.aoOpen || 0) * 1.10, 0.06, 1);
+        const venousFlow = clamp(0.46 + (c.beatAtria || 0) * 0.42, 0.40, 1);
+        const rvIn = clamp(0.16 + (c.tvOpen || 0) * 0.90, 0.06, 1);
+        const rvOut = clamp(0.08 + (c.pvOpen || 0) * 1.00, 0.06, 1);
+        const pulmRet = clamp(0.44 + (c.mvOpen || 0) * 0.32, 0.40, 1);
+        const lvIn = clamp(0.14 + (c.mvOpen || 0) * 0.95, 0.06, 1);
+        const lvOut = clamp(0.08 + (c.aoOpen || 0) * 1.05, 0.06, 1);
 
-        strokeStream(FLOW_PATHS.svc, '#38bdf8', 'rgba(56, 189, 248, 0.16)', 'vessel', venousFlow, 3);
-        strokeStream(FLOW_PATHS.ivc, '#38bdf8', 'rgba(56, 189, 248, 0.16)', 'vessel', venousFlow, 3);
-        strokeStream(FLOW_PATHS.raToRv, '#22d3ee', 'rgba(34, 211, 238, 0.20)', 'vent', rvIn, 3);
-        strokeStream(FLOW_PATHS.rvToPa, '#38bdf8', 'rgba(56, 189, 248, 0.18)', 'vessel', rvOut, 5);
-        strokeStream(FLOW_PATHS.paLeft, '#38bdf8', 'rgba(56, 189, 248, 0.15)', 'vessel', rvOut, 2);
+        strokeStream(FLOW_PATHS.svc, '#38bdf8', 'rgba(56, 189, 248, 0.11)', 'vessel', venousFlow, 2);
+        strokeStream(FLOW_PATHS.ivc, '#38bdf8', 'rgba(56, 189, 248, 0.09)', 'vessel', venousFlow, 1, true);
+        strokeStream(FLOW_PATHS.raToRv, '#22d3ee', 'rgba(34, 211, 238, 0.14)', 'vent', rvIn, 2);
+        strokeStream(FLOW_PATHS.rvToPa, '#38bdf8', 'rgba(56, 189, 248, 0.13)', 'vessel', rvOut, 3);
+        strokeStream(FLOW_PATHS.paLeft, '#38bdf8', 'rgba(56, 189, 248, 0.08)', 'vessel', rvOut, 1, true);
 
-        strokeStream(FLOW_PATHS.pvRight, '#fb7185', 'rgba(251, 113, 133, 0.16)', 'vessel', pulmRet, 2);
-        strokeStream(FLOW_PATHS.pvLeft, '#fb7185', 'rgba(251, 113, 133, 0.15)', 'vessel', pulmRet, 2);
-        strokeStream(FLOW_PATHS.laToLv, '#f43f5e', 'rgba(244, 63, 94, 0.22)', 'vent', lvIn, 4);
-        strokeStream(FLOW_PATHS.lvToAo, '#fb7185', 'rgba(251, 113, 133, 0.22)', 'vessel', lvOut, 6);
-        strokeStream(FLOW_PATHS.aoBrach, '#fda4af', 'rgba(253, 164, 175, 0.16)', 'vessel', lvOut, 2);
+        strokeStream(FLOW_PATHS.pvRight, '#fb7185', 'rgba(251, 113, 133, 0.09)', 'vessel', pulmRet, 1, true);
+        strokeStream(FLOW_PATHS.pvLeft, '#fb7185', 'rgba(251, 113, 133, 0.09)', 'vessel', pulmRet, 1, true);
+        strokeStream(FLOW_PATHS.laToLv, '#f43f5e', 'rgba(244, 63, 94, 0.15)', 'vent', lvIn, 2);
+        strokeStream(FLOW_PATHS.lvToAo, '#fb7185', 'rgba(251, 113, 133, 0.16)', 'vessel', lvOut, 3);
 
-        // Epicardial coronary diastolic-predominant flow streams + clot stasis visualization
-        for (const [vKey] of geo.vesselList) {
-          if (vKey === 'ramus' && !state.anatomy?.ramus) continue;
+        // Clean diastolic flow droplets on primary epicardial trunks + amber clot stasis on occluded culprit
+        for (const vKey of ['lad-mid', 'lcx-prox', 'rca-mid']) {
           const pts = geo.nodes[vKey];
           if (!pts || pts.length < 2) continue;
-          const isRca = vKey.startsWith('rca') || vKey === 'rv-branch';
+          const isRca = vKey.startsWith('rca');
           const baseCorFlow = isRca ? (c.corFlowRight ?? 0.8) : (c.corFlowLeft ?? 0.7);
           const isOcc = model.occ.has(vKey);
-          const isCul = state.culprit === vKey;
-          const isRep = state.reperfusion && state.reperfusion !== 'occluded';
-          if (isOcc && !isRep) {
-            if (isCul) {
-              // Blood rushes to clot & stalls
-              const tStall = (flowClock * 0.9) % 1;
-              const pt = projDef(samplePolyline(pts.slice(0, 2), Math.min(0.28, tStall * 0.28)), 'vent');
-              ctx.beginPath(); ctx.arc(pt[0], pt[1], 2.4, 0, Math.PI * 2);
-              ctx.fillStyle = '#fde047'; ctx.fill();
-            }
-          } else {
-            const pPos = projDef(samplePolyline(pts, (flowClock * (0.45 + baseCorFlow * 0.95)) % 1), 'vent');
-            ctx.beginPath(); ctx.arc(pPos[0], pPos[1], 1.65 + baseCorFlow * 0.75, 0, Math.PI * 2);
-            ctx.fillStyle = isRep && isOcc ? '#fbbf24' : '#fda4af';
-            ctx.fill();
+          if (isOcc && (!state.reperfusion || state.reperfusion === 'occluded')) continue;
+          const pPos = projDef(samplePolyline(pts, (flowClock * (0.28 + baseCorFlow * 0.52)) % 1), 'vent');
+          ctx.beginPath(); ctx.arc(pPos[0], pPos[1], 1.65 + baseCorFlow * 0.55, 0, Math.PI * 2);
+          ctx.fillStyle = isOcc ? '#fbbf24' : '#fda4af';
+          ctx.fill();
+        }
+        if (state.mimic === 'none' && state.culprit !== 'none' && (!state.reperfusion || state.reperfusion === 'occluded')) {
+          const cPts = geo.nodes[state.culprit];
+          if (cPts && cPts.length >= 2) {
+            const tStall = (flowClock * 0.52) % 1;
+            const pt = projDef(samplePolyline(cPts.slice(0, 2), Math.min(0.26, tStall * 0.26)), 'vent');
+            ctx.beginPath(); ctx.arc(pt[0], pt[1], 2.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#fde047'; ctx.fill();
           }
         }
       }
 
-      // 2) Full 3D Electrical Conduction System (SA -> Internodal/Bachmann -> AV -> His -> RBB/LBB -> Purkinje)
+      // 2) Serene Electrical Conduction System (Ghost resting paths -> vivid traveling depolarization spark)
       if (state.showConduction) {
-        const drawCondWire = (pts, zone, baseCol, activeFrac, width = 1.45, pulseCol = '#fef08a') => {
+        const drawCondWire = (pts, zone, baseCol, activeFrac, width = 1.15, pulseCol = '#fef08a') => {
           const p2 = pts.map(pt => projDef(pt, zone));
           ctx.save();
           ctx.beginPath();
@@ -2458,7 +2462,7 @@
 
           if (activeFrac >= 0 && activeFrac <= 1) {
             const headPt = projDef(samplePolyline(pts, activeFrac), zone);
-            const tailPt = projDef(samplePolyline(pts, Math.max(0, activeFrac - 0.28)), zone);
+            const tailPt = projDef(samplePolyline(pts, Math.max(0, activeFrac - 0.32)), zone);
             const g = ctx.createLinearGradient(tailPt[0], tailPt[1], headPt[0], headPt[1]);
             g.addColorStop(0, 'rgba(254, 240, 138, 0)');
             g.addColorStop(1, pulseCol);
@@ -2466,29 +2470,27 @@
             ctx.moveTo(tailPt[0], tailPt[1]);
             ctx.lineTo(headPt[0], headPt[1]);
             ctx.strokeStyle = g;
-            ctx.lineWidth = width + 2.2;
+            ctx.lineWidth = width + 2.4;
             ctx.stroke();
             ctx.beginPath();
-            ctx.arc(headPt[0], headPt[1], 3.1, 0, Math.PI * 2);
+            ctx.arc(headPt[0], headPt[1], 3.2, 0, Math.PI * 2);
             ctx.fillStyle = '#ffffff';
             ctx.fill();
           }
           ctx.restore();
         };
 
-        const purkCol = (c.purkGlow || 0) > 0.1 ? `rgba(250, 204, 21, ${(0.28 + c.purkGlow * 0.65).toFixed(2)})` : 'rgba(250, 204, 21, 0.20)';
-        drawCondWire(COND_NET.bachmann, 'atria', 'rgba(251, 191, 36, 0.24)', c.atrialSweep, 1.35);
-        drawCondWire(COND_NET.internodal1, 'atria', 'rgba(251, 191, 36, 0.26)', c.atrialSweep, 1.35);
-        drawCondWire(COND_NET.internodal2, 'atria', 'rgba(251, 191, 36, 0.20)', c.atrialSweep, 1.25);
-        drawCondWire(COND_NET.his, 'vent', 'rgba(250, 204, 21, 0.36)', (c.hisGlow || 0) > 0.05 ? clamp(c.hisGlow, 0, 1) : -1, 1.9);
-        drawCondWire(COND_NET.rbb, 'vent', c.rbbStalled ? 'rgba(248, 113, 113, 0.34)' : 'rgba(56, 189, 248, 0.32)', c.rbbSweep, 1.7, '#7dd3fc');
-        drawCondWire(COND_NET.lbbTrunk, 'vent', c.lbbStalled ? 'rgba(248, 113, 113, 0.34)' : 'rgba(250, 204, 21, 0.36)', c.lbbSweep >= 0 ? Math.min(1, c.lbbSweep * 3) : -1, 1.85);
-        drawCondWire(COND_NET.laf, 'vent', c.lbbStalled ? 'rgba(248, 113, 113, 0.26)' : purkCol, c.lbbStalled ? -1 : c.lbbSweep, 1.45);
-        drawCondWire(COND_NET.lpf, 'vent', c.lbbStalled ? 'rgba(248, 113, 113, 0.26)' : purkCol, c.lbbStalled ? -1 : c.lbbSweep, 1.45);
-        drawCondWire(COND_NET.purkLV1, 'vent', c.lbbStalled ? 'rgba(251, 146, 60, 0.24)' : purkCol, -1, 1.2);
-        drawCondWire(COND_NET.purkLV2, 'vent', c.lbbStalled ? 'rgba(251, 146, 60, 0.24)' : purkCol, -1, 1.2);
-        drawCondWire(COND_NET.purkLVAp, 'vent', c.lbbStalled ? 'rgba(251, 146, 60, 0.24)' : purkCol, -1, 1.15);
-        drawCondWire(COND_NET.purkRV, 'vent', c.rbbStalled ? 'rgba(251, 146, 60, 0.24)' : 'rgba(56, 189, 248, 0.26)', -1, 1.2);
+        const purkCol = (c.purkGlow || 0) > 0.1 ? `rgba(250, 204, 21, ${(0.18 + c.purkGlow * 0.72).toFixed(2)})` : 'rgba(250, 204, 21, 0.11)';
+        drawCondWire(COND_NET.bachmann, 'atria', 'rgba(251, 191, 36, 0.14)', c.atrialSweep, 1.05);
+        drawCondWire(COND_NET.internodal1, 'atria', 'rgba(251, 191, 36, 0.16)', c.atrialSweep, 1.1);
+        drawCondWire(COND_NET.his, 'vent', 'rgba(250, 204, 21, 0.24)', (c.hisGlow || 0) > 0.05 ? clamp(c.hisGlow, 0, 1) : -1, 1.45);
+        drawCondWire(COND_NET.rbb, 'vent', c.rbbStalled ? 'rgba(248, 113, 113, 0.26)' : 'rgba(56, 189, 248, 0.20)', c.rbbSweep, 1.35, '#7dd3fc');
+        drawCondWire(COND_NET.lbbTrunk, 'vent', c.lbbStalled ? 'rgba(248, 113, 113, 0.26)' : 'rgba(250, 204, 21, 0.24)', c.lbbSweep >= 0 ? Math.min(1, c.lbbSweep * 3) : -1, 1.45);
+        drawCondWire(COND_NET.laf, 'vent', c.lbbStalled ? 'rgba(248, 113, 113, 0.18)' : purkCol, c.lbbStalled ? -1 : c.lbbSweep, 1.15);
+        drawCondWire(COND_NET.lpf, 'vent', c.lbbStalled ? 'rgba(248, 113, 113, 0.18)' : purkCol, c.lbbStalled ? -1 : c.lbbSweep, 1.15);
+        drawCondWire(COND_NET.purkLV1, 'vent', c.lbbStalled ? 'rgba(251, 146, 60, 0.15)' : purkCol, -1, 0.95);
+        drawCondWire(COND_NET.purkLV2, 'vent', c.lbbStalled ? 'rgba(251, 146, 60, 0.15)' : purkCol, -1, 0.95);
+        drawCondWire(COND_NET.purkRV, 'vent', c.rbbStalled ? 'rgba(251, 146, 60, 0.15)' : 'rgba(56, 189, 248, 0.16)', -1, 0.95);
 
         // Glowing SA & AV Nodal Pacemaker Cores + Block Indicators
         const drawNode = (pt3d, zone, glow, radius, coreCol, tag) => {
@@ -2505,28 +2507,28 @@
           ctx.arc(pr[0], pr[1], radius + glow * 1.8, 0, Math.PI * 2);
           ctx.fillStyle = glow > 0.25 ? '#ffffff' : coreCol;
           ctx.fill();
-          ctx.lineWidth = 1.4;
+          ctx.lineWidth = 1.3;
           ctx.strokeStyle = coreCol;
           ctx.stroke();
           if (state.showLabels && tag) {
             ctx.font = '800 8.5px sans-serif';
-            const tw = ctx.measureText(tag).width + 7;
-            const bx = clamp(pr[0] + 7, 4, cssW - tw - 4);
-            const by = clamp(pr[1] - 7, 4, cssH - 16);
-            hudPlaced.push({ x: bx, y: by, w: tw, h: 12 });
-            ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+            const tw = ctx.measureText(tag).width + 6;
+            const bx = clamp(pr[0] + 6, 4, cssW - tw - 4);
+            const by = clamp(pr[1] - 6, 4, cssH - 14);
+            hudPlaced.push({ x: bx, y: by, w: tw, h: 11 });
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
             ctx.beginPath();
-            ctx.roundRect ? ctx.roundRect(bx, by, tw, 12, 3) : ctx.rect(bx, by, tw, 12);
+            ctx.roundRect ? ctx.roundRect(bx, by, tw, 11, 3) : ctx.rect(bx, by, tw, 11);
             ctx.fill();
             ctx.fillStyle = '#fde047';
-            ctx.fillText(tag, bx + 3.5, by + 9);
+            ctx.fillText(tag, bx + 3, by + 8.5);
           }
           ctx.restore();
         };
 
-        drawNode(COND_NET.sa, 'atria', c.saGlow || 0, 4.2, 'rgba(250, 204, 21, 1)', 'SA');
+        drawNode(COND_NET.sa, 'atria', c.saGlow || 0, 4.0, 'rgba(250, 204, 21, 1)', 'SA');
         const avWarn = (c.prMs || 160) >= 210;
-        drawNode(COND_NET.av, 'atria', c.avGlow || 0, 4.0, avWarn ? 'rgba(249, 115, 22, 1)' : 'rgba(251, 191, 36, 1)', avWarn ? 'AV (delay)' : 'AV');
+        drawNode(COND_NET.av, 'atria', c.avGlow || 0, 3.8, avWarn ? 'rgba(249, 115, 22, 1)' : 'rgba(251, 191, 36, 1)', avWarn ? 'AV (delay)' : 'AV');
 
         const drawBlockX = (pt3d, label) => {
           const p = projDef(pt3d, 'vent');
@@ -2603,11 +2605,12 @@
         ctx.restore();
       }
 
-      // 4) Perimeter-biased AABB collision-avoided coronary branch pills + clean leader ticks
+      // 4) Focused, minimal AABB coronary labels (key trunks + active culprit + hover; full tree under X-ray)
       if (state.showLabels && geo) {
+        const coreLabels = new Set(['lm', 'lad-prox', 'lcx-prox', 'rca-prox', 'pda']);
         const placed = hudPlaced.slice();
         const items = geo.vesselList
-          .filter(([k]) => k !== 'ramus' || state.anatomy?.ramus)
+          .filter(([k]) => (k !== 'ramus' || state.anatomy?.ramus) && (state.xray || k === state.culprit || k === state.hoveredVessel || coreLabels.has(k)))
           .map(([key]) => {
             const pt = geo.midPts[key];
             const pr = projDef(pt, 'vent');
@@ -2652,21 +2655,21 @@
             ctx.beginPath();
             ctx.moveTo(it.pr[0], it.pr[1]);
             ctx.lineTo(anchorX, anchorY);
-            ctx.strokeStyle = isCul ? 'rgba(253, 224, 71, 0.85)' : 'rgba(148, 163, 184, 0.55)';
-            ctx.lineWidth = 0.9;
+            ctx.strokeStyle = isCul ? 'rgba(253, 224, 71, 0.85)' : 'rgba(148, 163, 184, 0.42)';
+            ctx.lineWidth = 0.85;
             ctx.stroke();
             ctx.beginPath();
-            ctx.arc(it.pr[0], it.pr[1], 1.8, 0, Math.PI * 2);
+            ctx.arc(it.pr[0], it.pr[1], 1.7, 0, Math.PI * 2);
             ctx.fillStyle = isCul ? '#fde047' : '#cbd5e1';
             ctx.fill();
           }
 
-          ctx.fillStyle = isCul ? '#dc2626' : (isHov ? '#0f766e' : 'rgba(9, 19, 30, 0.88)');
+          ctx.fillStyle = isCul ? '#dc2626' : (isHov ? '#0f766e' : 'rgba(9, 19, 30, 0.72)');
           ctx.beginPath();
           ctx.roundRect ? ctx.roundRect(bx, by, tw, th, 4) : ctx.rect(bx, by, tw, th);
           ctx.fill();
-          ctx.strokeStyle = isCul ? '#fde047' : 'rgba(148, 163, 184, 0.36)';
-          ctx.lineWidth = isCul ? 1.3 : 0.8;
+          ctx.strokeStyle = isCul ? '#fde047' : (isHov ? '#5eead4' : 'rgba(148, 163, 184, 0.24)');
+          ctx.lineWidth = isCul ? 1.3 : 0.75;
           ctx.stroke();
           ctx.fillStyle = '#f8fafc';
           ctx.fillText(tag, bx + 4.5, by + 10.5);
@@ -3444,8 +3447,8 @@
   /* ── 7. SVG Renderers: 12-Lead Paper & Interactive 17-Segment AHA Bull's-Eye ── */
   function ecgPaperPattern(id) {
     return '<defs><pattern id="' + id + '" width="15" height="15" patternUnits="userSpaceOnUse">' +
-      '<path d="M3 0V15 M6 0V15 M9 0V15 M12 0V15 M0 3H15 M0 6H15 M0 9H15 M0 12H15" stroke="rgba(220,100,115,0.13)" stroke-width="0.45" fill="none"/>' +
-      '<path d="M15 0H0V15" stroke="rgba(220,100,115,0.28)" stroke-width="0.8" fill="none"/>' +
+      '<path d="M3 0V15 M6 0V15 M9 0V15 M12 0V15 M0 3H15 M0 6H15 M0 9H15 M0 12H15" stroke="var(--cu-grid-minor, rgba(220,100,115,0.14))" stroke-width="0.45" fill="none"/>' +
+      '<path d="M15 0H0V15" stroke="var(--cu-grid-major, rgba(220,100,115,0.28))" stroke-width="0.8" fill="none"/>' +
       '</pattern></defs>';
   }
 
@@ -3499,17 +3502,17 @@
       return `M${x1.toFixed(1)},${y1.toFixed(1)} A${rOut},${rOut} 0 0,1 ${x2.toFixed(1)},${y2.toFixed(1)} L${x3.toFixed(1)},${y3.toFixed(1)} A${rIn},${rIn} 0 0,0 ${x4.toFixed(1)},${y4.toFixed(1)} Z`;
     };
     const fillFor = (loss, motion) => {
-      if (loss > 0.65) return state.reperfusion !== 'occluded' ? '#d97706' : (state.phase >= 0.78 ? '#7c3aed' : '#e11d48');
-      if (loss > 0.22) return '#fb923c';
-      return motion === 'hyperkinetic' ? '#2c3c4f' : '#243040';
+      if (loss > 0.65) return state.reperfusion !== 'occluded' ? '#06b6d4' : (state.phase >= 0.78 ? '#64748b' : '#ef4444');
+      if (loss > 0.22) return '#f59e0b';
+      return motion === 'hyperkinetic' ? '#0f766e' : '#1b353c';
     };
     const radii = { basal: [56, 76], mid: [34, 55], apical: [14, 33], rv: [79, 90] };
     let shapes = '';
     for (const st of model.segStates) {
       const s = st.seg;
       const isSel = state.selectedSeg === s.id;
-      const strokeCol = isSel ? '#5eead4' : '#0f172a';
-      const strokeW = isSel ? '2.4' : '1.2';
+      const strokeCol = isSel ? '#5eead4' : '#081519';
+      const strokeW = isSel ? '2.4' : '1.15';
       if (s.ring === 'apex') {
         shapes += `<circle class="cu-seg-wedge" data-seg-inspect="${s.id}" cx="100" cy="100" r="13" fill="${fillFor(st.loss, st.motion)}" stroke="${strokeCol}" stroke-width="${strokeW}"><title>${esc(s.name)} · ${Math.round(st.loss * 100)}% loss (${st.motion})</title></circle><text x="100" y="103" text-anchor="middle" font-size="7.5" fill="#f8fafc" font-weight="700" pointer-events="none">17</text>`;
       } else {
@@ -3519,11 +3522,63 @@
           (s.id <= 19 ? `<text x="${tx.toFixed(1)}" y="${(ty + 2.3).toFixed(1)}" text-anchor="middle" font-size="${s.id >= 18 ? '5.8' : '6.8'}" fill="#f8fafc" font-weight="700" pointer-events="none">${s.id}</text>` : '');
       }
     }
-    return '<div class="cu-bullseye-wrap"><svg class="cu-bullseye-svg" viewBox="-12 -8 224 216" role="img" aria-label="Interactive AHA 17-segment LV and RV bullseye territory map — tap any segment to inspect supply">' + shapes +
+    return '<div class="cu-bullseye-wrap"><svg class="cu-bullseye-svg" viewBox="-12 -8 224 216" role="img" aria-label="Interactive AHA 17-segment LV and RV perfusion map — tap any segment to inspect supply">' + shapes +
       '<text x="100" y="3" text-anchor="middle" font-size="8.5" fill="currentColor" font-weight="800">ANT</text>' +
       '<text x="100" y="203" text-anchor="middle" font-size="8.5" fill="currentColor" font-weight="800">INF</text>' +
       '<text x="-3" y="103" text-anchor="middle" font-size="8.5" fill="currentColor" font-weight="800">RV</text>' +
-      '<text x="197" y="103" text-anchor="middle" font-size="8.5" fill="currentColor" font-weight="800">LAT</text></svg><span class="cu-bullseye-cap">Territory</span></div>';
+      '<text x="197" y="103" text-anchor="middle" font-size="8.5" fill="currentColor" font-weight="800">LAT</text></svg><span class="cu-bullseye-cap">AHA 17-Seg · RV</span></div>';
+  }
+
+  function buildVectorCompassSvg(ecg, state) {
+    const cx = 90, cy = 90, R = 58, LR = 75;
+    const limbs = [
+      { lead: 'I', deg: 0 },
+      { lead: 'II', deg: 60 },
+      { lead: 'aVF', deg: 90 },
+      { lead: 'III', deg: 120 },
+      { lead: 'aVR', deg: -150 },
+      { lead: 'aVL', deg: -30 }
+    ];
+    const L = ecg.leads || {};
+    const fx = (L.I && L.I.st) || 0;
+    const fy = L.aVF ? (L.aVF.st / 0.8660254) : 0;
+    const mag = Math.hypot(fx, fy);
+    const deg = Math.round((Math.atan2(fy, fx) * 180) / Math.PI);
+    const hasVec = mag >= 0.025;
+    const len = clamp(mag * 195, 16, R - 4);
+    const ux = mag > 1e-5 ? fx / mag : 1, uy = mag > 1e-5 ? fy / mag : 0;
+    const tipX = cx + ux * len, tipY = cy + uy * len;
+    const recX = cx - ux * Math.min(len * 0.72, R - 8), recY = cy - uy * Math.min(len * 0.72, R - 8);
+    const antMax = Math.max(L.V1?.stMm || 0, L.V2?.stMm || 0, L.V3?.stMm || 0);
+    const antMin = Math.min(L.V1?.stMm || 0, L.V2?.stMm || 0, L.V3?.stMm || 0);
+    const postMax = Math.max(L.V7?.stMm || 0, L.V8?.stMm || 0, L.V9?.stMm || 0);
+    const zTag = postMax >= 0.5 ? `Post +${postMax.toFixed(1)}` : (antMax >= 0.8 ? `Ant +${antMax.toFixed(1)}` : (antMin <= -0.8 ? `V1-3 ${antMin.toFixed(1)}` : 'Z-neutral'));
+
+    const spokes = limbs.map(({ lead, deg: a }) => {
+      const rad = (a * Math.PI) / 180;
+      const x1 = cx + Math.cos(rad) * R, y1 = cy + Math.sin(rad) * R;
+      const lx = cx + Math.cos(rad) * LR, ly = cy + Math.sin(rad) * LR;
+      const stMm = L[lead] ? L[lead].stMm : 0;
+      const isFoc = state.focusedLead === lead;
+      const col = isFoc ? 'var(--accent)' : (stMm >= 1 ? 'var(--cu-ste)' : stMm <= -0.8 ? 'var(--cu-std)' : 'currentColor');
+      return `<g class="cu-vec-hit" data-focus-lead="${lead}" tabindex="0" role="button" aria-label="Align 3D view with lead ${lead} (${a}°)">` +
+        `<line x1="${cx}" y1="${cy}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="${isFoc ? 'var(--accent)' : 'var(--cu-line)'}" stroke-width="${isFoc ? '1.8' : '1'}" stroke-dasharray="${isFoc ? '' : '2 2'}"/>` +
+        `<circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="12" fill="transparent"/>` +
+        `<text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="800" fill="${col}">${lead}</text></g>`;
+    }).join('');
+
+    const vecMarkup = hasVec
+      ? `<line x1="${cx}" y1="${cy}" x2="${recX.toFixed(1)}" y2="${recY.toFixed(1)}" stroke="var(--cu-std)" stroke-width="1.6" stroke-dasharray="3 2.5" opacity="0.82"/>` +
+        `<line x1="${cx}" y1="${cy}" x2="${tipX.toFixed(1)}" y2="${tipY.toFixed(1)}" stroke="var(--cu-ste)" stroke-width="2.8" stroke-linecap="round"/>` +
+        `<circle cx="${tipX.toFixed(1)}" cy="${tipY.toFixed(1)}" r="3.4" fill="var(--cu-ste)"/>`
+      : '<circle cx="90" cy="90" r="3" fill="var(--cu-muted)"/>';
+
+    const axisLabel = hasVec ? `${deg >= 0 ? '+' : ''}${deg}° · ${zTag}` : `0° Isoelectric · ${zTag}`;
+    return `<div class="cu-vec-wrap"><svg class="cu-vec-svg" viewBox="-4 -4 188 188" role="group" aria-label="Interactive Hexaxial ST Injury Vector Compass">` +
+      `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="var(--cu-line)" stroke-width="1.2"/>` +
+      `<circle cx="${cx}" cy="${cy}" r="28" fill="none" stroke="var(--cu-line)" stroke-width="0.7" opacity="0.6"/>` +
+      spokes + vecMarkup + `<circle cx="${cx}" cy="${cy}" r="2.2" fill="currentColor"/>` +
+      `</svg><span class="cu-vec-cap">${esc(axisLabel)}</span></div>`;
   }
 
   const STORAGE_KEY = 'em-cps-culprit-v1';
@@ -3577,6 +3632,8 @@
       showStValues: true,
       showSupplemental: false,
       showCompare: false,
+      ecgTheme: 'auto', // auto (Day 25mm/s Paper + Night Emerald Scope) | paper | scope
+      scenFilter: '',
       predictMode: false,
       predictions: {},
       predictChecked: false,
@@ -3589,9 +3646,9 @@
       playingEvolution: false,
       echoView: 'all', // all | PLAX | PSAX | A4C | A2C
       highlightRwma: true,
-      echoSpeed: 1,
+      echoSpeed: 0.5,
       echoPaused: typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false,
-      rateOverride: null,
+      rateOverride: 60,
       courseAnswers: Object.assign({}, savedMastery.courseAnswers || {}),
       courseFocusId: null,
       shiftCaseIdx: 0,
@@ -3684,8 +3741,8 @@
       const noteEl = host.querySelector('[data-cam-note]');
       if (!noteEl) return;
       noteEl.textContent = state.hoveredVessel
-        ? 'Vessel: ' + (CULPRITS[state.hoveredVessel]?.short || state.hoveredVessel)
-        : (state.hoveredNote || 'Drag to rotate · scroll to zoom · click any artery or hover nodes/valves');
+        ? 'Branch: ' + (CULPRITS[state.hoveredVessel]?.short || state.hoveredVessel)
+        : (state.hoveredNote || 'Click an arterial branch to simulate occlusion · Drag viewport to rotate · Scroll to zoom');
     };
 
     // Bind pointer orbit, hover GPU picking, click vessel occlusion, and wheel zoom ONCE
@@ -3796,7 +3853,6 @@
       if (p.dominance) state.anatomy.dominance = p.dominance;
       if (p.wraparound !== undefined) state.anatomy.wraparound = p.wraparound;
       if (p.ramus !== undefined) state.anatomy.ramus = p.ramus;
-      state.rateOverride = null;
       state.leadEye = null; state.focusedLead = null;
       return true;
     }
@@ -3935,10 +3991,10 @@
           }
           choices.sort(() => Math.random() - 0.5);
         }
-        const promptTitle = kind === 'place' ? 'Place the clot on the 3D coronary tree'
-          : kind === 'predict' ? 'Predict the 12-lead ST pattern from this occlusion'
-          : kind === 'sign' ? 'Name the high-risk OMI sign or mimic'
-          : 'Identify the culprit vessel on this 12-lead ECG';
+        const promptTitle = kind === 'place' ? 'Mark the occluded segment on the 3D coronary tree'
+          : kind === 'predict' ? 'Score the expected 12-lead ST shifts for this lesion'
+          : kind === 'sign' ? 'Identify the high-risk OMI signature or mimic'
+          : 'Localize the culprit artery from this 12-lead ECG';
         qs.push({ kind, type: promptTitle, target, choices });
       }
       return qs;
@@ -3973,13 +4029,49 @@
       const stdThresh = isSupp ? -0.5 : -0.8;
       const badgeCls = showSt ? (mm >= steThresh ? 'is-ste' : mm <= stdThresh ? 'is-std' : '') : '';
       const showVal = showSt && (mm >= steThresh || mm <= stdThresh || Math.abs(mm) >= 0.4);
-      const pillTxt = showVal ? `${l} ${mm > 0 ? '+' : ''}${mm}` : l;
+      const deltaTxt = showVal ? `${mm > 0 ? '+' : ''}${mm} mm` : '';
       const mirCls = activeMirrors.includes(l) ? ' is-mirror' : '';
-      const head = `<span class="cu-lead-head"><span class="cu-lead-pill ${badgeCls}">${esc(pillTxt)}</span></span>`;
+      const head = `<span class="cu-lead-head"><span class="cu-lead-pill">${esc(l)}</span>${deltaTxt ? `<span class="cu-lead-delta ${badgeCls}">${esc(deltaTxt)}</span>` : ''}</span>`;
       const svg = buildLeadSvg(l, ecg, { showCompare });
       return interactive
         ? `<button type="button" class="cu-lead-cell${mirCls}" data-focus-lead="${l}" aria-pressed="${focusedLead === l}">${head}${svg}</button>`
         : `<div class="cu-lead-cell">${head}${svg}</div>`;
+    }
+
+    const isolatedCaseState = spec => ({
+      culprit: spec.culprit || 'lad-prox',
+      mimic: spec.mimic || 'none',
+      phase: spec.phase !== undefined ? spec.phase : 0.38,
+      reperfusion: spec.reperfusion || 'occluded',
+      conduction: spec.conduction || 'normal',
+      subendocardial: spec.subendocardial || 0,
+      deWinter: !!spec.deWinter,
+      swirl: !!spec.swirl,
+      highlightRwma: state.highlightRwma,
+      anatomy: {
+        dominance: spec.dominance || 'right',
+        wraparound: spec.wraparound !== undefined ? spec.wraparound : true,
+        ramus: !!spec.ramus
+      },
+      rateOverride: spec.rateOverride !== undefined ? spec.rateOverride : null
+    });
+
+    function buildDiffMatrixHtml(model, ecg, lookalike) {
+      const altPreset = presetsById[lookalike?.targetId];
+      if (!altPreset) return '';
+      const altSt = isolatedCaseState(altPreset);
+      const altM = computeModel(altSt);
+      const altEcg = ecgForState(altSt, altM);
+      const defCnt = m => m.segStates.filter(s => ['akinetic', 'dyskinetic', 'hypokinetic'].includes(s.motion)).length;
+      const curDef = defCnt(model), altDef = defCnt(altM);
+      const rows = [
+        ['STE', ecg.ste.join(', ') || 'None', altEcg.ste.join(', ') || 'None'],
+        ['STD', ecg.std.join(', ') || 'None', altEcg.std.join(', ') || 'None'],
+        ['TTE', `${model.lvef}% (${curDef ? curDef + ' deficit' : 'Intact'})`, `${altM.lvef}% (${altDef ? altDef + ' deficit' : 'Intact'})`]
+      ];
+      return `<div class="cu-diff-table" aria-label="Head-to-head pattern vs differential">${rows.map(([k, a, b]) =>
+        `<div class="cu-diff-row"><span>${esc(k)}</span><strong>${esc(a)}</strong><span>vs</span><span>${esc(b)}</span></div>`
+      ).join('')}</div>`;
     }
 
     function computeExploreContext(model, ecg) {
@@ -4003,7 +4095,7 @@
     }
 
     function renderTimeLabelsHtml() {
-      return [['hyper', 0.12, 'Hyperacute', 'first ~30 min'], ['acute', 0.38, 'Acute', '~1–3 h'], ['evol', 0.68, 'Evolving', '~6–12 h'], ['comp', 0.90, 'Completed', '1–3 days']]
+      return [['hyper', 0.12, '1 · Hyperacute', '0–30 min'], ['acute', 0.38, '2 · Acute', '1–3 h'], ['evol', 0.68, '3 · Evolving', '6–12 h'], ['comp', 0.90, '4 · Established', '1–3 d']]
         .map(([, v, t, sub], i) => `<button type="button" class="cu-time-step ${(i === 0 && state.phase < 0.2) || (i === 1 && state.phase >= 0.2 && state.phase < 0.55) || (i === 2 && state.phase >= 0.55 && state.phase < 0.8) || (i === 3 && state.phase >= 0.8) ? 'is-active' : ''}" data-phase-jump="${v}"><strong>${t}</strong>${sub}</button>`)
         .join('');
     }
@@ -4017,10 +4109,15 @@
     }
 
     function renderRwmaHtml(model) {
-      return ['akinetic', 'dyskinetic', 'hypokinetic', 'hyperkinetic'].map(g => {
-        const names = model.segStates.filter(s => s.motion === g).map(s => s.seg.name);
-        return names.length ? `<div class="cu-rwma-row"><span class="cu-rwma-tag cu-rwma-${g}">${g}</span><span>${esc(g === 'hyperkinetic' && names.length > 4 ? 'Remote non-ischemic segments compensate' : names.join(', '))}</span></div>` : '';
-      }).join('') || '<span class="cu-meta">Normal vigorous global systolic thickening across all 17 LV segments and RV free wall.</span>';
+      const groups = ['akinetic', 'dyskinetic', 'hypokinetic', 'hyperkinetic']
+        .map(g => ({ g, names: model.segStates.filter(s => s.motion === g).map(s => s.seg.name) }))
+        .filter(x => x.names.length > 0);
+      if (!groups.length) {
+        return '<span class="cu-meta">Normal vigorous global systolic thickening across all 17 LV segments and RV free wall.</span>';
+      }
+      const pills = groups.map(({ g, names }) => `<span class="cu-rwma-pill cu-rwma-${g}">${names.length} ${g}</span>`).join('');
+      const rows = groups.map(({ g, names }) => `<div class="cu-rwma-row"><span class="cu-rwma-tag cu-rwma-${g}">${g}</span><span>${esc(g === 'hyperkinetic' && names.length > 4 ? 'Remote non-ischemic segments compensate' : names.join(', '))}</span></div>`).join('');
+      return `<details class="cu-rwma-details"><summary class="cu-rwma-summary"><div class="cu-rwma-pills">${pills}</div><span class="cu-rwma-more">17-segment detail ▾</span></summary><div class="cu-rwma-lists">${rows}</div></details>`;
     }
 
     function renderEcgBodyHtml(model, ecg, ctx) {
@@ -4038,25 +4135,29 @@
       const pocusTxt = state.mimic === 'takotsubo' ? 'Global Apical Balloon' : hasRwma ? `Focal Deficit (${model.lvef}%)` : `Preserved (${model.lvef}%)`;
 
       return `${state.predictMode ? `<div class="cu-predict-box">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><strong>Predict before viewing the 12-lead</strong><span class="cu-meta">${state.predictChecked ? `${predGrade.correct} / 12 leads match (borderline 0.4–1.0 mm accepts either)` : 'Tap leads to cycle — → ▲ STE → ▼ STD'}</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><strong>Blind Interpretation · Score ST Polarity First</strong><span class="cu-meta">${state.predictChecked ? `${predGrade.correct} / 12 leads match (borderline 0.4–1.0 mm accepts either)` : 'Cycle each lead: Flat — → ▲ STE → ▼ STD'}</span></div>
           <div class="cu-predict-grid">${leadOrder.map(l => {
             const cur = state.predictions[l] || 'flat';
             const stCls = cur === 'ste' ? 'p-ste' : cur === 'std' ? 'p-std' : '';
             const resCls = state.predictChecked ? (predGrade.detail[l].ok ? 'p-ok' : 'p-miss') : '';
             return `<button type="button" class="cu-pred-btn ${stCls} ${resCls}" data-pred-lead="${l}"><strong>${l}</strong><span>${cur === 'ste' ? 'STE ▲' : cur === 'std' ? 'STD ▼' : 'Flat —'}</span>${state.predictChecked ? `<small>${ecg.leads[l].stMm >= 0 ? '+' : ''}${ecg.leads[l].stMm} mm</small>` : ''}</button>`;
           }).join('')}</div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="cu-btn cu-primary" data-action="check-predict">Reveal &amp; check ECG</button><button type="button" class="cu-btn" data-action="clear-predict">Reset</button></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="cu-btn cu-primary" data-action="check-predict">Unmask &amp; score 12-lead</button><button type="button" class="cu-btn" data-action="clear-predict">Reset</button></div>
         </div>` : ''}
-        <div class="cu-ecg-paper-wrap" ${state.predictMode && !state.predictChecked ? 'hidden' : ''}>
+        <div class="cu-ecg-paper-wrap ${state.ecgTheme === 'paper' ? 'is-paper' : (state.ecgTheme === 'scope' ? 'is-scope' : 'is-auto')}" ${state.predictMode && !state.predictChecked ? 'hidden' : ''}>
           <div class="cu-ecg-grid">${leadOrder.map(l => renderLeadCellHtml(l, ecg, { showSt: state.showStValues, showCompare: state.showCompare, activeMirrors, focusedLead: state.focusedLead })).join('')}</div>
           <div class="cu-rhythm-cell"><button type="button" class="cu-lead-cell" style="width:100%" data-focus-lead="II"><span class="cu-lead-head"><span class="cu-lead-pill">II · rhythm strip</span></span>${buildRhythmStripSvg(ecg)}</button></div>
           ${state.showSupplemental ? `<div class="cu-supp-row">${['V4R', 'V7', 'V8', 'V9'].map(l => renderLeadCellHtml(l, ecg, { showSt: state.showStValues, showCompare: state.showCompare, activeMirrors, focusedLead: state.focusedLead })).join('')}</div>` : ''}
         </div>
         <div class="cu-ecg-foot">
-          <span>Click any lead to see the heart from its electrode &amp; calipers.${ecg.terminalQrsDistortion ? ' <strong style="color:var(--cu-ste)">Terminal QRS distortion present (V2–V3)</strong>' : ''}</span>
+          <span>Select any lead panel or limb vector spoke to inspect 3D geometry &amp; calipers.${ecg.terminalQrsDistortion ? ' <strong style="color:var(--cu-ste)">Terminal QRS distortion present (V2–V3)</strong>' : ''}</span>
           <div class="cu-sex-bar">
-            <span class="cu-meta">V2–V3 cutoff:</span>
-            <div class="cu-seg-track" role="group" aria-label="Fifth UDMI V2-V3 patient threshold">
+            <span class="cu-meta">QRS:</span>
+            <div class="cu-seg-track is-compact" role="group" aria-label="Quick conduction block">
+              ${[['normal', 'Normal'], ['rbbb', 'RBBB'], ['lbbb', 'LBBB']].map(([k, lbl]) => `<button type="button" class="cu-seg-btn" data-cond="${k}" aria-pressed="${state.conduction === k}">${lbl}</button>`).join('')}
+            </div>
+            <span class="cu-meta">V2–V3:</span>
+            <div class="cu-seg-track is-compact" role="group" aria-label="Fifth UDMI V2-V3 patient threshold">
               ${Object.values(PATIENT_PROFILES).map(p => `<button type="button" class="cu-seg-btn" data-patient-prof="${p.id}" aria-pressed="${state.patientProfile === p.id}">${esc(p.label)} ≥${p.v23Mm}</button>`).join('')}
             </div>
           </div>
@@ -4078,6 +4179,35 @@
             ${omiMath.sgarbossa !== null ? `<span class="cu-math-chip" style="border-color:${omiMath.sgarbossaMet ? 'var(--cu-ste)' : 'var(--cu-line)'};color:${omiMath.sgarbossaMet ? 'var(--cu-ste)' : 'inherit'}">Sgarbossa: ${omiMath.sgarbossaMet ? 'POS' : 'Neg'} (${omiMath.sgarbossa})</span>` : ''}
           </div>
         </div>`;
+    }
+
+    function renderTriageBannerHtml(model, ecg, ctx) {
+      const { alertInfo } = ctx;
+      return `<div class="cu-triage-banner ${alertInfo.cssClass}" aria-live="polite">
+          <div class="cu-alert-head"><span class="cu-alert-pill">${esc(alertInfo.stemiLabel)}</span><span class="cu-mono-meta" data-triage-rate-meta>${ecg.rate} bpm${ecg.isCustomRate ? ' (manual)' : ''} · LVEF ${model.lvef}% · WMSI ${model.wmsi}</span></div>
+          <p class="cu-alert-title">${esc(alertInfo.stemiTitle)}</p>
+          <p class="cu-alert-copy">${esc(alertInfo.stemiDetail)}</p>
+        </div>`;
+    }
+
+    function renderLesionDockHtml(model) {
+      const vesselNames = { lm: 'Left main', lad: 'Left anterior descending', s1: 'First septal', d1: 'First diagonal', ramus: 'Ramus intermedius', lcx: 'Left circumflex', om1: 'Obtuse marginal', rca: 'Right coronary artery', rv: 'RV branch', pda: 'Posterior descending' };
+      const curVessel = CULPRITS[state.culprit]?.vessel;
+      const clotEyebrow = state.mimic !== 'none' ? 'No occlusion · Mimic active' : state.culprit === 'none' ? 'Patent circulation' : ('Lesion site · ' + (vesselNames[curVessel] || 'Coronary tree'));
+      const locked = state.culprit === 'none' || state.mimic !== 'none';
+      const activeTitle = state.mimic !== 'none' ? (presetsById[state.activePreset]?.name || state.mimic) : (CULPRITS[state.culprit]?.label || 'None');
+      return `<div class="cu-lesion-dock">
+        <span class="cu-clot-dot-ring ${locked ? 'is-clear' : ''}" aria-hidden="true"></span>
+        <div class="cu-clot-info">
+          <div class="cu-clot-tag">${esc(clotEyebrow)}</div>
+          <div class="cu-clot-name">${esc(activeTitle)}</div>
+        </div>
+        <div class="cu-clot-controls">
+          <button type="button" data-step="-1" aria-label="Shift lesion proximally" title="Shift lesion proximally" ${locked ? 'disabled' : ''}>◀ Prox</button>
+          <button type="button" data-step="1" aria-label="Shift lesion distally" title="Shift lesion distally" ${locked ? 'disabled' : ''}>Dist ▶</button>
+          <button type="button" data-action="clear-clot" aria-label="Clear active lesion" title="Clear active lesion">Clear</button>
+        </div>
+      </div>`;
     }
 
     function renderInspectorHtml(model, ecg, ctx) {
@@ -4102,18 +4232,14 @@
           </div>`;
         }
       }
-      return `<div class="cu-triage-banner ${alertInfo.cssClass}" aria-live="polite">
-          <div class="cu-alert-head"><span class="cu-alert-pill">${esc(alertInfo.stemiLabel)}</span><span class="cu-mono-meta" data-triage-rate-meta>${ecg.rate} bpm${ecg.isCustomRate ? ' (manual)' : ''} · LVEF ${model.lvef}%</span></div>
-          <p class="cu-alert-title">${esc(alertInfo.stemiTitle)}</p>
-          <p class="cu-alert-copy">${esc(alertInfo.stemiDetail)}</p>
+      return `<div class="cu-inspector-head">
+          <div class="cu-kicker">Territory · ${esc(phaseName)}</div>
+          <h2 class="cu-culprit-title">${esc(state.mimic !== 'none' ? (presetsById[state.activePreset]?.name || state.mimic) : (CULPRITS[state.culprit]?.label || 'Patent coronary circulation'))}</h2>
+          <div class="cu-risk-chips">${isIschemicView && model.territories.length ? model.territories.map(t => `<span class="cu-risk-chip">${esc(t.region)} ${t.pct}%</span>`).join('') : '<span class="cu-meta">Tap segments 1–19 or Cabrera spokes to inspect</span>'}</div>
         </div>
-        <div class="cu-bullseye-row">
-          <div>
-            <div class="cu-kicker">Culprit · ${esc(phaseName)}</div>
-            <h2 class="cu-culprit-title">${esc(state.mimic !== 'none' ? (presetsById[state.activePreset]?.name || state.mimic) : (CULPRITS[state.culprit]?.label || 'Patent coronary circulation'))}</h2>
-            <div class="cu-risk-chips">${isIschemicView && model.territories.length ? model.territories.map(t => `<span class="cu-risk-chip">${esc(t.region)} ${t.pct}%</span>`).join('') : '<span class="cu-meta">Tap bullseye segments 1–19 to inspect supply</span>'}</div>
-          </div>
-          ${state.predictMode && !state.predictChecked ? '<div class="cu-meta" style="text-align:center">Bullseye reveals after ST check</div>' : buildBullseyeSvg(model, state)}
+        <div class="cu-maps-dual">
+          ${state.predictMode && !state.predictChecked ? '<div class="cu-meta" style="text-align:center">AHA map masked until Blind Check</div>' : buildBullseyeSvg(model, state)}
+          ${state.predictMode && !state.predictChecked ? '<div class="cu-meta" style="text-align:center">Vector dial masked</div>' : buildVectorCompassSvg(ecg, state)}
         </div>
         ${segNoteHtml}
         ${traineeLens ? `<div class="cu-seg-note" style="border-style:solid"><strong>${esc(traineeLens.title)}:</strong> ${esc(traineeLens.copy)}</div>` : ''}
@@ -4121,17 +4247,18 @@
           <div class="cu-lead-line"><span class="cu-lead-tag t-ste">STE</span><span>${ecg.ste.length ? esc(ecg.ste.join(', ')) : '—'}</span></div>
           <div class="cu-lead-line"><span class="cu-lead-tag t-minor">Minor</span><span>${ecg.minor.length ? esc(ecg.minor.join(', ')) : '—'}</span></div>
           <div class="cu-lead-line"><span class="cu-lead-tag t-std">STD</span><span>${ecg.std.length ? esc(ecg.std.join(', ')) : '—'}</span></div>
-        </div>` : '<p class="cu-meta" style="margin:0">ST findings are hidden until you reveal your prediction.</p>'}
+        </div>` : '<p class="cu-meta" style="margin:0">ST lead tables are masked until you score your prediction.</p>'}
         <p class="cu-narrative-callout">${esc(nar.summary)}</p>
         <div class="cu-drug-block">
-          <span class="cu-rep-label">ED Pharmacology &amp; Guardrails</span>
+          <span class="cu-rep-label">ED Pharmacology &amp; Safety</span>
           <div class="cu-drug-tags">${alertInfo.drugs.map(d => `<span class="cu-drug-tag ${d.warn ? 'is-warn' : ''}">${esc(d.label)}</span>`).join('')}</div>
         </div>
         <div class="cu-lookalike-box">
           <div class="cu-lookalike-head">
-            <strong style="font-size:.8rem">#1 Lookalike: ${esc(lookalike.title)}</strong>
+            <strong style="font-size:.8rem">#1 Differential: ${esc(lookalike.title)}</strong>
             <button type="button" class="cu-btn" data-action="ab-compare" aria-pressed="${!!state.abComparePrev}">${state.abComparePrev ? '↩ Return to ' + esc(state.abComparePrev.label) : 'A/B Compare →'}</button>
           </div>
+          ${buildDiffMatrixHtml(model, ecg, lookalike)}
           <p class="cu-ctrl-help">${esc(lookalike.cue)}</p>
         </div>
         ${(nar.pearls && nar.pearls.length) ? `<div class="cu-pearl-list">${nar.pearls.map(([t, b]) => `<details class="cu-pearl"><summary>${esc(t)}</summary><p>${esc(b)}</p></details>`).join('')}</div>` : ''}
@@ -4221,7 +4348,7 @@
           <div class="cu-cycle-speed-grp" role="group" aria-label="Cardiac cycle playback speed">
             <span class="cu-cycle-ctrl-lbl">Speed</span>
             <div class="cu-seg-track is-compact">
-              ${[[0.25, '0.25×'], [0.5, '0.5×'], [1, '1×'], [1.5, '1.5×'], [2, '2×']].map(([sp, lbl]) => `<button type="button" class="cu-seg-btn" data-echo-speed="${sp}" aria-pressed="${!state.echoPaused && state.echoSpeed === sp}">${lbl}</button>`).join('')}
+              ${[[0.25, '0.25×'], [0.5, '0.5×'], [0.75, '0.75×'], [1, '1×'], [1.5, '1.5×']].map(([sp, lbl]) => `<button type="button" class="cu-seg-btn" data-echo-speed="${sp}" aria-pressed="${!state.echoPaused && state.echoSpeed === sp}">${lbl}</button>`).join('')}
             </div>
           </div>
         </div>
@@ -4239,14 +4366,33 @@
       </div>`;
     }
 
+    const CAM_LABELS = { ap: 'Frontal', lao: 'LAO 45°', rao: 'RAO 30°', cranial: 'Cranial', spider: 'Spider', inf: 'Inferior', post: 'Posterior' };
     function renderCamBarHtml(withSpin = false) {
       return `<div class="cu-cam-float">
-        <div class="cu-cam-bar" role="group" aria-label="Camera views">${Object.keys(CAMS).map(k => {
+        <div class="cu-cam-bar" role="group" aria-label="Projection angles">${Object.keys(CAMS).map(k => {
           const activeCam = Math.abs(state.yaw - CAMS[k].yaw) < 0.08 && Math.abs(state.pitch - CAMS[k].pitch) < 0.08;
-          return `<button type="button" data-cam="${k}" aria-pressed="${activeCam}" title="${esc(CAM_GANTRY_NOTES[k] || k)}">${k.toUpperCase()}</button>`;
+          return `<button type="button" data-cam="${k}" aria-pressed="${activeCam}" title="${esc(CAM_GANTRY_NOTES[k] || k)}">${esc(CAM_LABELS[k] || k)}</button>`;
         }).join('')}</div>
-        ${withSpin ? `<button type="button" class="cu-spin-btn" data-action="spin" aria-pressed="${state.spin}">Spin</button>` : ''}
+        ${withSpin ? `<button type="button" class="cu-spin-btn" data-action="spin" aria-pressed="${state.spin}">Orbit</button>` : ''}
       </div>`;
+    }
+
+    function renderScenarioGroupsHtml() {
+      const q = String(state.scenFilter || '').trim().toLowerCase();
+      const blocks = PRESET_GROUPS.map(g => {
+        const items = q
+          ? g.items.filter(it => (it.name + ' ' + it.sub + ' ' + it.id + ' ' + (it.culprit || '') + ' ' + g.title).toLowerCase().includes(q))
+          : g.items;
+        if (!items.length) return '';
+        return `<div class="cu-scen-group"><h3>${esc(g.title)}</h3><div class="cu-scen-grid">${items.map(item => {
+          const badge = item.mimic && item.mimic !== 'none' ? 'Mimic' : (CULPRITS[item.culprit]?.tag || 'Demand');
+          return `<button type="button" class="cu-scen-btn" data-preset="${item.id}" aria-pressed="${state.activePreset === item.id}">
+            <span class="cu-scen-main"><strong>${esc(item.name)}</strong><small>${esc(item.sub)}</small></span>
+            <span class="cu-scen-tag">${esc(badge)}</span>
+          </button>`;
+        }).join('')}</div></div>`;
+      }).join('');
+      return blocks || '<p class="cu-meta" style="margin:6px 0">No matching clinical scenario. Try “LAD”, “Wellens”, “LBBB”, or “Pericarditis”.</p>';
     }
 
     function renderExplore(model, ecg) {
@@ -4254,72 +4400,91 @@
       const { phaseName, salvage } = ctx;
       const cyc = computeCardiacCycleSnapshot(echoPhase, state, model, ecg);
       const activeMirrors = state.focusedLead ? (LEAD_MIRRORS[state.focusedLead] || []) : [];
-      const vesselNames = { lm: 'Left main', lad: 'Left anterior descending', s1: 'First septal', d1: 'First diagonal', ramus: 'Ramus intermedius', lcx: 'Left circumflex', om1: 'Obtuse marginal', rca: 'Right coronary artery', rv: 'RV branch', pda: 'Posterior descending' };
-      const curVessel = CULPRITS[state.culprit]?.vessel;
-      const clotEyebrow = state.mimic !== 'none' ? 'No occlusion · Mimic active' : state.culprit === 'none' ? 'Patent coronaries' : ('Occlusion · ' + (vesselNames[curVessel] || 'Coronary tree'));
       const tabPanelAttr = tabKey => (state.rightTab === tabKey ? 'tabindex="0"' : 'hidden="until-found"');
 
-      return `<div class="cu-explore-grid">
-        <div class="cu-main-col">
-          <section class="cu-card" aria-label="Interactive 3D coronary heart">
-            <div class="cu-stage-wrap">
-              ${renderCamBarHtml(true)}
-              <div class="cu-overlay-bar" role="group" aria-label="Heart overlays">
-                <button type="button" data-overlay="showConduction" aria-pressed="${state.showConduction}" title="SA/AV/His/LBB/RBB/Purkinje conduction & action potential"><span class="cu-ov-dot" style="--ov-col:#facc15" aria-hidden="true"></span>Electrical</button>
-                <button type="button" data-overlay="showBloodFlow" aria-pressed="${state.showBloodFlow}" title="4-chamber pulmonary, systemic, and coronary flow"><span class="cu-ov-dot" style="--ov-col:#38bdf8" aria-hidden="true"></span>Blood flow</button>
-                <button type="button" data-overlay="showVector" aria-pressed="${state.showVector}"><span class="cu-ov-dot" style="--ov-col:#fde047" aria-hidden="true"></span>ST vector</button>
-                <button type="button" data-overlay="showAxes" aria-pressed="${state.showAxes}">Lead axes</button>
-                <button type="button" data-overlay="xray" aria-pressed="${state.xray}">X-ray</button>
-                <button type="button" data-overlay="showLabels" aria-pressed="${state.showLabels}">Labels</button>
-              </div>
-              <div class="cu-canvas-box" data-heart-slot></div>
-              ${state.leadEye ? `<div class="cu-lead-eye-banner"><span><strong>Lead’s-eye · ${esc(state.leadEye.lead)}</strong> · J ${state.leadEye.val >= 0 ? '+' : ''}${state.leadEye.val} mm, T ${state.leadEye.tMm >= 0 ? '+' : ''}${state.leadEye.tMm} mm (T/QRS ${state.leadEye.tQrsRatio})${activeMirrors.length ? ' · Mirror: ' + esc(activeMirrors.join(', ')) : ''} — ${esc(state.leadEye.text)}</span><button type="button" data-action="close-lead-eye">Done</button></div>` : ''}
-              <div class="cu-clot-bar">
-                <span class="cu-clot-dot-ring ${state.culprit === 'none' || state.mimic !== 'none' ? 'is-clear' : ''}" aria-hidden="true"></span>
-                <div class="cu-clot-info">
-                  <div class="cu-clot-tag">${esc(clotEyebrow)}</div>
-                  <div class="cu-clot-name">${esc(state.mimic !== 'none' ? (presetsById[state.activePreset]?.name || state.mimic) : (CULPRITS[state.culprit]?.label || 'None'))}</div>
-                </div>
-                <div class="cu-clot-controls">
-                  <button type="button" data-step="-1" aria-label="Move clot proximally" title="Move clot proximally" ${state.culprit === 'none' || state.mimic !== 'none' ? 'disabled' : ''}>◀</button>
-                  <button type="button" data-step="1" aria-label="Move clot distally" title="Move clot distally" ${state.culprit === 'none' || state.mimic !== 'none' ? 'disabled' : ''}>▶</button>
-                  <button type="button" data-action="clear-clot" aria-label="Remove clot" title="Remove clot">×</button>
-                </div>
-              </div>
-              <div class="cu-stage-hint" data-cam-note>${esc(state.hoveredVessel ? 'Vessel: ' + (CULPRITS[state.hoveredVessel]?.short || state.hoveredVessel) : (state.hoveredNote || 'Drag to rotate · scroll to zoom · click any artery or hover nodes/valves'))}</div>
-            </div>
-            ${renderCycleDockHtml(model, ecg, cyc)}
-          </section>
+      const quickChips = [
+        ['lad-prox', 'Proximal LAD'],
+        ['south-african', 'D1 Flag'],
+        ['dewinter', 'de Winter'],
+        ['wellens-a', 'Wellens A'],
+        ['rca-prox', 'Proximal RCA'],
+        ['lcx-prox', 'Posterior LCx'],
+        ['aslanger', 'Aslanger'],
+        ['lbbb-omi', 'LBBB + OMI'],
+        ['pericarditis', 'Pericarditis'],
+        ['hyperk', 'Hyper-K⁺']
+      ];
+      const isPatent = state.culprit === 'none' && state.mimic === 'none';
 
-          <section class="cu-card cu-timeline" aria-label="Infarction evolution timeline">
-            <div class="cu-timeline-row">
-              <button type="button" class="cu-play-circle" data-action="play-time" aria-pressed="${state.playingEvolution}" aria-label="${state.playingEvolution ? 'Pause time course' : 'Play time course'}" title="${state.playingEvolution ? 'Pause evolution' : 'Play evolution'}">${state.playingEvolution ? '❚❚' : '▶'}</button>
-              <div class="cu-time-slider-wrap">
-                <input type="range" class="cu-range" min="0" max="1" step="0.01" value="${state.phase}" style="--attr-min:0;--attr-max:1;--control-value:${state.phase}" data-control="phase" aria-label="Time since occlusion" aria-valuetext="${esc(phaseName)}">
-                <div class="cu-time-labels" data-cu-time-labels>${renderTimeLabelsHtml()}</div>
-              </div>
-              <div class="cu-rep-group">
-                <span class="cu-rep-label">Artery</span>
-                <div class="cu-seg-track" role="group" aria-label="Artery reperfusion status">
-                  ${[['occluded', 'Occluded'], ['rep-early', 'Reperfused · early'], ['rep-late', '· late']].map(([k, l]) => `<button type="button" class="cu-seg-btn" data-rep="${k}" aria-pressed="${state.reperfusion === k}">${l}</button>`).join('')}
-                </div>
+      return `<div class="cu-quick-strip" role="group" aria-label="Quick clinical syndromes">
+        <span class="cu-quick-lbl">Quick Case</span>
+        <div class="cu-quick-scroll">
+          <button type="button" class="cu-quick-btn" data-action="clear-clot" aria-pressed="${isPatent}">Baseline</button>
+          ${quickChips.map(([id, lbl]) => `<button type="button" class="cu-quick-btn" data-preset="${id}" aria-pressed="${state.activePreset === id}">${lbl}</button>`).join('')}
+        </div>
+        <button type="button" class="cu-quick-more" data-action="scroll-scenarios" title="Browse all 29 syndromes, vessel variants &amp; confounders">Library 29 ▾</button>
+      </div>
+
+      <section class="cu-command-ribbon" aria-label="Clinical triage summary and infarction time course">
+        <div class="cu-ribbon-triage" data-cu-triage-slot>${renderTriageBannerHtml(model, ecg, ctx)}</div>
+        <div class="cu-timeline">
+          <div class="cu-timeline-row">
+            <button type="button" class="cu-play-circle" data-action="play-time" aria-pressed="${state.playingEvolution}" aria-label="${state.playingEvolution ? 'Pause time course' : 'Play time course'}" title="${state.playingEvolution ? 'Pause time course' : 'Animate time course'}">${state.playingEvolution ? '❚❚' : '▶'}</button>
+            <div class="cu-time-slider-wrap">
+              <input type="range" class="cu-range" min="0" max="1" step="0.01" value="${state.phase}" style="--attr-min:0;--attr-max:1;--control-value:${state.phase}" data-control="phase" aria-label="Time since occlusion" aria-valuetext="${esc(phaseName)}">
+              <div class="cu-time-labels" data-cu-time-labels>${renderTimeLabelsHtml()}</div>
+            </div>
+            <div class="cu-rep-group">
+              <span class="cu-rep-label">Lumen</span>
+              <div class="cu-seg-track" role="group" aria-label="Artery lumen status">
+                ${[['occluded', 'Acute Block'], ['rep-early', 'Early Reperf.'], ['rep-late', 'Late Reperf.']].map(([k, l]) => `<button type="button" class="cu-seg-btn" data-rep="${k}" aria-pressed="${state.reperfusion === k}">${l}</button>`).join('')}
               </div>
             </div>
-            <div data-cu-salvage-slot>${renderSalvageHtml(model, salvage)}</div>
+          </div>
+          <div data-cu-salvage-slot>${renderSalvageHtml(model, salvage)}</div>
+        </div>
+      </section>
+
+      <div class="cu-explore-grid is-workspace">
+        <div class="cu-main-col">
+          <section class="cu-card" aria-label="Interactive 3D living heart telemetry">
+            <div class="cu-stage-toolbar">
+              ${renderCamBarHtml(true)}
+              <div class="cu-overlay-bar" role="group" aria-label="Physiological visualization layers">
+                <button type="button" data-overlay="showConduction" aria-pressed="${state.showConduction}" title="SA/AV/His/LBB/RBB/Purkinje conduction & action potential"><span class="cu-ov-dot" style="--ov-col:#facc15" aria-hidden="true"></span>Conduction</button>
+                <button type="button" data-overlay="showBloodFlow" aria-pressed="${state.showBloodFlow}" title="4-chamber pulmonary, systemic, and coronary flow"><span class="cu-ov-dot" style="--ov-col:#38bdf8" aria-hidden="true"></span>Hemodynamics</button>
+                <button type="button" data-overlay="showVector" aria-pressed="${state.showVector}"><span class="cu-ov-dot" style="--ov-col:#fde047" aria-hidden="true"></span>Injury Vector</button>
+                <button type="button" data-overlay="showAxes" aria-pressed="${state.showAxes}">Lead Plane</button>
+                <button type="button" data-overlay="xray" aria-pressed="${state.xray}">Translucent</button>
+                <button type="button" data-overlay="showLabels" aria-pressed="${state.showLabels}">Vessel Tags</button>
+              </div>
+            </div>
+            <div class="cu-stage-wrap">
+              <div class="cu-canvas-box" data-heart-slot></div>
+              <div class="cu-stage-hint" data-cam-note>${esc(state.hoveredVessel ? 'Branch: ' + (CULPRITS[state.hoveredVessel]?.short || state.hoveredVessel) : (state.hoveredNote || 'Click an arterial branch to simulate occlusion · Drag viewport to rotate · Scroll to zoom'))}</div>
+            </div>
+            ${state.leadEye ? `<div class="cu-lead-eye-banner"><span><strong>Vector View · ${esc(state.leadEye.lead)}</strong> · J ${state.leadEye.val >= 0 ? '+' : ''}${state.leadEye.val} mm, T ${state.leadEye.tMm >= 0 ? '+' : ''}${state.leadEye.tMm} mm (T/QRS ${state.leadEye.tQrsRatio})${activeMirrors.length ? ' · Mirror: ' + esc(activeMirrors.join(', ')) : ''} — ${esc(state.leadEye.text)}</span><button type="button" data-action="close-lead-eye">Close</button></div>` : ''}
+            <div data-cu-lesion-slot>${renderLesionDockHtml(model)}</div>
+            ${renderCycleDockHtml(model, ecg, cyc)}
           </section>
 
           <section class="cu-card" aria-label="12-lead ECG workstation monitor">
             <div class="cu-card-head">
               <div class="cu-card-title">
-                <h2>12-Lead ECG</h2>
+                <h2>12-Lead Diagnostic ECG</h2>
                 <span class="cu-mono-meta" data-ecg-rate-meta>${ecg.rate} bpm${ecg.isCustomRate ? ' (manual · auto ' + ecg.autoRate + ')' : ''} · PR ${ecg.prMs} ms · QRS ${ecg.qrsMs} ms</span>
               </div>
               <div class="cu-ecg-tools">
-                <button type="button" class="cu-btn" data-action="predict" aria-pressed="${state.predictMode}"><span class="cu-toggle-dot" aria-hidden="true"></span>Predict first</button>
-                <button type="button" class="cu-btn" data-action="lead-tour">Lead’s-eye tour</button>
-                <button type="button" class="cu-btn" data-overlay="showStValues" aria-pressed="${state.showStValues}"><span class="cu-toggle-dot" aria-hidden="true"></span>ST values</button>
+                <div class="cu-seg-track is-compact" role="group" aria-label="ECG display surface">
+                  <button type="button" class="cu-seg-btn" data-ecg-theme="auto" aria-pressed="${state.ecgTheme === 'auto'}" title="Match app Light/Dark theme">Auto</button>
+                  <button type="button" class="cu-seg-btn" data-ecg-theme="paper" aria-pressed="${state.ecgTheme === 'paper'}">Paper</button>
+                  <button type="button" class="cu-seg-btn" data-ecg-theme="scope" aria-pressed="${state.ecgTheme === 'scope'}">Scope</button>
+                </div>
+                <button type="button" class="cu-btn" data-action="predict" aria-pressed="${state.predictMode}"><span class="cu-toggle-dot" aria-hidden="true"></span>Blind Check</button>
+                <button type="button" class="cu-btn" data-action="lead-tour">Auto-Scan Leads</button>
+                <button type="button" class="cu-btn" data-overlay="showStValues" aria-pressed="${state.showStValues}"><span class="cu-toggle-dot" aria-hidden="true"></span>J-Point mm</button>
                 <button type="button" class="cu-btn" data-overlay="showSupplemental" aria-pressed="${state.showSupplemental}"><span class="cu-toggle-dot" aria-hidden="true"></span>V4R · V7–V9</button>
-                <button type="button" class="cu-btn" data-overlay="showCompare" aria-pressed="${state.showCompare}">Baseline</button>
+                <button type="button" class="cu-btn" data-overlay="showCompare" aria-pressed="${state.showCompare}">Baseline Overlay</button>
               </div>
             </div>
             <div class="cu-ecg-body" data-cu-ecg-body>${renderEcgBodyHtml(model, ecg, ctx)}</div>
@@ -4328,51 +4493,42 @@
           <section class="cu-card" aria-label="Curved B-Mode POCUS echo windows">
             <div class="cu-card-head">
               <div class="cu-card-title">
-                <h2>Echo · TTE</h2>
-                <span class="cu-mono-meta" data-echo-head-meta>LVEF ≈ ${model.lvef}% · WMSI ${model.wmsi}</span>
+                <h2>Bedside POCUS · 4-View TTE</h2>
+                <span class="cu-mono-meta" data-echo-head-meta>LVEF ≈ ${model.lvef}% · WMSI ${model.wmsi} · ${ecg.rate} bpm (${Number(state.echoSpeed || 0.5)}×)</span>
               </div>
               <div class="cu-ecg-tools">
                 <div class="cu-seg-track" role="group" aria-label="Echo view filter">
                   ${['all', 'PLAX', 'PSAX', 'A4C', 'A2C'].map(v => `<button type="button" class="cu-seg-btn" data-echo-view="${v}" aria-pressed="${state.echoView === v}">${v === 'all' ? 'All views' : v}</button>`).join('')}
                 </div>
                 <button type="button" class="cu-btn" data-overlay="highlightRwma" aria-pressed="${state.highlightRwma}"><span class="cu-toggle-dot" aria-hidden="true"></span>Highlight RWMA</button>
+                <button type="button" class="cu-chip" data-action="toggle-echo-pause" aria-pressed="${state.echoPaused}">${state.echoPaused ? '▶ Live' : '❚❚ Freeze'}</button>
               </div>
             </div>
             <div class="cu-echo-body">
-              <div class="cu-echo-ctrl-bar" aria-label="Heart rate and echo cine playback controls">
-                <div class="cu-echo-ctrl-group">
-                  <button type="button" class="cu-chip" data-action="rate-auto" aria-pressed="${state.rateOverride === null}" title="Sync BPM automatically to infarction physiology">Auto (${ecg.autoRate})</button>
-                  <label style="display:inline-flex;align-items:center;gap:6px"><span>Rate</span><input type="range" class="cu-range is-accent" min="40" max="160" step="1" value="${ecg.rate}" style="--attr-min:40;--attr-max:160;--control-value:${ecg.rate}" data-control="rate" aria-label="Heart rate BPM"></label>
-                  <strong class="cu-echo-hr-val" data-echo-hr-readout>${ecg.rate} bpm</strong>
-                </div>
-                <div class="cu-echo-ctrl-group" role="group" aria-label="Echo cineloop speed and freeze">
-                  <span class="cu-meta">Cine</span>
-                  <div class="cu-seg-track">
-                    ${[[0.25, '0.25×'], [0.5, '0.5×'], [1, '1×'], [1.5, '1.5×'], [2, '2×']].map(([sp, lbl]) => `<button type="button" class="cu-seg-btn" data-echo-speed="${sp}" aria-pressed="${!state.echoPaused && state.echoSpeed === sp}">${lbl}</button>`).join('')}
-                  </div>
-                  <button type="button" class="cu-chip" data-action="toggle-echo-pause" aria-pressed="${state.echoPaused}">${state.echoPaused ? '▶ Live' : '❚❚ Freeze'}</button>
-                </div>
-              </div>
               <div class="cu-echo-views ${state.echoView !== 'all' ? 'is-single' : ''}">${(state.echoView === 'all' ? ['PLAX', 'PSAX', 'A4C', 'A2C'] : [state.echoView]).map(v => `<div class="cu-echo-tile"><span class="cu-echo-label">${v}</span><canvas class="cu-echo-canvas" data-echo="${v}" aria-label="Animated ${v} B-mode ultrasound loop"></canvas></div>`).join('')}</div>
-              <div class="cu-rwma-lists" data-cu-rwma>${renderRwmaHtml(model)}</div>
-              <p class="cu-echo-callout">The wall motion abnormality follows the jeopardized coronary territory, matching the ECG. It appears within seconds of occlusion, often before diagnostic ST elevation.</p>
+              <div data-cu-rwma>${renderRwmaHtml(model)}</div>
+              <p class="cu-echo-callout">Regional wall-motion abnormality precedes surface ST shifts and traces the at-risk arterial territory directly on B-mode loops.</p>
             </div>
           </section>
         </div>
 
         <div class="cu-side-col">
-          <aside class="cu-card cu-inspector" data-cu-inspector aria-label="Culprit findings, triage, and bedside pearls">${renderInspectorHtml(model, ecg, ctx)}</aside>
+          <aside class="cu-card cu-inspector" data-cu-inspector aria-label="Myocardial territory, pharmacology guardrails and bedside differential">${renderInspectorHtml(model, ecg, ctx)}</aside>
 
-          <section class="cu-card" aria-label="Scenarios, anatomy, and modifiers">
-            <div class="cu-tabs" role="tablist" aria-label="Control panels">
-              <button type="button" class="cu-tab-btn" id="cu-tab-syndromes" role="tab" data-right-tab="syndromes" aria-selected="${state.rightTab === 'syndromes'}">Scenarios</button>
-              <button type="button" class="cu-tab-btn" id="cu-tab-variants" role="tab" data-right-tab="variants" aria-selected="${state.rightTab === 'variants'}">Anatomy</button>
-              <button type="button" class="cu-tab-btn" id="cu-tab-mimics" role="tab" data-right-tab="mimics" aria-selected="${state.rightTab === 'mimics'}">Modifiers</button>
+          <section class="cu-card" id="cu-scen-dock" aria-label="Case library, vessel variants and confounders">
+            <div class="cu-tabs" role="tablist" aria-label="Workspace switchboard">
+              <button type="button" class="cu-tab-btn" id="cu-tab-syndromes" role="tab" data-right-tab="syndromes" aria-selected="${state.rightTab === 'syndromes'}">Case Library</button>
+              <button type="button" class="cu-tab-btn" id="cu-tab-variants" role="tab" data-right-tab="variants" aria-selected="${state.rightTab === 'variants'}">Vessel Variants</button>
+              <button type="button" class="cu-tab-btn" id="cu-tab-mimics" role="tab" data-right-tab="mimics" aria-selected="${state.rightTab === 'mimics'}">Confounders</button>
             </div>
 
             <div role="tabpanel" aria-labelledby="cu-tab-syndromes" data-tabpanel="syndromes" ${tabPanelAttr('syndromes')}>
               <div class="cu-tab-body">
-                ${PRESET_GROUPS.map(g => `<div class="cu-scen-group"><h3>${esc(g.title)}</h3><div class="cu-scen-grid">${g.items.map(item => `<button type="button" class="cu-scen-btn" data-preset="${item.id}" aria-pressed="${state.activePreset === item.id}"><strong>${esc(item.name)}</strong><small>${esc(item.sub)}</small></button>`).join('')}</div></div>`).join('')}
+                <div class="cu-scen-filter-wrap">
+                  <label for="cu-scen-filter-input" class="sr-only">Filter clinical syndromes</label>
+                  <input id="cu-scen-filter-input" type="search" class="cu-scen-filter" placeholder="Filter 29 syndromes, vessels or signs…" value="${esc(state.scenFilter)}" data-control="scen-filter" autocomplete="off">
+                </div>
+                <div class="cu-scen-groups-wrap" data-cu-scen-list>${renderScenarioGroupsHtml()}</div>
               </div>
             </div>
 
@@ -4411,11 +4567,11 @@
                   <p class="cu-ctrl-help">Multivessel / LM demand vector toward aVR. Combine with PDA occlusion for Aslanger physiology.</p>
                 </div>
                 <div class="cu-ctrl-block">
-                  <h3>OMI mimics</h3>
-                  <div class="cu-seg-track cu-mimic-seg" role="group" aria-label="OMI mimic selector">
+                  <h3>ECG Confounders &amp; Mimics</h3>
+                  <div class="cu-seg-track cu-mimic-seg" role="group" aria-label="ECG mimic selector">
                     ${[['none', 'None'], ['pericarditis', 'Pericarditis'], ['earlyrep', 'Early repol'], ['lvh', 'LVH'], ['hyperk', 'Hyper-K'], ['aneurysm', 'LV aneurysm'], ['takotsubo', 'Takotsubo']].map(([k, lbl]) => `<button type="button" class="cu-seg-btn" data-mimic="${k}" aria-pressed="${state.mimic === k}">${lbl}</button>`).join('')}
                   </div>
-                  <p class="cu-ctrl-help">Conditions that alter ST segments without a focal epicardial occlusion. Clicking an artery restores occlusion physics.</p>
+                  <p class="cu-ctrl-help">Non-occlusive conditions that shift ST-T segments globally or regionally. Tapping a coronary vessel restores focal ischemia.</p>
                 </div>
                 <div class="cu-ctrl-block">
                   <h3>LAD morphologies &amp; baseline block</h3>
@@ -4443,7 +4599,7 @@
           <div class="cu-panel-box">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
               <div>
-                <div class="cu-kicker">OMI Playbook · Structured Reasoning</div>
+                <div class="cu-kicker">Vector Guide · Structured Reasoning</div>
                 <h2 style="margin:0;font-size:1.15rem">From injury vectors to the cath lab</h2>
               </div>
               <span class="cu-mastery-pill">${passedCount}/${COURSE_MODULES.length} passed</span>
@@ -4470,7 +4626,7 @@
                 return `<button type="button" class="cu-btn${optCls}" style="justify-content:flex-start;text-align:left" data-course-ans="${m.id}:${i}" aria-pressed="${chosen}">${esc(o)}</button>`;
               }).join('')}</div>
               ${picked !== undefined ? `<p style="margin:0;font-size:.8rem;color:${isRight ? 'var(--cu-ok)' : 'var(--cu-ste)'}">${isRight ? 'Correct: ' : 'Review: '}${esc(m.exp)}</p>` : ''}
-              <button type="button" class="cu-btn cu-primary" data-load-state='${esc(JSON.stringify(m.state))}'>Open in Explore →</button>
+              <button type="button" class="cu-btn cu-explore-cta" data-load-state='${esc(JSON.stringify(m.state))}'>Open in Live Lab ↗</button>
             </article>`;
           }).join('')}</div>
         </div>
@@ -4495,40 +4651,30 @@
       </div></div>`;
     }
 
-    const isolatedCaseState = spec => ({
-      culprit: spec.culprit || 'lad-prox',
-      mimic: spec.mimic || 'none',
-      phase: spec.phase !== undefined ? spec.phase : 0.38,
-      reperfusion: spec.reperfusion || 'occluded',
-      conduction: spec.conduction || 'normal',
-      subendocardial: spec.subendocardial || 0,
-      deWinter: !!spec.deWinter,
-      swirl: !!spec.swirl,
-      highlightRwma: state.highlightRwma,
-      anatomy: {
-        dominance: spec.dominance || 'right',
-        wraparound: spec.wraparound !== undefined ? spec.wraparound : true,
-        ramus: !!spec.ramus
-      }
-    });
-
     function renderShiftCases() {
       const c = SHIFT_CASES[state.shiftCaseIdx];
       const st = isolatedCaseState(state.shiftActions.repeat ? c.evolved : c.initial);
+      let liveBp = c.vitals;
+      if (state.shiftActions.gtn && c.truth === 'proximal-rca' && !state.shiftActions.fluid) {
+        liveBp = 'HR 48 · BP 64/38 (RV PRELOAD CRASH!)';
+        st.rateOverride = 48;
+      } else if (state.shiftActions.fluid && c.truth === 'proximal-rca') {
+        liveBp = 'HR 58 · BP 102/66 (Stabilized post-250 mL NS)';
+        st.rateOverride = 58;
+      } else if (state.shiftActions.calc && c.calciumBenefit) {
+        liveBp = 'HR 66 · BP 122/76 (QRS Narrowing post-Ca²⁺)';
+        st.rateOverride = 66;
+      }
       const m = computeModel(st), ecg = ecgForState(st, m);
       const alertInfo = evaluateClinicalAlert(st, m, ecg);
-      let liveBp = c.vitals;
-      if (state.shiftActions.gtn && c.truth === 'proximal-rca' && !state.shiftActions.fluid) liveBp = 'HR 48 · BP 64/38 (RV PRELOAD CRASH!)';
-      else if (state.shiftActions.fluid && c.truth === 'proximal-rca') liveBp = 'HR 58 · BP 102/66 (Stabilized post-250 mL NS)';
-      else if (state.shiftActions.calc && c.calciumBenefit) liveBp = 'HR 66 · BP 122/76 (QRS Narrowing post-Ca²⁺)';
       const solvedCount = Object.values(state.solvedCases || {}).filter(Boolean).length;
       const leadOrder = ['I', 'aVR', 'V1', 'V4', 'II', 'aVL', 'V2', 'V5', 'III', 'aVF', 'V3', 'V6'];
       return `<div class="cu-subpage">
         <div class="cu-shift-bar">
-          <div style="min-width:0;flex:1 1 280px"><strong>Resus Bay ${state.shiftCaseIdx + 1} / ${SHIFT_CASES.length} · ${esc(c.age)}</strong> <span class="cu-mastery-pill">Solved ${solvedCount}/${SHIFT_CASES.length}</span><p style="margin:3px 0 0;font-size:.84rem">${esc(c.story)}</p></div>
+          <div style="min-width:0;flex:1 1 280px"><strong>ED Resus ${state.shiftCaseIdx + 1} / ${SHIFT_CASES.length} · ${esc(c.age)}</strong> <span class="cu-mastery-pill">Solved ${solvedCount}/${SHIFT_CASES.length}</span><p style="margin:3px 0 0;font-size:.84rem">${esc(c.story)}</p></div>
           <div class="cu-vitals"><span style="${state.shiftActions.gtn && c.truth === 'proximal-rca' && !state.shiftActions.fluid ? 'color:var(--cu-ste)' : ''}">${esc(liveBp)}</span><span>Bay clock: +${state.shiftMinutes} min</span></div>
           <div class="cu-pill-row">
-            <div class="cu-seg-track" role="group" aria-label="Resus Bay cases">${SHIFT_CASES.map((sc, i) => `<button type="button" class="cu-seg-btn" data-shift-idx="${i}" aria-pressed="${i === state.shiftCaseIdx}" title="${esc(sc.age + ' · ' + sc.story)}">${i + 1}${state.solvedCases?.[sc.id] ? ' ✓' : ''}</button>`).join('')}</div>
+            <div class="cu-seg-track" role="group" aria-label="ED Resus cases">${SHIFT_CASES.map((sc, i) => `<button type="button" class="cu-seg-btn" data-shift-idx="${i}" aria-pressed="${i === state.shiftCaseIdx}" title="${esc(sc.age + ' · ' + sc.story)}">${i + 1}${state.solvedCases?.[sc.id] ? ' ✓' : ''}</button>`).join('')}</div>
             <button type="button" class="cu-btn" data-action="random-case">Random case</button>
           </div>
         </div>
@@ -4549,8 +4695,8 @@
                 <button type="button" class="cu-btn" data-shift-act="trop:45" ${state.shiftActions.trop ? 'disabled' : ''}>hs-Troponin (+45m)</button>
                 <button type="button" class="cu-btn" data-shift-act="asa:2" ${state.shiftActions.asa ? 'disabled' : ''}>Aspirin + P2Y12 (+2m)</button>
                 <button type="button" class="cu-btn" data-shift-act="gtn:3" ${state.shiftActions.gtn ? 'disabled' : ''}>SL Nitroglycerin (+3m)</button>
-                <button type="button" class="cu-btn" data-shift-act="fluid:5" ${state.shiftActions.fluid ? 'disabled' : ''}>IV Crystalloid 250 mL (+5m)</button>
-                <button type="button" class="cu-btn" data-shift-act="calc:3" ${state.shiftActions.calc ? 'disabled' : ''}>IV Calcium Gluco (+3m)</button>
+                <button type="button" class="cu-btn" data-shift-act="fluid:5" ${state.shiftActions.fluid ? 'disabled' : ''}>IV Saline 250 mL (+5m)</button>
+                <button type="button" class="cu-btn" data-shift-act="calc:3" ${state.shiftActions.calc ? 'disabled' : ''}>IV Ca²⁺ Gluc (+3m)</button>
               </div>
               ${state.shiftActions.gtn ? `<p style="margin:0;font-size:.8rem;color:${c.truth === 'proximal-rca' ? 'var(--cu-ste)' : 'var(--accent)'}"><strong>GTN:</strong> ${c.truth === 'proximal-rca' ? 'Severe preload drop (BP 64/38) due to RV infarction! Avoid nitrates in RV infarction, hypotension, or preload dependence; record V4R in every inferior MI.' : 'Nitrates tolerated without hypotension (rule out RV preload compromise first).'}</p>` : ''}
               ${state.shiftActions.calc ? `<p style="margin:0;font-size:.8rem;color:${c.calciumBenefit ? 'var(--cu-ok)' : 'var(--cu-muted)'}"><strong>Calcium:</strong> ${c.calciumBenefit ? 'Membrane stabilized (UKKA 3 g / 30 mL 10% over ~10 min; AHA 2025 rates IV calcium Class 2b in arrest) — peaked T waves & QRS width resolving.' : 'Minimal effect when acute coronary ischemia rather than hyperkalaemia is driving ST shifts.'}</p>` : ''}
@@ -4568,9 +4714,8 @@
               <span class="cu-kicker" style="margin:0">Bay Roster · ${SHIFT_CASES.length} Vignettes</span>
               <div style="display:grid;gap:6px">${SHIFT_CASES.map((sc, i) => {
                 const done = !!state.solvedCases?.[sc.id];
-                const snippet = sc.story.length > 48 ? sc.story.slice(0, 48).trimEnd() + '…' : sc.story;
                 return `<button type="button" class="cu-map-row" data-shift-idx="${i}" aria-pressed="${i === state.shiftCaseIdx}">
-                  <span style="min-width:0;text-align:left"><strong>${i + 1}. ${esc(sc.age)}</strong> · ${esc(snippet)}</span>
+                  <span style="min-width:0;text-align:left"><strong>${i + 1}. ${esc(sc.age)}</strong> · ${esc(sc.story)}</span>
                   <span class="cu-mono-meta" style="color:${done ? 'var(--cu-ok)' : 'var(--cu-muted)'}">${done ? '✓ Solved' : 'Open'}</span>
                 </button>`;
               }).join('')}</div>
@@ -4674,7 +4819,7 @@
       const answeredCount = ch.questions.filter((qq, i) => isChallengeAnswered(qq, ch.answers[i])).length;
       const score = ch.questions.filter((qq, i) => isChallengeCorrect(qq, ch.answers[i])).length;
       const leadOrder = ['I', 'aVR', 'V1', 'V4', 'II', 'aVL', 'V2', 'V5', 'III', 'aVF', 'V3', 'V6'];
-      const qTypeOpts = [['culprit', 'Name the culprit'], ['place', 'Place the clot'], ['predict', 'Predict the 12-lead'], ['sign', 'Name the sign']];
+      const qTypeOpts = [['culprit', 'Localize territory'], ['place', 'Mark vessel'], ['predict', 'Score 12-lead'], ['sign', 'Spot OMI sign']];
       const vesselChoices = [
         ['lm', 'LM'], ['lad-prox', 'pLAD'], ['lad-mid-s1', 'mLAD'], ['lad-dist', 'dLAD'],
         ['s1', 'S1'], ['d1', 'D1'], ['lcx-prox', 'pLCx'], ['om1', 'OM1'], ['lcx-dist', 'dLCx'],
@@ -4696,8 +4841,10 @@
             </section>
             <section class="cu-card" aria-label="Interactive 3D coronary tree placement">
               <div class="cu-card-head"><div class="cu-card-title"><h2>Interactive 3D Coronary Tree</h2><span class="cu-mono-meta">${qAnswered ? ('Truth: ' + esc(CULPRITS[q.target.culprit]?.label || q.target.culprit)) : (pickedV ? ('Selected: ' + esc(CULPRITS[pickedV]?.short || pickedV)) : 'Click an artery')}</span></div></div>
-              <div class="cu-stage-wrap">
+              <div class="cu-stage-toolbar">
                 ${renderCamBarHtml(false)}
+              </div>
+              <div class="cu-stage-wrap">
                 <div class="cu-canvas-box" data-heart-slot></div>
               </div>
               <div class="cu-vessel-pills" role="group" aria-label="Or pick vessel directly">${vesselChoices.map(([vk, lbl]) => `<button type="button" class="cu-btn${qAnswered && vk === q.target.culprit ? ' is-correct' : (qAnswered && pickedV === vk && !qCorrect ? ' is-wrong' : '')}" data-chal-vessel="${vk}" aria-pressed="${pickedV === vk}" ${qAnswered ? 'disabled' : ''}>${lbl}</button>`).join('')}</div>
@@ -4710,9 +4857,9 @@
               <span class="cu-kicker" style="margin:0">Selected vessel</span>
               <strong>${pickedV ? esc(CULPRITS[pickedV]?.label || pickedV) : 'None selected yet'}</strong>
             </div>
-            ${!qAnswered ? `<button type="button" class="cu-btn cu-primary" data-action="chal-check-place" ${pickedV ? '' : 'disabled'}>Lock in clot location</button>`
-              : `<div class="cu-drill-banner ${qCorrect ? 'is-ok' : 'is-bad'}"><strong>${qCorrect ? 'Exact culprit!' : 'Expected: ' + esc(CULPRITS[q.target.culprit]?.label || q.target.name)}</strong><p style="margin:4px 0 0">${esc(narTarget.summary)}</p></div>
-                 <button type="button" class="cu-btn cu-primary" data-action="next-chal">${ch.qIdx === 9 ? 'Finish Exam' : 'Next Question →'}</button>`}
+            ${!qAnswered ? `<button type="button" class="cu-btn cu-primary" data-action="chal-check-place" ${pickedV ? '' : 'disabled'}>Confirm vessel localization</button>`
+              : `<div class="cu-drill-banner ${qCorrect ? 'is-ok' : 'is-bad'}"><strong>${qCorrect ? 'Exact localization!' : 'Expected: ' + esc(CULPRITS[q.target.culprit]?.label || q.target.name)}</strong><p style="margin:4px 0 0">${esc(narTarget.summary)}</p></div>
+                 <button type="button" class="cu-btn cu-primary" data-action="next-chal">${ch.qIdx === 9 ? 'Finish OSCE' : 'Next Station →'}</button>`}
           </aside>`;
         } else if (q.kind === 'predict') {
           const predObj = (ans && ans.preds) || {};
@@ -4720,13 +4867,15 @@
           leftHtml = `<div class="cu-main-col">
             <section class="cu-card" aria-label="Occluded 3D coronary tree">
               <div class="cu-card-head"><div class="cu-card-title"><h2>Occluded Artery · ${esc(q.target.name)}</h2><span class="cu-mono-meta">${esc(q.target.sub)}</span></div></div>
-              <div class="cu-stage-wrap">
+              <div class="cu-stage-toolbar">
                 ${renderCamBarHtml(false)}
+              </div>
+              <div class="cu-stage-wrap">
                 <div class="cu-canvas-box" data-heart-slot></div>
               </div>
             </section>
-            <section class="cu-card" aria-label="Predict ST shifts grid">
-              <div class="cu-card-head"><div class="cu-card-title"><h2>Predict Each Lead (Tap: Flat → STE ↑ → STD ↓)</h2><span class="cu-mono-meta">${Object.keys(predObj).length} tagged</span></div></div>
+            <section class="cu-card" aria-label="Score ST shifts grid">
+              <div class="cu-card-head"><div class="cu-card-title"><h2>Score Each Lead (Cycle: Flat → STE ↑ → STD ↓)</h2><span class="cu-mono-meta">${Object.keys(predObj).length} tagged</span></div></div>
               <div class="cu-ecg-body">
                 <div class="cu-predict-grid">${leadOrder.map(l => {
                   const val = predObj[l] || 'flat';
@@ -4775,17 +4924,17 @@
         </div>
         ${ch.done ? `<div class="cu-panel-box">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-            <h2 style="margin:0">Challenge Complete · ${score} / 10</h2>
-            <button type="button" class="cu-btn cu-primary" data-action="restart-chal">Try another 10 cases</button>
+            <h2 style="margin:0">Board OSCE Complete · ${score} / 10</h2>
+            <button type="button" class="cu-btn cu-primary" data-action="restart-chal">Start new 10-station OSCE</button>
           </div>
-          <p class="cu-ctrl-help" style="margin:0">Review any missed item below or open it straight in Explore with live 3D anatomy and drug guardrails.</p>
+          <p class="cu-ctrl-help" style="margin:0">Review any missed item below or inspect its 3D flow and pharmacology guardrails in Live Lab.</p>
           <div class="cu-chal-summary-list">${ch.questions.map((qq, i) => {
             const ok = isChallengeCorrect(qq, ch.answers[i]);
             return `<div class="cu-map-row">
               <span><strong>Q${i + 1}</strong> · ${esc(qq.target.name)} <span class="cu-mono-meta">(${esc(qq.kind)})</span></span>
               <span style="display:inline-flex;align-items:center;gap:8px;flex:none">
                 <span class="cu-status-badge ${ok ? 'is-ok' : 'is-bad'}">${ok ? '✓ Pass' : '✕ Review'}</span>
-                <button type="button" class="cu-chip" data-load-state='${esc(JSON.stringify(qq.target))}'>Explore →</button>
+                <button type="button" class="cu-chip" data-load-state='${esc(JSON.stringify(qq.target))}'>Live Lab →</button>
               </span>
             </div>`;
           }).join('')}</div>
@@ -4811,12 +4960,12 @@
       host.innerHTML = `<div class="culprit-studio">
         <header class="cu-top">
           <div class="cu-top-brand">
-            <p class="cu-kicker">The EM Pocket · Bedside Ischemia &amp; OMI Studio</p>
-            <h1>OMI &amp; Culprit Studio</h1>
-            <p class="cu-sub">Occlude an artery. Watch the 12-lead, POCUS &amp; OMI criteria answer.</p>
+            <p class="cu-kicker">The EM Pocket · Emergent Cardiology Workstation</p>
+            <h1>Cardiac Vector &amp; POCUS Lab</h1>
+            <p class="cu-sub">Simulate coronary flow, 3D electrophysiology, 12-lead vectors &amp; bedside TTE in real time.</p>
           </div>
           <div class="cu-top-right">
-            <div class="cu-mode-bar" role="tablist" aria-label="Studio modes">${[['explore', 'Explore'], ['course', 'OMI Playbook'], ['cases', 'Resus Bay'], ['drill', 'Drill'], ['challenge', 'Challenge']].map(([k, l]) => `<button type="button" class="cu-mode-btn" role="tab" data-mode="${k}" aria-selected="${state.mode === k}">${l}</button>`).join('')}</div>
+            <div class="cu-mode-bar" role="tablist" aria-label="Workstation modes">${[['explore', 'Live Lab'], ['cases', 'ED Resus'], ['drill', 'Pattern Reflex'], ['course', 'Vector Guide'], ['challenge', 'Board OSCE']].map(([k, l]) => `<button type="button" class="cu-mode-btn" role="tab" data-mode="${k}" aria-selected="${state.mode === k}">${l}</button>`).join('')}</div>
             <div class="cu-level-bar" role="group" aria-label="Trainee depth level">
               <span class="cu-level-lbl">Depth</span>
               ${[['novice', 'Medic', 'Clerkship / Medic'], ['resident', 'Resident', 'EM Resident'], ['fellow', 'Fellow', 'OMI Fellow']].map(([k, shortL, fullL]) => `<button type="button" class="cu-level-btn" data-level="${k}" aria-pressed="${state.level === k}" title="${fullL}">${shortL}</button>`).join('')}
@@ -4825,15 +4974,15 @@
         </header>
         ${state.mode === 'explore' ? renderExplore(m, ecg) : state.mode === 'course' ? renderCourse() : state.mode === 'cases' ? renderShiftCases() : state.mode === 'challenge' ? renderChallenge() : renderDrill()}
         <details class="cu-about">
-          <summary>About the model &amp; clinical scope</summary>
+          <summary>Architecture, physiological model &amp; clinical scope</summary>
           <div class="cu-about-grid">
-            <p><strong>What it simulates.</strong> The left ventricle is modeled across 17 AHA segments plus 2 RV walls. Each artery owns a share of regional perfusion that shifts with dominance, wraparound LAD, and ramus anatomy.</p>
-            <p><strong>How the ECG is made.</strong> Limb leads synthesize I and II directly and derive III, aVR, aVL, and aVF algebraically so reciprocal shifts obey Einthoven and Goldberger geometry. Precordial leads combine 3D vector projection with regional wall proximity.</p>
-            <p><strong>Time course &amp; Echo.</strong> Hyperacute T waves precede acute ST elevation, terminal QRS distortion, Q waves, and Wellens reperfusion patterns. Four B-mode POCUS windows derive systolic thickening, RWMA grades, LVEF, and WMSI directly from segmental perfusion loss.</p>
-            <p><strong>Limits &amp; Guidelines.</strong> Aligned with Fifth UDMI (2026) and 2025 ACC/AHA/ACEP/NAEMSP/SCAI ACS guidance. Teaching simulation with idealized amplitudes — always correlate with real patient presentation, serial tracings, and institutional protocols.</p>
+            <p><strong>Original Workstation Engine.</strong> Built independently inside The EM Pocket: 19-segment myocardial perfusion allocation (17 AHA LV + 2 RV walls), dynamic dominance/wraparound/ramus branching, and synchronized intracardiac pressure-valve biomechanics.</p>
+            <p><strong>Electrophysiology &amp; Geometry.</strong> Limb leads synthesize I and II directly and derive III, aVR, aVL, and aVF algebraically so reciprocal shifts strictly preserve Einthoven and Goldberger identities; chest leads combine 3D injury vectors with segmental proximity.</p>
+            <p><strong>Evolution &amp; POCUS Coupling.</strong> Time-course progression models hyperacute T waves, J-point elevation, terminal QRS distortion, Q waves, and Wellens patterns while 4 B-mode ultrasound windows drive regional thickening, LVEF, and WMSI.</p>
+            <p><strong>Scope &amp; Guidelines.</strong> Aligned with Fifth UDMI (2026) and 2025 ACC/AHA/ACEP/NAEMSP/SCAI ACS guidance for bedside education. Teaching simulation only — always correlate with real clinical findings, serial ECGs, and local protocols.</p>
           </div>
         </details>
-        <p class="cu-caveat">Educational simulation only — never replaces clinical judgment or institutional protocols.</p>
+        <p class="cu-caveat">The EM Pocket independent educational simulation — never replaces bedside clinical judgment or institutional protocols.</p>
       </div>`;
       const slot = host.querySelector('[data-heart-slot]');
       if (slot) {
@@ -4886,7 +5035,7 @@
         const hz = (clamp(curEcg.rate, 36, 170) / 60) * speedMult;
         echoPhase = (echoPhase + dt * hz) % 1;
         drawAllEchoes(m, curEcg);
-        if (state.spin) state.yaw += dt * 0.55;
+        if (state.spin) state.yaw += dt * 0.34;
         const cyc = renderHeartStage(m, curEcg, dt * speedMult);
         syncCycleDockUI(cyc);
         if (state.playingEvolution) {
@@ -4939,6 +5088,11 @@
         renderAll();
         return;
       }
+      const leadFocusEl = ev.target.closest('[data-focus-lead]');
+      if (leadFocusEl && !ev.target.closest('button')) {
+        focusLeadEye(leadFocusEl.dataset.focusLead);
+        return;
+      }
       const btn = ev.target.closest('button'); if (!btn) return;
       if (btn.dataset.mode) {
         if (state.mode === 'drill') state.drill.running = false;
@@ -4975,6 +5129,7 @@
         return;
       }
       if (btn.dataset.overlay) { state[btn.dataset.overlay] = !state[btn.dataset.overlay]; renderAll(); return; }
+      if (btn.dataset.ecgTheme) { state.ecgTheme = ['auto', 'paper', 'scope'].includes(btn.dataset.ecgTheme) ? btn.dataset.ecgTheme : 'auto'; renderAll(); return; }
       if (btn.dataset.step) { state.abComparePrev = null; stepProxDist(Number(btn.dataset.step)); return; }
       if (btn.dataset.rep) { state.reperfusion = btn.dataset.rep; state.abComparePrev = null; renderAll(); return; }
       if (btn.dataset.phaseJump) { state.phase = Number(btn.dataset.phaseJump); state.playingEvolution = false; renderAll(); return; }
@@ -5113,6 +5268,11 @@
         if (pick) { state.shiftCaseIdx = pick.idx; state.shiftMinutes = 0; state.shiftActions = { repeat: false, supp: false, echo: false, trop: false, asa: false, gtn: false, fluid: false, calc: false }; state.shiftOutcome = null; renderAll(); }
       }
       else if (act === 'ab-compare') { toggleABCompare(); }
+      else if (act === 'scroll-scenarios') {
+        if (state.rightTab !== 'syndromes') { state.rightTab = 'syndromes'; renderAll(); }
+        const dock = host.querySelector('#cu-scen-dock');
+        if (dock && typeof dock.scrollIntoView === 'function') dock.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
       else if (act === 'toggle-echo-pause') { state.echoPaused = !state.echoPaused; if (state.mode === 'explore') syncExploreLiveUI(); else renderAll(); }
       else if (act === 'rate-auto') { state.rateOverride = null; if (state.mode === 'explore') syncExploreLiveUI(); else renderAll(); }
       else if (act === 'clear-clot') { state.culprit = 'none'; state.mimic = 'none'; state.activePreset = ''; state.abComparePrev = null; renderAll(); }
@@ -5187,6 +5347,10 @@
       if (timeLabels) timeLabels.innerHTML = renderTimeLabelsHtml();
       const salvageSlot = host.querySelector('[data-cu-salvage-slot]');
       if (salvageSlot) salvageSlot.innerHTML = renderSalvageHtml(m, ctx.salvage);
+      const triageSlot = host.querySelector('[data-cu-triage-slot]');
+      if (triageSlot) triageSlot.innerHTML = renderTriageBannerHtml(m, ecg, ctx);
+      const lesionSlot = host.querySelector('[data-cu-lesion-slot]');
+      if (lesionSlot) lesionSlot.innerHTML = renderLesionDockHtml(m);
 
       host.querySelectorAll('[data-control="rate"]').forEach(el => {
         el.value = String(ecg.rate);
@@ -5203,7 +5367,7 @@
       const ecgMeta = host.querySelector('[data-ecg-rate-meta]');
       if (ecgMeta) ecgMeta.textContent = `${ecg.rate} bpm${ecg.isCustomRate ? ' (manual · auto ' + ecg.autoRate + ')' : ''} · PR ${ecg.prMs} ms · QRS ${ecg.qrsMs} ms`;
       const echoMeta = host.querySelector('[data-echo-head-meta]');
-      if (echoMeta) echoMeta.textContent = `LVEF ≈ ${m.lvef}% · WMSI ${m.wmsi}`;
+      if (echoMeta) echoMeta.textContent = `LVEF ≈ ${m.lvef}% · WMSI ${m.wmsi} · ${ecg.rate} bpm (${state.echoPaused ? 'Paused' : Number(state.echoSpeed || 0.5) + '×'})`;
       const rwmaEl = host.querySelector('[data-cu-rwma]');
       if (rwmaEl) rwmaEl.innerHTML = renderRwmaHtml(m);
       const subendoVal = host.querySelector('[data-subendo-val]');
@@ -5226,6 +5390,11 @@
       if (ev.target.dataset.control === 'phase') { state.phase = Number(ev.target.value); state.playingEvolution = false; syncExploreLiveUI(); }
       else if (ev.target.dataset.control === 'subendocardial') { state.subendocardial = Number(ev.target.value); syncExploreLiveUI(); }
       else if (ev.target.dataset.control === 'rate') { state.rateOverride = Number(ev.target.value); syncExploreLiveUI(); }
+      else if (ev.target.dataset.control === 'scen-filter') {
+        state.scenFilter = ev.target.value || '';
+        const listEl = host.querySelector('[data-cu-scen-list]');
+        if (listEl) listEl.innerHTML = renderScenarioGroupsHtml();
+      }
       else if (ev.target.dataset.control === 'cycle-phase') {
         echoPhase = clamp(Number(ev.target.value), 0, 0.999);
         state.echoPaused = true;
@@ -5256,6 +5425,12 @@
       }
     }, true);
     host.addEventListener('keydown', ev => {
+      const vecHit = ev.target && ev.target.closest ? ev.target.closest('.cu-vec-hit[data-focus-lead]') : null;
+      if (vecHit && (ev.key === 'Enter' || ev.key === ' ')) {
+        ev.preventDefault();
+        focusLeadEye(vecHit.dataset.focusLead);
+        return;
+      }
       const tab = ev.target && ev.target.closest ? ev.target.closest('[role="tab"]') : null;
       if (!tab) return;
       const list = tab.closest('[role="tablist"]');

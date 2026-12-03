@@ -268,11 +268,11 @@
   let v=0;
   if(kind==='flutter'){const phase=((t%200)+200)%200;v+=interpolate(phase,[[0,0],[145,-.22],[200,0]]);}
   for(const p of data.p)v+=interpolate(t-p.on,[[0,0],[20,p.amp*.65],[40,p.amp],[60,p.amp*.65],[80,0]],true);
-  for(const beat of data.beats){const d=t-beat.on,w=beat.qrs;let shape=[[0,0],[w*.18,-.12],[w*.4,1],[w*.7,-.25],[w,0]],ta=.28,st=0;
+  for(const beat of data.beats){const d=t-beat.on,w=beat.qrs;let shape=[[0,0],[w*.18,-.12],[w*.4,1],[w*.7,-.25],[w,0]],ta=.28,st=0,smoothQrs=false;
    if(beat.ectopic||kind==='paced'){shape=[[0,0],[w*.23,.3],[w*.55,1.2],[w*.8,.4],[w,0]];ta=-.35;}
    if(kind==='rbbb'){shape=lane===0?[[0,0],[25,.35],[50,-.4],[100,1.0],[150,0]]:[[0,0],[25,1],[55,0],[105,-.5],[150,0]];ta=lane===0?-.25:.25;}
-   if(kind==='lbbb'){shape=lane===0?[[0,0],[25,.12],[85,-1.1],[160,0]]:[[0,0],[45,.95],[75,.7],[110,1.05],[160,0]];ta=lane===0?.3:-.3;st=lane===0?.1:-.1;}
-   v+=interpolate(d,shape);v+=interpolate(d,[[w,0],[w+20,st],[w+60,st],[(w+beat.qt)/2,ta],[beat.qt,0]],true);
+   if(kind==='lbbb'){ta=lane===0?.3:-.3;st=lane===0?.1:-.1;shape=lane===0?[[0,0],[25,.12],[85,-1.1],[160,st]]:[[0,0],[42,.95],[76,.74],[112,1.05],[160,st]];smoothQrs=true;}
+   v+=interpolate(d,shape,smoothQrs);v+=interpolate(d,[[w,st],[w+60,st],[(w+beat.qt)/2,ta],[beat.qt,0]],true);
    if(kind==='paced')v+=interpolate(d,[[-14,0],[-12,1.5],[-10,0]]);
   }
   return v;

@@ -343,4 +343,19 @@ test('dynamic heart rate override and systolic duty cycle adjust ECG R-R interva
     assert.equal(cycLbbb.rbbStalled, false);
     assert.ok(cycLbbb.beatRV > 0.2 && cycLbbb.beatLV === 0, 'LBBB creates early RV contraction ahead of delayed LV activation');
     assert.ok(cycLbbb.sysBP < cycSys.sysBP, 'massive anterior injury reduces systolic perfusion pressure relative to normal');
+
+    // J-point waveform fidelity on Baseline LBBB, LBBB+OMI, and Early Repolarisation fishhook notch
+    const baseLbbbEcg = Culprit.ecgForState(Object.assign({}, base, { culprit: 'none', conduction: 'lbbb' }), Culprit.computeModel(Object.assign({}, base, { culprit: 'none', conduction: 'lbbb' })));
+    const lbbbJ = baseLbbbEcg.prMs + 40 + baseLbbbEcg.qrsMs;
+    assert.equal(baseLbbbEcg.ste.length, 0, 'baseline LBBB expected discordant offsets do not false-trigger STE pills');
+    for (const k of ['I', 'II', 'III', 'aVL', 'V1', 'V2', 'V5', 'V6']) {
+        assert.ok(Math.abs(Culprit.leadWaveformSample(baseLbbbEcg.leads[k], lbbbJ, baseLbbbEcg, false) - baseLbbbEcg.leads[k].st) < 0.03, `LBBB J-point accuracy in ${k}`);
+    }
+    const berEcg = Culprit.ecgForState(Object.assign({}, base, { culprit: 'none', mimic: 'earlyrep' }), Culprit.computeModel(Object.assign({}, base, { culprit: 'none', mimic: 'earlyrep' })));
+    const berJ = berEcg.prMs + 40 + berEcg.qrsMs;
+    assert.ok(Math.abs(Culprit.leadWaveformSample(berEcg.leads.V4, berJ, berEcg, false) - berEcg.leads.V4.st) < 0.02, 'early repol fishhook notch does not corrupt V4 J-point elevation');
+    const wbEcg = Culprit.ecgForState(Object.assign({}, base, { culprit: 'lad-prox', phase: 0.65, reperfusion: 'rep-late' }), autoModel);
+    assert.equal(wbEcg.leads.V2.qDepth, 0, 'Wellens Type B preserves R waves without pathologic anterior Q waves');
+    const takoEcg = Culprit.ecgForState(Object.assign({}, base, { culprit: 'none', mimic: 'takotsubo' }), Culprit.computeModel(Object.assign({}, base, { culprit: 'none', mimic: 'takotsubo' })));
+    assert.ok(takoEcg.leads.V4.tAmp <= -0.20, 'Takotsubo displays negative precordial T-wave inversion in V4');
 });
