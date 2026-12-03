@@ -1077,7 +1077,7 @@ test('enlarged bold text fits the complete reading and learning flows at 320px',
 
 test('every route names itself in the document title',async t=>{
     if(!await ready(t))return;
-    for(const [route,title] of [['#library','Library · The EM Pocket'],['#learn~home','Learn · The EM Pocket'],['#ecg-hub','ECG · The EM Pocket'],['#ecg-culprit','OMI & Culprit Studio · The EM Pocket'],['#shift','Quick · The EM Pocket'],['#settings','Settings · The EM Pocket'],['#chest-pain','Chest Pain · The EM Pocket']]){
+    for(const [route,title] of [['#library','Library · The EM Pocket'],['#learn~home','Learn · The EM Pocket'],['#ecg-hub','ECG · The EM Pocket'],['#ecg-culprit','Cardiac Vector & POCUS Lab · The EM Pocket'],['#shift','Quick · The EM Pocket'],['#settings','Settings · The EM Pocket'],['#chest-pain','Chest Pain · The EM Pocket']]){
         await load(route,300);
         assert.equal(await evaluate(`document.title`),title,route);
     }

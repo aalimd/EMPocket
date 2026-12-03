@@ -312,11 +312,14 @@
       if(!suppress){
         const detail=host.querySelector('.explorer-explanation'),targets=item.findings[state.finding].targets;
         state.region=Math.min(state.region,targets.length-1);
-        const [x,y,w,h]=targets[state.region],pad=20;
+        const [x,y,w,h]=targets[state.region];
+        const boxW=Math.min(item.width,Math.max(220,w+72)),boxH=Math.min(item.height,Math.max(155,h+52));
+        const cx=x+w/2,cy=y+h/2;
+        const left=Math.max(0,Math.min(item.width-boxW,cx-boxW/2)),top=Math.max(0,Math.min(item.height-boxH,cy-boxH/2));
         const preview=document.createElement('div');preview.className='explorer-detail';
         preview.innerHTML='<p>Marked region '+(state.region+1)+' of '+targets.length+' · detail view</p>'+instanceSvg(host.querySelector('.explorer-canvas svg').outerHTML,'-detail'+(++sequence))+(targets.length>1?'<button type="button" class="ex-button" data-action="region">Next marked region →</button>':'');
-        const svg=preview.querySelector('svg');const left=Math.max(0,x-pad),top=Math.max(0,y-pad);
-        svg.setAttribute('viewBox',[left,top,Math.min(item.width-left,w+pad*2),Math.min(item.height-top,h+pad*2)].join(' '));
+        const svg=preview.querySelector('svg');
+        svg.setAttribute('viewBox',[left,top,boxW,boxH].join(' '));
         svg.querySelectorAll('[data-region]').forEach(mark=>{mark.removeAttribute('tabindex');mark.removeAttribute('role');mark.removeAttribute('data-region');mark.removeAttribute('aria-label');mark.removeAttribute('aria-pressed');});
         svg.removeAttribute('aria-labelledby');svg.setAttribute('role','img');svg.setAttribute('aria-label','Detail: '+item.findings[state.finding].title);
         detail.prepend(preview);
