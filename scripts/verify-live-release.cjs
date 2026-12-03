@@ -3,7 +3,7 @@
 const { createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { setTimeout: delay } = require('node:timers/promises');
-const domains = ['em.zahrani.net', 'em.aamd.sa', 'empocket.aamd.sa'];
+const domains = Object.freeze(['pocket.theem.org']);
 const checks = {
     'sw.js': /javascript/,
     'assets/app.js': /javascript/,
@@ -49,4 +49,4 @@ async function main() {
     throw new Error('EMPocket production verification failed; inspect Cloudflare Builds and the deployed release before proceeding.');
 }
 if (require.main === module) main().catch(error => { console.error(error.message); process.exitCode = 1; });
-module.exports = { verify };
+module.exports = { verify, domains };
