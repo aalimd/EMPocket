@@ -3618,6 +3618,11 @@
       swirl: false,
       anatomy: { dominance: 'right', wraparound: true, ramus: false },
       rightTab: 'syndromes',   // syndromes | variants | mimics
+      mobTab: 'heart',         // heart | ecg | map | library (mobile <= 760px focus switcher)
+      mobOptsOpen: false,
+      mobEvoOpen: false,
+      mobStageOpen: false,
+      mobAlertOpen: false,
       activePreset: 'lad-prox',
       yaw: CAMS.ap.yaw,
       pitch: CAMS.ap.pitch,
@@ -3732,8 +3737,10 @@
     function renderHeartStage(modelOpt, ecgOpt, flowDt = 0) {
       const { st, model, ecg } = getHeartViewData(modelOpt, ecgOpt);
       const cyc = computeCardiacCycleSnapshot(echoPhase, st, model, ecg);
-      if (heartEngine) heartEngine.draw(st, model, cyc, flowDt);
-      else renderHeartCanvas(heartCanvas, st, model, lastHitList);
+      if (heartBox.offsetParent !== null || heartCanvas.clientWidth > 0) {
+        if (heartEngine) heartEngine.draw(st, model, cyc, flowDt);
+        else renderHeartCanvas(heartCanvas, st, model, lastHitList);
+      }
       return cyc;
     }
 
@@ -4183,8 +4190,8 @@
 
     function renderTriageBannerHtml(model, ecg, ctx) {
       const { alertInfo } = ctx;
-      return `<div class="cu-triage-banner ${alertInfo.cssClass}" aria-live="polite">
-          <div class="cu-alert-head"><span class="cu-alert-pill">${esc(alertInfo.stemiLabel)}</span><span class="cu-mono-meta" data-triage-rate-meta>${ecg.rate} bpm${ecg.isCustomRate ? ' (manual)' : ''} · LVEF ${model.lvef}% · WMSI ${model.wmsi}</span></div>
+      return `<div class="cu-triage-banner ${alertInfo.cssClass}" data-mob-open="${state.mobAlertOpen ? '1' : '0'}" aria-live="polite">
+          <div class="cu-alert-head"><span class="cu-alert-pill">${esc(alertInfo.stemiLabel)}</span><span class="cu-mono-meta" data-triage-rate-meta>${ecg.rate} bpm${ecg.isCustomRate ? ' (manual)' : ''} · LVEF ${model.lvef}% · WMSI ${model.wmsi}</span><button type="button" class="cu-mob-alert-btn" data-action="toggle-mob-alert" aria-expanded="${state.mobAlertOpen}">${state.mobAlertOpen ? 'Less ▴' : 'Details ▾'}</button></div>
           <p class="cu-alert-title">${esc(alertInfo.stemiTitle)}</p>
           <p class="cu-alert-copy">${esc(alertInfo.stemiDetail)}</p>
         </div>`;
@@ -4416,6 +4423,10 @@
       ];
       const isPatent = state.culprit === 'none' && state.mimic === 'none';
 
+      const ecgAlertCount = ecg.ste.length ? (ecg.ste.length + '↑') : (ecg.std.length ? (ecg.std.length + '↓') : '');
+      const activeLayers = [state.showConduction, state.showBloodFlow, state.showVector, state.showAxes, state.xray, state.showLabels].filter(Boolean).length;
+      const repShort = state.reperfusion === 'occluded' ? 'Acute Block' : (state.reperfusion === 'rep-early' ? 'Early Reperf.' : 'Late Reperf.');
+
       return `<div class="cu-quick-strip" role="group" aria-label="Quick clinical syndromes">
         <span class="cu-quick-lbl">Quick Case</span>
         <div class="cu-quick-scroll">
@@ -4425,8 +4436,19 @@
         <button type="button" class="cu-quick-more" data-action="scroll-scenarios" title="Browse all 29 syndromes, vessel variants &amp; confounders">Library 29 ▾</button>
       </div>
 
-      <section class="cu-command-ribbon" aria-label="Clinical triage summary and infarction time course">
+      <nav class="cu-mob-tabs" role="tablist" aria-label="Mobile sections">
+        <button type="button" class="cu-mob-tab" role="tab" data-mob-tab="heart" aria-selected="${state.mobTab === 'heart'}">3D Heart</button>
+        <button type="button" class="cu-mob-tab" role="tab" data-mob-tab="ecg" aria-selected="${state.mobTab === 'ecg'}">12-Lead${ecgAlertCount ? `<span class="cu-mob-badge">${ecgAlertCount}</span>` : ''}</button>
+        <button type="button" class="cu-mob-tab" role="tab" data-mob-tab="map" aria-selected="${state.mobTab === 'map'}">Echo &amp; Map</button>
+        <button type="button" class="cu-mob-tab" role="tab" data-mob-tab="library" aria-selected="${state.mobTab === 'library'}">Cases · 29</button>
+      </nav>
+
+      <section class="cu-command-ribbon" data-mob-evo="${state.mobEvoOpen ? '1' : '0'}" aria-label="Clinical triage summary and infarction time course">
         <div class="cu-ribbon-triage" data-cu-triage-slot>${renderTriageBannerHtml(model, ecg, ctx)}</div>
+        <div class="cu-mob-evo-bar">
+          <span class="cu-mob-evo-sum"><strong>${esc(phaseName)}</strong> · ${repShort} · ${Math.round(salvage.pct)}% salvage</span>
+          <button type="button" class="cu-chip is-compact" data-action="toggle-mob-evo" aria-expanded="${state.mobEvoOpen}">${state.mobEvoOpen ? 'Hide timeline ▴' : 'Time &amp; Lumen ▾'}</button>
+        </div>
         <div class="cu-timeline">
           <div class="cu-timeline-row">
             <button type="button" class="cu-play-circle" data-action="play-time" aria-pressed="${state.playingEvolution}" aria-label="${state.playingEvolution ? 'Pause time course' : 'Play time course'}" title="${state.playingEvolution ? 'Pause time course' : 'Animate time course'}">${state.playingEvolution ? '❚❚' : '▶'}</button>
@@ -4447,8 +4469,12 @@
 
       <div class="cu-explore-grid is-workspace">
         <div class="cu-main-col">
-          <section class="cu-card" aria-label="Interactive 3D living heart telemetry">
-            <div class="cu-stage-toolbar">
+          <section class="cu-card" data-mob-sec="heart" aria-label="Interactive 3D living heart telemetry">
+            <div class="cu-stage-toolbar" data-mob-stage="${state.mobStageOpen ? '1' : '0'}">
+              <div class="cu-mob-stage-bar">
+                <button type="button" class="cu-mob-stage-toggle" data-action="toggle-mob-stage" aria-expanded="${state.mobStageOpen}">${esc(CAM_LABELS[state.activeCam] || 'Frontal')} · Views &amp; Layers (${activeLayers}) ${state.mobStageOpen ? '▴' : '▾'}</button>
+                <button type="button" class="cu-spin-btn" data-action="spin" aria-pressed="${state.spin}">Orbit</button>
+              </div>
               ${renderCamBarHtml(true)}
               <div class="cu-overlay-bar" role="group" aria-label="Physiological visualization layers">
                 <button type="button" data-overlay="showConduction" aria-pressed="${state.showConduction}" title="SA/AV/His/LBB/RBB/Purkinje conduction & action potential"><span class="cu-ov-dot" style="--ov-col:#facc15" aria-hidden="true"></span>Conduction</button>
@@ -4468,7 +4494,7 @@
             ${renderCycleDockHtml(model, ecg, cyc)}
           </section>
 
-          <section class="cu-card" aria-label="12-lead ECG workstation monitor">
+          <section class="cu-card" data-mob-sec="ecg" aria-label="12-lead ECG workstation monitor">
             <div class="cu-card-head">
               <div class="cu-card-title">
                 <h2>12-Lead Diagnostic ECG</h2>
@@ -4490,7 +4516,7 @@
             <div class="cu-ecg-body" data-cu-ecg-body>${renderEcgBodyHtml(model, ecg, ctx)}</div>
           </section>
 
-          <section class="cu-card" aria-label="Curved B-Mode POCUS echo windows">
+          <section class="cu-card" data-mob-sec="map" aria-label="Curved B-Mode POCUS echo windows">
             <div class="cu-card-head">
               <div class="cu-card-title">
                 <h2>Bedside POCUS · 4-View TTE</h2>
@@ -4513,9 +4539,9 @@
         </div>
 
         <div class="cu-side-col">
-          <aside class="cu-card cu-inspector" data-cu-inspector aria-label="Myocardial territory, pharmacology guardrails and bedside differential">${renderInspectorHtml(model, ecg, ctx)}</aside>
+          <aside class="cu-card cu-inspector" data-mob-sec="map" data-cu-inspector aria-label="Myocardial territory, pharmacology guardrails and bedside differential">${renderInspectorHtml(model, ecg, ctx)}</aside>
 
-          <section class="cu-card" id="cu-scen-dock" aria-label="Case library, vessel variants and confounders">
+          <section class="cu-card" id="cu-scen-dock" data-mob-sec="library" aria-label="Case library, vessel variants and confounders">
             <div class="cu-tabs" role="tablist" aria-label="Workspace switchboard">
               <button type="button" class="cu-tab-btn" id="cu-tab-syndromes" role="tab" data-right-tab="syndromes" aria-selected="${state.rightTab === 'syndromes'}">Case Library</button>
               <button type="button" class="cu-tab-btn" id="cu-tab-variants" role="tab" data-right-tab="variants" aria-selected="${state.rightTab === 'variants'}">Vessel Variants</button>
@@ -4957,11 +4983,15 @@
     function renderAll() {
       const m = computeModel(state);
       const ecg = ecgForState(state, m);
-      host.innerHTML = `<div class="culprit-studio">
+      const levelLbl = state.level === 'novice' ? 'Medic' : (state.level === 'fellow' ? 'Fellow' : 'Resident');
+      host.innerHTML = `<div class="culprit-studio" data-mob-tab="${state.mobTab}" data-mob-opts="${state.mobOptsOpen ? '1' : '0'}">
         <header class="cu-top">
           <div class="cu-top-brand">
             <p class="cu-kicker">The EM Pocket · Emergent Cardiology Workstation</p>
-            <h1>Cardiac Vector &amp; POCUS Lab</h1>
+            <div class="cu-top-title-row">
+              <h1>Cardiac Vector &amp; POCUS Lab</h1>
+              <button type="button" class="cu-mob-opts-btn" data-action="toggle-mob-opts" aria-expanded="${state.mobOptsOpen}" aria-label="Toggle trainee depth options">${levelLbl} ▾</button>
+            </div>
             <p class="cu-sub">Simulate coronary flow, 3D electrophysiology, 12-lead vectors &amp; bedside TTE in real time.</p>
           </div>
           <div class="cu-top-right">
@@ -5116,6 +5146,7 @@
         renderAll();
         return;
       }
+      if (btn.dataset.mobTab) { state.mobTab = btn.dataset.mobTab; renderAll(); return; }
       if (btn.dataset.preset) { applyPreset(btn.dataset.preset); return; }
       if (btn.dataset.rightTab) { state.rightTab = btn.dataset.rightTab; renderAll(); return; }
       if (btn.dataset.cam && CAMS[btn.dataset.cam]) {
@@ -5268,9 +5299,15 @@
         if (pick) { state.shiftCaseIdx = pick.idx; state.shiftMinutes = 0; state.shiftActions = { repeat: false, supp: false, echo: false, trop: false, asa: false, gtn: false, fluid: false, calc: false }; state.shiftOutcome = null; renderAll(); }
       }
       else if (act === 'ab-compare') { toggleABCompare(); }
+      else if (act === 'toggle-mob-opts') { state.mobOptsOpen = !state.mobOptsOpen; renderAll(); }
+      else if (act === 'toggle-mob-evo') { state.mobEvoOpen = !state.mobEvoOpen; renderAll(); }
+      else if (act === 'toggle-mob-stage') { state.mobStageOpen = !state.mobStageOpen; renderAll(); }
+      else if (act === 'toggle-mob-alert') { state.mobAlertOpen = !state.mobAlertOpen; renderAll(); }
       else if (act === 'scroll-scenarios') {
-        if (state.rightTab !== 'syndromes') { state.rightTab = 'syndromes'; renderAll(); }
-        const dock = host.querySelector('#cu-scen-dock');
+        state.mobTab = 'library';
+        if (state.rightTab !== 'syndromes') state.rightTab = 'syndromes';
+        renderAll();
+        const dock = host.querySelector('#cu-scen-dock') || host.querySelector('.cu-mob-tabs');
         if (dock && typeof dock.scrollIntoView === 'function') dock.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
       else if (act === 'toggle-echo-pause') { state.echoPaused = !state.echoPaused; if (state.mode === 'explore') syncExploreLiveUI(); else renderAll(); }
