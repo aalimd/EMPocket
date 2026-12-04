@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
-const { verify } = require('../scripts/verify-live-release.cjs');
+const { verify, domains } = require('../scripts/verify-live-release.cjs');
 const hash = text => createHash('sha256').update(text).digest('hex');
 const assets = { 'sw.js': 'sw', 'assets/app.js': 'app', 'assets/app.css': 'css', 'manifest.json': '{}' };
 const expected = { project: 'aalimd/EMPocket', commit: 'a'.repeat(40), files: Object.fromEntries(Object.entries(assets).map(([file, body]) => [file, hash(body)])) };
@@ -15,6 +15,10 @@ function mock(overrides = {}) {
         return new Response('Not found', { status: 404 });
     };
 }
+test('production verification uses only the owner-approved domain', () => {
+    assert.deepEqual(domains, ['pocket.theem.org']);
+    assert.ok(Object.isFrozen(domains));
+});
 test('live release verification accepts exact commit and asset bytes', async () => {
     await verify('example.test', expected, mock());
 });
