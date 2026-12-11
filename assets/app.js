@@ -1011,8 +1011,7 @@
     ];
 
     const BEDSIDE_CHIPS = [
-        ['Weight-based doses', '#calc'],
-        ['Clinical calculators', '#calc'],
+        ['Calculators & doses', '#calc'],
         ['Cardiac arrest cycle', '#cardiac-arrest'],
         ['ECG guide', '#ecg'],
         ['Quick reference', '#shift']
