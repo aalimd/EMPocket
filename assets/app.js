@@ -535,6 +535,7 @@
     let patientFilter = 'all';
     let libraryFiltersOpen = false;
     let librarySystem = 'all';
+    let libraryFocus = 'all';
     let caseCursor = 0;
     function isAppWorker(worker) {
         if (!worker || !worker.scriptURL) return false;
@@ -741,7 +742,7 @@
         else if (label) stage.setAttribute('aria-label', label);
     }
     function connectionStatus() {
-        return navigator.onLine === false ? 'Offline · external links unavailable' : 'Online · external links need internet access';
+        return navigator.onLine === false ? 'Offline · links paused' : 'Online · links active';
     }
     function updateConnectionStatus() {
         document.querySelectorAll('[data-connection-status]').forEach(el => { el.textContent = connectionStatus(); });
@@ -932,12 +933,19 @@
 
     function cardHtml(cp) {
         const count = severityCount(cp);
+        const isDx = cp.type === 'diagnosis';
         const label = severityFilter === 'all' ? 'critical' : SEV_LABEL[severityFilter].toLowerCase();
-        return '<button type="button" class="cp-card" data-id="' + cp.id + '" data-cat="' + catFor(cp.id) + '">' +
-            '<div class="cp-ico" data-cat="' + catFor(cp.id) + '" data-id="' + cp.id + '" aria-hidden="true">' + semanticSvg(SEMANTIC_ICONS[catIconKey(catFor(cp.id), cp.id)] || SEMANTIC_ICONS['generic'], 'badge-svg') + '</div>' +
-            '<div class="cp-info"><h3 class="cp-name">' + esc(cp.name) + '</h3><p class="cp-desc">' + esc(cp.tag) + '</p><span class="cp-count">' + count + ' ' + label + ' diagnoses</span></div>' +
+        const countLine = isDx
+            ? ('Diagnosis guide · ' + count + ' ' + label + (count === 1 ? ' trap' : ' traps'))
+            : (count + ' ' + label + (count === 1 ? ' diagnosis' : ' diagnoses'));
+        const cat = catFor(cp.id);
+        return '<button type="button" class="cp-card" data-id="' + cp.id + '" data-cat="' + cat + '">' +
+            '<div class="cp-ico" data-cat="' + cat + '" data-id="' + cp.id + '" aria-hidden="true">' + semanticSvg(SEMANTIC_ICONS[catIconKey(cat, cp.id)] || SEMANTIC_ICONS['generic'], 'badge-svg') + '</div>' +
+            '<div class="cp-info"><h3 class="cp-name">' + esc(cp.name) + '</h3><p class="cp-desc">' + esc(cp.tag) + '</p>' +
+            '<div class="cp-foot"><span class="cp-count">' + countLine + '</span>' +
             (isReviewed(cp.id) ? '<span class="cp-reviewed">' + semanticSvg(SEMANTIC_ICONS['completed'], 'review-check') + ' ' + esc(reviewLabel(cp.id)) + '</span>' : '') +
             (isSaved(cp.id) ? '<span class="cp-saved">' + STAR_SVG.filled + ' Saved</span>' : '') +
+            '</div></div>' +
             '<span class="cp-disclosure" aria-hidden="true">' + semanticSvg(SEMANTIC_ICONS['chevron-right']) + '</span>' +
             '</button>';
     }
@@ -1032,6 +1040,30 @@
             '</div></section>';
     }
 
+    const DX_SUBGROUPS = [
+        { title: 'Cardiorespiratory & vascular', ids: ['acute-coronary-syndrome', 'acute-aortic-syndrome', 'pulmonary-embolism', 'tension-pneumothorax', 'cardiac-tamponade', 'acute-heart-failure', 'cardiogenic-shock', 'acute-asthma-exacerbation', 'copd-exacerbation', 'community-acquired-pneumonia'] },
+        { title: 'Neurology & spine', ids: ['acute-ischemic-stroke', 'transient-ischemic-attack', 'aneurysmal-subarachnoid-hemorrhage', 'spontaneous-intracerebral-hemorrhage', 'acute-bacterial-meningitis', 'convulsive-status-epilepticus', 'cerebral-venous-thrombosis', 'cauda-equina-syndrome', 'spinal-epidural-abscess', 'guillain-barre-syndrome', 'myasthenic-crisis'] },
+        { title: 'Abdomen, GI & vascular', ids: ['esophageal-perforation', 'acute-mesenteric-ischemia', 'ruptured-abdominal-aortic-aneurysm', 'acute-appendicitis', 'small-bowel-obstruction', 'perforated-peptic-ulcer', 'acute-cholecystitis', 'acute-cholangitis', 'acute-pancreatitis', 'acute-diverticulitis', 'bleeding-peptic-ulcer', 'acute-variceal-hemorrhage'] },
+        { title: 'Pelvic, OB/GYN & renal', ids: ['ectopic-pregnancy', 'ovarian-torsion', 'testicular-torsion', 'infected-obstructed-kidney', 'acute-pyelonephritis'] },
+        { title: 'Sepsis & endocrine / metabolic', ids: ['sepsis-and-septic-shock', 'adrenal-crisis', 'diabetic-ketoacidosis', 'hyperosmolar-hyperglycemic-state'] }
+    ];
+
+    function diagnosisGroupBodyHtml(items) {
+        const used = new Set();
+        const parts = [];
+        DX_SUBGROUPS.forEach(sg => {
+            const sub = items.filter(cp => sg.ids.includes(cp.id));
+            if (!sub.length) return;
+            sub.forEach(cp => used.add(cp.id));
+            parts.push('<div class="dx-subgroup"><h4 class="dx-subhead"><span>' + esc(sg.title) + '</span><span>' + sub.length + '</span></h4><div class="cp-grid">' + sub.map(cardHtml).join('') + '</div></div>');
+        });
+        const rest = items.filter(cp => !used.has(cp.id));
+        if (rest.length) {
+            parts.push('<div class="dx-subgroup"><h4 class="dx-subhead"><span>Additional diagnosis guides</span><span>' + rest.length + '</span></h4><div class="cp-grid">' + rest.map(cardHtml).join('') + '</div></div>');
+        }
+        return parts.join('');
+    }
+
     function renderHome(preservePosition) {
         const position = window.scrollY;
         recordBackContext('library');
@@ -1044,21 +1076,31 @@
             stage.innerHTML = '<p class="empty-filter">Could not load presentations. Confirm <code>assets/data.js</code> uploaded with index.html.</p>';
             return;
         }
-        const visible = libraryItems();
-        const isFiltered = librarySystem !== 'all' || patientFilter !== 'all' || severityFilter !== 'all';
+        const baseVisible = libraryItems();
+        const visible = libraryFocus === 'presentations'
+            ? baseVisible.filter(cp => cp.type !== 'diagnosis')
+            : (libraryFocus === 'unreviewed' ? baseVisible.filter(cp => !isReviewed(cp.id)) : baseVisible);
+        const filtered = librarySystem !== 'all' || patientFilter !== 'all' || severityFilter !== 'all' || libraryFocus !== 'all';
         const groupsHtml = GROUPS.map((g, gi) => {
             const items = g.ids.map(id => BY_ID[id]).filter(cp => cp && visible.includes(cp));
             if (!items.length) return '';
-            const cat = catFor(items[0].id);
-            const openAttr = (isFiltered || gi === 0) ? ' open' : '';
+            const isDxGroup = g.title === 'Diagnosis guides';
+            const cat = isDxGroup ? 'diagnosis' : catFor(items[0].id);
+            const openAttr = (filtered || gi === 0) ? ' open' : '';
+            const bodyHtml = isDxGroup ? diagnosisGroupBodyHtml(items) : '<div class="cp-grid">' + items.map(cardHtml).join('') + '</div>';
             return '<section class="home-group" data-cat="' + cat + '">' +
                 '<details class="home-group-acc"' + openAttr + '>' +
                 '<summary class="group-acc-sum"><h3 class="group-title"><span class="ios-icon-badge ios-emoji-badge group-badge cat-' + cat + '" aria-hidden="true">' + getGroupSvg(g.title) + '</span>' + esc(g.title) + ' <span>' + items.length + '</span></h3><span class="group-chev" aria-hidden="true">▾</span></summary>' +
-                '<div class="cp-grid">' + items.map(cardHtml).join('') + '</div></details></section>';
+                bodyHtml + '</details></section>';
         }).join('');
         const visibleCount = visible.length;
-        const filtered = librarySystem !== 'all' || patientFilter !== 'all' || severityFilter !== 'all';
-        const activeFilters = [librarySystem, patientFilter, severityFilter].filter(v => v !== 'all').length;
+        const dxTotal = DATA.filter(cp => cp.type === 'diagnosis').length;
+        const presTotal = DATA.length - dxTotal;
+        const reviewedTotal = DATA.filter(cp => isReviewed(cp.id)).length;
+        const unreviewedTotal = DATA.length - reviewedTotal;
+        const pctReviewed = DATA.length ? Math.round((reviewedTotal / DATA.length) * 100) : 0;
+        const activeFilters = [librarySystem !== 'all', patientFilter !== 'all', severityFilter !== 'all', libraryFocus !== 'all'].filter(Boolean).length;
+        const modeMode = libraryFocus !== 'all' ? libraryFocus : (librarySystem === 'Diagnosis guides' ? 'diagnoses' : 'all');
         stage.innerHTML =
             '<section class="home-intro library-only">' +
             '<div class="home-hero-card">' +
@@ -1070,8 +1112,14 @@
             '<div class="home-meta"><span><span class="meta-dot"></span> ' + DATA.length + ' topics</span><span id="offlineStatus">' + esc(offlineStatus) + '</span><span data-connection-status role="status">' + esc(connectionStatus()) + '</span></div>' +
             '</div></div></section>' +
             '<section class="presentation-library" id="presentationLibrary" aria-labelledby="presentationLibraryTitle" tabindex="-1">' +
-            '<div class="library-head"><div><h2 id="presentationLibraryTitle"><span class="sec-inline-ico" aria-hidden="true">' + semanticSvg(SEMANTIC_ICONS['generic'], 'badge-svg') + '</span> Presentation library</h2><p>' + visibleCount + ' of ' + DATA.length + ' topics · grouped by clinical system</p></div>' +
-            '<a class="design-action" href="#library~saved">' + STAR_SVG.filled + ' <span>Saved topics · ' + savedIds().length + '</span></a></div><div class="library-toolbar"><label class="library-system"><span class="lib-system-label"><span class="lib-ico" aria-hidden="true">' + semanticSvg(SEMANTIC_ICONS['cardio'], 'field-svg') + '</span> Clinical system</span><select id="librarySystem">' +
+            '<div class="library-head"><div><h2 id="presentationLibraryTitle"><span class="sec-inline-ico" aria-hidden="true">' + semanticSvg(SEMANTIC_ICONS['generic'], 'badge-svg') + '</span> Presentation library</h2><p>' + visibleCount + ' of ' + DATA.length + ' topics · ' + reviewedTotal + ' reviewed <span class="lib-prog" aria-hidden="true"><i style="width:' + pctReviewed + '%"></i></span></p></div>' +
+            '<a class="design-action" href="#library~saved">' + STAR_SVG.filled + ' <span>Saved topics · ' + savedIds().length + '</span></a></div>' +
+            '<div class="lib-mode-row" role="group" aria-label="Library focus">' +
+            '<button type="button" class="lib-mode-pill" data-lib-mode="all" aria-pressed="' + (modeMode === 'all') + '">All · ' + DATA.length + '</button>' +
+            '<button type="button" class="lib-mode-pill" data-lib-mode="presentations" aria-pressed="' + (modeMode === 'presentations') + '">Presentations · ' + presTotal + '</button>' +
+            '<button type="button" class="lib-mode-pill" data-lib-mode="diagnoses" aria-pressed="' + (modeMode === 'diagnoses') + '">Diagnosis guides · ' + dxTotal + '</button>' +
+            '<button type="button" class="lib-mode-pill" data-lib-mode="unreviewed" aria-pressed="' + (modeMode === 'unreviewed') + '">To review · ' + unreviewedTotal + '</button></div>' +
+            '<div class="library-toolbar"><label class="library-system"><span class="lib-system-label"><span class="lib-ico" aria-hidden="true">' + semanticSvg(SEMANTIC_ICONS['cardio'], 'field-svg') + '</span> Clinical system</span><select id="librarySystem">' +
             '<option value="all"' + (librarySystem === 'all' ? ' selected' : '') + '>All clinical systems</option>' +
             GROUPS.map(g => '<option value="' + esc(g.title) + '"' + (librarySystem === g.title ? ' selected' : '') + '>' + esc(g.title) + '</option>').join('') + '</select></label>' +
             '<div class="library-filter-controls"><details class="library-filters"' + (libraryFiltersOpen ? ' open' : '') + '><summary><span class="lib-ico" aria-hidden="true">' + semanticSvg(SEMANTIC_ICONS['peds'], 'field-svg') + '</span> Patient context' + (patientFilter !== 'all' ? ' · ' + esc(PATIENT_FILTER_OPTIONS.find(f => f[0] === patientFilter)[1]) : '') + '</summary>' + patientFiltersHtml() + '</details></div></div>' +
@@ -1086,15 +1134,34 @@
                 library.scrollIntoView({ block: 'start', behavior: 'smooth' });
             }
         }));
+        stage.querySelectorAll('[data-lib-mode]').forEach(btn => btn.addEventListener('click', () => {
+            const m = btn.dataset.libMode;
+            if (m === 'diagnoses') {
+                libraryFocus = 'all';
+                librarySystem = 'Diagnosis guides';
+            } else if (m === 'presentations') {
+                libraryFocus = 'presentations';
+                if (librarySystem === 'Diagnosis guides') librarySystem = 'all';
+            } else if (m === 'unreviewed') {
+                libraryFocus = 'unreviewed';
+            } else {
+                libraryFocus = 'all';
+                if (librarySystem === 'Diagnosis guides') librarySystem = 'all';
+            }
+            renderHome(true);
+            const focusBtn = stage.querySelector('[data-lib-mode="' + m + '"]');
+            if (focusBtn) focusBtn.focus({ preventScroll: true });
+        }));
         stage.querySelector('.library-filters').addEventListener('toggle', function () { if (this.isConnected) libraryFiltersOpen = this.open; });
         stage.querySelector('#librarySystem').addEventListener('change', function () {
             librarySystem = this.value;
+            if (librarySystem === 'Diagnosis guides' && libraryFocus === 'presentations') libraryFocus = 'all';
             renderHome(true);
             stage.querySelector('#librarySystem').focus({ preventScroll: true });
         });
         const reset = stage.querySelector('[data-reset-library]');
         if (reset) reset.addEventListener('click', function () {
-            librarySystem = patientFilter = severityFilter = 'all';
+            librarySystem = patientFilter = severityFilter = libraryFocus = 'all';
             document.querySelectorAll('#filterChips .chip').forEach(chip => {
                 const active = chip.dataset.sev === 'all';
                 chip.classList.toggle('active', active);
@@ -2377,10 +2444,10 @@
             trigger.disabled = true;
             trigger.textContent = 'Loading atlas…';
             try {
-                await import('./cardiac-atlas-reference-data.js?v=20261202-atlas-v136');
-                await import('./cardiac-cycle.js?v=20261202-atlas-v136');
-                await import('./cardiac-atlas-model.js?v=20261202-atlas-v136');
-                await import('./cardiac-atlas.js?v=20261202-atlas-v136');
+                await import('./cardiac-atlas-reference-data.js?v=20261202-atlas-v137');
+                await import('./cardiac-cycle.js?v=20261202-atlas-v137');
+                await import('./cardiac-atlas-model.js?v=20261202-atlas-v137');
+                await import('./cardiac-atlas.js?v=20261202-atlas-v137');
                 if (!window.CARDIAC_ATLAS) throw new Error('Cardiac atlas unavailable');
                 if (trigger.isConnected) window.CARDIAC_ATLAS.open(trigger);
             } catch (error) { toast('Cardiac atlas could not load. Refresh and try again.'); }
@@ -2519,7 +2586,7 @@
         const host = stage.querySelector('.ecg-culprit-host');
         const requestedHash = location.hash;
         try {
-            await import('./ecg-culprit.js?v=20261202-atlas-v136');
+            await import('./ecg-culprit.js?v=20261202-atlas-v137');
             if (location.hash !== requestedHash || !host || !host.isConnected) return;
             if (!window.ECG_CULPRIT) throw new Error('Cardiac Vector & POCUS Lab unavailable');
             const modes = ['explore', 'course', 'cases', 'drill', 'challenge'];
@@ -3651,7 +3718,7 @@
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 const hadController = isAppWorker(navigator.serviceWorker.controller);
-                navigator.serviceWorker.register('./sw.js?v=20261202-atlas-v136').then((registration) => {
+                navigator.serviceWorker.register('./sw.js?v=20261202-atlas-v137').then((registration) => {
                     navigator.serviceWorker.ready.then((ready) => {
                         if (ready.scope === new URL('./', location.href).href) setOfflineStatus('Ready for offline use');
                     });
