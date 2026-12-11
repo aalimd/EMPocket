@@ -149,7 +149,6 @@ const TERRITORIES=Object.fromEntries(['lad','lcx','rca'].map(k=>{
  const p=ISCHEMIA_SPECS[k].proximal,[stI,stII,tDeltaI,tDeltaII]=p.limb;
  return [k,{name:{lad:'Anterior example · LAD',lcx:'Lateral example · LCx',rca:'Inferior example · RCA'}[k],leads:p.leads.slice(),reciprocal:p.reciprocal.slice(),description:p.description,overrides:Object.assign(deriveLimbInjury(stI,stII,tDeltaI,tDeltaII,'broad'),p.chest)}];
 }));
-const RHYTHMS={sinus:['Normal sinus rhythm','One sinus impulse initiates atrial and ventricular activation.'],af:['Atrial fibrillation','Disorganized atrial electrical activity with irregular ventricular conduction. There is no consistent P wave.'],vt:['Monomorphic VT','Ventricular activation originates outside normal sinus conduction; this teaching strip includes AV dissociation and selected capture/fusion beats.'],chb:['Complete AV block','Atrial impulses and ventricular escape beats proceed independently. No conducted PR relationship is implied; the block marker is conceptual, because the site of block varies.']};
 const GROUPS={Chambers:['ra','la','rv','lv','septum'],Vessels:['aorta','pa','svc','ivc','pv'],Valves:M.valves,Coronaries:M.arteries,Conduction:['sa','av','his','rbb','lbb','purkinje']};
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function ischemiaProfile(occlusion,site='proximal',phase='acute'){

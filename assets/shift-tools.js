@@ -446,7 +446,7 @@
         return '<span class="st-risk st-risk-' + esc(level) + '">' + esc(text) + '</span>';
     }
 
-    function scoreCardHtml(score) {
+    function scoreCardHtml(score, isOpen) {
         const s = stateFor(score.id);
         const inputs = score.inputs.map(function (input) {
             if (input.type === 'check') {
@@ -468,15 +468,17 @@
         }).join('');
         const confirmation = score.confirmChecks ? '<label class="st-check"><input type="checkbox" data-st-score="' +
             esc(score.id) + '" data-st-key="assessed"' + (s.assessed ? ' checked' : '') + '><span>I assessed all criteria above</span></label>' : '';
-        return '<section class="st-score" data-st-score-card="' + esc(score.id) + '">' +
-            '<div class="st-score-head"><div><h2>' + esc(score.name) + '</h2><p class="st-score-topic">' + esc(score.topic) + '</p></div>' +
-            '<button type="button" class="st-reset" data-st-reset="' + esc(score.id) + '">Reset</button></div>' +
+        return '<details class="st-score st-score-acc" data-st-score-card="' + esc(score.id) + '"' + (isOpen ? ' open' : '') + '>' +
+            '<summary class="st-score-head st-score-summary-btn"><div><h2>' + esc(score.name) + '</h2><p class="st-score-topic">' + esc(score.topic) + '</p></div>' +
+            '<span class="st-score-chev" aria-hidden="true">▾</span></summary>' +
+            '<div class="st-score-body">' +
             '<p class="st-score-summary">' + esc(score.summary) + '</p>' +
             '<div class="st-inputs">' + inputs + confirmation + '</div>' +
-            '<output class="st-result" data-st-result="' + esc(score.id) + '" aria-live="polite"></output>' +
+            '<div class="st-score-foot"><output class="st-result" data-st-result="' + esc(score.id) + '" aria-live="polite"></output>' +
+            '<button type="button" class="st-reset" data-st-reset="' + esc(score.id) + '">Reset</button></div>' +
             '<p class="st-caveat"><strong>Use with care:</strong> ' + esc(score.caveat) + '</p>' +
             '<p class="st-score-link"><a href="' + esc(score.href) + '">Open the full pathway →</a></p>' +
-            '</section>';
+            '</div></details>';
     }
 
     function renderResult(score) {
@@ -785,19 +787,21 @@
 
     const pedsState = { weight: '', age: '', ageUnit: 'years' };
 
-    function pedsCardHtml() {
-        return '<section class="st-score st-peds" data-st-peds>' +
-            '<div class="st-score-head"><div><h2>Pediatric weight-based doses</h2><p class="st-score-topic">Resuscitation &amp; common drugs</p></div>' +
-            '<button type="button" class="st-reset" data-st-peds-reset>Reset</button></div>' +
+    function pedsCardHtml(isOpen) {
+        return '<details class="st-score st-score-acc st-peds" data-st-peds' + (isOpen ? ' open' : '') + '>' +
+            '<summary class="st-score-head st-score-summary-btn"><div><h2>Pediatric weight-based doses</h2><p class="st-score-topic">Resuscitation &amp; common drugs</p></div>' +
+            '<span class="st-score-chev" aria-hidden="true">▾</span></summary>' +
+            '<div class="st-score-body">' +
             '<p class="st-score-summary">Enter a weight to see calculated PALS and common emergency doses. Age gives airway device sizes. Check the indication, concentration and source for each row.</p>' +
             '<div class="st-inputs"><div class="st-peds-inputs">' +
             '<label class="st-field"><span>Measured weight (kg)</span><input type="number" inputmode="decimal" step="any" min="' + MIN_PEDS_WEIGHT + '" max="' + MAX_PEDS_WEIGHT + '" data-st-peds-weight value="' + esc(pedsState.weight) + '" placeholder="e.g. 12"></label>' +
             '<label class="st-field"><span>Age</span><input type="number" inputmode="decimal" step="any" min="0" data-st-peds-age value="' + esc(pedsState.age) + '" placeholder="e.g. 3"></label>' +
             '<label class="st-field"><span>Age unit</span><select data-st-peds-age-unit><option value="years">Years</option><option value="months"' + (pedsState.ageUnit === 'months' ? ' selected' : '') + '>Months</option></select></label>' +
             '</div></div>' +
-            '<output class="st-result" data-st-peds-result aria-live="polite"></output>' +
+            '<div class="st-score-foot"><output class="st-result" data-st-peds-result aria-live="polite"></output>' +
+            '<button type="button" class="st-reset" data-st-peds-reset>Reset</button></div>' +
             '<p class="st-caveat"><strong>Use with care:</strong> Doses follow AHA 2025 PALS for resuscitation and common references for the others; always confirm weight, indication and local protocol. This is an educational aid, not an order set.</p>' +
-            '</section>';
+            '</div></details>';
     }
 
     function renderPeds(root) {
@@ -861,11 +865,12 @@
             if (exactScore) return s.id.toLowerCase() === q;
             return (s.name + ' ' + s.topic + ' ' + s.summary).toLowerCase().indexOf(q) !== -1;
         });
+        const isFocused = Boolean(q || parsed || (facet && facet.key && facet.key !== 'all'));
         const showPeds = facet.pedsOnly || !!parsed || (!exactScore && (!q || /peds|paed|pediatr|weight|pals|dose|resuscitat|airway/.test(q)));
-        const pedsHtml = showPeds ? pedsCardHtml() : '';
+        const pedsHtml = showPeds ? pedsCardHtml(isFocused || facet.pedsOnly) : '';
         const showCpr = !exactScore && (!q || /cpr|arrest|compression|cycle|timer|acls|resuscitat|shock/.test(q));
         const cprHtml = showCpr ? cprCardHtml() : '';
-        const body = list.length ? list.map(scoreCardHtml).join('') : '';
+        const body = list.length ? list.map(function (s) { return scoreCardHtml(s, isFocused); }).join('') : '';
         const facets = '<div class="chip-row" role="group" aria-label="Calculator categories">' +
             CALC_FACETS.map(function (f) {
                 const active = f.key === facet.key;

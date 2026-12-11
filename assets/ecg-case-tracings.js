@@ -101,10 +101,6 @@
     return '<text class="ecg-lead" x="' + x + '" y="' + (y - 25) + '">' + name + '</text><path class="ecg-trace' + (o.qrs > 11 || o.sine ? ' ecg-trace-wide' : '') + '" d="' + trace(x + 16, y, o, 142) + '"/>';
   }
 
-  function longStrip(o, label) {
-    return '<line class="ecg-sep" x1="18" y1="226" x2="702" y2="226"/><text class="ecg-lead ecg-lead-rhy" x="42" y="246">' + esc(label || 'II rhythm strip') + '</text><path class="ecg-trace' + (o.qrs > 11 || o.sine ? ' ecg-trace-wide' : '') + ' ecg-rhythm" d="' + trace(58, 270, o, 620) + '"/>';
-  }
-
   function pWaves(y, start, end, cycle) {
     var d = '';
     for (var x = start; x < end; x += cycle) d += 'M' + x + ',' + y + ' C' + (x + 4) + ',' + (y - 4) + ' ' + (x + 8) + ',' + (y - 4) + ' ' + (x + 12) + ',' + y;
@@ -156,23 +152,6 @@
         isWide = morphology.qrs > 11 || morphology.sine;
       }
       body += '<text class="ecg-lead" x="42" y="' + (y - (useEngine ? 24 : 36)) + '">' + esc(leadName) + '</text><path class="ecg-trace' + (isWide ? ' ecg-trace-wide' : '') + '" d="' + traceD + '"' + (useEngine ? '' : ' transform="translate(-64,' + (-y * .5) + ') scale(2,1.5)"') + '/>';
-      // Overlay X positions: engine uses physiological first-beat J; schematic uses 64+26+w.
-      function overlayJX() {
-        if (useEngine) {
-          try { return window.ECG_ENGINE.focusedFirstJX(enginePattern, Object.assign({}, spec.engineOpts)); }
-          catch (e2) { /* fall through */ }
-        }
-        var wOld = morphology.qrs || 8;
-        return 64 + 26 + wOld;
-      }
-      function overlayApexX() {
-        if (useEngine) {
-          try { return window.ECG_ENGINE.focusedApexX(leadName, enginePattern, Object.assign({}, spec.engineOpts)); }
-          catch (e3) { /* fall through */ }
-        }
-        var awOld = morphology.qrs || 8;
-        return 64 + 26 + awOld + 22;
-      }
       if (spec.stHighlight && morphology.st) {
         var jx2, jy2, col;
         if (useEngine) {

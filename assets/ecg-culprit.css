@@ -5,7 +5,6 @@
 .culprit-studio {
   --cu-bg: var(--bg);
   --cu-card: var(--card);
-  --cu-panel: var(--card-elevated, var(--card));
   --cu-surface-2: color-mix(in srgb, var(--ink) 4.5%, var(--bg));
   --cu-line: var(--line);
   --cu-ink: var(--ink);
@@ -498,6 +497,12 @@
   color: #eaf4fb;
   overflow: hidden;
   min-height: clamp(276px, 34dvh, 332px);
+}
+
+[data-theme="light"] .cu-stage-wrap {
+  background: radial-gradient(circle at 50% 44%, #1e334a 0%, #0e1b2c 78%);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 
 .cu-canvas-box {
@@ -2662,14 +2667,14 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 28px;
-    padding: 3px 10px;
+    min-height: 36px;
+    padding: 4px 11px;
     border-radius: 999px;
     border: 1px solid var(--cu-line);
     background: var(--cu-bg);
     color: var(--cu-muted);
     font: inherit;
-    font-size: 0.72rem;
+    font-size: 0.74rem;
     font-weight: 700;
     cursor: pointer;
     flex: none;
@@ -2701,9 +2706,9 @@
     flex: 1 1 auto;
     text-align: center;
     border-radius: 9px;
-    padding: 5px 8px;
-    min-height: 30px;
-    font-size: 0.73rem;
+    padding: 6px 8px;
+    min-height: 36px;
+    font-size: 0.74rem;
   }
 
   .cu-level-bar {
@@ -2719,8 +2724,8 @@
   }
 
   .cu-quick-strip {
-    padding: 5px 7px;
-    gap: 5px;
+    padding: 6px 7px;
+    gap: 6px;
     border-radius: 12px;
   }
 
@@ -2729,16 +2734,21 @@
   }
 
   .cu-quick-scroll {
-    padding-right: 12px;
-    mask-image: linear-gradient(to right, #000 88%, transparent 100%);
-    -webkit-mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+    padding-right: 16px;
+    mask-image: linear-gradient(to right, #000 82%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, #000 82%, transparent 100%);
   }
 
   .cu-quick-btn,
   .cu-quick-more {
-    min-height: 28px;
-    padding: 3px 9px;
-    font-size: 0.72rem;
+    min-height: 36px;
+    padding: 4px 10px;
+    font-size: 0.74rem;
+  }
+
+  .cu-quick-more {
+    flex: none;
+    margin-left: 2px;
   }
 
   .cu-mob-tabs {
@@ -2760,8 +2770,8 @@
     align-items: center;
     justify-content: center;
     gap: 4px;
-    min-height: 34px;
-    padding: 4px 3px;
+    min-height: 38px;
+    padding: 5px 3px;
     border: 1px solid transparent;
     border-radius: 9px;
     background: transparent;
@@ -2877,14 +2887,14 @@
   .cu-mob-stage-toggle {
     flex: 1 1 auto;
     text-align: left;
-    min-height: 30px;
-    padding: 4px 10px;
+    min-height: 36px;
+    padding: 5px 10px;
     border-radius: 9px;
     border: 1px solid var(--cu-line);
     background: var(--cu-bg);
     color: var(--cu-ink);
     font: inherit;
-    font-size: 0.73rem;
+    font-size: 0.74rem;
     font-weight: 700;
     cursor: pointer;
   }

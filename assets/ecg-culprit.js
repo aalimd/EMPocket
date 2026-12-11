@@ -1107,7 +1107,6 @@
     const subendo = state.subendocardial || 0;
     const lossMap = Object.fromEntries(model.segStates.map(s => [s.seg.id, s.loss]));
     const rvAtRisk = ((lossMap[18] || 0) + (lossMap[19] || 0)) / 2 >= 0.35;
-    const postAtRisk = ((lossMap[5] || 0) + (lossMap[11] || 0)) / 2 >= 0.40;
     const drugs = [];
 
     if (mimic !== 'none') {

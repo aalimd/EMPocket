@@ -265,7 +265,8 @@
 .ca-gate .ca-gate-form h2{margin:0;font:750 19px/1.2 system-ui,sans-serif;color:#eef9fd}
 .ca-gate .ca-gate-form p{margin:0;color:#bfdae4}
 .ca-gate .ca-gate-form .ca-muted{color:#a6c0cc;font-size:12px;margin-top:4px}
-.ca-gate .ca-gate-input{width:100%;box-sizing:border-box;border:1px solid #40606e;background:#0c202d;color:#edfaff;padding:11px;border-radius:9px;font:inherit;letter-spacing:3px}
+.ca-gate .ca-gate-input{width:100%;box-sizing:border-box;border:1px solid #40606e;background:#0c202d;color:#edfaff;padding:11px;min-height:44px;border-radius:9px;font:inherit;letter-spacing:.12em}
+.ca-gate .ca-gate-input::placeholder{letter-spacing:normal}
 .ca-gate .ca-gate-input:focus-visible{outline:3px solid #ffe29d;outline-offset:2px}
 .ca-gate .ca-gate-error{color:#ffb2a4;font-size:12px;margin:0}
 .ca-gate .ca-gate-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
@@ -324,6 +325,60 @@
  .ca-atlas .ca-mob-tab[aria-pressed=true]{background:#164b43;border-color:var(--ca-accent);color:#eafcff}
  .ca-atlas .ca-live{padding:7px 9px}
  .ca-atlas .ca-live .cc-ecg-svg{height:38px}
- .ca-atlas .ca-live-jump{margin-top:5px;min-height:30px}
+ .ca-atlas .ca-live-jump{margin-top:5px;min-height:36px}
+ .ca-atlas .ca-tab{min-height:38px}
+ .ca-atlas .ca-mob-tab,.ca-atlas .ca-toolbar .ca-button,.ca-atlas .ca-model-options .ca-button,.ca-atlas .ca-live-chips .ca-chip,.ca-atlas .ca-pick-more{min-height:36px}
  .ca-atlas #ca-trace-title{display:none}
 }
+html[data-theme=dark] .ca-atlas{--ca-bg:var(--bg,#0a0f16);--ca-panel:var(--card,#121923);--ca-line:var(--line,#223042);--ca-text:var(--ink,#f3f6f9);--ca-muted:var(--ink-soft,#a0b3c6);--ca-accent:var(--accent,#34d399);font-size:calc(14px * var(--type-scale,1));border-color:var(--line)}
+html[data-theme=dark] .ca-atlas .ca-top{background:color-mix(in srgb,var(--ca-bg) 96%,transparent)}
+html[data-theme=light] .ca-atlas{--ca-bg:var(--bg,#f6f8f7);--ca-panel:var(--card,#ffffff);--ca-line:var(--line,#d7e2dc);--ca-text:var(--ink,#172b28);--ca-muted:var(--ink-soft,#4b635d);--ca-accent:var(--accent,#146b5c);font-size:calc(14px * var(--type-scale,1));border-color:var(--line)}
+html[data-theme=light] .ca-atlas .ca-top{background:color-mix(in srgb,var(--ca-panel) 96%,transparent)}
+html[data-theme=light] .ca-atlas .ca-close,
+html[data-theme=light] .ca-atlas .ca-tab,
+html[data-theme=light] .ca-atlas .ca-chip,
+html[data-theme=light] .ca-atlas .ca-button,
+html[data-theme=light] .ca-atlas .ca-mob-tab,
+html[data-theme=light] .ca-atlas .ca-tier-btn,
+html[data-theme=light] .ca-atlas .ca-live-jump{background:var(--bg);border-color:var(--line);color:var(--ink)}
+html[data-theme=light] .ca-atlas .ca-tab small,
+html[data-theme=light] .ca-atlas .ca-muted{color:var(--ink-soft)}
+html[data-theme=light] .ca-atlas .ca-tab[aria-pressed=true],
+html[data-theme=light] .ca-atlas .ca-button[aria-pressed=true],
+html[data-theme=light] .ca-atlas .ca-chip[aria-pressed=true],
+html[data-theme=light] .ca-atlas .ca-mob-tab[aria-pressed=true],
+html[data-theme=light] .ca-atlas .ca-tier-btn[aria-current=true],
+html[data-theme=light] .ca-atlas #ca-realism[aria-pressed=true],
+html[data-theme=light] .ca-atlas #ca-compare[aria-pressed=true],
+html[data-theme=light] .ca-atlas .ca-model-options .ca-button[aria-pressed=true]{background:var(--accent-light);border-color:var(--accent);color:var(--accent)}
+html[data-theme=light] .ca-atlas .ca-badge,
+html[data-theme=light] .ca-atlas .ca-live-phase,
+html[data-theme=light] .ca-atlas .ca-conduction-step{background:var(--accent-light);color:var(--accent);border-color:var(--accent)}
+html[data-theme=light] .ca-atlas .ca-model-switch,
+html[data-theme=light] .ca-atlas .ca-mob-tabs,
+html[data-theme=light] .ca-atlas .ca-live,
+html[data-theme=light] .ca-atlas .ca-flow-status,
+html[data-theme=light] .ca-atlas .ca-conduction,
+html[data-theme=light] .ca-atlas .ca-teach-col,
+html[data-theme=light] .ca-atlas .ca-change-col,
+html[data-theme=light] .ca-atlas .ca-abnormal,
+html[data-theme=light] .ca-atlas .ca-abnormal-details,
+html[data-theme=light] .ca-atlas .ca-abnormal-col,
+html[data-theme=light] .ca-atlas .ca-tour,
+html[data-theme=light] .ca-atlas .ca-measure-readout{background:var(--bg);border-color:var(--line);color:var(--ink)}
+html[data-theme=light] .ca-atlas .ca-info p,
+html[data-theme=light] .ca-atlas .ca-mode-box p,
+html[data-theme=light] .ca-atlas .ca-steps li,
+html[data-theme=light] .ca-atlas .ca-points li,
+html[data-theme=light] .ca-atlas .ca-abnormal-summary,
+html[data-theme=light] .ca-atlas .ca-abnormal-col p,
+html[data-theme=light] .ca-atlas .ca-tour-body{color:var(--ink-soft)}
+html[data-theme=light] .ca-atlas .ca-info .ca-detail{color:var(--emergent)}
+html[data-theme=light] .ca-atlas .ca-context{background:var(--accent-light);color:var(--ink)}
+html[data-theme=light] .ca-atlas select,
+html[data-theme=light] .ca-atlas .ca-abnormal-controls select{background:var(--card);border-color:var(--control-line);color:var(--ink)}
+html[data-theme=light] .ca-atlas .ca-mode-box .ca-warning{background:var(--emergent-bg);border-left-color:var(--emergent);color:var(--emergent)}
+html[data-theme=light] .ca-atlas .ca-scene{background:radial-gradient(ellipse at 50% 46%,#24404d,#0f202c 76%);border-block:1px solid var(--line)}
+html[data-theme=light] .ca-atlas .cc-panel,
+html[data-theme=light] .ca-atlas .ca-live-ecg,
+html[data-theme=light] .ca-atlas .ca-live-ladder{background:#0e222f;border-color:var(--line)}

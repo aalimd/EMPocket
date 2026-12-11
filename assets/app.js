@@ -464,23 +464,6 @@
         return cat || 'generic';
     }
 
-    function iconFor(cp) {
-        if (!cp) return '<span class="ios-icon-badge cat-generic" aria-hidden="true">' + semanticSvg(SEMANTIC_ICONS['generic'], 'badge-svg') + '</span>';
-        const id = cp.id;
-        const cat = catFor(id);
-        const iconKey = catIconKey(cat, id);
-        const svgContent = SEMANTIC_ICONS[iconKey] || SEMANTIC_ICONS[cat] || SEMANTIC_ICONS['generic'];
-        return '<span class="ios-icon-badge cat-' + cat + '" data-id="' + id + '" aria-hidden="true">' + semanticSvg(svgContent, 'badge-svg') + '</span>';
-    }
-
-    function iconForId(id) {
-        if (id === 'ecg' || id === 'ecg-explorer') return '<span class="ios-icon-badge cat-ecg" aria-hidden="true">' + semanticSvg(SEMANTIC_ICONS['ecg'], 'badge-svg') + '</span>';
-        if (id === 'learn' || id === 'study') return '<span class="ios-icon-badge cat-learn" aria-hidden="true">' + semanticSvg(SEMANTIC_ICONS['practice'], 'badge-svg') + '</span>';
-        var cp = BY_ID[id] || (Array.isArray(window.CP_DATA) ? window.CP_DATA.find(function (c) { return c.id === id; }) : null);
-        if (cp) return iconFor(cp);
-        return '<span class="ios-icon-badge cat-generic" aria-hidden="true">' + semanticSvg(SEMANTIC_ICONS['generic'], 'badge-svg') + '</span>';
-    }
-
     function getGroupSvg(title) {
         const map = {
             'Cardiorespiratory & vascular': 'cardio',
@@ -535,7 +518,6 @@
        here because it drives applyRoute. If the store failed to load, Back
        degrades to always returning to the Library. */
     const navigationStore = (typeof window !== 'undefined' && window.EM_NAVIGATION) || null;
-    const BACK_DESTINATIONS = navigationStore ? navigationStore.BACK_DESTINATIONS : { library: { hash: '#library', label: 'Library' } };
     function recordBackContext(key, hash) { if (navigationStore) navigationStore.recordBackContext(key, hash); }
     function captureBackSource() { if (navigationStore) navigationStore.captureBackSource(); }
     function rememberLastClick(el, hash, scrollY) { if (navigationStore) navigationStore.rememberClick(el, hash, scrollY); }
@@ -891,15 +873,6 @@
             });
         } catch (e) {}
     }
-    // :has() fallback — mirror :checked state to .is-checked for older Firefox/Safari
-    function syncCheckedFallback(root) {
-        try {
-            (root || document).querySelectorAll('.rf-item input, .disclaimer-agree-label input').forEach(function (input) {
-                const label = input.closest('.rf-item, .disclaimer-agree-label');
-                if (label) label.classList.toggle('is-checked', !!input.checked);
-            });
-        } catch (e) {}
-    }
     function openSidebar() {
         if (sidebarIsMobile()) sidebarReturnFocus = document.activeElement;
         document.getElementById('sidebar').classList.add('open');
@@ -991,17 +964,6 @@
     }
 
 
-    function studyDashboardHtml() {
-        const due = dueIds();
-        const saved = savedIds();
-        return '<section class="study-dashboard study-dashboard-compact" aria-label="Personal study tools">' +
-            '<div class="study-stats">' +
-            '<button type="button" class="study-stat" data-study="due"><span class="stat-emoji stat-icon" aria-hidden="true">' + semanticSvg(SEMANTIC_ICONS['due']) + '</span><strong>' + due.length + '</strong><span>due now</span></button>' +
-            '<button type="button" class="study-stat" data-study="saved"><span class="stat-emoji stat-icon" aria-hidden="true">' + STAR_SVG.filled + '</span><strong>' + saved.length + '</strong><span>saved topics</span></button>' +
-            '<button type="button" class="study-stat" data-study="evolving"><span class="stat-emoji stat-icon" aria-hidden="true">' + semanticSvg(SEMANTIC_ICONS['practice']) + '</span><strong>Practice</strong><span>Work through a case</span></button>' +
-            '</div></section>';
-    }
-
     const PATIENT_FILTER_OPTIONS = [
             ['all', 'All patients', 'patient-all'],
             ['pediatric', 'Pediatric', 'patient-pediatric'],
@@ -1050,6 +1012,7 @@
 
     const BEDSIDE_CHIPS = [
         ['Weight-based doses', '#calc'],
+        ['Clinical calculators', '#calc'],
         ['Cardiac arrest cycle', '#cardiac-arrest'],
         ['ECG guide', '#ecg'],
         ['Quick reference', '#shift']
@@ -1083,13 +1046,16 @@
             return;
         }
         const visible = libraryItems();
-        const groupsHtml = GROUPS.map(g => {
+        const isFiltered = librarySystem !== 'all' || patientFilter !== 'all' || severityFilter !== 'all';
+        const groupsHtml = GROUPS.map((g, gi) => {
             const items = g.ids.map(id => BY_ID[id]).filter(cp => cp && visible.includes(cp));
             if (!items.length) return '';
             const cat = catFor(items[0].id);
+            const openAttr = (isFiltered || gi === 0) ? ' open' : '';
             return '<section class="home-group" data-cat="' + cat + '">' +
-                '<h3 class="group-title"><span class="ios-icon-badge ios-emoji-badge group-badge cat-' + cat + '" aria-hidden="true">' + getGroupSvg(g.title) + '</span>' + esc(g.title) + ' <span>' + items.length + '</span></h3>' +
-                '<div class="cp-grid">' + items.map(cardHtml).join('') + '</div></section>';
+                '<details class="home-group-acc"' + openAttr + '>' +
+                '<summary class="group-acc-sum"><h3 class="group-title"><span class="ios-icon-badge ios-emoji-badge group-badge cat-' + cat + '" aria-hidden="true">' + getGroupSvg(g.title) + '</span>' + esc(g.title) + ' <span>' + items.length + '</span></h3><span class="group-chev" aria-hidden="true">▾</span></summary>' +
+                '<div class="cp-grid">' + items.map(cardHtml).join('') + '</div></details></section>';
         }).join('');
         const visibleCount = visible.length;
         const filtered = librarySystem !== 'all' || patientFilter !== 'all' || severityFilter !== 'all';
@@ -1172,11 +1138,6 @@
         return window.STUDENT_LEARNING.render(caseCursor);
     }
 
-    function quizQuestion(number, question, options, correct) {
-        return '<fieldset class="quiz-question"><legend><span>' + number + '</span>' + esc(question) + '</legend><div class="quiz-options">' + options.map(function (option, i) {
-            return '<button type="button" class="quiz-option" data-correct="' + (i === correct) + '">' + esc(option) + '</button>';
-        }).join('') + '</div><p class="quiz-feedback" aria-live="polite"></p></fieldset>';
-    }
     function renderStudy(view, opts) {
         currentId = null;
         const nav = (opts && opts.nav) || 'study';
@@ -1452,12 +1413,6 @@
         window.scrollTo({ top: 0 });
         stage.focus({ preventScroll: true });
         announce('Bedside clinical calculators');
-    }
-
-    function showCalculators(filter) {
-        const route = 'calc' + (filter ? '~' + filter : '');
-        if ((location.hash || '').replace('#', '') === route) renderCalculators(filter);
-        else location.hash = route;
     }
 
     /* The header crisis pill mirrors the arrest timer module. It is absent from
@@ -2402,7 +2357,7 @@
             sectionCard('', 'ECG red flags',
                 '<div class="rf-box"><p class="ecg-summary">These findings should move the patient to a different lane now.</p><ul class="plain-list">' +
                 ecg.redFlags.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul></div>',
-                false, 'ecg-red-flags') +
+                true, 'ecg-red-flags') +
             sectionCard('', 'Pearls & Pitfalls',
                 '<div class="pp-grid"><div class="pp-box pearls"><h4>Clinical Pearls</h4><ul class="plain-list">' +
                 ecg.pearls.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') +
@@ -2423,10 +2378,10 @@
             trigger.disabled = true;
             trigger.textContent = 'Loading atlas…';
             try {
-                await import('./cardiac-atlas-reference-data.js?v=20261202-atlas-v135');
-                await import('./cardiac-cycle.js?v=20261202-atlas-v135');
-                await import('./cardiac-atlas-model.js?v=20261202-atlas-v135');
-                await import('./cardiac-atlas.js?v=20261202-atlas-v135');
+                await import('./cardiac-atlas-reference-data.js?v=20261202-atlas-v136');
+                await import('./cardiac-cycle.js?v=20261202-atlas-v136');
+                await import('./cardiac-atlas-model.js?v=20261202-atlas-v136');
+                await import('./cardiac-atlas.js?v=20261202-atlas-v136');
                 if (!window.CARDIAC_ATLAS) throw new Error('Cardiac atlas unavailable');
                 if (trigger.isConnected) window.CARDIAC_ATLAS.open(trigger);
             } catch (error) { toast('Cardiac atlas could not load. Refresh and try again.'); }
@@ -2537,8 +2492,8 @@
                 '<form data-cu-gate autocomplete="off" style="display:flex;flex-direction:column;gap:12px;align-items:center">' +
                 '<label for="cu-gate-input" class="sr-only">Access code</label>' +
                 '<input id="cu-gate-input" type="password" inputmode="numeric" maxlength="6" placeholder="Access code" aria-label="Access code" ' +
-                  'style="width:160px;text-align:center;padding:10px 14px;border-radius:10px;border:1px solid var(--control-line);background:var(--card);color:var(--ink);font-size:1.1rem;letter-spacing:.25em" autocomplete="off">' +
-                '<button type="submit" class="cu-btn cu-primary" style="padding:8px 28px;font-size:.92rem">Unlock</button>' +
+                  'style="width:min(220px,100%);min-height:44px;text-align:center;padding:10px 14px;border-radius:10px;border:1px solid var(--control-line);background:var(--card);color:var(--ink);font-size:1.05rem;letter-spacing:.08em" autocomplete="off">' +
+                '<button type="submit" class="cu-btn cu-primary" style="min-height:44px;padding:10px 28px;font-size:.92rem">Unlock</button>' +
                 '<p data-cu-gate-err role="alert" style="color:var(--critical);font-size:.82rem;margin:0;min-height:1.2em"></p>' +
                 '</form>' +
                 '</div></section>';
@@ -2565,7 +2520,7 @@
         const host = stage.querySelector('.ecg-culprit-host');
         const requestedHash = location.hash;
         try {
-            await import('./ecg-culprit.js?v=20261202-atlas-v135');
+            await import('./ecg-culprit.js?v=20261202-atlas-v136');
             if (location.hash !== requestedHash || !host || !host.isConnected) return;
             if (!window.ECG_CULPRIT) throw new Error('Cardiac Vector & POCUS Lab unavailable');
             const modes = ['explore', 'course', 'cases', 'drill', 'challenge'];
@@ -2731,7 +2686,6 @@
        the clinical data, ECG record and optional module singletons, and
        keeps the search UI (popup, keyboard, highlighting, routing) below. */
     const searchIndexModule = (typeof window !== 'undefined' && window.EM_SEARCH_INDEX) || null;
-    const QUICK_SEARCH_CARDS = searchIndexModule ? searchIndexModule.QUICK_SEARCH_CARDS : [];
     function buildSearchIndex() {
         if (!searchIndexModule) return [];
         return searchIndexModule.buildSearchIndex(DATA, getEcg(), {
@@ -3176,7 +3130,6 @@
        a missing store counts as not-yet-agreed so the notice still
        gates entry on first launch. */
     const agreementStore = (typeof window !== 'undefined' && window.EM_AGREEMENT) || null;
-    const DISCLAIMER_STORAGE_KEY = agreementStore ? agreementStore.STORAGE_KEY : 'em-cps-disclaimer-agreed';
     function isDisclaimerAgreed() { return agreementStore ? agreementStore.isAgreed() : false; }
     function setDisclaimerAgreed() { if (agreementStore) agreementStore.setAgreed(); }
     function showDisclaimer(isReviewOnly) {
@@ -3699,7 +3652,7 @@
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 const hadController = isAppWorker(navigator.serviceWorker.controller);
-                navigator.serviceWorker.register('./sw.js?v=20261202-atlas-v135').then((registration) => {
+                navigator.serviceWorker.register('./sw.js?v=20261202-atlas-v136').then((registration) => {
                     navigator.serviceWorker.ready.then((ready) => {
                         if (ready.scope === new URL('./', location.href).href) setOfflineStatus('Ready for offline use');
                     });
