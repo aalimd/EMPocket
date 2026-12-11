@@ -4383,22 +4383,20 @@
       </div>`;
     }
 
-    function renderScenarioGroupsHtml() {
+    function renderScenarioSelectHtml() {
       const q = String(state.scenFilter || '').trim().toLowerCase();
       const blocks = PRESET_GROUPS.map(g => {
-        const items = q
-          ? g.items.filter(it => (it.name + ' ' + it.sub + ' ' + it.id + ' ' + (it.culprit || '') + ' ' + g.title).toLowerCase().includes(q))
-          : g.items;
+        const items = g.items.filter(it => !q || it.id === state.activePreset ||
+          (it.name + ' ' + it.sub + ' ' + it.id + ' ' + (it.culprit || '') + ' ' + g.title).toLowerCase().includes(q));
         if (!items.length) return '';
-        return `<div class="cu-scen-group"><h3>${esc(g.title)}</h3><div class="cu-scen-grid">${items.map(item => {
+        return `<optgroup label="${esc(g.title)}">${items.map(item => {
           const badge = item.mimic && item.mimic !== 'none' ? 'Mimic' : (CULPRITS[item.culprit]?.tag || 'Demand');
-          return `<button type="button" class="cu-scen-btn" data-preset="${item.id}" aria-pressed="${state.activePreset === item.id}">
-            <span class="cu-scen-main"><strong>${esc(item.name)}</strong><small>${esc(item.sub)}</small></span>
-            <span class="cu-scen-tag">${esc(badge)}</span>
-          </button>`;
-        }).join('')}</div></div>`;
+          return `<option value="${esc(item.id)}"${state.activePreset === item.id ? ' selected' : ''}>${esc(item.name)} — ${esc(item.sub)} (${esc(badge)})</option>`;
+        }).join('')}</optgroup>`;
       }).join('');
-      return blocks || '<p class="cu-meta" style="margin:6px 0">No matching clinical scenario. Try “LAD”, “Wellens”, “LBBB”, or “Pericarditis”.</p>';
+      return `<label class="sr-only" for="cu-scen-select">Clinical scenario</label><select id="cu-scen-select" class="cu-scen-select" data-control="scen-select">
+        <option value="">Choose a clinical scenario…</option>${blocks || ''}
+      </select>${blocks ? '' : '<p class="cu-meta" style="margin:6px 0">No matching clinical scenario. Try “LAD”, “Wellens”, “LBBB”, or “Pericarditis”.</p>'}`;
     }
 
     function renderExplore(model, ecg) {
@@ -4553,7 +4551,7 @@
                   <label for="cu-scen-filter-input" class="sr-only">Filter clinical syndromes</label>
                   <input id="cu-scen-filter-input" type="search" class="cu-scen-filter" placeholder="Filter 29 syndromes, vessels or signs…" value="${esc(state.scenFilter)}" data-control="scen-filter" autocomplete="off">
                 </div>
-                <div class="cu-scen-groups-wrap" data-cu-scen-list>${renderScenarioGroupsHtml()}</div>
+                <div class="cu-scen-groups-wrap" data-cu-scen-list>${renderScenarioSelectHtml()}</div>
               </div>
             </div>
 
@@ -5429,7 +5427,7 @@
       else if (ev.target.dataset.control === 'scen-filter') {
         state.scenFilter = ev.target.value || '';
         const listEl = host.querySelector('[data-cu-scen-list]');
-        if (listEl) listEl.innerHTML = renderScenarioGroupsHtml();
+        if (listEl) listEl.innerHTML = renderScenarioSelectHtml();
       }
       else if (ev.target.dataset.control === 'cycle-phase') {
         echoPhase = clamp(Number(ev.target.value), 0, 0.999);
@@ -5443,7 +5441,9 @@
       }
     });
     host.addEventListener('change', ev => {
-      if (ev.target.dataset.anat) {
+      if (ev.target.dataset.control === 'scen-select') {
+        if (ev.target.value) applyPreset(ev.target.value);
+      } else if (ev.target.dataset.anat) {
         state.anatomy[ev.target.dataset.anat] = !!ev.target.checked;
         if (!supportsNativeSwitch) ev.target.setAttribute('aria-checked', String(!!ev.target.checked));
         renderAll();
