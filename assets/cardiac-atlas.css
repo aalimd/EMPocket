@@ -89,6 +89,13 @@
 .ca-atlas .ca-scene{height:clamp(320px,46vh,520px)}
 .ca-atlas .ca-scene-hint{pointer-events:none}
 @media(max-width:850px){.ca-atlas .ca-scene{height:clamp(250px,33vh,320px)}}
+.ca-atlas .ca-clarity-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:7px 10px;border-top:1px solid var(--ca-line);background:#0c202c}
+.ca-atlas .ca-slider-ctl{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--ca-muted);flex:1 1 112px;min-width:0}
+.ca-atlas .ca-slider-ctl input[type=range]{flex:1 1 52px;min-width:44px;accent-color:var(--ca-accent);cursor:pointer}
+.ca-atlas .ca-slider-ctl output{min-width:34px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ca-text);font-weight:800;font-size:10.5px}
+.ca-atlas .ca-clarity-pills{display:flex;flex-wrap:wrap;gap:5px;flex:0 1 auto}
+.ca-atlas .ca-clarity-pills .ca-button{min-height:30px;padding:4px 8px;font-size:11px;border-radius:8px}
+.ca-atlas .ca-clarity-pills .ca-button:disabled{opacity:.42;cursor:not-allowed}
 /* Mobile polish: keep controls on tidy rows and shrink chrome so the heart and
  * the teaching panel dominate small screens. */
 @media(max-width:850px){
@@ -116,7 +123,11 @@
  .ca-atlas .ca-pick-more{margin-top:0;min-height:28px;padding:4px 9px;font-size:11px;flex:none;border-radius:8px}
  .ca-atlas .ca-toolbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:6px 8px}
  .ca-atlas .ca-toolbar .ca-button{padding:5px 2px;font-size:10px;min-width:0;min-height:32px;text-align:center;border-radius:9px}
- .ca-atlas .ca-toolbar #ca-coronaries{grid-column:1 / -1;min-height:30px;font-size:11px}
+ .ca-atlas .ca-toolbar [data-camera="lateral"],.ca-atlas .ca-toolbar [data-camera="base"],.ca-atlas .ca-toolbar [data-camera="apex"]{grid-column:span 2}
+ .ca-atlas .ca-toolbar #ca-orbit,.ca-atlas .ca-toolbar #ca-coronaries{grid-column:span 3;min-height:34px;font-size:11px}
+ .ca-atlas .ca-clarity-bar{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;padding:7px 9px}
+ .ca-atlas .ca-clarity-pills{grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .ca-atlas .ca-clarity-pills .ca-button{min-height:34px;padding:4px 4px;font-size:11px;text-align:center}
  .ca-atlas .ca-legend{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;padding:7px 10px 9px;font-size:10.5px}
  .ca-atlas .ca-phases{grid-template-columns:repeat(3,minmax(0,1fr))}
  .ca-atlas .ca-change-grid{grid-template-columns:1fr}
@@ -327,7 +338,7 @@
  .ca-atlas .ca-live .cc-ecg-svg{height:38px}
  .ca-atlas .ca-live-jump{margin-top:5px;min-height:36px}
  .ca-atlas .ca-tab{min-height:38px}
- .ca-atlas .ca-mob-tab,.ca-atlas .ca-toolbar .ca-button,.ca-atlas .ca-model-options .ca-button,.ca-atlas .ca-live-chips .ca-chip,.ca-atlas .ca-pick-more{min-height:36px}
+ .ca-atlas .ca-mob-tab,.ca-atlas .ca-toolbar .ca-button,.ca-atlas .ca-clarity-pills .ca-button,.ca-atlas .ca-model-options .ca-button,.ca-atlas .ca-live-chips .ca-chip,.ca-atlas .ca-pick-more{min-height:36px}
  .ca-atlas #ca-trace-title{display:none}
 }
 html[data-theme=dark] .ca-atlas{--ca-bg:var(--bg,#0a0f16);--ca-panel:var(--card,#121923);--ca-line:var(--line,#223042);--ca-text:var(--ink,#f3f6f9);--ca-muted:var(--ink-soft,#a0b3c6);--ca-accent:var(--accent,#34d399);font-size:calc(14px * var(--type-scale,1));border-color:var(--line)}
@@ -378,6 +389,11 @@ html[data-theme=light] .ca-atlas .ca-context{background:var(--accent-light);colo
 html[data-theme=light] .ca-atlas select,
 html[data-theme=light] .ca-atlas .ca-abnormal-controls select{background:var(--card);border-color:var(--control-line);color:var(--ink)}
 html[data-theme=light] .ca-atlas .ca-mode-box .ca-warning{background:var(--emergent-bg);border-left-color:var(--emergent);color:var(--emergent)}
+html[data-theme=light] .ca-atlas .ca-toolbar{background:var(--panel)}
+html[data-theme=light] .ca-atlas .ca-clarity-bar{background:var(--bg);border-color:var(--line)}
+html[data-theme=light] .ca-atlas .ca-slider-ctl{color:var(--ink-soft)}
+html[data-theme=light] .ca-atlas .ca-slider-ctl output{color:var(--ink)}
+html[data-theme=light] .ca-atlas .ca-clarity-pills .ca-button[aria-pressed=true]{background:var(--accent-light);border-color:var(--accent);color:var(--accent)}
 html[data-theme=light] .ca-atlas .ca-scene{background:radial-gradient(ellipse at 50% 46%,#24404d,#0f202c 76%);border-block:1px solid var(--line)}
 html[data-theme=light] .ca-atlas .cc-panel,
 html[data-theme=light] .ca-atlas .ca-live-ecg,

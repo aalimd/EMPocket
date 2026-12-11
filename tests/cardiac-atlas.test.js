@@ -599,3 +599,22 @@ test('ischemia presets preserve Einthoven/Goldberger across sites and stages, an
  const a=read('assets/cardiac-atlas.js'),m=read('assets/cardiac-atlas-model.js');
  assert.ok(a.includes("'posterior-omi':{region:4")&&m.includes('if(uRegion>3.5)zone='),'posterior OMI must map to its own posterior 3D region');
 });
+
+test('atlas includes complete chambers, veins, subvalvar structures, continuous orbit, tone/cutaway shaders and 60 bpm default',()=>{
+ const a=read('assets/cardiac-atlas.js'),m=read('assets/cardiac-atlas-model.js'),c=read('assets/cardiac-atlas.css');
+ // Complete cardiac anatomy exported without breaking the 10-artery registry.
+ assert.equal(M.arteries.length,10,'classic artery list must remain 10 entries');
+ for(const id of ['raa','laa','ias','moderator','sinus-valsalva','ligamentum','pericardium','papillary','chordae','ramus','coronary-sinus','gcv','mcv','bachmann','laf','lpf']){
+  assert.ok(Array.isArray(M.info[id])&&M.info[id].length===3,id+' must have complete 3-part clinical info');
+ }
+ assert.ok(Array.isArray(M.veins)&&M.veins.includes('coronary-sinus'),'veins must be exported');
+ assert.ok(Array.isArray(M.subvalvar)&&M.subvalvar.includes('papillary')&&M.subvalvar.includes('chordae'),'subvalvar apparatus must be exported');
+ // Controls: 60 bpm default, continuous orbit, tone brightness, cutaway xray, conduction & pericardium layers.
+ assert.ok(a.includes('rate=60')&&a.includes('value="60"'),'default resting HR in Atlas must match 60 bpm');
+ for(const id of ['ca-orbit','ca-tone','ca-wall-opacity','ca-xray','ca-show-conduction','ca-show-pericardium']){
+  assert.ok(a.includes('id="'+id+'"'),id+' control must be rendered');
+ }
+ assert.ok(m.includes('uniform float uTone,uVivid;'),'tone/vivid clarity shader uniforms must exist');
+ assert.ok(c.includes('.ca-atlas .ca-clarity-bar')&&c.includes('.ca-atlas .ca-clarity-pills'),'clarity bar must be styled for dark and light themes');
+ assert.equal(M.geometryQuality().allFinite,true,'all added geometry meshes must remain finite');
+});
