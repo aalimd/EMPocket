@@ -5,7 +5,6 @@
 .culprit-studio {
   --cu-bg: var(--bg);
   --cu-card: var(--card);
-  --cu-panel: var(--card-elevated, var(--card));
   --cu-surface-2: color-mix(in srgb, var(--ink) 4.5%, var(--bg));
   --cu-line: var(--line);
   --cu-ink: var(--ink);
@@ -498,6 +497,12 @@
   color: #eaf4fb;
   overflow: hidden;
   min-height: clamp(276px, 34dvh, 332px);
+}
+
+[data-theme="light"] .cu-stage-wrap {
+  background: radial-gradient(circle at 50% 44%, #1e334a 0%, #0e1b2c 78%);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 
 .cu-canvas-box {
@@ -2130,83 +2135,22 @@
   gap: 12px;
 }
 
-.cu-scen-group h3 {
-  margin: 0 0 6px;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
-
-.cu-scen-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 5px;
-}
-
-.cu-scen-btn {
+.cu-scen-select {
+  width: 100%;
   min-height: 40px;
   padding: 7px 10px;
   border: 1px solid var(--cu-line);
-  border-inline-start: 3px solid transparent;
   border-radius: 8px;
   background: var(--cu-bg);
   color: var(--cu-ink);
-  text-align: left;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
   font: inherit;
-  transition: border-color 0.14s ease, background 0.14s ease;
+  font-size: 0.78rem;
+  cursor: pointer;
 }
 
-.cu-scen-main {
-  min-width: 0;
-  display: grid;
-  gap: 1px;
-}
-
-.cu-scen-btn strong {
-  font-size: 0.79rem;
-  line-height: 1.24;
-  font-weight: 700;
-}
-
-.cu-scen-btn small {
-  font-size: 0.69rem;
-  color: var(--cu-muted);
-  line-height: 1.25;
-}
-
-.cu-scen-tag {
-  font-family: var(--cu-mono);
-  font-size: 9.5px;
-  font-weight: 750;
-  padding: 2px 6px;
-  border-radius: 5px;
-  background: var(--cu-surface-2);
-  border: 1px solid var(--cu-line);
-  color: var(--cu-muted);
-  white-space: nowrap;
-  flex: none;
-}
-
-.cu-scen-btn:hover {
-  border-color: var(--cu-ink);
-}
-
-.cu-scen-btn[aria-pressed="true"] {
-  border-color: var(--accent);
-  border-inline-start-color: var(--accent);
-  background: var(--accent-light);
-}
-
-.cu-scen-btn[aria-pressed="true"] .cu-scen-tag {
-  border-color: var(--accent);
-  color: var(--accent);
+.cu-scen-select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 
 .cu-ctrl-block {
@@ -2662,14 +2606,14 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 28px;
-    padding: 3px 10px;
+    min-height: 36px;
+    padding: 4px 11px;
     border-radius: 999px;
     border: 1px solid var(--cu-line);
     background: var(--cu-bg);
     color: var(--cu-muted);
     font: inherit;
-    font-size: 0.72rem;
+    font-size: 0.74rem;
     font-weight: 700;
     cursor: pointer;
     flex: none;
@@ -2701,9 +2645,9 @@
     flex: 1 1 auto;
     text-align: center;
     border-radius: 9px;
-    padding: 5px 8px;
-    min-height: 30px;
-    font-size: 0.73rem;
+    padding: 6px 8px;
+    min-height: 36px;
+    font-size: 0.74rem;
   }
 
   .cu-level-bar {
@@ -2719,8 +2663,8 @@
   }
 
   .cu-quick-strip {
-    padding: 5px 7px;
-    gap: 5px;
+    padding: 6px 7px;
+    gap: 6px;
     border-radius: 12px;
   }
 
@@ -2729,16 +2673,21 @@
   }
 
   .cu-quick-scroll {
-    padding-right: 12px;
-    mask-image: linear-gradient(to right, #000 88%, transparent 100%);
-    -webkit-mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+    padding-right: 16px;
+    mask-image: linear-gradient(to right, #000 82%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, #000 82%, transparent 100%);
   }
 
   .cu-quick-btn,
   .cu-quick-more {
-    min-height: 28px;
-    padding: 3px 9px;
-    font-size: 0.72rem;
+    min-height: 36px;
+    padding: 4px 10px;
+    font-size: 0.74rem;
+  }
+
+  .cu-quick-more {
+    flex: none;
+    margin-left: 2px;
   }
 
   .cu-mob-tabs {
@@ -2760,8 +2709,8 @@
     align-items: center;
     justify-content: center;
     gap: 4px;
-    min-height: 34px;
-    padding: 4px 3px;
+    min-height: 38px;
+    padding: 5px 3px;
     border: 1px solid transparent;
     border-radius: 9px;
     background: transparent;
@@ -2877,14 +2826,14 @@
   .cu-mob-stage-toggle {
     flex: 1 1 auto;
     text-align: left;
-    min-height: 30px;
-    padding: 4px 10px;
+    min-height: 36px;
+    padding: 5px 10px;
     border-radius: 9px;
     border: 1px solid var(--cu-line);
     background: var(--cu-bg);
     color: var(--cu-ink);
     font: inherit;
-    font-size: 0.73rem;
+    font-size: 0.74rem;
     font-weight: 700;
     cursor: pointer;
   }

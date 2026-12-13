@@ -99,8 +99,6 @@ function pressuresAt(dt, prMs, qrsMs, qtMs) {
   return { lv, ao, la };
 }
 
-const WAVE_COLORS = { atrial: '#ffd166', conduction: '#ffe9a8', ventricular: '#d9f5ff', repol: '#7fa8ff', block: '#ff6b5e' };
-function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 
 /* The reference lead drawn on the ladder's own time axis, so the P–QRS–T
  * sequence lines up visually with the conduction tiers below it. */

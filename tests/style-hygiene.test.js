@@ -81,10 +81,15 @@ test('the stylesheet has explicit modules, one drawing layer and a bounded size'
        screen: one shared row list and chip row that reuse the existing chip and
        route-badge components rather than duplicating them per screen. Merged
        same-media blocks keep wrapper overhead down; raised once more for the
-       Explorer 3x4 Predict-ST localization grid in ECG Practice;
-       raise this only with a deliberate feature, never to absorb an append-only
-       patch cascade. */
-    assert.ok(css.length<116600,'Modular CSS must not grow back into the 433 KB patch cascade');
+       Explorer 3x4 Predict-ST localization grid in ECG Practice; raised again
+       deliberately for the ground-up visual redesign: split Library workspace
+       and sticky domain rail, card killer micro-chips, unboxed editorial
+       mastheads, asymmetric Learn & ECG hub spotlight grids, Shift command
+       launcher, glassmorphic shell, 2-column settings/search/quick-reference
+       bento grids, inline topic glossary pills, and compact ECG Explorer view
+       options; raise this only with a deliberate feature, never to absorb an
+       append-only patch cascade. */
+    assert.ok(css.length<124500,'Modular CSS must not grow back into the 433 KB patch cascade');
     assert.doesNotMatch(css,/!important[^{}]*\{/);
 });
 
@@ -192,4 +197,26 @@ test('primary accent, hover and active fills keep 4.5:1 in every theme and accen
     /* light root, five light accents, dark root, five dark accents. */
     assert.equal(checked, 36, 'expected 12 accent/theme combinations to be checked');
 });
+
+test('main icons and deep subviews follow accent and theme tokens dynamically', () => {
+    const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+    const atlasCss = fs.readFileSync(path.join(root, 'assets/cardiac-atlas.css'), 'utf8');
+    const designJs = fs.readFileSync(path.join(root, 'assets/design.js'), 'utf8');
+    assert.match(html, /class="brand-mark"[^>]*><svg\b/, 'sidebar logo mark must be a dynamic vector SVG');
+    assert.doesNotMatch(html, /class="brand-mark"[^>]*><img\b/, 'static PNG brand-mark breaks accent switching');
+    assert.match(css, /\.brand-mark\{[^}]*background:var\(--hero-grad\)/);
+    assert.doesNotMatch(css, /\[data-cat=cardio\][^}]*--cat-c/, 'main category icons must inherit user accent instead of static palettes');
+    assert.match(atlasCss, /\.ca-entry-icon\{[^}]*var\(--accent\)/);
+    assert.doesNotMatch(atlasCss, /#236054|#164b43/, 'hardcoded teal atlas chrome bypasses chosen user accent');
+    assert.match(css, /\.settings-grid\{[^}]*display:grid|\.(?:shift-ref-grid|settings-grid)[^{]*\{display:grid/);
+    assert.match(css, /\.shift-ref-grid/);
+    assert.match(css, /\.explorer-options>summary\{/);
+    assert.match(css, /\.student-glossary>summary\{/);
+    assert.match(designJs, /TRACK_ICONS/);
+    assert.match(designJs, /CASE_ICONS/);
+    assert.match(css, /\.design-search-results\{[^}]*grid-template-columns:repeat\(2/);
+    assert.match(css, /\.ov-steps\{grid-template-columns:repeat\(2/);
+    assert.match(designJs, /class="settings-grid"/);
+});
+
 

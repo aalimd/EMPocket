@@ -57,7 +57,6 @@ var SVG_PER_MM = 8;            // 8 SVG user units = 1 mm (matches rate-calibrat
 var PAPER_SPEED_MM_S = 25;     // standard paper speed
 var GAIN_MM_MV = 10;           // standard gain
 var MS_PER_MM = 1000 / PAPER_SPEED_MM_S; // 40 ms per mm horizontally
-var MV_PER_MM = 1 / GAIN_MM_MV;           // 0.1 mV per mm vertically
 
 function mmToUnits(mm) { return mm * SVG_PER_MM; }
 function msToMm(ms) { return ms / MS_PER_MM; }
@@ -130,8 +129,6 @@ function beatEnvelopes(dt) {
 
 /* ── Frontal-plane lead axes (degrees). aVR = 210, aVL = 330. ── */
 var LEAD_ANGLES = { I: 0, II: 60, III: 120, aVR: 210, aVL: 330, aVF: 90 };
-var LIMB_LEADS = ['I', 'II', 'III', 'aVR', 'aVL', 'aVF'];
-var PRECORDIAL_LEADS = ['V1', 'V2', 'V3', 'V4', 'V5', 'V6'];
 /* Conventional 3x4 rows: each column shares one 2.5 s time window. */
 var LAYOUT_3X4 = [
   ['I', 'aVR', 'V1', 'V4'],

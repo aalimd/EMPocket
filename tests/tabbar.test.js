@@ -119,3 +119,60 @@ test('step rail chips use short labels so steps are actually reachable', () => {
     const total = entries.reduce((n, [, label]) => n + label.length, 0);
     assert.ok(total < 120, `short labels total ${total} chars; the full names were far wider`);
 });
+
+test('sidebar secondary navigation surfaces Calculators & scores directly with icons and section labels', () => {
+    const sidebarFn = appJs.slice(appJs.indexOf('    function buildSidebar('), appJs.indexOf('    function markActive('));
+    assert.match(sidebarFn, /side-sec-head">Workspace/);
+    assert.match(sidebarFn, /side-sec-head">Clinical tools/);
+    assert.match(sidebarFn, /\['#calc','doses','Calculators &amp; scores'\]/);
+    assert.match(sidebarFn, /side-btn-ico/);
+    const syncFn = appJs.slice(appJs.indexOf('    function syncNav('), appJs.indexOf('    const PATIENT_FILTER_OPTIONS'));
+    assert.match(syncFn, /\.side-secondary \.side-btn/);
+    assert.match(syncFn, /onCalcRoute/);
+});
+
+test('ECG hub maps each tool card to a distinct icon and local nav highlights 3D Atlas exclusively', () => {
+    const vm = require('node:vm');
+    const designSrc = fs.readFileSync(path.join(root, 'assets/design.js'), 'utf8');
+    let prepended = null;
+    const fakeStage = {
+        querySelector: () => null,
+        querySelectorAll: () => [],
+        prepend: el => { prepended = el; }
+    };
+    const fakeDoc = {
+        querySelector: () => null,
+        querySelectorAll: () => [],
+        createElement: () => ({ className: '', innerHTML: '', setAttribute() {} })
+    };
+    const icons = {};
+    for (const k of ['ischemia-map', 'hypertrophy', 'ecg', 'rhythm-axis', 'intervals', 'cardio', 'generic']) icons[k] = `<path data-k="${k}"/>`;
+    const sandbox = vm.createContext({
+        window: {
+            EM_POCKET_UI: { stage: fakeStage, esc: s => String(s || ''), closeReadingPanel() {}, syncNav() {} },
+            EM_ICONS: { map: icons, svg: body => `<svg>${body}</svg>` },
+            addEventListener() {}
+        },
+        document: fakeDoc,
+        location: { hash: '#ecg~atlas', href: 'https://example.test/#ecg~atlas' },
+        requestAnimationFrame: () => {},
+        history: { replaceState() {} },
+        WeakMap
+    });
+    vm.runInContext(designSrc, sandbox);
+    const hubStart = designSrc.indexOf('    function getCardIcon(');
+    const hubEnd = designSrc.indexOf('    const header =');
+    const iconCtx = vm.createContext({ window: sandbox.window });
+    vm.runInContext(designSrc.slice(hubStart, hubEnd), iconCtx);
+    const rendered = [
+        iconCtx.getCardIcon('Read the guide', '#ecg'),
+        iconCtx.getCardIcon('Cardiac Vector & POCUS Lab', '#ecg-culprit'),
+        iconCtx.getCardIcon('Cardiac 3D atlas', '#ecg~atlas'),
+        iconCtx.getCardIcon('Explore cases', '#ecg-explorer'),
+        iconCtx.getCardIcon('Read recorded ECGs', '#learn~visual-recordings')
+    ];
+    assert.equal(new Set(rendered).size, 5, 'each ECG hub card must resolve to a unique icon');
+    sandbox.window.POCKET_DESIGN.afterRoute();
+    assert.ok(prepended && prepended.innerHTML.includes('href="#ecg~atlas" aria-current="page">3D Atlas</a>'), '3D Atlas must be active on #ecg~atlas');
+    assert.ok(!prepended.innerHTML.includes('href="#ecg" aria-current="page">Guide</a>'), 'Guide must not be marked active on #ecg~atlas');
+});

@@ -53,3 +53,56 @@ test('severity filtering preserves relevant diagnoses and does not mutate the cl
     }
     assert.equal(JSON.stringify(c.window.CP_DATA),before);
 });
+
+test('short system filter labels cover every group cleanly without duplicate counts', () => {
+    const groups = vm.runInContext('GROUPS', load());
+    const mapSrc = src.slice(src.indexOf('    const LIB_SHORT_SYS = {'), src.indexOf('    function renderHome('));
+    const ctx = vm.createContext({});
+    const map = vm.runInContext(mapSrc + '\nLIB_SHORT_SYS;', ctx);
+    for (const g of groups) {
+        const short = map[g.title];
+        assert.ok(short && short.length > 0 && short.length <= 16, `expected compact label for "${g.title}", got "${short}"`);
+        assert.doesNotMatch(short, /^\d+\s/, `short label "${short}" must not bake in a count`);
+    }
+});
+
+test('library cards surface pathway vs diagnosis kind and critical preview teasers', () => {
+    const start = src.indexOf('\n    function cardHtml(');
+    const end = src.indexOf('\n    function bindCards(');
+    const cpData = JSON.parse(JSON.stringify(vm.runInContext('window.CP_DATA', load())));
+    const ctx = vm.createContext({
+        severityFilter: 'all',
+        SEV_LABEL: { critical: 'Critical', emergent: 'Emergent', common: 'Common' },
+        STAR_SVG: { filled: '<svg></svg>' },
+        SEMANTIC_ICONS: { completed: 'ok', generic: 'gen', 'chevron-right': 'chev' },
+        severityCount: cp => cp.dontMiss.length,
+        catFor: () => 'cardio',
+        catIconKey: () => 'generic',
+        isReviewed: () => false,
+        isSaved: () => false,
+        reviewLabel: () => '',
+        semanticSvg: () => '<svg></svg>',
+        esc: s => String(s || '')
+    });
+    vm.runInContext(src.slice(start, end), ctx);
+    const chestPain = cpData.find(c => c.id === 'chest-pain');
+    const dxSample = cpData.find(c => c.type === 'diagnosis');
+    const sxHtml = ctx.cardHtml(chestPain);
+    assert.match(sxHtml, /data-kind="sx"/);
+    assert.match(sxHtml, /Pathway/);
+    assert.match(sxHtml, /cp-tag-row/);
+    assert.match(sxHtml, /cp-ktag/);
+    const dxHtml = ctx.cardHtml(dxSample);
+    assert.match(dxHtml, /data-kind="dx"/);
+    assert.match(dxHtml, /Dx guide/);
+    assert.match(dxHtml, /cp-tag-row/);
+});
+
+test('library renders the split clinical workspace and sticky domain rail without mutating CP_DATA', () => {
+    const renderBlock = src.slice(src.indexOf('    function renderHome('), src.indexOf('        bindCards(stage);'));
+    assert.match(renderBlock, /class="lib-workspace"/);
+    assert.match(renderBlock, /class="lib-rail"/);
+    assert.match(renderBlock, /class="lib-rail-btn"/);
+    assert.match(renderBlock, /class="lib-catalog"/);
+    assert.match(renderBlock, /data-lib-sys="/);
+});

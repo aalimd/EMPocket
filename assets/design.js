@@ -17,12 +17,40 @@
     const notes = new WeakMap();
     let stableUrl = location.href, pending = null;
     let settingsReturn = null, returningFromSettings = null;
+    const TRACK_ICONS = {
+        'first-shift': 'first-minutes',
+        'circulation': 'shock',
+        'breathing': 'pulm',
+        'brain': 'seizures',
+        'special-contexts': 'pregnancy',
+        'ecg': 'ecg'
+    };
+    const CASE_ICONS = {
+        'chest-pain': 'cardio', 'palpitations': 'ecg', 'ams': 'ams', 'overdose': 'toxic',
+        'syncope': 'syncope', 'hyperglycemia': 'endocrine', 'back-pain': 'msk',
+        'scrotal-pain': 'gu', 'gib': 'gi', 'focal-neurologic-deficit': 'weakness',
+        'anaphylaxis': 'airway', 'dyspnea': 'pulm', 'seizures': 'seizures',
+        'red-eye': 'diplopia', 'limb-ischemia': 'vascular', 'joint-pain': 'msk',
+        'vaginal-bleeding': 'obgyn', 'pediatric-fever': 'peds'
+    };
     function getCardIcon(title, url) {
         if (!window.EM_ICONS) return '';
         const map = window.EM_ICONS.map || {};
         const svg = window.EM_ICONS.svg;
         const u = String(url || '');
         const t = String(title || '');
+        if (u.startsWith('#learn~track-')) {
+            const k = TRACK_ICONS[u.slice(13)];
+            if (k && map[k]) return svg(map[k], 'card-ico-svg');
+        }
+        if (u.startsWith('#study~case-')) {
+            const k = CASE_ICONS[u.slice(12)];
+            if (k && map[k]) return svg(map[k], 'card-ico-svg');
+        }
+        if (u.includes('culprit') || t.includes('Vector')) return svg(map['ischemia-map'] || map.cardio || map.generic, 'card-ico-svg');
+        if (u.includes('atlas') || t.includes('atlas')) return svg(map['hypertrophy'] || map.ecg || map.generic, 'card-ico-svg');
+        if (u.includes('ecg-explorer') || t.includes('Explore cases')) return svg(map['rhythm-axis'] || map.cardio || map.generic, 'card-ico-svg');
+        if (u.includes('visual-recordings') || t.includes('recorded ECGs')) return svg(map['intervals'] || map.ecg || map.generic, 'card-ico-svg');
         if (u.includes('practice') || t.includes('decision')) return svg(map['practice'] || map.generic, 'card-ico-svg');
         if (u.includes('short') || t.includes('recall')) return svg(map['first-minutes'] || map.generic, 'card-ico-svg');
         if (u.includes('tracks') || t.includes('track')) return svg(map['learn'] || map.generic, 'card-ico-svg');
@@ -30,7 +58,7 @@
         if (u.includes('skills') || t.includes('Prepare')) return svg(map['completed'] || map.generic, 'card-ico-svg');
         if (u.includes('due') || t.includes('Review')) return svg(map['due'] || map.generic, 'card-ico-svg');
         if (u === '#ecg' || t.includes('guide')) return svg(map['ecg'] || map.generic, 'card-ico-svg');
-        if (u === '#ecg-explorer' || t.includes('cases')) return svg(map['cardio'] || map.generic, 'card-ico-svg');
+        if (u === '#ecg-explorer' || t.includes('cases')) return svg(map['rhythm-axis'] || map.cardio || map.generic, 'card-ico-svg');
         return svg(map.generic, 'card-ico-svg');
     }
     const header = (k,title,text) => {
@@ -96,18 +124,32 @@
             return;
         }
         if(target==='tracks') {
-            stage.innerHTML=header('LEARN · GUIDED READING','Learning tracks','A reading order through existing presentations. Opening a topic does not mark it completed.')+
-                '<div class="design-grid">'+tracks.map(([id,title,text,ids])=>card(id==='ecg'?'7 guide steps':ids.filter(byId).length+' presentations',title,text,'#learn~track-'+id,'Open track')).join('')+'</div>'+action('#learn~home','Back to Learn');
+            stage.innerHTML='<a class="back-btn" href="#learn~home">← Back to Learn</a>'+header('LEARN · GUIDED READING','Learning tracks','A reading order through existing presentations. Opening a topic does not mark it completed.')+
+                '<div class="design-grid">'+tracks.map(([id,title,text,ids])=>{
+                    const names=id==='ecg'?['7-step guide','73 teaching cases','12 PTB-XL recordings']:ids.map(byId).filter(Boolean).map(cp=>cp.name);
+                    const tags='<div class="cp-tag-row">'+names.slice(0,3).map(n=>'<span class="cp-ktag">'+esc(n)+'</span>').join('')+(names.length>3?'<span class="cp-ktag is-more">+'+(names.length-3)+'</span>':'')+'</div>';
+                    return '<article class="design-card"><div class="design-card-top"><span class="design-card-badge" aria-hidden="true">'+getCardIcon(title,'#learn~track-'+id)+'</span><span class="design-stat">'+(id==='ecg'?'3 stages':names.length+' presentations')+'</span></div><h2>'+esc(title)+'</h2><p>'+esc(text)+'</p>'+tags+action('#learn~track-'+id,'Open track')+'</article>';
+                }).join('')+'</div>';
             return;
         }
         if(target.startsWith('track-')) {
             const track=tracks.find(t=>t[0]===target.slice(6));
             if(!track){stage.innerHTML=header('LEARN','Track not found','Choose an available learning track.')+action('#learn~tracks','Learning tracks');return;}
-            stage.innerHTML=header('LEARN · READING TRACK',track[1],track[2])+(track[0]==='ecg'?'<ol class="design-track-list"><li>'+action('#ecg','Read the seven-step guide')+'</li><li>'+action('#ecg-explorer','Explore teaching cases')+'</li><li>'+action('#learn~visual-recordings','Compare recorded ECGs')+'</li></ol>':'<ol class="design-track-list">'+track[3].map(byId).filter(Boolean).map((cp,i)=>'<li><a href="#'+esc(cp.id)+'"><b>'+String(i+1).padStart(2,'0')+'</b><span><strong>'+esc(cp.name)+'</strong><small>'+esc(cp.tag)+'</small></span></a></li>').join('')+'</ol>')+'<div class="design-links">'+action('#learn~tracks','All tracks')+action('#learn~home','Learn')+'</div>';
+            stage.innerHTML='<a class="back-btn" href="#learn~tracks">← All tracks</a>'+header('LEARN · READING TRACK',track[1],track[2])+(track[0]==='ecg'?'<ol class="design-track-list"><li>'+action('#ecg','Read the seven-step guide')+'</li><li>'+action('#ecg-explorer','Explore teaching cases')+'</li><li>'+action('#learn~visual-recordings','Compare recorded ECGs')+'</li></ol>':'<ol class="design-track-list">'+track[3].map(byId).filter(Boolean).map((cp,i)=>'<li><a href="#'+esc(cp.id)+'"><b>'+String(i+1).padStart(2,'0')+'</b><span><strong>'+esc(cp.name)+'</strong><small>'+esc(cp.tag)+'</small></span></a></li>').join('')+'</ol>')+'<div class="design-links">'+action('#learn~tracks','All tracks')+action('#learn~home','Learn')+'</div>';
             return;
         }
         if(target==='short') {
-            stage.innerHTML=header('LEARN · RECALL PRACTICE','Short cases','Choose a fictional case. Answer the questions and read the explanation before rating your recall.')+'<div class="design-grid">'+(short?.cases||[]).map(c=>card(c.domain||'Recall practice',c.title||c.name,'Practice clinical reasoning with a short educational vignette.','#study~case-'+c.id,'Start case')).join('')+'</div>'+action('#learn~home','Back to Learn');
+            const ratings=(short?.read?.()||{}).ratings||{};
+            const rateLabel={got:'Got it',partly:'Partly',again:'Review again'};
+            stage.innerHTML='<a class="back-btn" href="#learn~home">← Back to Learn</a>'+header('LEARN · RECALL PRACTICE','Short cases','Choose a clinical vignette, commit to each decision, and check the reasoning before rating recall.')+'<div class="design-grid">'+(short?.cases||[]).map(c=>{
+                const topic=byId(c.id);
+                const r=ratings['case:'+c.id]?.value;
+                const stat=(c.questions?.length||2)+' questions'+(r?' · '+(rateLabel[r]||r):'');
+                const stem=String(c.stem||'');
+                const preview=stem.length>118?stem.slice(0,115).replace(/\s+\S*$/,'')+'…':stem;
+                const pill=topic?'<div class="cp-tag-row"><span class="cp-ktag">'+esc(topic.name)+'</span></div>':'';
+                return '<article class="design-card"><div class="design-card-top"><span class="design-card-badge" aria-hidden="true">'+getCardIcon(c.title||c.name,'#study~case-'+c.id)+'</span><span class="design-stat">'+esc(stat)+'</span></div><h2>'+esc(c.title||c.name)+'</h2><p>'+esc(preview||'Focused clinical vignette.')+'</p>'+pill+action('#study~case-'+c.id,r?'Practice again':'Start case')+'</article>';
+            }).join('')+'</div>';
             return;
         }
         const p=short?.read()||{};
@@ -118,13 +160,13 @@
         // The workspace owns validation and session-only fallback; do not re-read storage here.
         const resume=window.EM_LEARNING?.activeCase?.();
         const active=(window.EM_LEARNING_DATA?.cases||[]).find(c=>c.id===resume?.id);
-        if(active)continueHtml='<section class="design-continue"><span class="study-kicker">CASE IN PROGRESS · THIS BROWSER SESSION</span><h2>'+esc(active.title)+'</h2><p>Continue at decision '+(resume.index+1)+' of '+active.steps.length+'.</p>'+action('#learn~case-'+active.id,'Continue case',true)+'</section>';
-        else if(lastTopic)continueHtml='<section class="design-continue"><span class="study-kicker">LAST OPENED</span><h2>'+esc(lastTopic.name)+'</h2><p>Return to your last reading location. This does not imply completion.</p>'+action('#'+route,'Continue reading',true)+'</section>';
+        if(active)continueHtml='<section class="design-continue"><div><span class="study-kicker">CASE IN PROGRESS · THIS BROWSER SESSION</span><h2>'+esc(active.title)+'</h2><p>Continue at decision '+(resume.index+1)+' of '+active.steps.length+'.</p></div>'+action('#learn~case-'+active.id,'Continue case',true)+'</section>';
+        else if(lastTopic)continueHtml='<section class="design-continue"><div><span class="study-kicker">LAST OPENED</span><h2>'+esc(lastTopic.name)+'</h2><p>Return to your last reading location. This does not imply completion.</p></div>'+action('#'+route,'Continue reading',true)+'</section>';
         stage.innerHTML=header('THE EM POCKET · ACTIVE LEARNING','Learn','Choose a reading track, practice a decision, or review what you have saved.')+continueHtml+
-            '<div class="design-grid">'+card('6 evolving cases','Make a decision','Work through changing observations, decisions and reassessment.','#learn~practice','Choose a case')+card((short?.cases||[]).length+' short cases','Practice recall','Answer focused questions and check the reasoning.','#learn~short','Choose a short case')+card('6 reading tracks','Follow a track','Build a reading sequence through the existing library and ECG guide.','#learn~tracks','Browse tracks')+card('5 visual activities','Connect findings','Explore annotated diagrams and recorded ECGs with source and scope labels.','#learn~visuals','Explore visuals')+card('6 preparation modules','Prepare & discuss','Use structured exercises for supervised practice and communication.','#learn~skills','Open preparation')+card(ui.dueIds().length+' topics due','Review queue','Review intervals follow your marked reviews: 1, 3, 7 and 14 days.','#study~due','Open review queue')+'</div>'+ '<section class="design-section"><h2>Your learning tools</h2><div class="design-links">'+action('#study~saved','Saved topics · '+ui.savedIds().length)+action('#learn~progress','Progress & backup')+action('#learn~review','Review your decisions')+action('#ecg-hub','ECG learning')+'</div><p class="clinical-safety-note">Progress records your attempts and self-assessment on this device. It is not a measure of clinical competence.</p></section>';
+            '<div class="design-grid learn-grid">'+card('6 evolving cases','Make a decision','Work through changing observations, decisions and reassessment.','#learn~practice','Choose a case')+card((short?.cases||[]).length+' short cases','Practice recall','Answer focused questions and check the reasoning.','#learn~short','Choose a short case')+card('6 reading tracks','Follow a track','Build a reading sequence through the existing library and ECG guide.','#learn~tracks','Browse tracks')+card('5 visual activities','Connect findings','Explore annotated diagrams and recorded ECGs with source and scope labels.','#learn~visuals','Explore visuals')+card('6 preparation modules','Prepare & discuss','Use structured exercises for supervised practice and communication.','#learn~skills','Open preparation')+card(ui.dueIds().length+' topics due','Review queue','Review intervals follow your marked reviews: 1, 3, 7 and 14 days.','#study~due','Open review queue')+'</div>'+ '<section class="design-section"><h2>Your learning tools</h2><div class="design-links">'+action('#study~saved','Saved topics · '+ui.savedIds().length)+action('#learn~progress','Progress & backup')+action('#learn~review','Review your decisions')+action('#ecg-hub','ECG learning')+'</div><p class="clinical-safety-note">Progress records your attempts and self-assessment on this device. It is not a measure of clinical competence.</p></section>';
     }
     function ecg() {
-        stage.innerHTML=header('THE EM POCKET · ECG LEARNING','ECG','Start with a systematic approach, explore 3D coronary physiology & B-mode POCUS in Vector Lab, inspect teaching tracings, then compare recorded signals.')+'<div class="design-grid">'+card('3D arteries · B-mode TTE · OMI traps','Cardiac Vector & POCUS Lab','Simulate coronary branch occlusions, spot STEMI-negative OMI traps, verify ED drug safety, and inspect B-mode TTE loops across 17 AHA + RV segments.','#ecg-culprit','Open Vector Lab')+card('Interactive 3D · 12 leads','Cardiac 3D atlas','Rotate the reference heart and explore cardiac anatomy, electrical conduction, blood flow and simulated ischemic ECG patterns.','#ecg~atlas','Open cardiac atlas')+card('7 steps · 18 patterns','Read the guide','Build a consistent interpretation sequence with 27 interactive figures.','#ecg','Open guide')+card('73 teaching cases','Explore cases','Locate findings, compare examples and test your interpretation. These tracings are simulated for teaching.','#ecg-explorer','Explore cases')+card('12 PTB-XL recordings','Read recorded ECGs','Inspect de-identified recorded signals with dataset attribution and recording metadata.','#learn~visual-recordings','Open recordings')+'</div><section class="settings-section"><h2>Read the signal with its context</h2><p>Teaching tracings and recorded ECGs have different sources. Check the source label, speed, gain and display calibration in each viewer. Browser size and zoom do not provide physical paper calibration.</p>'+action('#learn~visual-ecg-pairs','Compare ECG teaching patterns')+'</section>';
+        stage.innerHTML=header('THE EM POCKET · ECG LEARNING','ECG','Five integrated tools for ECG mastery — start with a systematic guide, simulate 3D physiology, or practice on cases.')+'<div class="design-grid ecg-hub-grid">'+card('3D arteries · B-mode TTE · OMI traps','Cardiac Vector & POCUS Lab','Simulate coronary branch occlusions, spot STEMI-negative OMI traps, verify ED drug safety, and inspect B-mode TTE loops across 17 AHA + RV segments.','#ecg-culprit','Open Vector Lab')+card('Interactive 3D · 12 leads','Cardiac 3D atlas','Explore every chamber, valve, vessel and conduction pathway in 3D alongside live ECG phases.','#ecg~atlas','Open cardiac atlas')+card('7 steps · 18 patterns','Read the guide','Build a consistent interpretation sequence with 27 interactive figures.','#ecg','Open guide')+card('73 teaching cases','Explore cases','Locate findings, compare examples and test your interpretation. These tracings are simulated for teaching.','#ecg-explorer','Explore cases')+card('12 PTB-XL recordings','Read recorded ECGs','Inspect de-identified recorded signals with dataset attribution and recording metadata.','#learn~visual-recordings','Open recordings')+'</div><section class="settings-section"><h2>Read the signal with its context</h2><p>Teaching tracings and recorded ECGs have different sources. Check the source label, speed, gain and display calibration in each viewer. Browser size and zoom do not provide physical paper calibration.</p>'+action('#learn~visual-ecg-pairs','Compare ECG teaching patterns')+'</section>';
     }
     function search(query) {
         query=String(query||'').slice(0,120);
@@ -147,7 +189,7 @@
         };draw();
     }
     function settings() {
-        stage.innerHTML=header('THE EM POCKET · ON THIS DEVICE','Settings','Manage offline access, installation and your learning records on this device.')+'<section class="settings-section"><h2>Reading &amp; appearance</h2><p>Use Aa in the top bar to change text size, appearance and color without leaving your page.</p><button type="button" class="design-action" data-display-options>Open display options</button></section><section class="settings-section"><h2>Offline access & installation</h2><p class="settings-offline" id="offlineStatus">'+esc(ui.offlineStatus)+'</p><p data-connection-status role="status">'+esc(ui.connectionStatus())+'</p><p>After offline setup succeeds, presentations, learning activities and ECG data are available without a connection. External reference links require internet access.</p><div id="settingsInstall"></div><details><summary>Install instructions</summary><p>On iPhone or iPad, open this site in Safari, choose Share, then Add to Home Screen. On supported desktop and Android browsers, use the browser’s Install app option.</p></details></section><section class="settings-section"><h2>Your learning records</h2><p>Export a backup or review an import before adding missing records. Existing records and preferences are preserved.</p>'+action('#learn~progress','Progress & backup')+'</section><section class="settings-section"><h2>About The EM Pocket</h2><p>An independent, free emergency medicine learning reference. No account is required.</p><div class="design-links"><button type="button" class="design-action" data-clinical-notice>Clinical notice</button><a class="design-action" href="mailto:apps@aamd.sa?subject=The%20EM%20Pocket%20feedback">Send feedback</a><button type="button" class="design-action" data-print>Print / Save as PDF</button></div><p>Release 20261202-atlas-v135 · Content sources and review dates are listed with each presentation.</p></section>';
+        stage.innerHTML=header('THE EM POCKET · ON THIS DEVICE','Settings','Manage offline access, installation and your learning records on this device.')+'<div class="settings-grid"><section class="settings-section"><h2>Reading &amp; appearance</h2><p>Use Aa in the top bar to change text size, appearance and color without leaving your page.</p><div class="design-links"><button type="button" class="design-action" data-display-options>Open display options</button></div></section><section class="settings-section"><h2>Offline access & installation</h2><p class="settings-offline" id="offlineStatus">'+esc(ui.offlineStatus)+'</p><p data-connection-status role="status">'+esc(ui.connectionStatus())+'</p><p>After offline setup succeeds, presentations, learning activities and ECG data are available without a connection. External reference links require internet access.</p><div id="settingsInstall"></div><details><summary>Install instructions</summary><p>On iPhone or iPad, open this site in Safari, choose Share, then Add to Home Screen. On supported desktop and Android browsers, use the browser’s Install app option.</p></details></section><section class="settings-section"><h2>Your learning records</h2><p>Export a backup or review an import before adding missing records. Existing records and preferences are preserved.</p><div class="design-links">'+action('#learn~progress','Progress & backup')+'</div></section><section class="settings-section"><h2>About The EM Pocket</h2><p>An independent, free emergency medicine learning reference. No account is required.</p><div class="design-links"><button type="button" class="design-action" data-clinical-notice>Clinical notice</button><a class="design-action" href="mailto:apps@aamd.sa?subject=The%20EM%20Pocket%20feedback">Send feedback</a><button type="button" class="design-action" data-print>Print / Save as PDF</button></div><p class="settings-release">Release 20261202-atlas-v143 · Content sources and review dates are listed with each presentation.</p></section></div>';
         const back=settingsReturn || {hash:'#library',y:0,title:'Library'};
         const backButton=document.createElement('button');backButton.type='button';backButton.className='back-btn settings-return';backButton.textContent='Back to '+back.title;
         backButton.onclick=()=>{returningFromSettings=back;location.hash=back.hash;};stage.prepend(backButton);
@@ -170,7 +212,10 @@
         const route=location.hash.slice(1).split('~');
         if((['ecg','ecg-explorer','ecg-culprit'].includes(route[0])||route.join('~')==='learn~visual-recordings')&&!stage.querySelector('.ecg-local-nav')) {
             const nav=document.createElement('nav');nav.className='ecg-local-nav';nav.setAttribute('aria-label','ECG sections');
-            nav.innerHTML=[['#ecg-hub','Overview'],['#ecg-culprit','Vector Lab'],['#ecg','Guide'],['#ecg-explorer','Cases'],['#learn~visual-recordings','Recordings']].map(([href,label])=>'<a href="'+href+'"'+(location.hash.split('~')[0]===href||(href==='#learn~visual-recordings'&&route.join('~')==='learn~visual-recordings')?' aria-current="page"':'')+'>'+label+'</a>').join('');stage.prepend(nav);
+            const base=location.hash.split('~')[0],full='#'+route.join('~'),isAtlas=full==='#ecg~atlas';
+            nav.innerHTML=[['#ecg-hub','Overview'],['#ecg','Guide'],['#ecg-culprit','Vector Lab'],['#ecg~atlas','3D Atlas'],['#ecg-explorer','Cases'],['#learn~visual-recordings','Recordings']].map(([href,label])=>{const cur=href==='#ecg~atlas'?isAtlas:href==='#learn~visual-recordings'?full===href:(href===base&&!isAtlas);return '<a href="'+href+'"'+(cur?' aria-current="page"':'')+'>'+label+'</a>';}).join('');stage.prepend(nav);
+            const curTab=nav.querySelector?.('[aria-current="page"]');
+            if(curTab&&nav.scrollWidth>nav.clientWidth+4)nav.scrollLeft=Math.max(0,curTab.offsetLeft-(nav.clientWidth-curTab.offsetWidth)/2);
             ui.syncNav('ecg');
         }
         if(changed && ['learn','settings','ecg-hub','study','search'].includes(route[0])) {window.scrollTo({top:0});const heading=stage.querySelector('h1');if(heading && !document.querySelector('dialog[open]')){heading.tabIndex=-1;heading.focus({preventScroll:true});}}
