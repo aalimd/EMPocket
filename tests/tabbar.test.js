@@ -120,9 +120,15 @@ test('step rail chips use short labels so steps are actually reachable', () => {
     assert.ok(total < 120, `short labels total ${total} chars; the full names were far wider`);
 });
 
-test('sidebar secondary navigation surfaces Calculators & scores directly', () => {
+test('sidebar secondary navigation surfaces Calculators & scores directly with icons and section labels', () => {
     const sidebarFn = appJs.slice(appJs.indexOf('    function buildSidebar('), appJs.indexOf('    function markActive('));
-    assert.match(sidebarFn, /href="#calc"[^>]*>Calculators &amp; scores<\/a>/);
+    assert.match(sidebarFn, /side-sec-head">Workspace/);
+    assert.match(sidebarFn, /side-sec-head">Clinical tools/);
+    assert.match(sidebarFn, /\['#calc','doses','Calculators &amp; scores'\]/);
+    assert.match(sidebarFn, /side-btn-ico/);
+    const syncFn = appJs.slice(appJs.indexOf('    function syncNav('), appJs.indexOf('    const PATIENT_FILTER_OPTIONS'));
+    assert.match(syncFn, /\.side-secondary \.side-btn/);
+    assert.match(syncFn, /onCalcRoute/);
 });
 
 test('ECG hub maps each tool card to a distinct icon and local nav highlights 3D Atlas exclusively', () => {

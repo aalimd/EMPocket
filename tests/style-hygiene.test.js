@@ -81,10 +81,12 @@ test('the stylesheet has explicit modules, one drawing layer and a bounded size'
        screen: one shared row list and chip row that reuse the existing chip and
        route-badge components rather than duplicating them per screen. Merged
        same-media blocks keep wrapper overhead down; raised once more for the
-       Explorer 3x4 Predict-ST localization grid in ECG Practice;
-       raise this only with a deliberate feature, never to absorb an append-only
-       patch cascade. */
-    assert.ok(css.length<116600,'Modular CSS must not grow back into the 433 KB patch cascade');
+       Explorer 3x4 Predict-ST localization grid in ECG Practice; raised again
+       deliberately for the Library 9-domain Clinical Atlas Mosaic, unified
+       hero/sidebar command chrome, Shift command launcher, and horizontal CPR
+       calculator span; raise this only with a deliberate feature, never to
+       absorb an append-only patch cascade. */
+    assert.ok(css.length<120500,'Modular CSS must not grow back into the 433 KB patch cascade');
     assert.doesNotMatch(css,/!important[^{}]*\{/);
 });
 

@@ -832,9 +832,14 @@
     /* ---------- sidebar ---------- */
     function buildSidebar() {
         const list = document.getElementById('sideList');
-        list.innerHTML = [['home','Library','home'],['study','Learn','references'],['ecg','ECG','ecg'],['shift','Quick','first-minutes']].map(([key,label,icon]) =>
-            '<button type="button" class="side-item" data-nav="'+key+'" title="'+label+'" aria-label="'+label+'"><i class="ico" aria-hidden="true">'+(key==='home'?GROUP_SVG.home:semanticSvg(SEMANTIC_ICONS[icon] || SEMANTIC_ICONS.generic))+'</i>'+label+'</button>').join('') +
-            '<div class="side-divider"></div><div class="side-secondary"><a class="side-btn" href="#calc">Calculators &amp; scores</a><a class="side-btn" href="#library~saved">Saved topics</a><a class="side-btn" href="#learn~progress">Progress &amp; backup</a><a class="side-btn" href="#settings">Settings &amp; offline</a></div>';
+        const secIco = key => semanticSvg(SEMANTIC_ICONS[key] || SEMANTIC_ICONS.generic, 'side-btn-ico');
+        list.innerHTML = '<div class="side-sec-head">Workspace</div>' +
+            [['home','Library','home'],['study','Learn','references'],['ecg','ECG','ecg'],['shift','Quick','first-minutes']].map(([key,label,icon]) =>
+                '<button type="button" class="side-item" data-nav="'+key+'" title="'+label+'" aria-label="'+label+'"><i class="ico" aria-hidden="true">'+(key==='home'?GROUP_SVG.home:semanticSvg(SEMANTIC_ICONS[icon] || SEMANTIC_ICONS.generic))+'</i>'+label+'</button>').join('') +
+            '<div class="side-divider"></div><div class="side-sec-head">Clinical tools</div><div class="side-secondary">' +
+            [['#calc','doses','Calculators &amp; scores'],['#library~saved','saved','Saved topics'],['#learn~progress','hypertrophy','Progress &amp; backup'],['#settings','ecg-how','Settings &amp; offline']].map(([href,ico,label]) =>
+                '<a class="side-btn" href="'+href+'">'+secIco(ico)+'<span>'+label+'</span></a>').join('') +
+            '</div>';
     }
 
     function markActive(id) {
@@ -971,8 +976,23 @@
            Every learn sub-view reports 'study' because it lives in the Practice workspace. */
         const activeNavKey = view === 'presentation' ? 'home' : view === 'ecg-explorer' ? 'ecg' : view;
         document.body.dataset.view = view;
+        const hash = location.hash || '#library';
+        const onCalcRoute = hash.split('~')[0] === '#calc';
+        const secMatched = Array.from(document.querySelectorAll('.side-secondary .side-btn')).some(a => {
+            const href = a.getAttribute('href');
+            const on = (href === '#calc' && onCalcRoute) ||
+                (href === '#library~saved' && (hash === '#library~saved' || hash === '#study~saved' || hash === '#learn~saved')) ||
+                (href === '#learn~progress' && (hash === '#learn~progress' || hash === '#study~progress')) ||
+                (href === '#settings' && hash.split('~')[0] === '#settings');
+            a.classList.toggle('active', on);
+            if (on) a.setAttribute('aria-current', 'page');
+            else a.removeAttribute('aria-current');
+            return on;
+        });
         document.querySelectorAll('[data-nav]').forEach(function (el) {
-            const on = (el.getAttribute('data-nav') === activeNavKey);
+            const tabOn = (el.getAttribute('data-nav') === activeNavKey);
+            const sideSuppress = el.classList.contains('side-item') && onCalcRoute && secMatched;
+            const on = tabOn && !sideSuppress;
             el.classList.toggle('on-home', on);
             el.classList.toggle('active-nav', on);
             el.classList.toggle('active', on);
@@ -1109,7 +1129,7 @@
             if (!items.length) return '';
             const isDxGroup = g.title === 'Diagnosis guides';
             const cat = isDxGroup ? 'diagnosis' : catFor(items[0].id);
-            const openAttr = (filtered || libraryExpandAll || libraryView === 'compact' || gi === 0) ? ' open' : '';
+            const openAttr = (filtered || libraryExpandAll || libraryView === 'compact' || gi <= 1) ? ' open' : '';
             const preview = items.slice(0, 4).map(cp => cp.name).join(' · ') + (items.length > 4 ? '…' : '');
             const bodyHtml = isDxGroup ? diagnosisGroupBodyHtml(items) : '<div class="cp-grid' + (libraryView === 'compact' ? ' is-compact' : '') + '">' + items.map(cardHtml).join('') + '</div>';
             return '<section class="home-group" data-cat="' + cat + '">' +
@@ -1125,10 +1145,18 @@
         const pctReviewed = DATA.length ? Math.round((reviewedTotal / DATA.length) * 100) : 0;
         const activeFilters = [librarySystem !== 'all', patientFilter !== 'all', severityFilter !== 'all', libraryFocus !== 'all'].filter(Boolean).length;
         const modeMode = libraryFocus !== 'all' ? libraryFocus : (librarySystem === 'Diagnosis guides' ? 'diagnoses' : 'all');
-        const sysPillsHtml = '<div class="lib-sys-strip" role="group" aria-label="Quick clinical system filter">' +
-            '<button type="button" class="lib-sys-pill" data-lib-sys="all" aria-pressed="' + (librarySystem === 'all') + '">All systems</button>' +
-            GROUPS.map(g => '<button type="button" class="lib-sys-pill" data-lib-sys="' + esc(g.title) + '" aria-pressed="' + (librarySystem === g.title) + '">' + esc(LIB_SHORT_SYS[g.title] || g.title) + ' <span>' + g.ids.length + '</span></button>').join('') +
-            '</div>';
+        const showAtlas = librarySystem === 'all' && libraryFocus === 'all' && patientFilter === 'all' && severityFilter === 'all';
+        const atlasHtml = showAtlas ? '<div class="lib-atlas-grid" role="group" aria-label="Browse clinical domains">' +
+            GROUPS.map(g => {
+                const items = g.ids.map(id => BY_ID[id]).filter(Boolean);
+                const cat = g.title === 'Diagnosis guides' ? 'diagnosis' : (items[0] ? catFor(items[0].id) : 'generic');
+                const lead = items.slice(0, 3).map(cp => cp.name.replace(/\s*\([^)]*\)$/, '')).join(' · ');
+                return '<button type="button" class="lib-atlas-card" data-lib-sys="' + esc(g.title) + '" data-cat="' + cat + '">' +
+                    '<div class="lib-atlas-top"><span class="ios-icon-badge ios-emoji-badge group-badge cat-' + cat + '" aria-hidden="true">' + getGroupSvg(g.title) + '</span>' +
+                    '<span class="lib-atlas-count">' + g.ids.length + '</span></div>' +
+                    '<strong class="lib-atlas-title">' + esc(LIB_SHORT_SYS[g.title] || g.title) + '</strong>' +
+                    '<span class="lib-atlas-sub">' + esc(lead) + '</span></button>';
+            }).join('') + '</div>' : '';
         stage.innerHTML =
             '<section class="home-intro library-only">' +
             '<div class="home-hero-card lib-hero">' +
@@ -1152,12 +1180,12 @@
             '<button type="button" class="lib-mode-pill" data-lib-mode="presentations" aria-pressed="' + (modeMode === 'presentations') + '">Presentations · ' + presTotal + '</button>' +
             '<button type="button" class="lib-mode-pill" data-lib-mode="diagnoses" aria-pressed="' + (modeMode === 'diagnoses') + '">Diagnosis guides · ' + dxTotal + '</button>' +
             '<button type="button" class="lib-mode-pill" data-lib-mode="unreviewed" aria-pressed="' + (modeMode === 'unreviewed') + '">To review · ' + unreviewedTotal + '</button></div>' +
-            sysPillsHtml +
             '<div class="library-toolbar"><label class="library-system"><span class="lib-system-label sr-only"><span class="lib-ico" aria-hidden="true">' + semanticSvg(SEMANTIC_ICONS['cardio'], 'field-svg') + '</span> Clinical system</span><select id="librarySystem" aria-label="Clinical system">' +
             '<option value="all"' + (librarySystem === 'all' ? ' selected' : '') + '>All clinical systems</option>' +
             GROUPS.map(g => '<option value="' + esc(g.title) + '"' + (librarySystem === g.title ? ' selected' : '') + '>' + esc(g.title) + '</option>').join('') + '</select></label>' +
             '<div class="library-filter-controls"><details class="library-filters"' + (libraryFiltersOpen ? ' open' : '') + '><summary><span class="lib-ico" aria-hidden="true">' + semanticSvg(SEMANTIC_ICONS['peds'], 'field-svg') + '</span> Context' + (patientFilter !== 'all' ? ' · ' + esc(PATIENT_FILTER_OPTIONS.find(f => f[0] === patientFilter)[1]) : '') + '</summary>' + patientFiltersHtml() + '</details></div></div></div>' +
-            (filtered ? '<div class="library-filter-status" role="status"><span>Filters · ' + activeFilters + ' active · ' + visibleCount + ' topics</span><button type="button" data-reset-library>Reset filters</button></div>' : '') +
+            atlasHtml +
+            (filtered ? '<div class="library-filter-status" role="status"><span>Filters · ' + activeFilters + ' active · ' + visibleCount + ' topics</span><button type="button" data-reset-library>All 9 clinical domains</button></div>' : '') +
             (groupsHtml || '<div class="empty-filter"><h3>No matching topics</h3><p>Clear the filters to return to the full library.</p></div>') + '</section>';
         bindCards(stage);
         stage.querySelectorAll('[data-browse-library]').forEach(btn => btn.addEventListener('click', (e) => {
@@ -1450,7 +1478,7 @@
                 '<details id="med-shock"><summary>Shock First-Line Vasopressors &amp; Inotropes</summary><ul><li><strong>Norepinephrine (0.05–0.5 mcg/kg/min IV):</strong> First-line vasopressor in septic, vasodilatory, and hypotensive cardiogenic shock (target MAP ≥65 mmHg).</li><li><strong>Epinephrine (0.05–0.5 mcg/kg/min IV):</strong> Use a monitored infusion for refractory anaphylaxis with expert support. In septic shock, select add-on therapy per the sepsis pathway. After cardiac arrest, choose vasopressors based on the cause and hemodynamics.</li><li><strong>Dobutamine (2–20 mcg/kg/min IV):</strong> Inotrope for low-output cardiogenic shock or septic myocardial dysfunction once MAP is supported.</li></ul><p><a href="#shift~shock">Open Shock quick sheet →</a></p></details>' +
                 '<details id="med-antidote"><summary>High-Yield Antidotes &amp; Hyperkalemia Stabilization</summary><ul><li><strong>Acetaminophen:</strong> Use the nomogram only with a reliable acute ingestion timeline. Repeated or unknown-time exposure needs its own concentration and liver-test pathway. Check stopping criteria before ending acetylcysteine.</li><li><strong>Opioids:</strong> Naloxone 0.04–0.4 mg IV titrated to restore respiratory drive, not full agitation.</li><li><strong>TCA / Na-channel blockade:</strong> Sodium bicarbonate 1–2 mEq/kg IV bolus for QRS &gt;100 ms, ventricular arrhythmia, or hypotension (keep pH ≤7.55 and Na ≤155 mEq/L).</li><li><strong>Severe hyperkalemia with ECG changes:</strong> UKKA adult regimen: IV calcium gluconate 10% 30 mL over 10 minutes for ECG changes outside arrest or peri-arrest. Use the separate arrest pathway when indicated. For potassium shifting, see the Electrolyte Emergencies guide for insulin–glucose, scheduled glucose checks and potassium removal.</li></ul><p><a href="#shift~overdose">Open Poisoning &amp; Overdose quick sheet →</a> · <a href="#electrolytes~doses">Open electrolyte doses →</a></p></details>' +
                 '</section>';
-            stage.innerHTML='<header class="design-header"><div class="design-hero-card"><div class="design-hero-badge" aria-hidden="true">'+semanticSvg(SEMANTIC_ICONS['first-minutes'],'hero-badge-svg')+'</div><div class="design-hero-body"><span class="study-kicker">THE EM POCKET · FOCUSED REFERENCE</span><h1>Quick</h1><p>High-alert bedside interventions, decision rules, and one-tap acute pathways for rapid review.</p></div></div></header>'+bedsideCardsHtml()+'<section class="settings-section"><label for="quickPresentation">Topic</label><select id="quickPresentation"><option value="">Choose a topic…</option>'+DATA.map(cp=>'<option value="'+cp.id+'">'+esc(cp.name)+'</option>').join('')+'</select><p class="clinical-safety-note">Educational reference. Read the full pathway for history, examination, supporting sources and context.</p><h2>Critical first-minutes pathways</h2><div class="design-links">'+highAcuity.map(k=>'<a class="design-action" href="#shift~'+esc(k)+'">'+esc(BY_ID[k].name)+' <span aria-hidden="true">→</span></a>').join('')+'</div></section>'+calculatorsHubHtml()+personalHtml+decisionRulesHtml+medsHtml;
+            stage.innerHTML='<header class="design-header"><div class="design-hero-card"><div class="design-hero-badge" aria-hidden="true">'+semanticSvg(SEMANTIC_ICONS['first-minutes'],'hero-badge-svg')+'</div><div class="design-hero-body"><span class="study-kicker">THE EM POCKET · FOCUSED REFERENCE</span><h1>Quick</h1><p>High-alert bedside interventions, decision rules, and one-tap acute pathways for rapid review.</p></div></div></header>'+bedsideCardsHtml()+'<section class="settings-section"><div class="shift-command-grid"><div class="shift-picker-col"><label for="quickPresentation">Topic</label><select id="quickPresentation"><option value="">Choose a topic…</option>'+DATA.map(cp=>'<option value="'+cp.id+'">'+esc(cp.name)+'</option>').join('')+'</select><p class="clinical-safety-note">Educational reference. Read the full pathway for history, examination, supporting sources and context.</p></div><div class="shift-acuity-col"><h2>Critical first-minutes pathways</h2><div class="design-links">'+highAcuity.map(k=>'<a class="design-action" href="#shift~'+esc(k)+'">'+esc(BY_ID[k].name)+' <span aria-hidden="true">→</span></a>').join('')+'</div></div></div></section>'+calculatorsHubHtml()+personalHtml+decisionRulesHtml+medsHtml;
             stage.querySelector('#quickPresentation').onchange=function(){if(this.value)showShift(this.value);};
             /* A bedside row whose dose lives in a collapsed reference block on
                this same screen reveals that block instead of only re-routing to
@@ -1934,18 +1962,17 @@
             '<div class="pres-layout" data-cat="' + catFor(cp.id) + '">' +
             '<div class="pres-rail-wrap">' + presentationRailHtml(cp) + '</div>' +
             '<div class="pres-main">' +
-            breadcrumbHtml +
-            '<div class="cp-hero-nav">' +
+            '<div class="cp-topline"><div class="cp-hero-nav">' +
             backButtonHtml('id="backBtn"') +
-            '</div>' +
+            '</div>' + breadcrumbHtml + '</div>' +
             '<div class="cp-hero" data-cat="' + catFor(cp.id) + '">' +
             '<div class="cp-hero-inner">' +
             '<div class="cp-ico-lg" data-cat="' + catFor(cp.id) + '" data-id="' + cp.id + '" aria-hidden="true">' + semanticSvg(SEMANTIC_ICONS[catIconKey(catFor(cp.id), cp.id)] || SEMANTIC_ICONS['generic'], 'badge-svg') + '</div>' +
             '<div class="cp-hero-text">' +
             (groupTitle ? '<div class="cp-hero-badge-row"><span class="cp-cat-badge" data-cat="' + catFor(cp.id) + '">' + esc(groupTitle) + '</span></div>' : '') +
             '<h1 id="presentationTitle" tabindex="-1">' + esc(cp.name) + '</h1>' +
-            '</div></div>' +
-            '<p class="tag">' + esc(cp.tag) + '</p></div>' +
+            '<p class="tag">' + esc(cp.tag) + '</p>' +
+            '</div></div></div>' +
 
             crisisBarHtml(cp) +
 
@@ -2452,10 +2479,9 @@
             '<div class="cp-hero-text">' +
             '<div class="cp-hero-badge-row"><span class="cp-cat-badge" data-cat="ecg">Cardiovascular · Diagnostic</span></div>' +
             '<h1 id="ecgTitle" tabindex="-1">ECG interpretation</h1>' +
-            '</div></div>' +
             '<p class="tag">' + esc(ecg.tag) + '</p>' +
             (ecg.subtitle ? '<p class="ecg-subhead">' + esc(ecg.subtitle) + '</p>' : '') +
-            '</div>' +
+            '</div></div></div>' +
             stepNav +
             '<p class="student-safety">'+esc(ecg.firstPass[0])+'</p><details class="reference-firstpass"><summary>Urgent ECG assessment · reference checklist</summary>'+firstPassHtml+'</details>'+
             '<section class="ca-entry" aria-label="Interactive cardiac atlas"><span class="ca-entry-icon" aria-hidden="true">' + semanticSvg(SEMANTIC_ICONS['ecg'], 'badge-svg') + '</span><div class="ca-entry-copy"><strong>ECG &amp; Cardiac Interactive Atlas</strong><small>Explore a rotatable heart, electrical activation, blood flow, ECG leads and coronary injury scenarios.</small></div><button type="button" id="openCardiacAtlas">Open atlas</button></section>' +
@@ -2496,10 +2522,10 @@
             trigger.disabled = true;
             trigger.textContent = 'Loading atlas…';
             try {
-                await import('./cardiac-atlas-reference-data.js?v=20261202-atlas-v139');
-                await import('./cardiac-cycle.js?v=20261202-atlas-v139');
-                await import('./cardiac-atlas-model.js?v=20261202-atlas-v139');
-                await import('./cardiac-atlas.js?v=20261202-atlas-v139');
+                await import('./cardiac-atlas-reference-data.js?v=20261202-atlas-v140');
+                await import('./cardiac-cycle.js?v=20261202-atlas-v140');
+                await import('./cardiac-atlas-model.js?v=20261202-atlas-v140');
+                await import('./cardiac-atlas.js?v=20261202-atlas-v140');
                 if (!window.CARDIAC_ATLAS) throw new Error('Cardiac atlas unavailable');
                 if (trigger.isConnected) window.CARDIAC_ATLAS.open(trigger);
             } catch (error) { toast('Cardiac atlas could not load. Refresh and try again.'); }
@@ -2638,7 +2664,7 @@
         const host = stage.querySelector('.ecg-culprit-host');
         const requestedHash = location.hash;
         try {
-            await import('./ecg-culprit.js?v=20261202-atlas-v139');
+            await import('./ecg-culprit.js?v=20261202-atlas-v140');
             if (location.hash !== requestedHash || !host || !host.isConnected) return;
             if (!window.ECG_CULPRIT) throw new Error('Cardiac Vector & POCUS Lab unavailable');
             const modes = ['explore', 'course', 'cases', 'drill', 'challenge'];
@@ -3770,7 +3796,7 @@
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 const hadController = isAppWorker(navigator.serviceWorker.controller);
-                navigator.serviceWorker.register('./sw.js?v=20261202-atlas-v139').then((registration) => {
+                navigator.serviceWorker.register('./sw.js?v=20261202-atlas-v140').then((registration) => {
                     navigator.serviceWorker.ready.then((ready) => {
                         if (ready.scope === new URL('./', location.href).href) setOfflineStatus('Ready for offline use');
                     });

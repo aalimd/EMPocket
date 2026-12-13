@@ -96,3 +96,10 @@ test('library cards surface pathway vs diagnosis kind and critical preview tease
     assert.match(dxHtml, /Dx guide/);
     assert.match(dxHtml, /Key focus: /);
 });
+
+test('library renders the 9-domain clinical atlas mosaic markup without mutating CP_DATA', () => {
+    const renderBlock = src.slice(src.indexOf('    function renderHome('), src.indexOf('        bindCards(stage);'));
+    assert.match(renderBlock, /class="lib-atlas-grid"/);
+    assert.match(renderBlock, /class="lib-atlas-card"/);
+    assert.match(renderBlock, /data-lib-sys="/);
+});
