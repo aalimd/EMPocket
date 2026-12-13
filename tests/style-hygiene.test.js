@@ -85,9 +85,11 @@ test('the stylesheet has explicit modules, one drawing layer and a bounded size'
        deliberately for the ground-up visual redesign: split Library workspace
        and sticky domain rail, card killer micro-chips, unboxed editorial
        mastheads, asymmetric Learn & ECG hub spotlight grids, Shift command
-       launcher, and glassmorphic shell; raise this only with a deliberate
-       feature, never to absorb an append-only patch cascade. */
-    assert.ok(css.length<121500,'Modular CSS must not grow back into the 433 KB patch cascade');
+       launcher, glassmorphic shell, 2-column settings/search/quick-reference
+       bento grids, inline topic glossary pills, and compact ECG Explorer view
+       options; raise this only with a deliberate feature, never to absorb an
+       append-only patch cascade. */
+    assert.ok(css.length<124500,'Modular CSS must not grow back into the 433 KB patch cascade');
     assert.doesNotMatch(css,/!important[^{}]*\{/);
 });
 
@@ -206,7 +208,12 @@ test('main icons and deep subviews follow accent and theme tokens dynamically', 
     assert.doesNotMatch(css, /\[data-cat=cardio\][^}]*--cat-c/, 'main category icons must inherit user accent instead of static palettes');
     assert.match(atlasCss, /\.ca-entry-icon\{[^}]*var\(--accent\)/);
     assert.doesNotMatch(atlasCss, /#236054|#164b43/, 'hardcoded teal atlas chrome bypasses chosen user accent');
-    assert.match(css, /\.settings-grid\{[^}]*display:grid/);
+    assert.match(css, /\.settings-grid\{[^}]*display:grid|\.(?:shift-ref-grid|settings-grid)[^{]*\{display:grid/);
+    assert.match(css, /\.shift-ref-grid/);
+    assert.match(css, /\.explorer-options>summary\{/);
+    assert.match(css, /\.student-glossary>summary\{/);
+    assert.match(designJs, /TRACK_ICONS/);
+    assert.match(designJs, /CASE_ICONS/);
     assert.match(css, /\.design-search-results\{[^}]*grid-template-columns:repeat\(2/);
     assert.match(css, /\.ov-steps\{grid-template-columns:repeat\(2/);
     assert.match(designJs, /class="settings-grid"/);
