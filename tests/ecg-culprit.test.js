@@ -359,3 +359,45 @@ test('dynamic heart rate override and systolic duty cycle adjust ECG R-R interva
     const takoEcg = Culprit.ecgForState(Object.assign({}, base, { culprit: 'none', mimic: 'takotsubo' }), Culprit.computeModel(Object.assign({}, base, { culprit: 'none', mimic: 'takotsubo' })));
     assert.ok(takoEcg.leads.V4.tAmp <= -0.20, 'Takotsubo displays negative precordial T-wave inversion in V4');
 });
+
+test('unified Depth drives the trainee lens and the OSCE question pools', () => {
+    const base = { culprit: 'lad-prox', mimic: 'none', phase: 0.38, reperfusion: 'occluded', conduction: 'normal', subendocardial: 0, deWinter: false, swirl: false, anatomy: { dominance: 'right', wraparound: true, ramus: false }, activePreset: 'lad-prox' };
+    const lensFor = (level, st) => {
+        const m = Culprit.computeModel(st), e = Culprit.ecgForState(st, m);
+        return Culprit.getTraineeLens(level, st, m, e, Culprit.evaluateClinicalAlert(st, m, e), Culprit.computeOmiMetrics(e, st));
+    };
+    /* Resident gets no lens card: the main verdict/alert cards carry the teaching. */
+    assert.equal(lensFor('resident', base), null);
+    assert.equal(lensFor('resident', Object.assign({}, base, { conduction: 'lbbb' })), null);
+    /* Medic: plain clinical language, no Sgarbossa/T-QRS machinery. */
+    const novice = lensFor('novice', base);
+    assert.match(novice.title, /Medic/);
+    assert.match(novice.copy, /starves/);
+    assert.match(lensFor('novice', Object.assign({}, base, { culprit: 'none', mimic: 'pericarditis', activePreset: 'pericarditis' })).title, /Core Concept/);
+    /* Fellow: quantitative mastery cards. */
+    const fellowLbbb = lensFor('fellow', Object.assign({}, base, { conduction: 'lbbb' }));
+    assert.match(fellowLbbb.title, /Mastery Math/);
+    assert.match(fellowLbbb.copy, /Smith-Modified/);
+    assert.match(lensFor('fellow', base).title, /Vector & Hemodynamic Synthesis/);
+
+    /* OSCE pools follow the same single Depth control. */
+    const collect = level => {
+        const ids = new Set();
+        for (let b = 0; b < 50; b++) for (const q of Culprit.buildChallengeSet(level)) ids.add(q.target.id);
+        return ids;
+    };
+    const advancedOnlyCulprits = ['ramus', 'rv-branch', 'pda'];
+    const advancedOnlySigns = ['hyperacute-lad', 'swirl', 'aslanger', 'wellens-b', 'lbbb-omi', 'takotsubo'];
+    const noviceIds = collect('novice');
+    for (const id of [...advancedOnlyCulprits, ...advancedOnlySigns]) assert.ok(!noviceIds.has(id), 'novice pool must exclude ' + id);
+    const residentIds = collect('resident');
+    for (const id of advancedOnlyCulprits) assert.ok(!residentIds.has(id), 'resident culprit pool stays core, must exclude ' + id);
+    assert.ok(residentIds.has('wellens-b') || residentIds.has('hyperacute-lad'), 'resident sign pool expands beyond the novice core signs');
+    const fellowIds = collect('fellow');
+    assert.ok(advancedOnlyCulprits.some(id => fellowIds.has(id)), 'fellow culprit pool includes the advanced branches');
+    assert.ok(['lbbb-omi', 'takotsubo', 'aslanger'].some(id => fellowIds.has(id)), 'fellow sign pool is the advanced set');
+    assert.equal(Culprit.buildChallengeSet('resident').length, 10);
+    /* Legacy difficulty keys keep working for any stored state. */
+    assert.equal(Culprit.buildChallengeSet('core').length, 10);
+    assert.equal(Culprit.buildChallengeSet('advanced').length, 10);
+});
