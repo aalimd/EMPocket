@@ -2528,10 +2528,10 @@
             trigger.disabled = true;
             trigger.textContent = 'Loading atlas…';
             try {
-                await import('./cardiac-atlas-reference-data.js?v=20261202-atlas-v144');
-                await import('./cardiac-cycle.js?v=20261202-atlas-v144');
-                await import('./cardiac-atlas-model.js?v=20261202-atlas-v144');
-                await import('./cardiac-atlas.js?v=20261202-atlas-v144');
+                await import('./cardiac-atlas-reference-data.js?v=20261202-atlas-v145');
+                await import('./cardiac-cycle.js?v=20261202-atlas-v145');
+                await import('./cardiac-atlas-model.js?v=20261202-atlas-v145');
+                await import('./cardiac-atlas.js?v=20261202-atlas-v145');
                 if (!window.CARDIAC_ATLAS) throw new Error('Cardiac atlas unavailable');
                 if (trigger.isConnected) window.CARDIAC_ATLAS.open(trigger);
             } catch (error) { toast('Cardiac atlas could not load. Refresh and try again.'); }
@@ -2670,7 +2670,7 @@
         const host = stage.querySelector('.ecg-culprit-host');
         const requestedHash = location.hash;
         try {
-            await import('./ecg-culprit.js?v=20261202-atlas-v144');
+            await import('./ecg-culprit.js?v=20261202-atlas-v145');
             if (location.hash !== requestedHash || !host || !host.isConnected) return;
             if (!window.ECG_CULPRIT) throw new Error('Cardiac Vector & POCUS Lab unavailable');
             const modes = ['explore', 'course', 'cases', 'drill', 'challenge'];
@@ -3802,7 +3802,7 @@
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 const hadController = isAppWorker(navigator.serviceWorker.controller);
-                navigator.serviceWorker.register('./sw.js?v=20261202-atlas-v144').then((registration) => {
+                navigator.serviceWorker.register('./sw.js?v=20261202-atlas-v145').then((registration) => {
                     navigator.serviceWorker.ready.then((ready) => {
                         if (ready.scope === new URL('./', location.href).href) setOfflineStatus('Ready for offline use');
                     });

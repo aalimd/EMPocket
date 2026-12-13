@@ -1336,6 +1336,47 @@
     return p ? p.name : '';
   }
 
+  const presetsById = Object.fromEntries(ALL_PRESETS.map(p => [p.id, p]));
+
+  /* One Depth concept drives every pool: 'novice' (Medic) = core, 'resident' = core
+     culprits + expanded signs, 'fellow' = advanced. Legacy 'core'/'advanced' accepted. */
+  function buildChallengeSet(level, types = ['culprit', 'place', 'predict', 'sign']) {
+    const enabled = (types && types.length) ? types : ['culprit', 'place', 'predict', 'sign'];
+    const advanced = level === 'fellow' || level === 'advanced';
+    const culpritPool = advanced
+      ? PRESET_GROUPS[0].items.concat([presetsById['ramus'], presetsById['rv-branch'], presetsById['pda']]).filter(p => p && p.culprit && p.culprit !== 'none')
+      : PRESET_GROUPS[0].items.filter(p => p && p.culprit && p.culprit !== 'none');
+    const signPool = (advanced
+      ? ['hyperacute-lad', 'dewinter', 'swirl', 'south-african', 'aslanger', 'wellens-a', 'wellens-b', 'lbbb-omi', 'subendo', 'pericarditis', 'hyperk', 'takotsubo']
+      : level === 'resident'
+        ? ['south-african', 'dewinter', 'wellens-a', 'wellens-b', 'subendo', 'pericarditis', 'earlyrep', 'hyperk', 'aneurysm', 'hyperacute-lad']
+        : ['south-african', 'dewinter', 'wellens-a', 'subendo', 'pericarditis', 'earlyrep', 'hyperk', 'aneurysm'])
+      .map(id => presetsById[id]).filter(Boolean);
+    const mixedPool = culpritPool.concat(signPool);
+    const shufflePick = arr => arr[Math.floor(Math.random() * arr.length)];
+    const qs = [];
+    for (let i = 0; i < 10; i++) {
+      const kind = enabled[i % enabled.length];
+      const src = (kind === 'place' || kind === 'predict') ? culpritPool : kind === 'sign' ? signPool : mixedPool;
+      const target = src[(i * 3 + Math.floor(Math.random() * src.length)) % src.length];
+      const choices = [target];
+      if (kind === 'culprit' || kind === 'sign') {
+        let guard = 0;
+        while (choices.length < Math.min(4, src.length) && guard++ < 40) {
+          const cand = shufflePick(src);
+          if (!choices.some(c => c.id === cand.id)) choices.push(cand);
+        }
+        choices.sort(() => Math.random() - 0.5);
+      }
+      const promptTitle = kind === 'place' ? 'Mark the occluded segment on the 3D coronary tree'
+        : kind === 'predict' ? 'Score the expected 12-lead ST shifts for this lesion'
+        : kind === 'sign' ? 'Identify the high-risk OMI signature or mimic'
+        : 'Localize the culprit artery from this 12-lead ECG';
+      qs.push({ kind, type: promptTitle, target, choices });
+    }
+    return qs;
+  }
+
   /* ── 5. Anatomical WebGL 3D Beating Heart + GPU Vessel Picking & HUD ── */
   const CAMS = {
     ap:      { yaw: -0.18, pitch: 0.08 },
@@ -3666,7 +3707,6 @@
     };
 
     let raf = 0, alive = true, lastTime = performance.now(), echoPhase = 0, sprintAccum = 0, lastHitList = [];
-    const presetsById = Object.fromEntries(ALL_PRESETS.map(p => [p.id, p]));
 
     // Create ONE persistent WebGL 3D Heart + HUD viewport box preserved across re-renders
     const heartBox = document.createElement('div');
@@ -3972,44 +4012,6 @@
       return { chosen, pool };
     }
 
-    /* One Depth concept drives every pool: 'novice' (Medic) = core, 'resident' = core
-       culprits + expanded signs, 'fellow' = advanced. Legacy 'core'/'advanced' accepted. */
-    function buildChallengeSet(level, types = ['culprit', 'place', 'predict', 'sign']) {
-      const enabled = (types && types.length) ? types : ['culprit', 'place', 'predict', 'sign'];
-      const advanced = level === 'fellow' || level === 'advanced';
-      const culpritPool = advanced
-        ? PRESET_GROUPS[0].items.concat([presetsById['ramus'], presetsById['rv-branch'], presetsById['pda']]).filter(p => p && p.culprit && p.culprit !== 'none')
-        : PRESET_GROUPS[0].items.filter(p => p && p.culprit && p.culprit !== 'none');
-      const signPool = (advanced
-        ? ['hyperacute-lad', 'dewinter', 'swirl', 'south-african', 'aslanger', 'wellens-a', 'wellens-b', 'lbbb-omi', 'subendo', 'pericarditis', 'hyperk', 'takotsubo']
-        : level === 'resident'
-          ? ['south-african', 'dewinter', 'wellens-a', 'wellens-b', 'subendo', 'pericarditis', 'earlyrep', 'hyperk', 'aneurysm', 'hyperacute-lad']
-          : ['south-african', 'dewinter', 'wellens-a', 'subendo', 'pericarditis', 'earlyrep', 'hyperk', 'aneurysm'])
-        .map(id => presetsById[id]).filter(Boolean);
-      const mixedPool = culpritPool.concat(signPool);
-      const shufflePick = arr => arr[Math.floor(Math.random() * arr.length)];
-      const qs = [];
-      for (let i = 0; i < 10; i++) {
-        const kind = enabled[i % enabled.length];
-        const src = (kind === 'place' || kind === 'predict') ? culpritPool : kind === 'sign' ? signPool : mixedPool;
-        const target = src[(i * 3 + Math.floor(Math.random() * src.length)) % src.length];
-        const choices = [target];
-        if (kind === 'culprit' || kind === 'sign') {
-          let guard = 0;
-          while (choices.length < Math.min(4, src.length) && guard++ < 40) {
-            const cand = shufflePick(src);
-            if (!choices.some(c => c.id === cand.id)) choices.push(cand);
-          }
-          choices.sort(() => Math.random() - 0.5);
-        }
-        const promptTitle = kind === 'place' ? 'Mark the occluded segment on the 3D coronary tree'
-          : kind === 'predict' ? 'Score the expected 12-lead ST shifts for this lesion'
-          : kind === 'sign' ? 'Identify the high-risk OMI signature or mimic'
-          : 'Localize the culprit artery from this 12-lead ECG';
-        qs.push({ kind, type: promptTitle, target, choices });
-      }
-      return qs;
-    }
 
     function isChallengeAnswered(q, ans) {
       if (!q || ans === undefined || ans === null) return false;
@@ -5540,6 +5542,6 @@
   window.ECG_CULPRIT = Object.freeze({
     SEGMENTS, CULPRITS, PRESET_GROUPS, ALL_PRESETS, NARRATIVES, COURSE_MODULES, SHIFT_CASES, LOOKALIKES,
     PATIENT_PROFILES, CAM_GANTRY_NOTES, LEAD_MIRRORS,
-    computeModel, ecgForState, evaluateClinicalAlert, computeOmiMetrics, computeSalvageInfo, getTraineeLens, leadWaveformSample, systolicCutoff, systolicFraction, computeCardiacCycleSnapshot, mount
+    computeModel, ecgForState, evaluateClinicalAlert, computeOmiMetrics, computeSalvageInfo, getTraineeLens, buildChallengeSet, leadWaveformSample, systolicCutoff, systolicFraction, computeCardiacCycleSnapshot, mount
   });
 })();

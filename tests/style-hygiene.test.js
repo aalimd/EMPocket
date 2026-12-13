@@ -50,13 +50,13 @@ test('unused classes do not accumulate in the stylesheet', () => {
     const fragments = urlFragments();
     const defined = new Set([...css.matchAll(/\.([a-zA-Z][\w-]*)/g)].map(m => m[1]));
     const unused = [...defined].filter(c => !used.has(c) && !fragments.has(c));
-    /* Baseline, not a target. 35 single-class rules were deleted as part of the
-       cleanup, but these classes survive because they only appear inside compound
-       selectors (`.ecg-pearls-pitfalls h4` and friends) or are built by string
-       concatenation, which a text scan cannot follow. Removing those needs a
-       per-selector review, so the number is held here to stop it growing again
-       while that backlog is worked through. */
-    const BASELINE = 55;
+    /* Baseline, not a target. Seven provably dead classes (cp-count, rail-critical,
+       stat-icon, study-stat(s), ecg-step, ecg-step-n) were deleted after per-class
+       verification. The 24 that remain are all generated dynamically (route tokens
+       im/infusion/pathway, st-risk and st-pred string builds, icon classes passed as
+       arguments), which a text scan cannot follow, so the number is held here to
+       stop it growing again while that backlog is worked through. */
+    const BASELINE = 24;
     assert.ok(unused.length <= BASELINE,
         'unused classes grew to ' + unused.length + ', above the ' + BASELINE +
         ' baseline: ' + unused.join(' '));
