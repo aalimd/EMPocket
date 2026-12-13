@@ -948,7 +948,11 @@
         const badgeWord = severityFilter === 'all'
             ? (isDx ? (badgeCount === 1 ? 'trap' : 'traps') : 'critical')
             : (isDx ? (badgeCount === 1 ? 'trap' : 'traps') : (badgeCount === 1 ? 'diagnosis' : 'diagnoses'));
-        const killersList = (critItems.length ? critItems : cp.dontMiss).slice(0, 3).map(d => d[0].replace(/\s*\([^)]*\)$/, '').trim()).join(' · ');
+        const killers = (critItems.length ? critItems : cp.dontMiss).map(d => d[0].replace(/\s*\([^)]*\)$/, '').trim());
+        const killerTagsHtml = killers.length
+            ? '<div class="cp-tag-row">' + killers.slice(0, 2).map(k => '<span class="cp-ktag">' + esc(k) + '</span>').join('') +
+              (killers.length > 2 ? '<span class="cp-ktag is-more">+' + (killers.length - 2) + '</span>' : '') + '</div>'
+            : '';
         const footHtml = (isReviewed(cp.id) ? '<span class="cp-reviewed">' + semanticSvg(SEMANTIC_ICONS['completed'], 'review-check') + ' ' + esc(reviewLabel(cp.id)) + '</span>' : '') +
             (isSaved(cp.id) ? '<span class="cp-saved">' + STAR_SVG.filled + ' Saved</span>' : '');
         return '<button type="button" class="cp-card" data-id="' + cp.id + '" data-cat="' + cat + '" data-kind="' + (isDx ? 'dx' : 'sx') + '">' +
@@ -958,7 +962,7 @@
             '<span class="cp-crit-tag sev-' + (severityFilter === 'all' ? 'critical' : severityFilter) + '"><span class="sev-dot sev-' + (severityFilter === 'all' ? 'critical' : severityFilter) + '" aria-hidden="true"></span>' + badgeCount + ' ' + badgeWord + '</span></div>' +
             '<h3 class="cp-name">' + esc(cp.name) + '</h3>' +
             '<p class="cp-desc">' + esc(cp.tag) + '</p>' +
-            (killersList ? '<p class="cp-killers"><b>' + (isDx ? 'Key focus: ' : 'Rule out: ') + '</b>' + esc(killersList) + '</p>' : '') +
+            killerTagsHtml +
             (footHtml ? '<div class="cp-foot">' + footHtml + '</div>' : '') +
             '</div>' +
             '<span class="cp-disclosure" aria-hidden="true">' + semanticSvg(SEMANTIC_ICONS['chevron-right']) + '</span>' +
@@ -1145,18 +1149,18 @@
         const pctReviewed = DATA.length ? Math.round((reviewedTotal / DATA.length) * 100) : 0;
         const activeFilters = [librarySystem !== 'all', patientFilter !== 'all', severityFilter !== 'all', libraryFocus !== 'all'].filter(Boolean).length;
         const modeMode = libraryFocus !== 'all' ? libraryFocus : (librarySystem === 'Diagnosis guides' ? 'diagnoses' : 'all');
-        const showAtlas = librarySystem === 'all' && libraryFocus === 'all' && patientFilter === 'all' && severityFilter === 'all';
-        const atlasHtml = showAtlas ? '<div class="lib-atlas-grid" role="group" aria-label="Browse clinical domains">' +
+        const railHtml = '<aside class="lib-rail" aria-label="Browse clinical domains">' +
+            '<button type="button" class="lib-rail-btn" data-lib-sys="all" data-cat="generic" aria-pressed="' + (librarySystem === 'all') + '">' +
+            '<span class="ios-icon-badge ios-emoji-badge group-badge" aria-hidden="true">' + GROUP_SVG.home + '</span>' +
+            '<span class="lib-rail-name">All domains</span><span class="lib-rail-count">' + DATA.length + '</span></button>' +
             GROUPS.map(g => {
                 const items = g.ids.map(id => BY_ID[id]).filter(Boolean);
                 const cat = g.title === 'Diagnosis guides' ? 'diagnosis' : (items[0] ? catFor(items[0].id) : 'generic');
-                const lead = items.slice(0, 3).map(cp => cp.name.replace(/\s*\([^)]*\)$/, '')).join(' · ');
-                return '<button type="button" class="lib-atlas-card" data-lib-sys="' + esc(g.title) + '" data-cat="' + cat + '">' +
-                    '<div class="lib-atlas-top"><span class="ios-icon-badge ios-emoji-badge group-badge cat-' + cat + '" aria-hidden="true">' + getGroupSvg(g.title) + '</span>' +
-                    '<span class="lib-atlas-count">' + g.ids.length + '</span></div>' +
-                    '<strong class="lib-atlas-title">' + esc(LIB_SHORT_SYS[g.title] || g.title) + '</strong>' +
-                    '<span class="lib-atlas-sub">' + esc(lead) + '</span></button>';
-            }).join('') + '</div>' : '';
+                return '<button type="button" class="lib-rail-btn" data-lib-sys="' + esc(g.title) + '" data-cat="' + cat + '" aria-pressed="' + (librarySystem === g.title) + '">' +
+                    '<span class="ios-icon-badge ios-emoji-badge group-badge cat-' + cat + '" aria-hidden="true">' + getGroupSvg(g.title) + '</span>' +
+                    '<span class="lib-rail-name">' + esc(LIB_SHORT_SYS[g.title] || g.title) + '</span>' +
+                    '<span class="lib-rail-count">' + g.ids.length + '</span></button>';
+            }).join('') + '</aside>';
         stage.innerHTML =
             '<section class="home-intro library-only">' +
             '<div class="home-hero-card lib-hero">' +
@@ -1184,9 +1188,10 @@
             '<option value="all"' + (librarySystem === 'all' ? ' selected' : '') + '>All clinical systems</option>' +
             GROUPS.map(g => '<option value="' + esc(g.title) + '"' + (librarySystem === g.title ? ' selected' : '') + '>' + esc(g.title) + '</option>').join('') + '</select></label>' +
             '<div class="library-filter-controls"><details class="library-filters"' + (libraryFiltersOpen ? ' open' : '') + '><summary><span class="lib-ico" aria-hidden="true">' + semanticSvg(SEMANTIC_ICONS['peds'], 'field-svg') + '</span> Context' + (patientFilter !== 'all' ? ' · ' + esc(PATIENT_FILTER_OPTIONS.find(f => f[0] === patientFilter)[1]) : '') + '</summary>' + patientFiltersHtml() + '</details></div></div></div>' +
-            atlasHtml +
+            '<div class="lib-workspace">' + railHtml + '<div class="lib-catalog">' +
             (filtered ? '<div class="library-filter-status" role="status"><span>Filters · ' + activeFilters + ' active · ' + visibleCount + ' topics</span><button type="button" data-reset-library>Reset filters</button></div>' : '') +
-            (groupsHtml || '<div class="empty-filter"><h3>No matching topics</h3><p>Clear the filters to return to the full library.</p></div>') + '</section>';
+            (groupsHtml || '<div class="empty-filter"><h3>No matching topics</h3><p>Clear the filters to return to the full library.</p></div>') +
+            '</div></div></section>';
         bindCards(stage);
         stage.querySelectorAll('[data-browse-library]').forEach(btn => btn.addEventListener('click', (e) => {
             if (btn.tagName === 'A') e.preventDefault();
@@ -2522,10 +2527,10 @@
             trigger.disabled = true;
             trigger.textContent = 'Loading atlas…';
             try {
-                await import('./cardiac-atlas-reference-data.js?v=20261202-atlas-v140');
-                await import('./cardiac-cycle.js?v=20261202-atlas-v140');
-                await import('./cardiac-atlas-model.js?v=20261202-atlas-v140');
-                await import('./cardiac-atlas.js?v=20261202-atlas-v140');
+                await import('./cardiac-atlas-reference-data.js?v=20261202-atlas-v141');
+                await import('./cardiac-cycle.js?v=20261202-atlas-v141');
+                await import('./cardiac-atlas-model.js?v=20261202-atlas-v141');
+                await import('./cardiac-atlas.js?v=20261202-atlas-v141');
                 if (!window.CARDIAC_ATLAS) throw new Error('Cardiac atlas unavailable');
                 if (trigger.isConnected) window.CARDIAC_ATLAS.open(trigger);
             } catch (error) { toast('Cardiac atlas could not load. Refresh and try again.'); }
@@ -2664,7 +2669,7 @@
         const host = stage.querySelector('.ecg-culprit-host');
         const requestedHash = location.hash;
         try {
-            await import('./ecg-culprit.js?v=20261202-atlas-v140');
+            await import('./ecg-culprit.js?v=20261202-atlas-v141');
             if (location.hash !== requestedHash || !host || !host.isConnected) return;
             if (!window.ECG_CULPRIT) throw new Error('Cardiac Vector & POCUS Lab unavailable');
             const modes = ['explore', 'course', 'cases', 'drill', 'challenge'];
@@ -3796,7 +3801,7 @@
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 const hadController = isAppWorker(navigator.serviceWorker.controller);
-                navigator.serviceWorker.register('./sw.js?v=20261202-atlas-v140').then((registration) => {
+                navigator.serviceWorker.register('./sw.js?v=20261202-atlas-v141').then((registration) => {
                     navigator.serviceWorker.ready.then((ready) => {
                         if (ready.scope === new URL('./', location.href).href) setOfflineStatus('Ready for offline use');
                     });

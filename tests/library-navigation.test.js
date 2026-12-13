@@ -90,16 +90,19 @@ test('library cards surface pathway vs diagnosis kind and critical preview tease
     const sxHtml = ctx.cardHtml(chestPain);
     assert.match(sxHtml, /data-kind="sx"/);
     assert.match(sxHtml, /Pathway/);
-    assert.match(sxHtml, /Rule out: /);
+    assert.match(sxHtml, /cp-tag-row/);
+    assert.match(sxHtml, /cp-ktag/);
     const dxHtml = ctx.cardHtml(dxSample);
     assert.match(dxHtml, /data-kind="dx"/);
     assert.match(dxHtml, /Dx guide/);
-    assert.match(dxHtml, /Key focus: /);
+    assert.match(dxHtml, /cp-tag-row/);
 });
 
-test('library renders the 9-domain clinical atlas mosaic markup without mutating CP_DATA', () => {
+test('library renders the split clinical workspace and sticky domain rail without mutating CP_DATA', () => {
     const renderBlock = src.slice(src.indexOf('    function renderHome('), src.indexOf('        bindCards(stage);'));
-    assert.match(renderBlock, /class="lib-atlas-grid"/);
-    assert.match(renderBlock, /class="lib-atlas-card"/);
+    assert.match(renderBlock, /class="lib-workspace"/);
+    assert.match(renderBlock, /class="lib-rail"/);
+    assert.match(renderBlock, /class="lib-rail-btn"/);
+    assert.match(renderBlock, /class="lib-catalog"/);
     assert.match(renderBlock, /data-lib-sys="/);
 });
