@@ -982,16 +982,16 @@
         document.body.dataset.view = view;
         const hash = location.hash || '#library';
         const onCalcRoute = hash.split('~')[0] === '#calc';
-        const secMatched = Array.from(document.querySelectorAll('.side-secondary .side-btn')).some(a => {
+        let secMatched = false;
+        document.querySelectorAll('.side-secondary .side-btn').forEach(a => {
             const href = a.getAttribute('href');
             const on = (href === '#calc' && onCalcRoute) ||
                 (href === '#library~saved' && (hash === '#library~saved' || hash === '#study~saved' || hash === '#learn~saved')) ||
                 (href === '#learn~progress' && (hash === '#learn~progress' || hash === '#study~progress')) ||
                 (href === '#settings' && hash.split('~')[0] === '#settings');
             a.classList.toggle('active', on);
-            if (on) a.setAttribute('aria-current', 'page');
+            if (on) { a.setAttribute('aria-current', 'page'); secMatched = true; }
             else a.removeAttribute('aria-current');
-            return on;
         });
         document.querySelectorAll('[data-nav]').forEach(function (el) {
             const tabOn = (el.getAttribute('data-nav') === activeNavKey);
@@ -1375,7 +1375,7 @@
             '</div>' +
             '<div class="shift-head-actions">' +
             '<button type="button" class="handover-btn" id="copyHandoverBtn" title="Copy educational reference"><span class="btn-icon btn-emoji" aria-hidden="true">' + semanticSvg(SEMANTIC_ICONS['references'], 'btn-svg') + '</span><span>Copy reference</span></button>' +
-            '<button type="button" class="review-btn" data-full-id="' + cp.id + '"><span class="btn-icon btn-emoji" aria-hidden="true">' + semanticSvg(SEMANTIC_ICONS['generic'], 'btn-svg') + '</span><span>Open full pathway</span></button>' +
+            '<button type="button" class="review-btn shift-primary-action" data-full-id="' + cp.id + '"><span class="btn-icon btn-emoji" aria-hidden="true">' + semanticSvg(SEMANTIC_ICONS['generic'], 'btn-svg') + '</span><span>Open full pathway</span></button>' +
             '<a class="review-btn" href="' + calcHref + '"><span>' + esc(calcLabel) + '</span></a>' +
             culpritBtn + ecgBtn +
             '<a class="review-btn" href="' + esc(practice.href) + '"><span>' + esc(practice.label) + '</span></a>' +
@@ -1851,8 +1851,8 @@
         if (!rows.length) return '<p style="font-size:.84rem;color:var(--ink-soft);padding:6px 0">No diagnoses in this severity tier.</p>';
         return '<div class="dx-grid">' + rows.map(r => {
             const name = r.d[0], sev = r.d[1], key = r.d[2];
-            return '<div class="dx-card sev-' + sev + '" data-dx="' + r.i + '"><h3>' + sevDot(sev) + esc(name) +
-                ' <span class="sev-tag">' + (SEV_LABEL[sev] || sev) + '</span></h3>' +
+            return '<div class="dx-card sev-' + sev + '" data-dx="' + r.i + '"><h3><span>' + sevDot(sev) + ' ' + esc(name) + '</span>' +
+                '<span class="sev-tag">' + (SEV_LABEL[sev] || sev) + '</span></h3>' +
                 '<div class="dx-key"><strong>Key:</strong> ' + esc(key) + '</div>' + diagnosisLinksHtml(r.d[3]) + '</div>';
         }).join('') + '</div>';
     }
@@ -2527,10 +2527,10 @@
             trigger.disabled = true;
             trigger.textContent = 'Loading atlas…';
             try {
-                await import('./cardiac-atlas-reference-data.js?v=20261202-atlas-v141');
-                await import('./cardiac-cycle.js?v=20261202-atlas-v141');
-                await import('./cardiac-atlas-model.js?v=20261202-atlas-v141');
-                await import('./cardiac-atlas.js?v=20261202-atlas-v141');
+                await import('./cardiac-atlas-reference-data.js?v=20261202-atlas-v142');
+                await import('./cardiac-cycle.js?v=20261202-atlas-v142');
+                await import('./cardiac-atlas-model.js?v=20261202-atlas-v142');
+                await import('./cardiac-atlas.js?v=20261202-atlas-v142');
                 if (!window.CARDIAC_ATLAS) throw new Error('Cardiac atlas unavailable');
                 if (trigger.isConnected) window.CARDIAC_ATLAS.open(trigger);
             } catch (error) { toast('Cardiac atlas could not load. Refresh and try again.'); }
@@ -2669,7 +2669,7 @@
         const host = stage.querySelector('.ecg-culprit-host');
         const requestedHash = location.hash;
         try {
-            await import('./ecg-culprit.js?v=20261202-atlas-v141');
+            await import('./ecg-culprit.js?v=20261202-atlas-v142');
             if (location.hash !== requestedHash || !host || !host.isConnected) return;
             if (!window.ECG_CULPRIT) throw new Error('Cardiac Vector & POCUS Lab unavailable');
             const modes = ['explore', 'course', 'cases', 'drill', 'challenge'];
@@ -3203,7 +3203,7 @@
         } catch (e) {}
         const meta = document.getElementById('themeColor');
         if (meta) {
-            meta.setAttribute('content', dark ? '#0a0f16' : '#f6f8f7');
+            meta.setAttribute('content', dark ? '#05080d' : '#eef3f1');
         }
     }
     function bindPrefs() {
@@ -3801,7 +3801,7 @@
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 const hadController = isAppWorker(navigator.serviceWorker.controller);
-                navigator.serviceWorker.register('./sw.js?v=20261202-atlas-v141').then((registration) => {
+                navigator.serviceWorker.register('./sw.js?v=20261202-atlas-v142').then((registration) => {
                     navigator.serviceWorker.ready.then((ready) => {
                         if (ready.scope === new URL('./', location.href).href) setOfflineStatus('Ready for offline use');
                     });

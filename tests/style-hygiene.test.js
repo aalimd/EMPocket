@@ -196,3 +196,20 @@ test('primary accent, hover and active fills keep 4.5:1 in every theme and accen
     assert.equal(checked, 36, 'expected 12 accent/theme combinations to be checked');
 });
 
+test('main icons and deep subviews follow accent and theme tokens dynamically', () => {
+    const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+    const atlasCss = fs.readFileSync(path.join(root, 'assets/cardiac-atlas.css'), 'utf8');
+    const designJs = fs.readFileSync(path.join(root, 'assets/design.js'), 'utf8');
+    assert.match(html, /class="brand-mark"[^>]*><svg\b/, 'sidebar logo mark must be a dynamic vector SVG');
+    assert.doesNotMatch(html, /class="brand-mark"[^>]*><img\b/, 'static PNG brand-mark breaks accent switching');
+    assert.match(css, /\.brand-mark\{[^}]*background:var\(--hero-grad\)/);
+    assert.doesNotMatch(css, /\[data-cat=cardio\][^}]*--cat-c/, 'main category icons must inherit user accent instead of static palettes');
+    assert.match(atlasCss, /\.ca-entry-icon\{[^}]*var\(--accent\)/);
+    assert.doesNotMatch(atlasCss, /#236054|#164b43/, 'hardcoded teal atlas chrome bypasses chosen user accent');
+    assert.match(css, /\.settings-grid\{[^}]*display:grid/);
+    assert.match(css, /\.design-search-results\{[^}]*grid-template-columns:repeat\(2/);
+    assert.match(css, /\.ov-steps\{grid-template-columns:repeat\(2/);
+    assert.match(designJs, /class="settings-grid"/);
+});
+
+
