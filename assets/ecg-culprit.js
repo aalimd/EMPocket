@@ -3662,7 +3662,7 @@
       solvedCases: Object.assign({}, savedMastery.solvedCases || {}),
       bestStreak: savedMastery.bestStreak || 0,
       drill: { deck: 'territory', mode: 'practice', explain: false, idx: 0, current: null, feedback: null, score: 0, total: 0, streak: 0, stats: Object.assign({}, savedMastery.stats || {}), sprintLeft: 60, sprintEnded: false, sprintScore: 0, sprintTotal: 0, sprintStreak: 0, running: false },
-      challenge: { level: 'core', types: ['culprit', 'place', 'predict', 'sign'], qIdx: 0, questions: [], answers: [], done: false }
+      challenge: { types: ['culprit', 'place', 'predict', 'sign'], qIdx: 0, questions: [], answers: [], done: false }
     };
 
     let raf = 0, alive = true, lastTime = performance.now(), echoPhase = 0, sprintAccum = 0, lastHitList = [];
@@ -3972,14 +3972,19 @@
       return { chosen, pool };
     }
 
+    /* One Depth concept drives every pool: 'novice' (Medic) = core, 'resident' = core
+       culprits + expanded signs, 'fellow' = advanced. Legacy 'core'/'advanced' accepted. */
     function buildChallengeSet(level, types = ['culprit', 'place', 'predict', 'sign']) {
       const enabled = (types && types.length) ? types : ['culprit', 'place', 'predict', 'sign'];
-      const culpritPool = level === 'advanced'
+      const advanced = level === 'fellow' || level === 'advanced';
+      const culpritPool = advanced
         ? PRESET_GROUPS[0].items.concat([presetsById['ramus'], presetsById['rv-branch'], presetsById['pda']]).filter(p => p && p.culprit && p.culprit !== 'none')
         : PRESET_GROUPS[0].items.filter(p => p && p.culprit && p.culprit !== 'none');
-      const signPool = (level === 'advanced'
+      const signPool = (advanced
         ? ['hyperacute-lad', 'dewinter', 'swirl', 'south-african', 'aslanger', 'wellens-a', 'wellens-b', 'lbbb-omi', 'subendo', 'pericarditis', 'hyperk', 'takotsubo']
-        : ['south-african', 'dewinter', 'wellens-a', 'subendo', 'pericarditis', 'earlyrep', 'hyperk', 'aneurysm'])
+        : level === 'resident'
+          ? ['south-african', 'dewinter', 'wellens-a', 'wellens-b', 'subendo', 'pericarditis', 'earlyrep', 'hyperk', 'aneurysm', 'hyperacute-lad']
+          : ['south-african', 'dewinter', 'wellens-a', 'subendo', 'pericarditis', 'earlyrep', 'hyperk', 'aneurysm'])
         .map(id => presetsById[id]).filter(Boolean);
       const mixedPool = culpritPool.concat(signPool);
       const shufflePick = arr => arr[Math.floor(Math.random() * arr.length)];
@@ -4756,6 +4761,7 @@
       const m = computeModel(st), ecg = ecgForState(st, m);
       const leadOrder = ['I', 'aVR', 'V1', 'V4', 'II', 'aVL', 'V2', 'V5', 'III', 'aVF', 'V3', 'V6'];
       const isSprint = d.mode === 'sprint';
+      const explainForced = state.level === 'novice';
       const overall = pool.reduce((acc, p) => {
         const s = d.stats[p.id] || { ok: 0, n: 0 };
         acc.ok += s.ok;
@@ -4776,7 +4782,7 @@
           </div>
           <div class="cu-vitals">
             ${isSprint ? `<span class="cu-mastery-pill" data-drill-timer>⏱ ${d.sprintLeft}s</span><span>Sprint: ${d.sprintScore}/${d.sprintTotal}</span><button type="button" class="cu-btn cu-primary" data-action="start-sprint">${d.running ? 'Restart 60s' : (d.sprintEnded ? 'Try again (60s)' : 'Start 60s sprint')}</button>`
-              : `<label class="cu-switch-label" style="gap:6px"><input type="checkbox" ${supportsNativeSwitch ? 'switch' : 'role="switch"'} aria-checked="${!!d.explain}" class="${switchCls}" data-drill-explain ${d.explain ? 'checked' : ''}><span style="font-family:var(--cu-sans);font-weight:650;font-size:.77rem">Explain every answer</span></label><span>Score: ${d.score}/${d.total}</span><span>Streak: ${d.streak}</span><button type="button" class="cu-btn" data-action="next-drill">New tracing →</button>`}
+              : `<label class="cu-switch-label" style="gap:6px"><input type="checkbox" ${supportsNativeSwitch ? 'switch' : 'role="switch"'} aria-checked="${!!(d.explain || explainForced)}" class="${switchCls}" data-drill-explain ${explainForced ? 'disabled ' : ''}${(d.explain || explainForced) ? 'checked' : ''}><span style="font-family:var(--cu-sans);font-weight:650;font-size:.77rem">${explainForced ? 'Explain every answer (Medic depth)' : 'Explain every answer'}</span></label><span>Score: ${d.score}/${d.total}</span><span>Streak: ${d.streak}</span><button type="button" class="cu-btn" data-action="next-drill">New tracing →</button>`}
           </div>
         </div>
         ${isSprint && d.sprintEnded ? `<div class="cu-panel-box cu-drill-banner is-ok" style="padding:14px 16px">
@@ -4834,7 +4840,7 @@
 
     function renderChallenge() {
       const ch = state.challenge;
-      if (!ch.questions.length) ch.questions = buildChallengeSet(ch.level, ch.types);
+      if (!ch.questions.length) ch.questions = buildChallengeSet(state.level, ch.types);
       const q = ch.questions[ch.qIdx];
       const st = isolatedCaseState(q.target);
       const m = computeModel(st), ecg = ecgForState(st, m);
@@ -4843,6 +4849,7 @@
       const score = ch.questions.filter((qq, i) => isChallengeCorrect(qq, ch.answers[i])).length;
       const leadOrder = ['I', 'aVR', 'V1', 'V4', 'II', 'aVL', 'V2', 'V5', 'III', 'aVF', 'V3', 'V6'];
       const qTypeOpts = [['culprit', 'Localize territory'], ['place', 'Mark vessel'], ['predict', 'Score 12-lead'], ['sign', 'Spot OMI sign']];
+      const poolLbl = state.level === 'fellow' ? 'Advanced OMI pool' : state.level === 'resident' ? 'Core territories + OMI signs pool' : 'Core territories pool';
       const vesselChoices = [
         ['lm', 'LM'], ['lad-prox', 'pLAD'], ['lad-mid-s1', 'mLAD'], ['lad-dist', 'dLAD'],
         ['s1', 'S1'], ['d1', 'D1'], ['lcx-prox', 'pLCx'], ['om1', 'OM1'], ['lcx-dist', 'dLCx'],
@@ -4940,7 +4947,7 @@
       return `<div class="cu-subpage">
         <div class="cu-shift-bar">
           <div class="cu-pill-row">
-            <div class="cu-seg-track" role="group" aria-label="Challenge difficulty">${[['core', 'Core territories'], ['advanced', 'Advanced OMI']].map(([k, l]) => `<button type="button" class="cu-seg-btn" data-chal-level="${k}" aria-pressed="${ch.level === k}">${l}</button>`).join('')}</div>
+            <span class="cu-mono-meta" role="note">Depth pool: ${poolLbl}</span>
             <div class="cu-pill-row" role="group" aria-label="Challenge question types">${qTypeOpts.map(([k, lbl]) => `<button type="button" class="cu-chip" data-chal-type="${k}" aria-pressed="${ch.types.includes(k)}">${lbl}</button>`).join('')}</div>
           </div>
           <div class="cu-vitals"><span>Question ${ch.qIdx + 1} / 10</span><span>Score: ${score} / ${answeredCount}</span><button type="button" class="cu-btn" data-action="restart-chal">New 10-case set</button></div>
@@ -5127,7 +5134,15 @@
         renderAll();
         return;
       }
-      if (btn.dataset.level) { state.level = btn.dataset.level; persistProgress(); renderAll(); return; }
+      if (btn.dataset.level) {
+        state.level = btn.dataset.level;
+        persistProgress();
+        if (state.mode === 'challenge') {
+          state.challenge.questions = buildChallengeSet(state.level, state.challenge.types);
+          state.challenge.qIdx = 0; state.challenge.answers = []; state.challenge.done = false;
+        }
+        renderAll(); return;
+      }
       if (btn.dataset.patientProf && PATIENT_PROFILES[btn.dataset.patientProf]) { state.patientProfile = btn.dataset.patientProf; persistProgress(); renderAll(); return; }
       if (btn.dataset.drillSub) { state.mode = btn.dataset.drillSub === 'osce' ? 'challenge' : 'drill'; renderAll(); return; }
       if (btn.dataset.drillMode) {
@@ -5238,17 +5253,10 @@
         d.stats[cur.id] = d.stats[cur.id] || { ok: 0, n: 0 };
         d.stats[cur.id].n++;
         if (ok) d.stats[cur.id].ok++;
-        const hold = d.mode === 'practice' && (!!d.explain || !ok);
+        const hold = d.mode === 'practice' && (!!d.explain || state.level === 'novice' || !ok);
         d.feedback = { ok, pickedId: btn.dataset.drillPick, hold, msg: [cur.name, cur.sub].filter(Boolean).join(' — ') };
         if (!hold) d.current = makeDrillItem(d.deck, cur.id);
         persistProgress();
-        renderAll();
-        return;
-      }
-      if (btn.dataset.chalLevel) {
-        state.challenge.level = btn.dataset.chalLevel;
-        state.challenge.questions = buildChallengeSet(state.challenge.level, state.challenge.types);
-        state.challenge.qIdx = 0; state.challenge.answers = []; state.challenge.done = false;
         renderAll();
         return;
       }
@@ -5257,7 +5265,7 @@
         const curTypes = state.challenge.types || ['culprit', 'place', 'predict', 'sign'];
         if (curTypes.includes(k) && curTypes.length > 1) state.challenge.types = curTypes.filter(x => x !== k);
         else if (!curTypes.includes(k)) state.challenge.types = curTypes.concat([k]);
-        state.challenge.questions = buildChallengeSet(state.challenge.level, state.challenge.types);
+        state.challenge.questions = buildChallengeSet(state.level, state.challenge.types);
         state.challenge.qIdx = 0; state.challenge.answers = []; state.challenge.done = false;
         renderAll();
         return;
@@ -5355,7 +5363,7 @@
         renderAll();
       }
       else if (act === 'next-chal') { if (state.challenge.qIdx < 9) state.challenge.qIdx++; else state.challenge.done = true; renderAll(); }
-      else if (act === 'restart-chal') { state.challenge.questions = buildChallengeSet(state.challenge.level, state.challenge.types); state.challenge.qIdx = 0; state.challenge.answers = []; state.challenge.done = false; renderAll(); }
+      else if (act === 'restart-chal') { state.challenge.questions = buildChallengeSet(state.level, state.challenge.types); state.challenge.qIdx = 0; state.challenge.answers = []; state.challenge.done = false; renderAll(); }
     });
 
     function syncPlaybackButtons() {

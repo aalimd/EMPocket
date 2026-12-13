@@ -1,64 +1,64 @@
 /* The EM Pocket service worker — resilient app-shell caching for offline clinical reference. */
-const CACHE_VERSION = 'v342';
+const CACHE_VERSION = 'v343';
 // Preserve case, separators and the full path: sibling installations must never share caches.
 const SCOPE_KEY = encodeURIComponent(new URL(self.registration.scope).pathname);
 const CACHE_PREFIX = 'em-cps-scope-' + SCOPE_KEY + '-';
 const CACHE = CACHE_PREFIX + CACHE_VERSION;
 const CORE_ASSETS = [
     './',
-    './assets/app.css?v=20261202-atlas-v143',
-    './assets/design.js?v=20261202-atlas-v143',
-    './assets/css/tokens.css?v=20261202-atlas-v143',
-    './assets/css/scientific.css?v=20261202-atlas-v143',
-    './assets/css/base.css?v=20261202-atlas-v143',
-    './assets/css/shell.css?v=20261202-atlas-v143',
-    './assets/css/components.css?v=20261202-atlas-v143',
-    './assets/css/views.css?v=20261202-atlas-v143',
-    './assets/css/shift-tools.css?v=20261202-atlas-v143',
-    './assets/css/ecg.css?v=20261202-atlas-v143',
-    './assets/css/print.css?v=20261202-atlas-v143',
-    './assets/em-learning-data.js?v=20261202-atlas-v143',
+    './assets/app.css?v=20261202-atlas-v144',
+    './assets/design.js?v=20261202-atlas-v144',
+    './assets/css/tokens.css?v=20261202-atlas-v144',
+    './assets/css/scientific.css?v=20261202-atlas-v144',
+    './assets/css/base.css?v=20261202-atlas-v144',
+    './assets/css/shell.css?v=20261202-atlas-v144',
+    './assets/css/components.css?v=20261202-atlas-v144',
+    './assets/css/views.css?v=20261202-atlas-v144',
+    './assets/css/shift-tools.css?v=20261202-atlas-v144',
+    './assets/css/ecg.css?v=20261202-atlas-v144',
+    './assets/css/print.css?v=20261202-atlas-v144',
+    './assets/em-learning-data.js?v=20261202-atlas-v144',
     './assets/ptb-xl-LICENSE.txt',
     './assets/material-symbols-LICENSE.txt',
-    './assets/em-learning.js?v=20261202-atlas-v143',
-    './assets/student-learning.js?v=20261202-atlas-v143',
-    './assets/shift-tools.js?v=20261202-atlas-v143',
-    './assets/search-core.js?v=20261202-atlas-v143',
-    './assets/learning-store.js?v=20261202-atlas-v143',
-    './assets/prefs-store.js?v=20261202-atlas-v143',
-    './assets/search-index.js?v=20261202-atlas-v143',
-    './assets/agreement-store.js?v=20261202-atlas-v143',
-    './assets/navigation-store.js?v=20261202-atlas-v143',
-    './assets/app.js?v=20261202-atlas-v143',
-    './assets/data.js?v=20261202-atlas-v143',
-    './assets/evidence.js?v=20261202-atlas-v143',
-    './assets/ecg-svg.js?v=20261202-atlas-v143',
-    './assets/ecg-engine.js?v=20261202-atlas-v143',
-    './assets/ecg-case-tracings.js?v=20261202-atlas-v143',
-    './assets/ecg-interactive.js?v=20261202-atlas-v143',
-    './assets/ecg-curriculum.js?v=20261202-atlas-v143',
-    './assets/ecg-explorer.js?v=20261202-atlas-v143'
+    './assets/em-learning.js?v=20261202-atlas-v144',
+    './assets/student-learning.js?v=20261202-atlas-v144',
+    './assets/shift-tools.js?v=20261202-atlas-v144',
+    './assets/search-core.js?v=20261202-atlas-v144',
+    './assets/learning-store.js?v=20261202-atlas-v144',
+    './assets/prefs-store.js?v=20261202-atlas-v144',
+    './assets/search-index.js?v=20261202-atlas-v144',
+    './assets/agreement-store.js?v=20261202-atlas-v144',
+    './assets/navigation-store.js?v=20261202-atlas-v144',
+    './assets/app.js?v=20261202-atlas-v144',
+    './assets/data.js?v=20261202-atlas-v144',
+    './assets/evidence.js?v=20261202-atlas-v144',
+    './assets/ecg-svg.js?v=20261202-atlas-v144',
+    './assets/ecg-engine.js?v=20261202-atlas-v144',
+    './assets/ecg-case-tracings.js?v=20261202-atlas-v144',
+    './assets/ecg-interactive.js?v=20261202-atlas-v144',
+    './assets/ecg-curriculum.js?v=20261202-atlas-v144',
+    './assets/ecg-explorer.js?v=20261202-atlas-v144'
 ];
 const LAZY_ASSETS = [
-    './assets/cardiac-atlas.css?v=20261202-atlas-v143',
-    './assets/cardiac-atlas.js?v=20261202-atlas-v143',
-    './assets/cardiac-atlas-reference-data.js?v=20261202-atlas-v143',
-    './assets/cardiac-cycle.js?v=20261202-atlas-v143',
-    './assets/cardiac-atlas-model.js?v=20261202-atlas-v143',
-    './assets/ecg-culprit.css?v=20261202-atlas-v143',
-    './assets/ecg-culprit.js?v=20261202-atlas-v143',
-    './assets/ecg-recordings.js?v=20261202-atlas-v143'
+    './assets/cardiac-atlas.css?v=20261202-atlas-v144',
+    './assets/cardiac-atlas.js?v=20261202-atlas-v144',
+    './assets/cardiac-atlas-reference-data.js?v=20261202-atlas-v144',
+    './assets/cardiac-cycle.js?v=20261202-atlas-v144',
+    './assets/cardiac-atlas-model.js?v=20261202-atlas-v144',
+    './assets/ecg-culprit.css?v=20261202-atlas-v144',
+    './assets/ecg-culprit.js?v=20261202-atlas-v144',
+    './assets/ecg-recordings.js?v=20261202-atlas-v144'
 ];
 const OPTIONAL_ASSETS = [
-    './manifest.json?v=20261202-atlas-v143',
-    './assets/icon.svg?v=20261202-atlas-v143',
-    './assets/icon-192.png?v=20261202-atlas-v143',
-    './assets/icon-512.png?v=20261202-atlas-v143',
-    './assets/icon-maskable-512.png?v=20261202-atlas-v143',
-    './assets/apple-touch-icon.png?v=20261202-atlas-v143',
+    './manifest.json?v=20261202-atlas-v144',
+    './assets/icon.svg?v=20261202-atlas-v144',
+    './assets/icon-192.png?v=20261202-atlas-v144',
+    './assets/icon-512.png?v=20261202-atlas-v144',
+    './assets/icon-maskable-512.png?v=20261202-atlas-v144',
+    './assets/apple-touch-icon.png?v=20261202-atlas-v144',
     // Optional on purpose: a missing or mis-typed font must never block the
     // offline install, and the UI stays fully usable on the system stack.
-    './assets/fonts/PlusJakartaSans-Variable.ttf?v=20261202-atlas-v143'
+    './assets/fonts/PlusJakartaSans-Variable.ttf?v=20261202-atlas-v144'
 ];
 
 // Cache the canonical directory URL: Pages redirects index.html to this URL.
