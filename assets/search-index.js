@@ -80,6 +80,7 @@
                 });
                 if (p.tag) idx.push({ cpId: ecgTopicId, target: p.id, title: p.tag, sub: p.name, kind: 'ECG pattern' });
             });
+            idx.push({ cpId: ecgTopicId, target: 'atlas', title: 'Cardiac 3D Atlas', sub: 'Interactive 3D heart atlas — chambers, valves, conduction pathways and ECG phases', kind: 'Interactive Cardiology' });
             ecg.redFlags.forEach(function (r) {
                 idx.push({ cpId: ecgTopicId, target: 'ecg-red-flags', title: r, sub: 'ECG red flag', kind: 'ECG' });
             });

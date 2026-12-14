@@ -41,3 +41,28 @@ test('prepared search results are cached by query and returned as independent ar
  for(let i=0;i<13;i++)ctx.search('query '+i);
  ctx.search('chest pain');assert.equal(calls,15,'query cache evicts old entries');
 });
+
+test('only the latest live-region announcement lands and clearing removes stale counts',()=>{
+ const start=source.indexOf('    let announceGeneration'),end=source.indexOf('\n    const GROUPS',start);
+ assert.ok(start>=0&&end>start);
+ const frames=[];let el=null;
+ const ctx=vm.createContext({document:{getElementById:()=>el,createElement:()=>({setAttribute(){}}),body:{appendChild(node){el=node;}}},
+  requestAnimationFrame:fn=>frames.push(fn)});
+ vm.runInContext(source.slice(start,end)+'this.announce=announce;this.clearAnnouncement=clearAnnouncement;',ctx);
+ ctx.announce('12 results found');
+ ctx.announce('No results found');
+ frames.splice(0).forEach(fn=>fn());
+ assert.equal(el.textContent,'No results found','a queued earlier announcement must not resurrect');
+ ctx.announce('12 results found');
+ ctx.clearAnnouncement();
+ frames.splice(0).forEach(fn=>fn());
+ assert.equal(el.textContent,'','hiding search clears the stale count');
+});
+test('search result activation survives a re-render between pointerdown and click',()=>{
+ assert.match(source,/pop\.addEventListener\('pointerup'/,'activation is delegated to the persistent popup');
+ assert.match(source,/pendingHit = \{ id: btn\.dataset\.id, target: btn\.dataset\.target/);
+ assert.match(source,/Math\.hypot\(e\.clientX - hit\.x, e\.clientY - hit\.y\) > 12/,
+  'a scroll gesture over the results must not navigate');
+ assert.doesNotMatch(source,/pop\.querySelectorAll\('\.res-item\[data-id\]'\)\.forEach\(el =>\s*el\.addEventListener\('click'/,
+  'per-item click listeners are lost when results re-render mid-tap');
+});

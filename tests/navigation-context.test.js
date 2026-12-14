@@ -102,3 +102,16 @@ test('saved topics opened from the library light the library and keep the legacy
     assert.match(renderStudy, /syncNav\(nav\); setTitle\(title\);/);
     assert.match(renderStudy, /if \(nav === 'home'\) \{ recordBackContext\('library', '#library~saved'\); markActive\(null\); \}/);
 });
+
+test('calculators keep the opener as the Back destination and Quick links open one calculator', () => {
+    const calc = slice('function renderCalculators(', 'function bindCprPill(');
+    assert.match(calc, /captureBackSource\(\);/,
+        'opening calculators preserves the Quick/Library context Back returns to');
+    assert.doesNotMatch(calc, /recordBackContext\('calc'\)/,
+        'calculators must not overwrite the opener context (it labelled every return Library)');
+    assert.match(navJs, /calc: \{ hash: '#calc', label: 'Calculators' \}/);
+    const hub = slice('function calculatorsHubHtml()', 'function renderCalculators(');
+    assert.match(hub, /href="#calc~' \+ esc\(s\.id\) \+ '"/,
+        'each named calculator in Quick opens that calculator directly');
+    assert.doesNotMatch(hub, /scores\.map\(function \(s\) \{\s*return '<a class="design-action" href="#calc">'/);
+});

@@ -260,6 +260,19 @@
   font-size: 10.5px;
 }
 
+.cu-sim-preset {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px dashed var(--cu-line);
+  color: var(--cu-muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
 /* ── Full-Width Triage & Evolution Command Ribbon + Reordered Workspace Grid ── */
 .cu-command-ribbon {
   display: grid;
@@ -2673,9 +2686,11 @@
   }
 
   .cu-quick-scroll {
-    padding-right: 16px;
-    mask-image: linear-gradient(to right, #000 82%, transparent 100%);
-    -webkit-mask-image: linear-gradient(to right, #000 82%, transparent 100%);
+    /* No mask fade here: mask-image over an overflow-x scroller renders
+       as a blank/faded strip in some mobile browsers, hiding the
+       syndrome buttons. The partially visible next chip already
+       signals that the strip scrolls. */
+    padding-right: 4px;
   }
 
   .cu-quick-btn,

@@ -4197,7 +4197,7 @@
     function renderTriageBannerHtml(model, ecg, ctx) {
       const { alertInfo } = ctx;
       return `<div class="cu-triage-banner ${alertInfo.cssClass}" data-mob-open="${state.mobAlertOpen ? '1' : '0'}" aria-live="polite">
-          <div class="cu-alert-head"><span class="cu-alert-pill">${esc(alertInfo.stemiLabel)}</span><span class="cu-mono-meta" data-triage-rate-meta>${ecg.rate} bpm${ecg.isCustomRate ? ' (manual)' : ''} · LVEF ${model.lvef}% · WMSI ${model.wmsi}</span><button type="button" class="cu-mob-alert-btn" data-action="toggle-mob-alert" aria-expanded="${state.mobAlertOpen}">${state.mobAlertOpen ? 'Less ▴' : 'Details ▾'}</button></div>
+          <div class="cu-alert-head"><span class="cu-sim-preset">Simulation preset</span><span class="cu-alert-pill">${esc(alertInfo.stemiLabel)}</span><span class="cu-mono-meta" data-triage-rate-meta>${ecg.rate} bpm${ecg.isCustomRate ? ' (manual)' : ''} · LVEF ${model.lvef}% · WMSI ${model.wmsi}</span><button type="button" class="cu-mob-alert-btn" data-action="toggle-mob-alert" aria-expanded="${state.mobAlertOpen}">${state.mobAlertOpen ? 'Less ▴' : 'Details ▾'}</button></div>
           <p class="cu-alert-title">${esc(alertInfo.stemiTitle)}</p>
           <p class="cu-alert-copy">${esc(alertInfo.stemiDetail)}</p>
         </div>`;
@@ -4431,8 +4431,8 @@
       const activeLayers = [state.showConduction, state.showBloodFlow, state.showVector, state.showAxes, state.xray, state.showLabels].filter(Boolean).length;
       const repShort = state.reperfusion === 'occluded' ? 'Acute Block' : (state.reperfusion === 'rep-early' ? 'Early Reperf.' : 'Late Reperf.');
 
-      return `<div class="cu-quick-strip" role="group" aria-label="Quick clinical syndromes">
-        <span class="cu-quick-lbl">Quick Case</span>
+      return `<div class="cu-quick-strip" role="group" aria-label="Simulation preset — quick clinical syndromes">
+        <span class="cu-quick-lbl">Simulation preset</span>
         <div class="cu-quick-scroll">
           <button type="button" class="cu-quick-btn" data-action="clear-clot" aria-pressed="${isPatent}">Baseline</button>
           ${quickChips.map(([id, lbl]) => `<button type="button" class="cu-quick-btn" data-preset="${id}" aria-pressed="${state.activePreset === id}">${lbl}</button>`).join('')}

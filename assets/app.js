@@ -4,7 +4,11 @@
 
     const REQUIRED_ARRAY_FIELDS = ['approach', 'dontMiss', 'history', 'exam', 'workup', 'redFlags', 'disposition', 'pitfalls', 'refs'];
     const seenDataIds = new Set();
-    const DATA = (Array.isArray(window.CP_DATA) ? window.CP_DATA : []).filter(function (cp) {
+    /* Topics that fail structural validation are excluded from the library,
+       but never silently: each rejection is named in EM_BOOT and logged as
+       an error so a malformed clinical topic cannot vanish unnoticed. */
+    const REJECTED_TOPICS = [];
+    const DATA = (Array.isArray(window.CP_DATA) ? window.CP_DATA : []).filter(function (cp, index) {
         if (!cp || typeof cp.id !== 'string' || !/^[a-z0-9-]+$/.test(cp.id) || seenDataIds.has(cp.id) ||
             typeof cp.name !== 'string' || typeof cp.icon !== 'string' || typeof cp.tag !== 'string' || typeof cp.overview !== 'string' ||
             !REQUIRED_ARRAY_FIELDS.every(function (field) { return Array.isArray(cp[field]); }) ||
@@ -22,7 +26,11 @@
             }) ||
             !cp.disposition.every(function (item) {
                 return Array.isArray(item) && item.length >= 2 && typeof item[0] === 'string' && typeof item[1] === 'string';
-            })) return false;
+            })) {
+            REJECTED_TOPICS.push(cp && typeof cp.id === 'string' && cp.id ? cp.id :
+                (cp && typeof cp.name === 'string' && cp.name ? cp.name : 'topic at index ' + index));
+            return false;
+        }
         seenDataIds.add(cp.id);
         return true;
     });
@@ -80,12 +88,18 @@
 
     function reportBootContracts() {
         var report = validateModuleContracts();
+        var rejectedTopics = typeof REJECTED_TOPICS !== 'undefined' ? REJECTED_TOPICS : [];
         if (typeof window !== 'undefined') {
             window.EM_BOOT = Object.freeze({
-                ok: report.ok,
+                ok: report.ok && rejectedTopics.length === 0,
                 missingCritical: report.missingCritical.slice(),
-                missingOptional: report.missingOptional.slice()
+                missingOptional: report.missingOptional.slice(),
+                rejectedTopics: rejectedTopics.slice()
             });
+        }
+        if (rejectedTopics.length) {
+            console.error('EM Pocket boot: ' + rejectedTopics.length + ' topic(s) failed structural validation and were excluded from the library: ' +
+                rejectedTopics.join(', ') + '. Fix the topic data in assets/data.js.');
         }
         if (!report.ok) {
             console.error('EM Pocket boot: critical module data missing: ' + report.missingCritical.join(', ') +
@@ -117,6 +131,7 @@
         { id: 'presentation', handler: 'renderPresentation' }
     ];
 
+    let announceGeneration = 0;
     function announce(msg) {
         var el = document.getElementById('ariaLive');
         if (!el) {
@@ -127,8 +142,18 @@
             el.className = 'sr-only';
             document.body.appendChild(el);
         }
+        /* Only the latest announcement may land: a queued frame from an
+           earlier query must never overwrite (or resurrect) a newer one. */
+        const generation = ++announceGeneration;
         el.textContent = '';
-        requestAnimationFrame(function () { el.textContent = msg; });
+        requestAnimationFrame(function () {
+            if (generation === announceGeneration) el.textContent = msg;
+        });
+    }
+    function clearAnnouncement() {
+        announceGeneration++;
+        var el = document.getElementById('ariaLive');
+        if (el) el.textContent = '';
     }
 
     const GROUPS = [
@@ -1542,12 +1567,15 @@
             '<div class="design-links"><a class="design-action primary" href="#calc">Open all calculators' +
             ' <span aria-hidden="true">→</span></a>' +
             window.SHIFT_TOOLS.scores.map(function (s) {
-                return '<a class="design-action" href="#calc">' + esc(s.name) + '</a>';
+                return '<a class="design-action" href="#calc~' + esc(s.id) + '">' + esc(s.name) + '</a>';
             }).join('') + '</div></section>';
     }
 
     function renderCalculators(filter) {
-        recordBackContext('calc');
+        /* Calculators are opened from Quick, the Library or a topic; Back
+           must return to that opener, so preserve its context instead of
+           overwriting it (which used to label every return "Library"). */
+        captureBackSource();
         currentId = null;
         markActive('calc'); syncNav('shift'); setTitle('Calculators');
         setStageContext('Bedside clinical calculators');
@@ -2528,10 +2556,10 @@
             trigger.disabled = true;
             trigger.textContent = 'Loading atlas…';
             try {
-                await import('./cardiac-atlas-reference-data.js?v=20261202-atlas-v145');
-                await import('./cardiac-cycle.js?v=20261202-atlas-v145');
-                await import('./cardiac-atlas-model.js?v=20261202-atlas-v145');
-                await import('./cardiac-atlas.js?v=20261202-atlas-v145');
+                await import('./cardiac-atlas-reference-data.js?v=20261214-atlas-v146');
+                await import('./cardiac-cycle.js?v=20261214-atlas-v146');
+                await import('./cardiac-atlas-model.js?v=20261214-atlas-v146');
+                await import('./cardiac-atlas.js?v=20261214-atlas-v146');
                 if (!window.CARDIAC_ATLAS) throw new Error('Cardiac atlas unavailable');
                 if (trigger.isConnected) window.CARDIAC_ATLAS.open(trigger);
             } catch (error) { toast('Cardiac atlas could not load. Refresh and try again.'); }
@@ -2670,7 +2698,7 @@
         const host = stage.querySelector('.ecg-culprit-host');
         const requestedHash = location.hash;
         try {
-            await import('./ecg-culprit.js?v=20261202-atlas-v145');
+            await import('./ecg-culprit.js?v=20261214-atlas-v146');
             if (location.hash !== requestedHash || !host || !host.isConnected) return;
             if (!window.ECG_CULPRIT) throw new Error('Cardiac Vector & POCUS Lab unavailable');
             const modes = ['explore', 'course', 'cases', 'drill', 'challenge'];
@@ -2860,6 +2888,7 @@
             pop.style.display = 'none';
             pop.innerHTML = '';
         }
+        clearAnnouncement();
     }
 
     function ensureResultsPop() {
@@ -2872,8 +2901,33 @@
             document.querySelector('.searchwrap').appendChild(pop);
             // Keep input focus through pointer activation. Some mobile browsers blur
             // to null before click, which would otherwise hide the selected result.
+            // Activation is delegated to this persistent container and also
+            // honoured on pointerup: if a debounced re-render replaces the
+            // result button between pointerdown and click, the click can be
+            // lost on the removed node and the tap only closes the popup.
+            let pendingHit = null;
             pop.addEventListener('pointerdown', (e) => {
-                if (e.button === 0 && e.target.closest('button')) e.preventDefault();
+                const btn = e.target.closest('.res-item[data-id]');
+                if (e.button === 0 && btn) {
+                    e.preventDefault();
+                    pendingHit = { id: btn.dataset.id, target: btn.dataset.target, x: e.clientX, y: e.clientY };
+                } else if (e.button === 0 && e.target.closest('button')) e.preventDefault();
+            });
+            pop.addEventListener('pointerup', (e) => {
+                if (!pendingHit) return;
+                const hit = pendingHit;
+                pendingHit = null;
+                /* A scroll gesture over the results must not navigate. */
+                if (Math.hypot(e.clientX - hit.x, e.clientY - hit.y) > 12) return;
+                hideSearchResults(pop);
+                openSearchHit(hit.id, hit.target);
+            });
+            pop.addEventListener('pointercancel', () => { pendingHit = null; });
+            pop.addEventListener('click', (e) => {
+                const btn = e.target.closest('.res-item[data-id]');
+                if (!btn || e.detail > 0) return; /* pointer taps handled above */
+                hideSearchResults(pop);
+                openSearchHit(btn.dataset.id, btn.dataset.target);
             });
             document.addEventListener('click', (e) => {
                 if (!e.target.closest('.searchwrap')) hideSearchResults(pop);
@@ -2894,6 +2948,7 @@
             input.removeAttribute('aria-activedescendant');
         }
         searchCursor = -1;
+        clearAnnouncement();
     }
 
     function paintSearchCursor(pop) {
@@ -2957,7 +3012,7 @@
         if (input) input.removeAttribute('aria-activedescendant');
         const clearBtn = document.getElementById('searchClearBtn');
         if (clearBtn) clearBtn.hidden = !q;
-        if (!q || q.length < 2) { hideSearchResults(pop); return; }
+        if (!q || q.length < 2) { hideSearchResults(pop); clearAnnouncement(); return; }
         const allHits=findSearchHits(q);
         const hits=allHits.slice(0,12);
         /* A query that carries a body weight ("12 kg") offers the weight-based
@@ -2983,16 +3038,14 @@
         if(allHits.length>12)pop.insertAdjacentHTML('beforeend','<button type="button" class="res-item search-all" id="search-result-'+hits.length+'" role="option" aria-selected="false" data-id="search" data-target="'+esc(q)+'">View all '+allHits.length+' results →</button>');
         pop.style.display = 'block';
         if (input) input.setAttribute('aria-expanded', 'true');
-        if (hits.length) {
-            announce(hits.length + ' result' + (hits.length !== 1 ? 's' : '') + ' found');
+        const totalHits = allHits.length + (weightHit ? 1 : 0);
+        if (totalHits) {
+            announce(totalHits + ' result' + (totalHits !== 1 ? 's' : '') + ' found');
         } else {
             announce('No results found');
         }
-        pop.querySelectorAll('.res-item[data-id]').forEach(el =>
-            el.addEventListener('click', () => {
-                hideSearchResults(pop);
-                openSearchHit(el.dataset.id, el.dataset.target);
-            }));
+        /* Result activation is delegated in ensureResultsPop() so a
+           re-render between pointerdown and click cannot lose the tap. */
         pop.querySelectorAll('[data-search-action]').forEach(el =>
             el.addEventListener('click', () => {
                 hideSearchResults(pop);
@@ -3802,7 +3855,7 @@
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 const hadController = isAppWorker(navigator.serviceWorker.controller);
-                navigator.serviceWorker.register('./sw.js?v=20261202-atlas-v145').then((registration) => {
+                navigator.serviceWorker.register('./sw.js?v=20261214-atlas-v146').then((registration) => {
                     navigator.serviceWorker.ready.then((ready) => {
                         if (ready.scope === new URL('./', location.href).href) setOfflineStatus('Ready for offline use');
                     });
