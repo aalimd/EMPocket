@@ -638,4 +638,18 @@ test('clinical ECG accuracy: ramus high-lateral STE, isolated South African flag
     const pPos = Culprit.leadWaveformSample(bEcg.leads.V1, 75, bEcg, false);
     const pNeg = Culprit.leadWaveformSample(bEcg.leads.V1, 100, bEcg, false);
     assert.ok(pPos > 0.01 && pNeg < -0.01, 'V1 P wave shows realistic biphasic (+/-) deflection');
+
+    // 7. de Winter keeps posterior V7-V9 near-isoelectric instead of inheriting -3.9 mm anterior-STEMI reciprocal STD
+    const dw = evalPreset('dewinter');
+    assert.ok(Math.abs(dw.L.V7.stMm) <= 0.3 && Math.abs(dw.L.V8.stMm) <= 0.3 && Math.abs(dw.L.V9.stMm) <= 0.3,
+        'de Winter V7-V9 stay near-isoelectric');
+
+    // 8. Bundle branch blocks never set terminalQrsDistortion = true, aneurysm V5 stays clean (no stray Q-5), LVH transitions smoothly
+    assert.equal(lbbbOmi.e.terminalQrsDistortion, false, 'LBBB + OMI does not falsely trigger terminal QRS distortion');
+    assert.equal(evalPreset('rbbb-lad').e.terminalQrsDistortion, false, 'RBBB + LAD does not falsely trigger terminal QRS distortion');
+    assert.equal(an.L.V5.qDepth, 0, 'LV aneurysm V5 does not receive stray anterior pathological Q wave');
+    const lvh = evalPreset('lvh');
+    assert.ok(lvh.L.V3.sAmp <= -1.1 && lvh.L.V4.rAmp >= 1.5, 'LVH models smooth V3 deep S and V4 tall R transition');
+    assert.ok(lvh.L.V2.st > lvh.L.V3.st && lvh.L.V3.st > lvh.L.V4.st && lvh.L.V4.st > lvh.L.V5.st,
+        'LVH ST progression transitions smoothly from V2 discordant STE to V5 strain STD');
 });

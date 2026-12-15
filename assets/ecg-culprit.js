@@ -563,7 +563,7 @@
 
         st = proj * stGain;
         tDelta = proj * tGain * tDir;
-        if (qLossFrac > 0.1 && dot > 0.25 && ['V1', 'V2', 'V3', 'V4', 'V5'].includes(l)) {
+        if (mimic === 'none' && qLossFrac > 0.1 && dot > 0.25 && ['V1', 'V2', 'V3', 'V4', 'V5'].includes(l)) {
           qDepth = -Math.min(0.45, qLossFrac * dot * 0.55);
           rAmp *= Math.max(0.28, 1 - qLossFrac * dot * 0.7);
         }
@@ -572,6 +572,8 @@
         } else if (state.deWinter && l === 'V1' && model.totalLoss > 0) {
           st = 0.06;
           tDelta = Math.max(tDelta, 0.14);
+        } else if (state.deWinter && ['V7', 'V8', 'V9'].includes(l) && model.totalLoss > 0) {
+          st = 0; tDelta = 0;
         }
         if (repPhaseMode === 'wellens-a' && proj > 0.22 && ['V2', 'V3', 'V4'].includes(l)) tShape = 'biphasic';
         if ((repPhaseMode === 'wellens-b' || repPhaseMode === 'completed') && postLoss > 0.35 && ['V1', 'V2', 'V3'].includes(l)) {
@@ -579,7 +581,7 @@
           tDelta = postLoss * 0.45;
           tShape = 'normal';
         }
-        if (repPhaseMode === 'acute' && st >= 0.22 && ['V2', 'V3'].includes(l)) terminalDistort = true;
+        if (cond === 'normal' && repPhaseMode === 'acute' && st >= 0.22 && ['V2', 'V3'].includes(l)) terminalDistort = true;
 
         // Mimic precordial fields
         if (mimic === 'pericarditis') {
@@ -596,6 +598,8 @@
         }
         else if (mimic === 'lvh') {
           if (['V1', 'V2'].includes(l)) { sAmp = -1.85; st = 0.16; tDelta = 0.20; }
+          else if (l === 'V3') { sAmp = -1.25; st = 0.08; tDelta = 0.08; }
+          else if (l === 'V4') { rAmp = 1.65; sAmp = -0.45; st = -0.04; tDelta = -0.15; }
           else if (['V5', 'V6'].includes(l)) { rAmp = 1.92; st = -0.14; tDelta = -0.45; baseT = -0.15; }
         } else if (mimic === 'hyperk') {
           st = ['V1', 'V2'].includes(l) ? 0.12 : 0.02;

@@ -322,7 +322,7 @@
         'toxic': '<g transform="translate(0 24) scale(.025)" fill="currentColor" stroke="none"><path d="M345-120q-94 0-159.5-65.5T120-345q0-45 17-86t49-73l270-270q32-32 73-49t86-17q94 0 159.5 65.5T840-615q0 45-17 86t-49 73L504-186q-32 32-73 49t-86 17Zm266-286 107-106q20-20 31-47t11-56q0-60-42.5-102.5T615-760q-29 0-56 11t-47 31L406-611l205 205ZM345-200q29 0 56-11t47-31l106-107-205-205-107 106q-20 20-31 47t-11 56q0 60 42.5 102.5T345-200Z"/></g>',
         'doses': '<g transform="translate(0 24) scale(.025)" fill="currentColor" stroke="none"><path d="M736-622 622-736q-11-11-11-28t11-28q11-11 28-11t28 11l114 114q11 11 11 28t-11 28q-11 11-28 11t-28-11Zm-56 226L510-566 394-450l170 170 116-116ZM288-176 176-288q-11-11-11-28t11-28q11-11 28-11t28 11l112 112 56-56-56-56q-11-11-11-28t11-28q11-11 28-11t28 11l56 56 56-56-56-56q-11-11-11-28t11-28q11-11 28-11t28 11l56 56 56-56-56-56q-11-11-11-28t11-28q11-11 28-11t28 11l56 56 116-116q23-23 28.5-55t-9.5-59q-15-27-42-42t-59-9.5T736-794l-116 116 170 170q11 11 11 28t-11 28q-11 11-28 11t-28-11L564-622 448-506 278-676q-30-30-77.5-30T123-676q-30 30-30 77.5t30 77.5l170 170-124 124q-39 39-39 94t39 94q39 39 94 39t94-39l124-124-170-170q-11-11-11-28t11-28q11-11 28-11t28 11l170 170 116-116Z"/></g>',
         'psych': '<g transform="translate(0 24) scale(.025)" fill="currentColor" stroke="none"><path d="m434-410 4 32q1 8 6.5 13t13.5 5h44q8 0 13.5-5t6.5-13l4-32q8-3 14.5-7t11.5-9l30 13q7 3 14 1t11-9l22-38q4-7 2.5-14t-7.5-12l-26-19q2-8 2-16t-2-16l26-19q6-5 7.5-12t-2.5-14l-22-38q-4-7-11-9t-14 1l-30 13q-5-5-11.5-9t-14.5-7l-4-32q-1-8-6.5-13t-13.5-5h-44q-8 0-13.5 5t-6.5 13l-4 32q-8 3-14.5 7t-11.5 9l-30-13q-7-3-14-1t-11 9l-22 38q-4 7-2.5 14t7.5 12l26 19q-2 8-2 16t2 16l-26 19q-6 5-7.5 12t2.5 14l22 38q4 7 11 9t14-1l30-13q5 5 11.5 9t14.5 7Zm46-50q-25 0-42.5-17.5T420-520q0-25 17.5-42.5T480-580q25 0 42.5 17.5T540-520q0 25-17.5 42.5T480-460ZM240-252q-57-52-88.5-121.5T120-520q0-150 105-255t255-105q125 0 221.5 73.5T827-615l52 205q5 19-7 34.5T840-360h-80v120q0 33-23.5 56.5T680-160h-80v40q0 17-11.5 28.5T560-80q-17 0-28.5-11.5T520-120v-80q0-17 11.5-28.5T560-240h120v-160q0-17 11.5-28.5T720-440h68l-38-155q-23-91-98-148t-172-57q-116 0-198 81t-82 197q0 60 24.5 114t69.5 96l26 24v168q0 17-11.5 28.5T280-80q-17 0-28.5-11.5T240-120v-132Zm254-188Z"/></g>',
-        'endocrine': '<g transform="translate(0 24) scale(.025)" fill="currentColor" stroke="none"><path d="M400-280q17 0 28.5-11.5T440-320q0-45-21.5-82.5T360-462v142q0 17 11.5 28.5T400-280Zm160 0q17 0 28.5-11.5T600-320v-142q-37 22-58.5 59.5T520-320q0 17 11.5 28.5T560-280Zm-400-46v-418q-18-20-33.5-42T98-833q-7-14 0-27.5t22-19.5q15-6 30-1t23 19q47 84 128.5 133T480-680q95 0 174.5-47T782-854q10-16 25.5-24.5T840-880q16 7 21 23t-3 31q-12 23-26.5 43T800-744v418q0 35 16.5 64.5T862-213q13 8 18 23t0 30q-5 16-18.5 23.5t-27.5.5q-53-28-83.5-78.5T720-326v-348q-53 35-113.5 54.5T480-600q-66 0-127-19.5T240-674v350q0 61-31 111.5T125-136q-14 7-27-.5T80-160q-5-15 0-30t18-23q29-18 45.5-48t16.5-65Zm240 126q-50 0-85-35t-35-85v-213q0-15 11.5-24t25.5-5l17 4q46 11 83.5 38.5T480-454q25-38 62.5-65.5T626-558l17-4q14-4 25.5 5t11.5 24v213q0 50-35 85t-85 35q-23 0-43.5-8.5T480-231q-16 14-36.5 22.5T400-200Zm160-120Zm-160 0Z"/></g>',
+        'endocrine': '<g transform="translate(0 24) scale(.025)" fill="currentColor" stroke="none"><path d="M400-280q17 0 28.5-11.5T440-320q0-45-21.5-82.5T360-462v142q0 17 11.5 28.5T400-280Zm160 0q17 0 28.5-11.5T600-320v-142q-37 22-58.5 59.5T520-320q0 17 11.5 28.5T560-280Zm-400-46v-418q-18-20-33.5-42T98-833q-7-14 0-27.5t22-19.5q15-6 30-1t23 19q47 84 128.5 133T480-680q95 0 174.5-47T782-854q10-16 25.5-24.5T840-880q16 7 21 23t-3 31q-12 23-26.5 43T800-744v418q0 35 16.5 64.5T862-213q13 8 18 23t0 30q-5 16-18.5 23.5t-27.5.5q-53-28-83.5-78.5T720-326v-348q-53 35-113.5 54.5T480-600q-66 0-127-19.5T240-674v351q0 61-31 111.5T125-136q-14 7-27-.5T80-160q-5-15 0-30t18-23q29-18 45.5-48t16.5-65Zm240 126q-50 0-85-35t-35-85v-213q0-15 11.5-24t25.5-5l17 4q46 11 83.5 38.5T480-454q25-38 62.5-65.5T626-558l17-4q14-4 25.5 5t11.5 24v213q0 50-35 85t-85 35q-23 0-43.5-8.5T480-231q-16 14-36.5 22.5T400-200Zm160-120Zm-160 0Z"/></g>',
         'environ': '<g transform="translate(0 24) scale(.025)" fill="currentColor" stroke="none"><path d="M480-80q-83 0-141.5-58.5T280-280q0-48 21-89.5t59-70.5v-320q0-50 35-85t85-35q50 0 85 35t35 85v320q38 29 59 70.5t21 89.5q0 83-58.5 141.5T480-80Zm-40-440h80v-40h-40v-40h40v-80h-40v-40h40v-40q0-17-11.5-28.5T480-800q-17 0-28.5 11.5T440-760v240Z"/></g>',
         'trauma': '<g transform="translate(0 24) scale(.025)" fill="currentColor" stroke="none"><path d="M410-190v-168l-146 84q-25 14-53 7t-42-33q-14-25-7-53t32-42l146-85-146-84q-25-14-32-42.5t7-53.5q14-25 42-32t53 7l146 84v-169q0-29 20.5-49.5T480-840q29 0 49.5 20.5T550-770v169l146-84q25-14 53-7t42 32q14 25 6.5 53.5T765-564l-145 84 146 85q25 14 32 42t-7 54q-14 25-42 32t-53-7l-146-84v168q0 29-20.5 49.5T480-120q-29 0-49.5-20.5T410-190Z"/></g>',
         'obgyn': '<g transform="translate(0 24) scale(.025)" fill="currentColor" stroke="none"><path d="M400-120v-160h-40q-17 0-28.5-11.5T320-320v-240q0-50 35-85t85-35q50 0 85 35t35 85q36 15 58 48t22 72v120q0 17-11.5 28.5T600-280h-80v160q0 17-11.5 28.5T480-80h-40q-17 0-28.5-11.5T400-120Zm40-600q-33 0-56.5-23.5T360-800q0-33 23.5-56.5T440-880q33 0 56.5 23.5T520-800q0 33-23.5 56.5T440-720Z"/></g>',
@@ -574,12 +574,12 @@
        sw.js and reach the cache only when visited online or downloaded with
        the explicit control below, so the status never claims them early. */
     const OFFLINE_SECTIONS = [
-        { id: 'recordings', label: 'Recorded ECGs', assets: ['./assets/ecg-recordings.js?v=20261215-atlas-v151'] },
-        { id: 'atlas', label: 'Cardiac 3D atlas', assets: ['./assets/cardiac-atlas.css?v=20261215-atlas-v151', './assets/cardiac-atlas.js?v=20261215-atlas-v151', './assets/cardiac-atlas-reference-data.js?v=20261215-atlas-v151', './assets/cardiac-cycle.js?v=20261215-atlas-v151', './assets/cardiac-atlas-model.js?v=20261215-atlas-v151'] },
-        { id: 'lab', label: 'Cardiac Vector & POCUS Lab', assets: ['./assets/ecg-culprit.css?v=20261215-atlas-v151', './assets/ecg-culprit.js?v=20261215-atlas-v151'] }
+        { id: 'recordings', label: 'Recorded ECGs', assets: ['./assets/ecg-recordings.js?v=20261215-atlas-v152'] },
+        { id: 'atlas', label: 'Cardiac 3D atlas', assets: ['./assets/cardiac-atlas.css?v=20261215-atlas-v152', './assets/cardiac-atlas.js?v=20261215-atlas-v152', './assets/cardiac-atlas-reference-data.js?v=20261215-atlas-v152', './assets/cardiac-cycle.js?v=20261215-atlas-v152', './assets/cardiac-atlas-model.js?v=20261215-atlas-v152'] },
+        { id: 'lab', label: 'Cardiac Vector & POCUS Lab', assets: ['./assets/ecg-culprit.css?v=20261215-atlas-v152', './assets/ecg-culprit.js?v=20261215-atlas-v152'] }
     ];
     /* Must match CACHE_VERSION in sw.js; a test pins the pair together. */
-    const OFFLINE_CACHE_VERSION = 'v350';
+    const OFFLINE_CACHE_VERSION = 'v351';
     function offlineCacheName() {
         return 'em-cps-scope-' + encodeURIComponent(new URL('./', location.href).pathname) + '-' + OFFLINE_CACHE_VERSION;
     }
@@ -2735,10 +2735,10 @@
             trigger.disabled = true;
             trigger.textContent = 'Loading atlas…';
             try {
-                await import('./cardiac-atlas-reference-data.js?v=20261215-atlas-v151');
-                await import('./cardiac-cycle.js?v=20261215-atlas-v151');
-                await import('./cardiac-atlas-model.js?v=20261215-atlas-v151');
-                await import('./cardiac-atlas.js?v=20261215-atlas-v151');
+                await import('./cardiac-atlas-reference-data.js?v=20261215-atlas-v152');
+                await import('./cardiac-cycle.js?v=20261215-atlas-v152');
+                await import('./cardiac-atlas-model.js?v=20261215-atlas-v152');
+                await import('./cardiac-atlas.js?v=20261215-atlas-v152');
                 if (!window.CARDIAC_ATLAS) throw new Error('Cardiac atlas unavailable');
                 if (trigger.isConnected) window.CARDIAC_ATLAS.open(trigger);
             } catch (error) { toast('Cardiac atlas could not load. If you are offline it may not be downloaded yet: reconnect, use Download all for offline in Settings, then try again.'); }
@@ -2877,7 +2877,7 @@
         const host = stage.querySelector('.ecg-culprit-host');
         const requestedHash = location.hash;
         try {
-            await import('./ecg-culprit.js?v=20261215-atlas-v151');
+            await import('./ecg-culprit.js?v=20261215-atlas-v152');
             if (location.hash !== requestedHash || !host || !host.isConnected) return;
             if (!window.ECG_CULPRIT) throw new Error('Cardiac Vector & POCUS Lab unavailable');
             const modes = ['explore', 'course', 'cases', 'drill', 'challenge'];
@@ -4055,7 +4055,7 @@
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 const hadController = isAppWorker(navigator.serviceWorker.controller);
-                navigator.serviceWorker.register('./sw.js?v=20261215-atlas-v151').then((registration) => {
+                navigator.serviceWorker.register('./sw.js?v=20261215-atlas-v152').then((registration) => {
                     navigator.serviceWorker.ready.then((ready) => {
                         if (ready.scope === new URL('./', location.href).href) refreshOfflineStatus();
                     });
