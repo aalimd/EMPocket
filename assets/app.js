@@ -574,12 +574,12 @@
        sw.js and reach the cache only when visited online or downloaded with
        the explicit control below, so the status never claims them early. */
     const OFFLINE_SECTIONS = [
-        { id: 'recordings', label: 'Recorded ECGs', assets: ['./assets/ecg-recordings.js?v=20261215-atlas-v147'] },
-        { id: 'atlas', label: 'Cardiac 3D atlas', assets: ['./assets/cardiac-atlas.css?v=20261215-atlas-v147', './assets/cardiac-atlas.js?v=20261215-atlas-v147', './assets/cardiac-atlas-reference-data.js?v=20261215-atlas-v147', './assets/cardiac-cycle.js?v=20261215-atlas-v147', './assets/cardiac-atlas-model.js?v=20261215-atlas-v147'] },
-        { id: 'lab', label: 'Cardiac Vector & POCUS Lab', assets: ['./assets/ecg-culprit.css?v=20261215-atlas-v147', './assets/ecg-culprit.js?v=20261215-atlas-v147'] }
+        { id: 'recordings', label: 'Recorded ECGs', assets: ['./assets/ecg-recordings.js?v=20261215-atlas-v149'] },
+        { id: 'atlas', label: 'Cardiac 3D atlas', assets: ['./assets/cardiac-atlas.css?v=20261215-atlas-v149', './assets/cardiac-atlas.js?v=20261215-atlas-v149', './assets/cardiac-atlas-reference-data.js?v=20261215-atlas-v149', './assets/cardiac-cycle.js?v=20261215-atlas-v149', './assets/cardiac-atlas-model.js?v=20261215-atlas-v149'] },
+        { id: 'lab', label: 'Cardiac Vector & POCUS Lab', assets: ['./assets/ecg-culprit.css?v=20261215-atlas-v149', './assets/ecg-culprit.js?v=20261215-atlas-v149'] }
     ];
     /* Must match CACHE_VERSION in sw.js; a test pins the pair together. */
-    const OFFLINE_CACHE_VERSION = 'v346';
+    const OFFLINE_CACHE_VERSION = 'v348';
     function offlineCacheName() {
         return 'em-cps-scope-' + encodeURIComponent(new URL('./', location.href).pathname) + '-' + OFFLINE_CACHE_VERSION;
     }
@@ -2735,10 +2735,10 @@
             trigger.disabled = true;
             trigger.textContent = 'Loading atlas…';
             try {
-                await import('./cardiac-atlas-reference-data.js?v=20261215-atlas-v147');
-                await import('./cardiac-cycle.js?v=20261215-atlas-v147');
-                await import('./cardiac-atlas-model.js?v=20261215-atlas-v147');
-                await import('./cardiac-atlas.js?v=20261215-atlas-v147');
+                await import('./cardiac-atlas-reference-data.js?v=20261215-atlas-v149');
+                await import('./cardiac-cycle.js?v=20261215-atlas-v149');
+                await import('./cardiac-atlas-model.js?v=20261215-atlas-v149');
+                await import('./cardiac-atlas.js?v=20261215-atlas-v149');
                 if (!window.CARDIAC_ATLAS) throw new Error('Cardiac atlas unavailable');
                 if (trigger.isConnected) window.CARDIAC_ATLAS.open(trigger);
             } catch (error) { toast('Cardiac atlas could not load. If you are offline it may not be downloaded yet: reconnect, use Download all for offline in Settings, then try again.'); }
@@ -2877,7 +2877,7 @@
         const host = stage.querySelector('.ecg-culprit-host');
         const requestedHash = location.hash;
         try {
-            await import('./ecg-culprit.js?v=20261215-atlas-v147');
+            await import('./ecg-culprit.js?v=20261215-atlas-v149');
             if (location.hash !== requestedHash || !host || !host.isConnected) return;
             if (!window.ECG_CULPRIT) throw new Error('Cardiac Vector & POCUS Lab unavailable');
             const modes = ['explore', 'course', 'cases', 'drill', 'challenge'];
@@ -4055,7 +4055,7 @@
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 const hadController = isAppWorker(navigator.serviceWorker.controller);
-                navigator.serviceWorker.register('./sw.js?v=20261215-atlas-v147').then((registration) => {
+                navigator.serviceWorker.register('./sw.js?v=20261215-atlas-v149').then((registration) => {
                     navigator.serviceWorker.ready.then((ready) => {
                         if (ready.scope === new URL('./', location.href).href) refreshOfflineStatus();
                     });

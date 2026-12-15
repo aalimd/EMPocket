@@ -413,3 +413,170 @@ test('the syndrome strip stays visible on mobile and the preset is labelled a si
     assert.match(src, /aria-label="Simulation preset — quick clinical syndromes"/);
     assert.match(css, /\.cu-sim-preset \{/);
 });
+
+test('ECG + Echo together: lead-segment map, calm defaults, real strip, labels, honest naming', () => {
+    const css = fs.readFileSync(path.join(root, 'assets/ecg-culprit.css'), 'utf8');
+    // Lead <-> segment map is complete and inverse-consistent
+    for (const lead of ['I', 'II', 'III', 'aVR', 'aVL', 'aVF', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6']) {
+        assert.ok(Culprit.LEAD_SEGMENTS[lead]?.length >= 2, lead + ' faces at least two segments');
+        for (const id of Culprit.LEAD_SEGMENTS[lead]) {
+            assert.ok(Culprit.SEGMENT_LEADS[id].includes(lead), `segment ${id} lists lead ${lead} back`);
+        }
+    }
+    assert.equal(Culprit.LEAD_SEGMENTS.V3.join(','), '7,8,13,14', 'V3 faces anterior/apical-septal wall');
+    assert.ok(Culprit.SEGMENT_LEADS[17].includes('V4'), 'apex is faced by V4');
+
+    // Calm defaults: largest-|ST| lead, scenario-appropriate window, explicit choice wins
+    const base = { culprit: 'lad-prox', mimic: 'none', phase: 0.38, reperfusion: 'occluded', conduction: 'normal', subendocardial: 0, deWinter: false, swirl: false, anatomy: { dominance: 'right', wraparound: true, ramus: false } };
+    const m = Culprit.computeModel(base), ecg = Culprit.ecgForState(base, m);
+    const auto = Culprit.togetherLeadFor(ecg, null);
+    const maxAbs = Math.max(...['I','II','III','aVR','aVL','aVF','V1','V2','V3','V4','V5','V6'].map(l => Math.abs(ecg.leads[l].stMm)));
+    assert.equal(Math.abs(ecg.leads[auto].stMm), maxAbs, 'default together lead carries the largest ST shift');
+    assert.equal(Culprit.togetherLeadFor(ecg, 'II'), 'II', 'explicit lead choice wins');
+    assert.equal(Culprit.togetherViewFor(base, null), 'A4C', 'anterior territory defaults to A4C');
+    assert.equal(Culprit.togetherViewFor({ culprit: 'rca-prox' }, null), 'PLAX', 'inferior/RV territory defaults to PLAX');
+    assert.equal(Culprit.togetherViewFor(base, 'PSAX'), 'PSAX', 'explicit window choice wins');
+
+    // Chamber labels exist per window where the chamber is in plane, and are toggleable
+    assert.equal(Culprit.ECHO_CHAMBER_LABELS.A4C.map(x => x[0]).join(','), 'RV,RA,LV,LA');
+    assert.ok(Culprit.ECHO_CHAMBER_LABELS.PLAX.some(x => x[0] === 'LA'));
+    assert.match(src, /showEchoLabels/, 'chamber labels are toggleable');
+    assert.match(src, /data-overlay="showEchoLabels"/);
+
+    // Together view wiring: shared phase cursor, scrub freezes both, expand behind a button
+    assert.match(src, /data-mob-sec="together"/);
+    assert.match(src, /data-mob-tab="together"/);
+    assert.match(src, /data-together-cursor/);
+    assert.match(src, /data-control="together-phase"/);
+    assert.match(src, /toggle-together-expand/);
+    assert.match(src, /highlightRwma: state\.togetherExpanded \? state\.highlightRwma : false/,
+        'together echo is calm (no RWMA colour) until expanded');
+    assert.match(css, /\.cu-together-body \{/);
+    assert.match(css, /data-mob-tab="together"/);
+
+    // Echo strip draws the real focused-lead waveform, not the generic sine beat
+    assert.match(src, /leadWaveformSample\(ecgSpec\.leads\[stripLead\]/,
+        'echo timing strip samples the real ECG engine waveform');
+    assert.match(src, /drawEchoView\(cv, cv\.dataset\.echo, m, echoPhase, state, rate, ecg, \{ respPhase \}\)/,
+        'explore echoes receive the ECG spec');
+
+    // Honest naming: no Strain claim anywhere, teaching badge on the echo card itself
+    assert.doesNotMatch(src, /Strain RWMA/, 'RWMA colouring must not be labelled strain');
+    assert.match(src, /RWMA highlight/);
+    assert.ok((src.match(/Teaching simulation — not a patient image/g) || []).length >= 2,
+        'teaching-simulation badge on echo and together cards');
+});
+
+test('echo quality: moving speckle, gain/depth, hard window, Doppler direction, M-mode', () => {
+    const css = fs.readFileSync(path.join(root, 'assets/ecg-culprit.css'), 'utf8');
+    // Speckle rides the wall: still at end-diastole, displaced inward in systole
+    assert.equal(Culprit.echoSpeckleOffset(0, 0, 0, 0.25).join(','), '0,0');
+    const [dx, dy] = Culprit.echoSpeckleOffset(0, 0, 1, 0.25);
+    assert.ok(dx > 1.5 && dy > 1, 'top-left grain moves toward cavity centre in systole');
+    const [dx2, dy2] = Culprit.echoSpeckleOffset(1, 1, 1, 0.25);
+    assert.ok(dx2 < -1.5 && dy2 < -1, 'bottom-right grain moves toward cavity centre');
+    assert.ok(Math.abs(Culprit.echoSpeckleOffset(0, 0, 1, 0.01)[0]) < Math.abs(dx),
+        'akinetic myocardium displaces grain far less than normal');
+    assert.match(src, /echoSpeckleOffset\(qx, qy, sys, meanExc\)/, 'speckle drawn quadrant-displaced, not static');
+
+    // Gain/depth are real, clamped display controls
+    assert.equal(Culprit.echoGainClamp(99), 1.55);
+    assert.equal(Culprit.echoGainClamp(0), 0.55);
+    assert.equal(Culprit.echoGainClamp(undefined), 1);
+    assert.equal(Culprit.echoDepthClamp(99), 21);
+    assert.equal(Culprit.echoDepthClamp(2), 11);
+    assert.ok(Culprit.echoDepthScale(21) < 1 && Culprit.echoDepthScale(11) > 1,
+        'deeper display depth shrinks the heart in the sector');
+    assert.equal(Culprit.echoDepthScale(16), 1);
+    assert.match(src, /data-control="echo-gain"/);
+    assert.match(src, /data-control="echo-depth"/);
+    assert.match(src, /reset-echo-quality/, 'image controls have a reset');
+    assert.doesNotMatch(src, /MI 0\.8/, 'decorative telemetry replaced by real gain/depth readout');
+
+    // Doppler: direction + timing only, diastolic inflow, systolic ejection, honest label
+    const diastole = Culprit.dopplerFlowAt(0.55, 60);
+    const systole = Culprit.dopplerFlowAt(0.16, 60);
+    assert.ok(diastole.mv > 0.4, 'mitral inflow peaks in diastole');
+    assert.ok(systole.ao > 0.6, 'aortic ejection peaks in systole');
+    assert.ok(systole.mv < 0.15, 'no mitral inflow during systole');
+    assert.match(src, /data-overlay="echoDoppler"/);
+    assert.match(src, /illustrative flow direction only, no velocity measurement/);
+    assert.doesNotMatch(src, /velocity (is|of) \d|peak velocity/i, 'no invented Doppler velocity');
+
+    // Hard window is opt-in and labelled a simulation
+    assert.match(src, /data-overlay="echoHardWindow"/);
+    assert.match(src, /echoHardWindow: false/, 'hard window off by default');
+    assert.match(src, /Simulated difficult acoustic window/);
+
+    // M-mode shares the phase clock; leaflet opens in diastole, walls converge in systole
+    const mSys = Culprit.mmodeSample(0.2, 60, 0.25);
+    const mDia = Culprit.mmodeSample(0.55, 60, 0.25);
+    assert.ok(mSys.posterior - mSys.septum < mDia.posterior - mDia.septum,
+        'LV cavity narrows in systole on M-mode');
+    assert.ok(mDia.leaflet < mSys.leaflet, 'mitral leaflet excursion peaks with diastolic inflow');
+    assert.match(src, /data-overlay="echoMmode"/);
+    assert.match(src, /data-mmode/);
+    assert.match(css, /\.cu-mmode-canvas \{/);
+    assert.match(css, /\.cu-echo-quality \{/);
+});
+
+test('echo quality round 2: extra windows, spectral shape, per-segment speckle, IVC dial, compare', () => {
+    const css = fs.readFileSync(path.join(root, 'assets/ecg-culprit.css'), 'utf8');
+    // Extra windows exist, are labelled, and the calm default stays core-4
+    assert.equal(Culprit.ECHO_VIEWS.join(','), 'PLAX,PSAX,A4C,A2C,SUBC,IVC,PSAX-B,PSAX-A');
+    assert.equal(Culprit.ECHO_VIEW_LABELS.SUBC, 'Subcostal');
+    assert.equal(Culprit.ECHO_VIEW_LABELS.IVC, 'IVC');
+    assert.equal(Culprit.togetherViewFor({ culprit: 'lad-prox' }, 'IVC'), 'IVC', 'explicit IVC window wins');
+    assert.equal(Culprit.togetherViewFor({ culprit: 'lad-prox' }, 'bogus'), 'A4C', 'unknown window falls back calmly');
+    assert.match(src, /state\.echoView === 'all' \? \['PLAX', 'PSAX', 'A4C', 'A2C'\]/,
+        'all-views default stays the core four, extra windows are opt-in');
+    for (const v of ['SUBC', 'IVC', 'PSAX-B', 'PSAX-A']) {
+        assert.ok(Culprit.ECHO_CHAMBER_LABELS[v]?.length >= 2, v + ' has chamber/structure labels');
+    }
+    assert.match(src, /Liver window/, 'subcostal view draws the liver window');
+    assert.match(src, /Mitral fish-mouth/, 'basal PSAX cuts the mitral valve');
+    assert.match(src, /Apical cap/, 'apical PSAX shows the apical cap');
+
+    // IVC collapse dial: inspiration narrows, plethoric starts wider and collapses less
+    const exp = Culprit.ivcDiameterFactor(0, 60, false);
+    const insp = Culprit.ivcDiameterFactor(0.5, 60, false);
+    assert.ok(insp < exp - 0.4, 'inspiration collapses the IVC by the dial amount');
+    assert.equal(Culprit.ivcDiameterFactor(0.5, 0, false), 1, 'zero dial means no collapse');
+    assert.ok(Culprit.ivcDiameterFactor(0, 60, true) > exp, 'plethoric IVC starts wider');
+    assert.ok(Culprit.ivcDiameterFactor(0.5, 60, true) > insp + 0.3, 'plethoric IVC collapses far less');
+    assert.match(src, /data-control="echo-ivc-collapse"/);
+    assert.match(src, /illustrative/, 'IVC drawing is labelled illustrative');
+    assert.doesNotMatch(src, /IVC (diameter|pressure) (is|of) \d/i, 'no invented IVC measurement');
+
+    // Spectral shape: E/A diastolic, LVOT systolic, fusion at tachycardia, no velocity claim
+    const sd = Culprit.spectralDopplerSample(0.55, 60);
+    const ss = Culprit.spectralDopplerSample(0.16, 60);
+    assert.ok(sd.e > 0.4 || sd.a > 0.2, 'mitral inflow envelope in diastole');
+    assert.ok(ss.lvot > 0.6, 'LVOT ejection envelope in systole');
+    assert.ok(ss.mv < 0.15, 'no inflow envelope during systole');
+    assert.ok(Culprit.spectralDopplerSample(0.6, 150).fusion > Culprit.spectralDopplerSample(0.6, 55).fusion,
+        'E/A fusion grows with tachycardia');
+    assert.match(src, /data-overlay="echoSpectral"/);
+    assert.match(src, /echoSpectral: false/, 'spectral shape off by default');
+    assert.match(src, /no velocity scale/, 'spectral shape declares it has no velocity scale');
+    assert.doesNotMatch(src, /\b\d+(\.\d+)?\s*(cm\/s|m\/s)\b/, 'no invented Doppler velocity numbers');
+
+    // Per-segment speckle follows the segment motion grade, dyskinetic reverses
+    const mag = mo => Math.hypot(...Culprit.echoSpeckleSegmentOffset(mo, 1, -1, 0));
+    assert.ok(mag('hyperkinetic') > mag('normal') && mag('normal') > mag('hypokinetic')
+        && mag('hypokinetic') > mag('akinetic') * 4, 'grain displacement orders by motion grade');
+    assert.ok(Culprit.echoSpeckleSegmentOffset('dyskinetic', 1, -1, 0)[0] > 0,
+        'dyskinetic grain moves outward, opposite the cavity direction');
+    assert.equal(Culprit.echoSpeckleSegmentOffset('normal', 0, -1, 0).join(','), '0,0',
+        'no grain displacement at end-diastole');
+    assert.match(src, /echoSpeckleSegmentOffset\(z\[4\], sys/, 'zone speckle uses each segment grade');
+
+    // Valve detail, effusion sway, normal-vs-case compare (off by default)
+    assert.match(src, /Chordae/, 'chordae tendineae are drawn');
+    assert.match(src, /annulus descends/, 'mitral annular descent is modelled');
+    assert.match(src, /heart swings inside the fluid/, 'large effusion swings the heart');
+    assert.match(src, /data-overlay="echoCompareNormal"/);
+    assert.match(src, /echoCompareNormal: false/, 'compare off by default');
+    assert.match(src, /data-together-compare/, 'compare canvas renders the normal loop');
+    assert.match(css, /\.cu-together-echo-grid\.is-compare/);
+});
