@@ -401,3 +401,15 @@ test('unified Depth drives the trainee lens and the OSCE question pools', () => 
     assert.equal(Culprit.buildChallengeSet('core').length, 10);
     assert.equal(Culprit.buildChallengeSet('advanced').length, 10);
 });
+
+test('the syndrome strip stays visible on mobile and the preset is labelled a simulation', () => {
+    const css = fs.readFileSync(path.join(root, 'assets/ecg-culprit.css'), 'utf8');
+    const scroll = css.replace(/\/\*[\s\S]*?\*\//g, '').match(/\.cu-quick-scroll \{([^}]*)\}/g) || [];
+    assert.ok(scroll.length >= 2, 'desktop and mobile quick-strip rules exist');
+    for (const rule of scroll) assert.doesNotMatch(rule, /mask-image/,
+        'mask fade over the overflow scroller hid the syndrome buttons on mobile browsers');
+    assert.match(src, /<span class="cu-sim-preset">Simulation preset<\/span>/,
+        'the triage banner names the alarming default state as a simulation preset');
+    assert.match(src, /aria-label="Simulation preset — quick clinical syndromes"/);
+    assert.match(css, /\.cu-sim-preset \{/);
+});

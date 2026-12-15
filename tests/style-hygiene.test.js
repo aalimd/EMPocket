@@ -220,3 +220,11 @@ test('main icons and deep subviews follow accent and theme tokens dynamically', 
 });
 
 
+
+test('the header glow stays too faint to wash out header text', () => {
+    const shell = fs.readFileSync(path.join(root, 'assets/css/shell.css'), 'utf8');
+    const glow = shell.match(/\.main\{[^}]*radial-gradient\(ellipse [^,]+,rgba\(var\(--accent-rgb\),([\d.]+)\)/);
+    assert.ok(glow, 'the .main header glow is present and measurable');
+    assert.ok(Number(glow[1]) <= 0.04,
+        'glow alpha ' + glow[1] + ' must stay at or below 0.04 so header text keeps its contrast in every accent');
+});

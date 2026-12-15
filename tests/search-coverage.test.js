@@ -46,3 +46,18 @@ test('Arabic symptom variants find the intended clinical pathways', () => {
    assert.equal(index.search(query)[0]?.cpId,id,query);
  }
 });
+
+test('the Cardiac 3D Atlas is indexed and findable by name and synonym',()=>{
+ const engine=ctx.window.SEARCH_CORE.createIndex(entries);
+ for(const q of ['Cardiac Atlas','3d heart','atlas']){
+  const hits=engine.search(q);
+  assert.ok(hits.some(h=>h.cpId==='ecg'&&h.target==='atlas'),q+' must find the atlas');
+ }
+ assert.equal(engine.search('Cardiac Atlas')[0]?.target,'atlas');
+});
+test('a STEMI search keeps the ACS management topic in the first three results',()=>{
+ const engine=ctx.window.SEARCH_CORE.createIndex(entries);
+ const top=engine.search('STEMI').slice(0,3);
+ assert.ok(top.some(h=>h.cpId==='acute-coronary-syndrome'),
+  'ACS topic must not be buried under ECG patterns: '+top.map(h=>h.cpId+'~'+h.target).join(', '));
+});

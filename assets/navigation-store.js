@@ -19,6 +19,7 @@
         learn: { hash: '#learn~home', label: 'Learn' },
         study: { hash: '#learn~home', label: 'Learn' },
         shift: { hash: '#shift', label: 'Quick' },
+        calc: { hash: '#calc', label: 'Calculators' },
         ecg: { hash: '#ecg-hub', label: 'ECG' },
         explorer: { hash: '#ecg-explorer', label: 'Explorer' }
     };
