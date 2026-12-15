@@ -94,7 +94,7 @@ test('an unknown section keeps the topic and explains the link', () => {
 });
 
 test('saved topics opened from the library light the library and keep the legacy study route', () => {
-    assert.match(applyRoute, /else if \(id === 'library'\) \{ if \(target === 'saved'\) \{ recordBackContext\('library', '#library~saved'\); renderStudy\('saved', \{ nav: 'home', title: 'Saved topics'/);
+    assert.match(applyRoute, /else if \(id === 'library'\) \{ if \(target === 'saved'\) \{ recordBackContext\('library', '#library~saved'\); renderStudy\('saved', \{ nav: 'home', title: 'Saved'/);
     assert.match(applyRoute, /else if \(id === 'study'\) renderStudy\(target \|\| 'due'\);/,
         'the legacy #study route keeps its own renderer call');
     assert.match(renderStudy, /const nav = \(opts && opts\.nav\) \|\| 'study';/,

@@ -12,8 +12,12 @@ Historical size estimate: 9 Nov 2026. Rechecked 10 Nov 2026 for `20261110-ux-v70
 
 **The startup execution tier excludes recording evaluation.** Module scripts do not block HTML parsing, but execution can affect interactivity; payload size alone does not measure first paint. The recordings library imports when
 the recordings visual lesson mounts (`loadRecordings` in
-`assets/em-learning.js`). It stays in the service-worker precache, so after
-the first install it resolves from cache and costs no extra network time.
+`assets/em-learning.js`). It is a lazy asset, not part of the service-worker
+precache: it is cached only after an online visit or the explicit
+**Download all for offline** action in Library/Settings (which also fetches
+the cardiac atlas and Vector/POCUS lab files). Until then, opening recordings
+offline shows a reconnect-and-download message. This keeps the first install
+small instead of forcing the full lazy download on every user.
 
 ## Future: lazy ECG stack (not yet done)
 
@@ -32,8 +36,9 @@ experiment proves all of the following:
 - Tests wait for explicit ready/error states instead of extending fixed sleeps.
 - A comparison on a documented slow network and CPU profile demonstrates a
   useful improvement in startup responsiveness without making first ECG use worse.
-- Precaching and update-from-previous-release checks still pass. Lazy evaluation
-  does not reduce the full offline-install download while the files remain precached.
+- Precaching and update-from-previous-release checks still pass, including the
+  optional Download all for offline flow for lazy assets and its per-section
+  Ready/Not downloaded state after an update (a new cache starts without extras).
 
 The browser audit now reports an unthrottled local startup baseline and checks
 that the library renders and recordings remain unevaluated. This is a smoke
@@ -71,7 +76,9 @@ loading architecture.
 1. A module used on the library/search home screens stays eager.
 2. A module used only inside one route family goes lazy via dynamic
    `import()` with a loading state, a failure fallback that never breaks
-   the shell, and a precache entry so offline still works.
+   the shell, a `LAZY_ASSETS` entry in `sw.js`, and a matching entry in the
+   Download all for offline sections in `assets/app.js` so offline use is an
+   explicit, honestly-labelled download rather than a precache promise.
 3. `assets/app.js` is the composition root: it keeps renderers, the
    router and the UI shell. Anything fetchable, storable or stateful
    belongs in an extracted store (see Phase 2) so it can be unit-tested
