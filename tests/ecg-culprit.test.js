@@ -413,3 +413,56 @@ test('the syndrome strip stays visible on mobile and the preset is labelled a si
     assert.match(src, /aria-label="Simulation preset — quick clinical syndromes"/);
     assert.match(css, /\.cu-sim-preset \{/);
 });
+
+test('ECG + Echo together: lead-segment map, calm defaults, real strip, labels, honest naming', () => {
+    const css = fs.readFileSync(path.join(root, 'assets/ecg-culprit.css'), 'utf8');
+    // Lead <-> segment map is complete and inverse-consistent
+    for (const lead of ['I', 'II', 'III', 'aVR', 'aVL', 'aVF', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6']) {
+        assert.ok(Culprit.LEAD_SEGMENTS[lead]?.length >= 2, lead + ' faces at least two segments');
+        for (const id of Culprit.LEAD_SEGMENTS[lead]) {
+            assert.ok(Culprit.SEGMENT_LEADS[id].includes(lead), `segment ${id} lists lead ${lead} back`);
+        }
+    }
+    assert.equal(Culprit.LEAD_SEGMENTS.V3.join(','), '7,8,13,14', 'V3 faces anterior/apical-septal wall');
+    assert.ok(Culprit.SEGMENT_LEADS[17].includes('V4'), 'apex is faced by V4');
+
+    // Calm defaults: largest-|ST| lead, scenario-appropriate window, explicit choice wins
+    const base = { culprit: 'lad-prox', mimic: 'none', phase: 0.38, reperfusion: 'occluded', conduction: 'normal', subendocardial: 0, deWinter: false, swirl: false, anatomy: { dominance: 'right', wraparound: true, ramus: false } };
+    const m = Culprit.computeModel(base), ecg = Culprit.ecgForState(base, m);
+    const auto = Culprit.togetherLeadFor(ecg, null);
+    const maxAbs = Math.max(...['I','II','III','aVR','aVL','aVF','V1','V2','V3','V4','V5','V6'].map(l => Math.abs(ecg.leads[l].stMm)));
+    assert.equal(Math.abs(ecg.leads[auto].stMm), maxAbs, 'default together lead carries the largest ST shift');
+    assert.equal(Culprit.togetherLeadFor(ecg, 'II'), 'II', 'explicit lead choice wins');
+    assert.equal(Culprit.togetherViewFor(base, null), 'A4C', 'anterior territory defaults to A4C');
+    assert.equal(Culprit.togetherViewFor({ culprit: 'rca-prox' }, null), 'PLAX', 'inferior/RV territory defaults to PLAX');
+    assert.equal(Culprit.togetherViewFor(base, 'PSAX'), 'PSAX', 'explicit window choice wins');
+
+    // Chamber labels exist per window where the chamber is in plane, and are toggleable
+    assert.equal(Culprit.ECHO_CHAMBER_LABELS.A4C.map(x => x[0]).join(','), 'RV,RA,LV,LA');
+    assert.ok(Culprit.ECHO_CHAMBER_LABELS.PLAX.some(x => x[0] === 'LA'));
+    assert.match(src, /showEchoLabels/, 'chamber labels are toggleable');
+    assert.match(src, /data-overlay="showEchoLabels"/);
+
+    // Together view wiring: shared phase cursor, scrub freezes both, expand behind a button
+    assert.match(src, /data-mob-sec="together"/);
+    assert.match(src, /data-mob-tab="together"/);
+    assert.match(src, /data-together-cursor/);
+    assert.match(src, /data-control="together-phase"/);
+    assert.match(src, /toggle-together-expand/);
+    assert.match(src, /highlightRwma: state\.togetherExpanded \? state\.highlightRwma : false/,
+        'together echo is calm (no RWMA colour) until expanded');
+    assert.match(css, /\.cu-together-body \{/);
+    assert.match(css, /data-mob-tab="together"/);
+
+    // Echo strip draws the real focused-lead waveform, not the generic sine beat
+    assert.match(src, /leadWaveformSample\(ecgSpec\.leads\[stripLead\]/,
+        'echo timing strip samples the real ECG engine waveform');
+    assert.match(src, /drawEchoView\(cv, cv\.dataset\.echo, m, echoPhase, state, rate, ecg\)/,
+        'explore echoes receive the ECG spec');
+
+    // Honest naming: no Strain claim anywhere, teaching badge on the echo card itself
+    assert.doesNotMatch(src, /Strain RWMA/, 'RWMA colouring must not be labelled strain');
+    assert.match(src, /RWMA highlight/);
+    assert.ok((src.match(/Teaching simulation — not a patient image/g) || []).length >= 2,
+        'teaching-simulation badge on echo and together cards');
+});

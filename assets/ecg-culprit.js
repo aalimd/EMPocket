@@ -1091,6 +1091,48 @@
     V4R: ['V5', 'V6'], V7: ['V1', 'V2', 'V3'], V8: ['V1', 'V2', 'V3'], V9: ['V1', 'V2', 'V3']
   };
 
+  /* Which AHA/RV segments each lead faces — drives the ECG + Echo together view
+   * (tap a lead, its wall lights up; tap a segment, its leads light up). */
+  const LEAD_SEGMENTS = {
+    I: [6, 12, 16], II: [4, 10, 15], III: [3, 4, 9, 10], aVR: [2, 18],
+    aVL: [6, 12, 16], aVF: [3, 4, 9, 10, 15],
+    V1: [2, 8, 18], V2: [2, 8, 14], V3: [7, 8, 13, 14], V4: [7, 13, 17],
+    V5: [12, 16], V6: [6, 12, 16], V4R: [18, 19], V7: [5, 11], V8: [5, 11], V9: [5, 11]
+  };
+  const SEGMENT_LEADS = {};
+  for (const [lead, segs] of Object.entries(LEAD_SEGMENTS)) {
+    for (const id of segs) (SEGMENT_LEADS[id] = SEGMENT_LEADS[id] || []).push(lead);
+  }
+  const TOGETHER_LEADS = ['I', 'II', 'III', 'aVR', 'aVL', 'aVF', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6'];
+  /* Calm default lead for the together view: the lead with the largest |ST| shift. */
+  function togetherLeadFor(ecg, preferred) {
+    if (preferred && ecg.leads[preferred]) return preferred;
+    let best = 'II', bestAbs = -1;
+    for (const l of TOGETHER_LEADS) {
+      const a = Math.abs(ecg.leads[l]?.stMm || 0);
+      if (a > bestAbs) { bestAbs = a; best = l; }
+    }
+    return best;
+  }
+  /* Calm default echo window: PLAX for inferior/posterior/RV territories, else A4C. */
+  function togetherViewFor(state, preferred) {
+    if (['PLAX', 'PSAX', 'A4C', 'A2C'].includes(preferred)) return preferred;
+    return ['rca-prox', 'rca-mid', 'rca-dist', 'rv-branch', 'pda', 'lcx-prox', 'lcx-dist', 'om1'].includes(state.culprit) ? 'PLAX' : 'A4C';
+  }
+  /* Chamber label anchors (canvas 320x240) per echo window, where the chamber is in plane. */
+  const ECHO_CHAMBER_LABELS = {
+    PLAX: [['RV', 118, 64], ['LV', 118, 120], ['LA', 214, 136]],
+    PSAX: [['RV', 110, 120], ['LV', 173, 138]],
+    A4C: [['RV', 116, 112], ['RA', 116, 180], ['LV', 176, 108], ['LA', 176, 180]],
+    A2C: [['LV', 156, 112], ['LA', 156, 180]]
+  };
+  /* Approximate canvas zones per segment per window, for lead->wall highlighting. */
+  const ECHO_SEG_ZONES = {
+    PLAX: { 18: [58, 40, 124, 24], 8: [58, 64, 62, 52], 2: [120, 64, 68, 52], 11: [58, 116, 62, 64], 5: [120, 116, 68, 64] },
+    A4C: { 19: [68, 56, 56, 62], 18: [68, 118, 56, 48], 14: [128, 62, 34, 34], 9: [128, 96, 34, 36], 3: [128, 132, 34, 32], 17: [114, 32, 74, 34], 16: [182, 62, 42, 34], 12: [182, 96, 42, 36], 6: [182, 132, 42, 32] },
+    A2C: { 15: [88, 62, 54, 34], 10: [88, 96, 54, 36], 4: [88, 132, 54, 32], 17: [118, 32, 76, 36], 13: [172, 62, 54, 34], 7: [172, 96, 54, 36], 1: [172, 132, 54, 32] }
+  };
+
   /* ── EM Pocket Clinical Triage: Fifth UDMI (2026) Cutoffs vs 2025 ACS / OMI Physics & Drug Guardrails ── */
   function evaluateClinicalAlert(state, model, ecg) {
     const L = ecg.leads;
@@ -2970,7 +3012,7 @@
     ctx.lineTo(last[0], last[1]);
   }
 
-  function drawEchoView(canvas, viewName, model, tPhase, state, rate = 74) {
+  function drawEchoView(canvas, viewName, model, tPhase, state, rate = 74, ecgSpec = null, opts = {}) {
     if (!canvas) return;
     const w = 320, h = 240;
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
@@ -3435,9 +3477,64 @@
     ctx.lineWidth = 1.2;
     ctx.stroke();
 
-    // Synchronized green ECG beat timing bar + white sweep playhead aligned to cardiac phase ph
+    // Chamber labels (toggleable) so a beginner can map the moving walls
+    if (state.showEchoLabels !== false && ECHO_CHAMBER_LABELS[viewName]) {
+      ctx.font = '800 11px sans-serif';
+      ctx.textAlign = 'center';
+      for (const [txt, lx, ly] of ECHO_CHAMBER_LABELS[viewName]) {
+        ctx.fillStyle = 'rgba(3,10,16,0.72)';
+        ctx.beginPath(); ctx.arc(lx, ly - 4, 11, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(190,242,255,0.95)';
+        ctx.fillText(txt, lx, ly);
+      }
+      ctx.textAlign = 'left';
+    }
+
+    // Lead -> wall highlight zones (ECG + Echo together view)
+    const hlSegs = opts.highlightSegs && opts.highlightSegs.length ? opts.highlightSegs : null;
+    if (hlSegs) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(94,234,212,0.95)';
+      ctx.fillStyle = 'rgba(94,234,212,0.16)';
+      ctx.lineWidth = 1.8;
+      if (viewName === 'PSAX') {
+        const pcx = w * 0.54, pcy = h * 0.56;
+        const midIds = [7, 12, 11, 10, 9, 8];
+        for (const id of hlSegs) {
+          const i = midIds.indexOf(id);
+          if (i >= 0) {
+            const a0 = -Math.PI * 0.5 + (i * Math.PI) / 3 - Math.PI / 6;
+            ctx.beginPath();
+            ctx.arc(pcx, pcy, 66, a0, a0 + Math.PI / 3);
+            ctx.arc(pcx, pcy, 34, a0 + Math.PI / 3, a0, true);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+          } else if (id === 18 || id === 19) {
+            ctx.beginPath(); ctx.rect(84, id === 18 ? 82 : 134, 52, 52); ctx.fill(); ctx.stroke();
+          }
+        }
+      } else {
+        const zones = ECHO_SEG_ZONES[viewName] || {};
+        for (const id of hlSegs) {
+          const z = zones[id];
+          if (!z) continue;
+          ctx.beginPath(); ctx.rect(z[0], z[1], z[2], z[3]); ctx.fill(); ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    // Synchronized ECG strip: the REAL waveform of the focused lead from the ECG
+    // engine (ST elevation / inverted T / wide QRS of this scenario), phase-aligned
+    // so the white playhead sits on the same cardiac phase as the echo frame.
     const ecgX0 = 10, ecgX1 = w - 10, ecgW = ecgX1 - ecgX0, ecgBaseY = h - 25;
+    const stripLead = (ecgSpec && ecgSpec.leads[opts.stripLead || state.focusedLead]) ? (opts.stripLead || state.focusedLead) : 'II';
     const ecgBeatOffset = u => {
+      if (ecgSpec && ecgSpec.leads[stripLead]) {
+        const rrMs = 60000 / Math.max(36, ecgSpec.rate || rate);
+        const qOnMs = (ecgSpec.prMs || 160) + 40;
+        const v = leadWaveformSample(ecgSpec.leads[stripLead], qOnMs + u * rrMs, ecgSpec, false);
+        return clamp(-v * 9, -15, 9);
+      }
       if (u >= 0.035 && u < 0.055) return 2.2 * Math.sin(((u - 0.035) / 0.02) * Math.PI);
       if (u >= 0.055 && u < 0.08) return -11.5 * Math.sin(((u - 0.055) / 0.025) * Math.PI);
       if (u >= 0.08 && u < 0.105) return 2.8 * Math.sin(((u - 0.08) / 0.025) * Math.PI);
@@ -3481,7 +3578,7 @@
     const spdTxt = state.echoPaused ? 'FROZEN' : (Number(state.echoSpeed || 1).toFixed(2).replace(/\.?0+$/, '') + 'x');
     ctx.fillText(rate + ' bpm · ' + spdTxt + ' · MI 0.8', 10, h - 9);
     ctx.fillStyle = 'rgba(148,163,184,0.86)';
-    ctx.fillText(state.highlightRwma ? 'Strain RWMA' : 'Pure B-Mode', w - 76, h - 9);
+    ctx.fillText((ecgSpec ? stripLead + ' · ' : '') + (state.highlightRwma ? 'RWMA highlight' : 'Pure B-Mode'), w - 108, h - 9);
   }
 
   /* ── 7. SVG Renderers: 12-Lead Paper & Interactive 17-Segment AHA Bull's-Eye ── */
@@ -3534,7 +3631,7 @@
       '<path d="' + d + '" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/></svg>';
   }
 
-  function buildBullseyeSvg(model, state) {
+  function buildBullseyeSvg(model, state, highlightSegs = []) {
     const polar = (cx, cy, r, deg) => [cx + r * Math.cos((deg * Math.PI) / 180), cy + r * Math.sin((deg * Math.PI) / 180)];
     const arcWedge = (rIn, rOut, a0, a1) => {
       const [x1, y1] = polar(100, 100, rOut, a0), [x2, y2] = polar(100, 100, rOut, a1);
@@ -3551,8 +3648,9 @@
     for (const st of model.segStates) {
       const s = st.seg;
       const isSel = state.selectedSeg === s.id;
-      const strokeCol = isSel ? '#5eead4' : '#081519';
-      const strokeW = isSel ? '2.4' : '1.15';
+      const isLeadWall = highlightSegs.includes(s.id);
+      const strokeCol = isSel ? '#5eead4' : isLeadWall ? '#fbbf24' : '#081519';
+      const strokeW = isSel ? '2.4' : isLeadWall ? '2.1' : '1.15';
       if (s.ring === 'apex') {
         shapes += `<circle class="cu-seg-wedge" data-seg-inspect="${s.id}" cx="100" cy="100" r="13" fill="${fillFor(st.loss, st.motion)}" stroke="${strokeCol}" stroke-width="${strokeW}"><title>${esc(s.name)} · ${Math.round(st.loss * 100)}% loss (${st.motion})</title></circle><text x="100" y="103" text-anchor="middle" font-size="7.5" fill="#f8fafc" font-weight="700" pointer-events="none">17</text>`;
       } else {
@@ -3691,6 +3789,10 @@
       playingEvolution: false,
       echoView: 'all', // all | PLAX | PSAX | A4C | A2C
       highlightRwma: true,
+      showEchoLabels: true,
+      togetherView: null, // null = scenario-appropriate window
+      togetherLead: null, // null = largest |ST| lead
+      togetherExpanded: false,
       echoSpeed: 0.5,
       echoPaused: typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false,
       rateOverride: 60,
@@ -4061,6 +4163,7 @@
       deWinter: !!spec.deWinter,
       swirl: !!spec.swirl,
       highlightRwma: state.highlightRwma,
+      showEchoLabels: state.showEchoLabels,
       anatomy: {
         dominance: spec.dominance || 'right',
         wraparound: spec.wraparound !== undefined ? spec.wraparound : true,
@@ -4251,7 +4354,7 @@
           <div class="cu-risk-chips">${isIschemicView && model.territories.length ? model.territories.map(t => `<span class="cu-risk-chip">${esc(t.region)} ${t.pct}%</span>`).join('') : '<span class="cu-meta">Tap segments 1–19 or Cabrera spokes to inspect</span>'}</div>
         </div>
         <div class="cu-maps-dual">
-          ${state.predictMode && !state.predictChecked ? '<div class="cu-meta" style="text-align:center">AHA map masked until Blind Check</div>' : buildBullseyeSvg(model, state)}
+          ${state.predictMode && !state.predictChecked ? '<div class="cu-meta" style="text-align:center">AHA map masked until Blind Check</div>' : buildBullseyeSvg(model, state, state.focusedLead ? (LEAD_SEGMENTS[state.focusedLead] || []) : [])}
           ${state.predictMode && !state.predictChecked ? '<div class="cu-meta" style="text-align:center">Vector dial masked</div>' : buildVectorCompassSvg(ecg, state)}
         </div>
         ${segNoteHtml}
@@ -4315,6 +4418,12 @@
       if (hNode) hNode.textContent = fm.hemoTxt;
       const cNode = host.querySelector('[data-cyc-cor]');
       if (cNode) cNode.textContent = fm.corTxt;
+      const tCur = host.querySelector('[data-together-cursor]');
+      if (tCur) tCur.style.left = pct;
+      const tScrub = host.querySelector('[data-control="together-phase"]');
+      if (tScrub && document.activeElement !== tScrub) tScrub.value = cyc.ph.toFixed(3);
+      const tStage = host.querySelector('[data-together-stage]');
+      if (tStage) tStage.textContent = `${cyc.ecgWaveTag} · ${cyc.stageLabel}`;
     }
 
     function renderCycleDockHtml(model, ecg, cyc) {
@@ -4390,7 +4499,7 @@
       </div>`;
     }
 
-    function renderScenarioSelectHtml() {
+    function renderScenarioSelectHtml(idSuffix = '') {
       const q = String(state.scenFilter || '').trim().toLowerCase();
       const blocks = PRESET_GROUPS.map(g => {
         const items = g.items.filter(it => !q || it.id === state.activePreset ||
@@ -4401,9 +4510,87 @@
           return `<option value="${esc(item.id)}"${state.activePreset === item.id ? ' selected' : ''}>${esc(item.name)} — ${esc(item.sub)} (${esc(badge)})</option>`;
         }).join('')}</optgroup>`;
       }).join('');
-      return `<label class="sr-only" for="cu-scen-select">Clinical scenario</label><select id="cu-scen-select" class="cu-scen-select" data-control="scen-select">
+      return `<label class="sr-only" for="cu-scen-select${idSuffix}">Clinical scenario</label><select id="cu-scen-select${idSuffix}" class="cu-scen-select" data-control="scen-select">
         <option value="">Choose a clinical scenario…</option>${blocks || ''}
       </select>${blocks ? '' : '<p class="cu-meta" style="margin:6px 0">No matching clinical scenario. Try “LAD”, “Wellens”, “LBBB”, or “Pericarditis”.</p>'}`;
+    }
+
+    /* ECG + Echo together: one phase clock (echoPhase) drives the echo frame and
+     * the live rhythm strip cursor, so QRS/ST/T line up with wall motion. */
+    function renderTogetherHtml(model, ecg, cyc) {
+      const lead = togetherLeadFor(ecg, state.togetherLead || state.focusedLead);
+      const view = togetherViewFor(state, state.togetherView);
+      const segs = LEAD_SEGMENTS[lead] || [];
+      const mirrors = LEAD_MIRRORS[lead] || [];
+      const segNames = segs.map(id => SEGMENTS.find(x => x.id === id)?.name).filter(Boolean);
+      const motions = segs.map(id => model.segStates.find(x => x.seg.id === id)?.motion).filter(Boolean);
+      const worst = ['dyskinetic', 'akinetic', 'hypokinetic', 'hyperkinetic', 'normal'].find(mo => motions.includes(mo)) || 'normal';
+      const vessel = state.mimic !== 'none'
+        ? (presetsById[state.activePreset]?.name || state.mimic)
+        : (CULPRITS[state.culprit]?.short || 'Patent circulation');
+      const stMm = ecg.leads[lead]?.stMm ?? 0;
+      const rrMs = 60000 / Math.max(36, ecg.rate);
+      const qOnMs = ecg.prMs + 40;
+      const spec = ecg.leads[lead];
+      let pts = '';
+      for (let i = 0; i <= 120; i++) {
+        const u = i / 120;
+        const v = leadWaveformSample(spec, qOnMs + u * rrMs, ecg, false);
+        pts += (i === 0 ? 'M' : ' L') + (u * 640).toFixed(1) + ',' + clamp(46 - v * 30, 4, 86).toFixed(1);
+      }
+      const sysW = (systolicCutoff(ecg.rate) * 640).toFixed(1);
+      const facing = state.selectedSeg ? (SEGMENT_LEADS[state.selectedSeg] || []) : [];
+      const facingMirrors = [...new Set(facing.flatMap(l => LEAD_MIRRORS[l] || []))];
+      const leadChips = TOGETHER_LEADS.map(l => {
+        const cls = ['cu-together-lead', l === lead ? 'is-active' : '', facing.includes(l) ? 'is-seg-facing' : '', facingMirrors.includes(l) && !facing.includes(l) ? 'is-seg-mirror' : ''].filter(Boolean).join(' ');
+        return `<button type="button" class="${cls}" data-together-lead="${l}" aria-pressed="${l === lead}" title="Show lead ${l} and the wall it faces">${l}</button>`;
+      }).join('');
+      const expanded = state.togetherExpanded ? `<div class="cu-together-expand">
+          <div class="cu-ecg-grid cu-together-grid">${TOGETHER_LEADS.map(l => renderLeadCellHtml(l, ecg, { showSt: true, activeMirrors: mirrors, focusedLead: lead })).join('')}</div>
+          <div class="cu-together-bullseye">${buildBullseyeSvg(model, state, segs)}<p class="cu-meta">Amber segments face lead ${esc(lead)} · tap any segment to light its leads above.</p></div>
+        </div>` : '';
+      return `<section class="cu-card cu-together" data-mob-sec="together" aria-label="ECG and echo together, phase synchronized">
+        <div class="cu-card-head">
+          <div class="cu-card-title">
+            <h2>ECG + Echo Together</h2>
+            <span class="cu-sim-preset">Teaching simulation — not a patient image</span>
+          </div>
+          <div class="cu-ecg-tools">
+            <button type="button" class="cu-btn" data-overlay="showEchoLabels" aria-pressed="${state.showEchoLabels}"><span class="cu-toggle-dot" aria-hidden="true"></span>Chamber labels</button>
+            <button type="button" class="cu-btn" data-action="toggle-together-expand" aria-expanded="${state.togetherExpanded}">${state.togetherExpanded ? 'Show less ▴' : 'Expand: 12 leads + map ▾'}</button>
+          </div>
+        </div>
+        <div class="cu-together-body">
+          <div class="cu-together-echo">
+            <div class="cu-echo-tile"><span class="cu-echo-label">${view}</span><canvas class="cu-echo-canvas" data-echo="${view}" data-together-echo="1" aria-label="Animated ${view} B-mode ultrasound loop, synchronized with lead ${lead}"></canvas></div>
+            <div class="cu-seg-track" role="group" aria-label="Echo window">
+              ${['PLAX', 'PSAX', 'A4C', 'A2C'].map(v => `<button type="button" class="cu-seg-btn" data-together-view="${v}" aria-pressed="${view === v}">${v}</button>`).join('')}
+            </div>
+          </div>
+          <div class="cu-together-ecg">
+            <div class="cu-together-strip-wrap">
+              <svg class="cu-together-strip" viewBox="0 0 640 90" preserveAspectRatio="none" aria-hidden="true">
+                <rect x="0" y="0" width="${sysW}" height="90" class="cu-together-systole"/>
+                <path d="${pts}" fill="none" class="cu-together-wave"/>
+              </svg>
+              <div class="cu-together-cursor" data-together-cursor style="left:${(cyc.ph * 100).toFixed(2)}%"></div>
+              <span class="cu-together-lead-tag">${esc(lead)} · ${stMm >= 0 ? '+' : ''}${stMm} mm</span>
+              <span class="cu-together-stage" data-together-stage>${esc(cyc.ecgWaveTag + ' · ' + cyc.stageLabel)}</span>
+            </div>
+            <div class="cu-together-leads" role="group" aria-label="Choose lead">${leadChips}</div>
+            <p class="cu-together-explain"><strong>${esc(vessel)}</strong> → lead <strong>${esc(lead)}</strong> (${stMm >= 0 ? '+' : ''}${stMm} mm) faces <strong>${esc(segNames.join(', '))}</strong> — wall motion there: <strong>${esc(worst)}</strong>.${mirrors.length ? ' Mirror leads: ' + esc(mirrors.join(', ')) + '.' : ''}</p>
+          </div>
+        </div>
+        <div class="cu-together-controls" role="group" aria-label="Synchronized playback controls">
+          <button type="button" class="cu-play-circle is-sm" data-action="toggle-echo-pause" aria-pressed="${!state.echoPaused}" aria-label="${state.echoPaused ? 'Resume heartbeat cycle' : 'Pause heartbeat cycle'}">${state.echoPaused ? '▶' : '❚❚'}</button>
+          <input type="range" class="cu-cycle-scrub cu-together-scrub" min="0" max="1" step="0.005" value="${cyc.ph.toFixed(3)}" data-control="together-phase" aria-label="Scrub cardiac cycle phase — echo and ECG freeze together">
+          <div class="cu-seg-track is-compact" role="group" aria-label="Playback speed">
+            ${[[0.25, '0.25×'], [0.5, '0.5×'], [1, '1×'], [1.5, '1.5×']].map(([sp, lbl]) => `<button type="button" class="cu-seg-btn" data-echo-speed="${sp}" aria-pressed="${!state.echoPaused && state.echoSpeed === sp}">${lbl}</button>`).join('')}
+          </div>
+          <div class="cu-together-scen">${renderScenarioSelectHtml('-together')}</div>
+        </div>
+        ${expanded}
+      </section>`;
     }
 
     function renderExplore(model, ecg) {
@@ -4443,6 +4630,7 @@
       <nav class="cu-mob-tabs" role="tablist" aria-label="Mobile sections">
         <button type="button" class="cu-mob-tab" role="tab" data-mob-tab="heart" aria-selected="${state.mobTab === 'heart'}">3D Heart</button>
         <button type="button" class="cu-mob-tab" role="tab" data-mob-tab="ecg" aria-selected="${state.mobTab === 'ecg'}">12-Lead${ecgAlertCount ? `<span class="cu-mob-badge">${ecgAlertCount}</span>` : ''}</button>
+        <button type="button" class="cu-mob-tab" role="tab" data-mob-tab="together" aria-selected="${state.mobTab === 'together'}">ECG+Echo</button>
         <button type="button" class="cu-mob-tab" role="tab" data-mob-tab="map" aria-selected="${state.mobTab === 'map'}">Echo &amp; Map</button>
         <button type="button" class="cu-mob-tab" role="tab" data-mob-tab="library" aria-selected="${state.mobTab === 'library'}">Cases · 29</button>
       </nav>
@@ -4520,16 +4708,20 @@
             <div class="cu-ecg-body" data-cu-ecg-body>${renderEcgBodyHtml(model, ecg, ctx)}</div>
           </section>
 
+          ${renderTogetherHtml(model, ecg, cyc)}
+
           <section class="cu-card" data-mob-sec="map" aria-label="Curved B-Mode POCUS echo windows">
             <div class="cu-card-head">
               <div class="cu-card-title">
                 <h2>Bedside POCUS · 4-View TTE</h2>
+                <span class="cu-sim-preset">Teaching simulation — not a patient image</span>
                 <span class="cu-mono-meta" data-echo-head-meta>LVEF ≈ ${model.lvef}% · WMSI ${model.wmsi} · ${ecg.rate} bpm (${Number(state.echoSpeed || 0.5)}×)</span>
               </div>
               <div class="cu-ecg-tools">
                 <div class="cu-seg-track" role="group" aria-label="Echo view filter">
                   ${['all', 'PLAX', 'PSAX', 'A4C', 'A2C'].map(v => `<button type="button" class="cu-seg-btn" data-echo-view="${v}" aria-pressed="${state.echoView === v}">${v === 'all' ? 'All views' : v}</button>`).join('')}
                 </div>
+                <button type="button" class="cu-btn" data-overlay="showEchoLabels" aria-pressed="${state.showEchoLabels}"><span class="cu-toggle-dot" aria-hidden="true"></span>Chamber labels</button>
                 <button type="button" class="cu-btn" data-overlay="highlightRwma" aria-pressed="${state.highlightRwma}"><span class="cu-toggle-dot" aria-hidden="true"></span>Highlight RWMA</button>
                 <button type="button" class="cu-chip" data-action="toggle-echo-pause" aria-pressed="${state.echoPaused}">${state.echoPaused ? '▶ Live' : '❚❚ Freeze'}</button>
               </div>
@@ -5030,18 +5222,25 @@
 
     function drawAllEchoes(m, ecgOpt) {
       if (state.mode === 'explore') {
-        const rate = ecgOpt ? ecgOpt.rate : ecgForState(state, m).rate;
-        host.querySelectorAll('.cu-echo-canvas').forEach(cv => drawEchoView(cv, cv.dataset.echo, m, echoPhase, state, rate));
+        const ecg = ecgOpt || ecgForState(state, m);
+        const rate = ecg.rate;
+        host.querySelectorAll('.cu-echo-canvas:not([data-together-echo])').forEach(cv => drawEchoView(cv, cv.dataset.echo, m, echoPhase, state, rate, ecg));
+        const tCv = host.querySelector('[data-together-echo]');
+        if (tCv) {
+          const lead = togetherLeadFor(ecg, state.togetherLead || state.focusedLead);
+          const calm = Object.assign({}, state, { highlightRwma: state.togetherExpanded ? state.highlightRwma : false });
+          drawEchoView(tCv, tCv.dataset.echo, m, echoPhase, calm, rate, ecg, { stripLead: lead, highlightSegs: LEAD_SEGMENTS[lead] || [] });
+        }
       } else if (state.mode === 'cases' && state.shiftActions.echo) {
         const c = SHIFT_CASES[state.shiftCaseIdx];
         const st = isolatedCaseState(state.shiftActions.repeat ? c.evolved : c.initial);
         const sm = computeModel(st), se = ecgForState(st, sm);
-        host.querySelectorAll('[data-shift-echo]').forEach(cv => drawEchoView(cv, cv.dataset.shiftEcho, sm, echoPhase, st, se.rate));
+        host.querySelectorAll('[data-shift-echo]').forEach(cv => drawEchoView(cv, cv.dataset.shiftEcho, sm, echoPhase, st, se.rate, se));
       } else if (state.mode === 'drill' && state.drill.deck === 'echo' && state.drill.current) {
         const chosen = state.drill.current.chosen;
         const st = isolatedCaseState(chosen);
         const dm = computeModel(st), de = ecgForState(st, dm);
-        host.querySelectorAll('[data-drill-echo]').forEach(cv => drawEchoView(cv, cv.dataset.drillEcho, dm, echoPhase, st, de.rate));
+        host.querySelectorAll('[data-drill-echo]').forEach(cv => drawEchoView(cv, cv.dataset.drillEcho, dm, echoPhase, st, de.rate, de));
       }
     }
 
@@ -5181,6 +5380,8 @@
       if (btn.dataset.focusLead) { focusLeadEye(btn.dataset.focusLead); return; }
       if (btn.dataset.predLead) { const l = btn.dataset.predLead; const nx = { flat: 'ste', ste: 'std', std: 'flat' }[state.predictions[l] || 'flat']; if (nx === 'flat') delete state.predictions[l]; else state.predictions[l] = nx; state.predictChecked = false; renderAll(); return; }
       if (btn.dataset.echoView) { state.echoView = btn.dataset.echoView; renderAll(); return; }
+      if (btn.dataset.togetherView) { state.togetherView = btn.dataset.togetherView; renderAll(); return; }
+      if (btn.dataset.togetherLead) { state.togetherLead = btn.dataset.togetherLead; state.focusedLead = btn.dataset.togetherLead; renderAll(); return; }
       if (btn.dataset.echoSpeed) {
         state.echoSpeed = Number(btn.dataset.echoSpeed) || 1;
         state.echoPaused = false;
@@ -5317,6 +5518,7 @@
         const dock = host.querySelector('#cu-scen-dock') || host.querySelector('.cu-mob-tabs');
         if (dock && typeof dock.scrollIntoView === 'function') dock.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
+      else if (act === 'toggle-together-expand') { state.togetherExpanded = !state.togetherExpanded; renderAll(); }
       else if (act === 'toggle-echo-pause') { state.echoPaused = !state.echoPaused; if (state.mode === 'explore') syncExploreLiveUI(); else renderAll(); }
       else if (act === 'rate-auto') { state.rateOverride = null; if (state.mode === 'explore') syncExploreLiveUI(); else renderAll(); }
       else if (act === 'clear-clot') { state.culprit = 'none'; state.mimic = 'none'; state.activePreset = ''; state.abComparePrev = null; renderAll(); }
@@ -5439,7 +5641,7 @@
         const listEl = host.querySelector('[data-cu-scen-list]');
         if (listEl) listEl.innerHTML = renderScenarioSelectHtml();
       }
-      else if (ev.target.dataset.control === 'cycle-phase') {
+      else if (ev.target.dataset.control === 'cycle-phase' || ev.target.dataset.control === 'together-phase') {
         echoPhase = clamp(Number(ev.target.value), 0, 0.999);
         state.echoPaused = true;
         const m = computeModel(state);
@@ -5541,7 +5743,7 @@
 
   window.ECG_CULPRIT = Object.freeze({
     SEGMENTS, CULPRITS, PRESET_GROUPS, ALL_PRESETS, NARRATIVES, COURSE_MODULES, SHIFT_CASES, LOOKALIKES,
-    PATIENT_PROFILES, CAM_GANTRY_NOTES, LEAD_MIRRORS,
+    PATIENT_PROFILES, CAM_GANTRY_NOTES, LEAD_MIRRORS, LEAD_SEGMENTS, SEGMENT_LEADS, ECHO_CHAMBER_LABELS, togetherLeadFor, togetherViewFor,
     computeModel, ecgForState, evaluateClinicalAlert, computeOmiMetrics, computeSalvageInfo, getTraineeLens, buildChallengeSet, leadWaveformSample, systolicCutoff, systolicFraction, computeCardiacCycleSnapshot, mount
   });
 })();
