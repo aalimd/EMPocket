@@ -1432,10 +1432,10 @@ test('home review activities survive a missing optional ECG module without empty
    window.STUDENT_LEARNING.rate('ecg:normal','again');window.STUDENT_LEARNING.rate('topic:chest-pain','partly');window.STUDENT_LEARNING.rate('topic:missing-topic','again');
    window.ECG_EXPLORER=undefined;location.hash='library';
    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-   const section=document.querySelector('.weak-areas');return {errors,count:section?.querySelectorAll('li').length,text:section?.textContent};
+   const section=document.querySelector('.student-start');return {errors,count:section?.querySelectorAll('a[href*="missing-topic"]').length,text:section?.textContent};
   }finally{window.ECG_EXPLORER=saved;window.removeEventListener('error',capture);}
  })()`);
- assert.deepEqual(r.errors,[]);assert.equal(r.count,1);assert.match(r.text,/Chest Pain/);assert.match(r.text,/Activities to revisit \(1\)/);
+ assert.deepEqual(r.errors,[]);assert.equal(r.count,0);assert.match(r.text,/Weak spots: Chest Pain/);
 });
 
 test('weight calculator suggestions and View all search results have unique option IDs',async t=>{
