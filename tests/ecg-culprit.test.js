@@ -466,3 +466,56 @@ test('ECG + Echo together: lead-segment map, calm defaults, real strip, labels, 
     assert.ok((src.match(/Teaching simulation — not a patient image/g) || []).length >= 2,
         'teaching-simulation badge on echo and together cards');
 });
+
+test('echo quality: moving speckle, gain/depth, hard window, Doppler direction, M-mode', () => {
+    const css = fs.readFileSync(path.join(root, 'assets/ecg-culprit.css'), 'utf8');
+    // Speckle rides the wall: still at end-diastole, displaced inward in systole
+    assert.equal(Culprit.echoSpeckleOffset(0, 0, 0, 0.25).join(','), '0,0');
+    const [dx, dy] = Culprit.echoSpeckleOffset(0, 0, 1, 0.25);
+    assert.ok(dx > 1.5 && dy > 1, 'top-left grain moves toward cavity centre in systole');
+    const [dx2, dy2] = Culprit.echoSpeckleOffset(1, 1, 1, 0.25);
+    assert.ok(dx2 < -1.5 && dy2 < -1, 'bottom-right grain moves toward cavity centre');
+    assert.ok(Math.abs(Culprit.echoSpeckleOffset(0, 0, 1, 0.01)[0]) < Math.abs(dx),
+        'akinetic myocardium displaces grain far less than normal');
+    assert.match(src, /echoSpeckleOffset\(qx, qy, sys, meanExc\)/, 'speckle drawn quadrant-displaced, not static');
+
+    // Gain/depth are real, clamped display controls
+    assert.equal(Culprit.echoGainClamp(99), 1.55);
+    assert.equal(Culprit.echoGainClamp(0), 0.55);
+    assert.equal(Culprit.echoGainClamp(undefined), 1);
+    assert.equal(Culprit.echoDepthClamp(99), 21);
+    assert.equal(Culprit.echoDepthClamp(2), 11);
+    assert.ok(Culprit.echoDepthScale(21) < 1 && Culprit.echoDepthScale(11) > 1,
+        'deeper display depth shrinks the heart in the sector');
+    assert.equal(Culprit.echoDepthScale(16), 1);
+    assert.match(src, /data-control="echo-gain"/);
+    assert.match(src, /data-control="echo-depth"/);
+    assert.match(src, /reset-echo-quality/, 'image controls have a reset');
+    assert.doesNotMatch(src, /MI 0\.8/, 'decorative telemetry replaced by real gain/depth readout');
+
+    // Doppler: direction + timing only, diastolic inflow, systolic ejection, honest label
+    const diastole = Culprit.dopplerFlowAt(0.55, 60);
+    const systole = Culprit.dopplerFlowAt(0.16, 60);
+    assert.ok(diastole.mv > 0.4, 'mitral inflow peaks in diastole');
+    assert.ok(systole.ao > 0.6, 'aortic ejection peaks in systole');
+    assert.ok(systole.mv < 0.15, 'no mitral inflow during systole');
+    assert.match(src, /data-overlay="echoDoppler"/);
+    assert.match(src, /illustrative flow direction only, no velocity measurement/);
+    assert.doesNotMatch(src, /velocity (is|of) \d|peak velocity/i, 'no invented Doppler velocity');
+
+    // Hard window is opt-in and labelled a simulation
+    assert.match(src, /data-overlay="echoHardWindow"/);
+    assert.match(src, /echoHardWindow: false/, 'hard window off by default');
+    assert.match(src, /Simulated difficult acoustic window/);
+
+    // M-mode shares the phase clock; leaflet opens in diastole, walls converge in systole
+    const mSys = Culprit.mmodeSample(0.2, 60, 0.25);
+    const mDia = Culprit.mmodeSample(0.55, 60, 0.25);
+    assert.ok(mSys.posterior - mSys.septum < mDia.posterior - mDia.septum,
+        'LV cavity narrows in systole on M-mode');
+    assert.ok(mDia.leaflet < mSys.leaflet, 'mitral leaflet excursion peaks with diastolic inflow');
+    assert.match(src, /data-overlay="echoMmode"/);
+    assert.match(src, /data-mmode/);
+    assert.match(css, /\.cu-mmode-canvas \{/);
+    assert.match(css, /\.cu-echo-quality \{/);
+});
