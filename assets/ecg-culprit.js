@@ -4131,6 +4131,9 @@
       mobEvoOpen: false,
       mobStageOpen: false,
       mobAlertOpen: false,
+      exploreFocus: 'all', // all | together | heart-ecg | pocus (desktop focus lens)
+      echoToolsOpen: false,
+      pocusToolsOpen: false,
       activePreset: 'lad-prox',
       yaw: CAMS.ap.yaw,
       pitch: CAMS.ap.pitch,
@@ -4890,24 +4893,40 @@
 
     /* ECG + Echo together: one phase clock (echoPhase) drives the echo frame and
      * the live rhythm strip cursor, so QRS/ST/T line up with wall motion. */
-    function renderEchoQualityHtml() {
+    function renderEchoQualityHtml(activeView = 'PLAX', opts = {}) {
       const gain = echoGainClamp(state.echoGain), depth = echoDepthClamp(state.echoDepth);
+      const isIvc = activeView === 'IVC';
       return `<div class="cu-echo-quality" role="group" aria-label="Echo image controls">
           <label class="cu-echo-slider">Gain <span data-echo-gain-val>${gain.toFixed(2)}</span>
             <input type="range" min="0.55" max="1.55" step="0.05" value="${gain}" data-control="echo-gain" aria-label="Echo gain"></label>
           <label class="cu-echo-slider">Depth <span data-echo-depth-val>${depth} cm</span>
             <input type="range" min="11" max="21" step="1" value="${depth}" data-control="echo-depth" aria-label="Echo display depth in centimetres"></label>
+          ${isIvc ? `<label class="cu-echo-slider">IVC collapse <span data-echo-ivc-val>${Math.round(clamp(state.echoIvcCollapse ?? 45, 0, 90))}%</span>
+            <input type="range" min="0" max="90" step="5" value="${clamp(state.echoIvcCollapse ?? 45, 0, 90)}" data-control="echo-ivc-collapse" aria-label="IVC inspiratory collapse teaching dial in percent"></label>` : ''}
+          ${opts.includeLabels ? `<button type="button" class="cu-btn" data-overlay="showEchoLabels" aria-pressed="${state.showEchoLabels}"><span class="cu-toggle-dot" aria-hidden="true"></span>Chamber labels</button>` : ''}
           <button type="button" class="cu-btn" data-overlay="echoDoppler" aria-pressed="${state.echoDoppler}"><span class="cu-toggle-dot" aria-hidden="true"></span>Colour Doppler</button>
           <button type="button" class="cu-btn" data-overlay="echoHardWindow" aria-pressed="${state.echoHardWindow}"><span class="cu-toggle-dot" aria-hidden="true"></span>Hard window</button>
           <button type="button" class="cu-btn" data-overlay="echoMmode" aria-pressed="${state.echoMmode}"><span class="cu-toggle-dot" aria-hidden="true"></span>M-mode</button>
           <button type="button" class="cu-btn" data-overlay="echoSpectral" aria-pressed="${state.echoSpectral}"><span class="cu-toggle-dot" aria-hidden="true"></span>Spectral shape</button>
-          <label class="cu-echo-slider">IVC collapse <span data-echo-ivc-val>${Math.round(clamp(state.echoIvcCollapse ?? 45, 0, 90))}%</span>
-            <input type="range" min="0" max="90" step="5" value="${clamp(state.echoIvcCollapse ?? 45, 0, 90)}" data-control="echo-ivc-collapse" aria-label="IVC inspiratory collapse teaching dial in percent"></label>
           <button type="button" class="cu-btn" data-action="reset-echo-quality">Reset image</button>
           ${state.echoDoppler ? '<p class="cu-echo-note"><span class="cu-dop-red">■</span> toward probe · <span class="cu-dop-blue">■</span> away — illustrative flow direction only, no velocity measurement.</p>' : ''}
           ${state.echoHardWindow ? '<p class="cu-echo-note">Simulated difficult acoustic window (rib shadow, lung reverberation, dropout) for teaching.</p>' : ''}
           ${state.echoSpectral ? '<p class="cu-echo-note">Spectral Doppler shape is illustrative only — E/A and LVOT envelopes from the phase clock, with no velocity scale or measurement.</p>' : ''}
         </div>`;
+    }
+    function renderEchoDrawerHtml(activeView = 'PLAX', drawerKey = 'together', opts = {}) {
+      const open = drawerKey === 'pocus' ? state.pocusToolsOpen : state.echoToolsOpen;
+      const gainMod = Math.abs(echoGainClamp(state.echoGain) - 1) > 0.02;
+      const depthMod = echoDepthClamp(state.echoDepth) !== 16;
+      const ivcMod = activeView === 'IVC' && Math.round(clamp(state.echoIvcCollapse ?? 45, 0, 90)) !== 45;
+      const activeCount = [state.echoDoppler, state.echoHardWindow, state.echoMmode, state.echoSpectral, gainMod, depthMod, ivcMod].filter(Boolean).length;
+      const hint = activeCount > 0
+        ? `<span class="cu-drawer-badge">${activeCount} active</span>`
+        : `<span class="cu-meta">${activeView === 'IVC' ? 'IVC collapse, gain, depth, Doppler' : 'Gain, depth, Doppler, M-mode'}</span>`;
+      return `<details class="cu-echo-drawer" data-echo-drawer="${drawerKey}"${open ? ' open' : ''}>
+        <summary class="cu-echo-drawer-sum"><span>Scanner &amp; overlays</span><span class="cu-echo-drawer-meta">${hint}<span class="cu-drawer-chev" aria-hidden="true">▾</span></span></summary>
+        ${renderEchoQualityHtml(activeView, opts)}
+      </details>`;
     }
     function renderTogetherHtml(model, ecg, cyc) {
       const lead = togetherLeadFor(ecg, state.togetherLead || state.focusedLead);
@@ -4921,6 +4940,7 @@
         ? (presetsById[state.activePreset]?.name || state.mimic)
         : (CULPRITS[state.culprit]?.short || 'Patent circulation');
       const stMm = ecg.leads[lead]?.stMm ?? 0;
+      const stCls = stMm >= 0.8 ? 'is-ste' : (stMm <= -0.8 ? 'is-std' : '');
       const rrMs = 60000 / Math.max(36, ecg.rate);
       const qOnMs = ecg.prMs + 40;
       const spec = ecg.leads[lead];
@@ -4941,14 +4961,13 @@
           <div class="cu-ecg-grid cu-together-grid">${TOGETHER_LEADS.map(l => renderLeadCellHtml(l, ecg, { showSt: true, activeMirrors: mirrors, focusedLead: lead })).join('')}</div>
           <div class="cu-together-bullseye">${buildBullseyeSvg(model, state, segs)}<p class="cu-meta">Amber segments face lead ${esc(lead)} · tap any segment to light its leads above.</p></div>
         </div>` : '';
-      return `<section class="cu-card cu-together" data-mob-sec="together" aria-label="ECG and echo together, phase synchronized">
+      return `<section class="cu-card cu-together" data-mob-sec="together" data-explore-sec="together" aria-label="ECG and echo together, phase synchronized">
         <div class="cu-card-head">
           <div class="cu-card-title">
             <h2>ECG + Echo Together</h2>
             <span class="cu-sim-preset">Teaching simulation — not a patient image</span>
           </div>
           <div class="cu-ecg-tools">
-            <button type="button" class="cu-btn" data-overlay="showEchoLabels" aria-pressed="${state.showEchoLabels}"><span class="cu-toggle-dot" aria-hidden="true"></span>Chamber labels</button>
             <button type="button" class="cu-btn" data-overlay="echoCompareNormal" aria-pressed="${state.echoCompareNormal}"><span class="cu-toggle-dot" aria-hidden="true"></span>Normal vs case</button>
             <button type="button" class="cu-btn" data-action="toggle-together-expand" aria-expanded="${state.togetherExpanded}">${state.togetherExpanded ? 'Show less ▴' : 'Expand: 12 leads + map ▾'}</button>
           </div>
@@ -4959,7 +4978,7 @@
               <div class="cu-echo-tile"><span class="cu-echo-label">${ECHO_VIEW_LABELS[view]}${state.echoCompareNormal ? ' · case' : ''}</span><canvas class="cu-echo-canvas" data-echo="${view}" data-together-echo="1" aria-label="Animated ${ECHO_VIEW_LABELS[view]} B-mode ultrasound loop, synchronized with lead ${lead}"></canvas></div>
               ${state.echoCompareNormal ? `<div class="cu-echo-tile is-normal"><span class="cu-echo-label">${ECHO_VIEW_LABELS[view]} · normal</span><canvas class="cu-echo-canvas" data-echo="${view}" data-together-compare="1" aria-label="Normal ${ECHO_VIEW_LABELS[view]} loop at the same cardiac phase for comparison"></canvas></div>` : ''}
             </div>
-            <div class="cu-seg-track" role="group" aria-label="Echo window">
+            <div class="cu-seg-track cu-together-views" role="group" aria-label="Echo window">
               ${ECHO_VIEWS.map(v => `<button type="button" class="cu-seg-btn" data-together-view="${v}" aria-pressed="${view === v}">${ECHO_VIEW_LABELS[v]}</button>`).join('')}
             </div>
           </div>
@@ -4974,7 +4993,14 @@
               <span class="cu-together-stage" data-together-stage>${esc(cyc.ecgWaveTag + ' · ' + cyc.stageLabel)}</span>
             </div>
             <div class="cu-together-leads" role="group" aria-label="Choose lead">${leadChips}</div>
-            <p class="cu-together-explain"><strong>${esc(vessel)}</strong> → lead <strong>${esc(lead)}</strong> (${stMm >= 0 ? '+' : ''}${stMm} mm) faces <strong>${esc(segNames.join(', '))}</strong> — wall motion there: <strong>${esc(worst)}</strong>.${mirrors.length ? ' Mirror leads: ' + esc(mirrors.join(', ')) + '.' : ''}</p>
+            <div class="cu-together-explain" role="status">
+              <span class="cu-chain-pill is-vessel">${esc(vessel)}</span>
+              <span class="cu-chain-arrow" aria-hidden="true">→</span>
+              <span class="cu-chain-pill ${stCls}">${esc(lead)} · ${stMm >= 0 ? '+' : ''}${stMm} mm</span>
+              <span class="cu-chain-arrow" aria-hidden="true">→</span>
+              <span class="cu-chain-pill is-wall">${esc(segNames.join(', '))} · <strong class="cu-rwma-${esc(worst)}">${esc(worst)}</strong></span>
+              ${mirrors.length ? `<span class="cu-chain-mirror">Mirrors: ${esc(mirrors.join(', '))}</span>` : ''}
+            </div>
           </div>
         </div>
         <div class="cu-together-controls" role="group" aria-label="Synchronized playback controls">
@@ -4983,9 +5009,8 @@
           <div class="cu-seg-track is-compact" role="group" aria-label="Playback speed">
             ${[[0.25, '0.25×'], [0.5, '0.5×'], [1, '1×'], [1.5, '1.5×']].map(([sp, lbl]) => `<button type="button" class="cu-seg-btn" data-echo-speed="${sp}" aria-pressed="${!state.echoPaused && state.echoSpeed === sp}">${lbl}</button>`).join('')}
           </div>
-          <div class="cu-together-scen">${renderScenarioSelectHtml('-together')}</div>
         </div>
-        ${renderEchoQualityHtml()}
+        ${renderEchoDrawerHtml(view, 'together', { includeLabels: true })}
         ${state.echoMmode ? '<div class="cu-mmode-wrap"><canvas class="cu-mmode-canvas" data-mmode aria-label="M-mode trace through LV and mitral valve, synchronized with the echo frame"></canvas></div>' : ''}
         ${state.echoSpectral ? '<div class="cu-mmode-wrap"><canvas class="cu-mmode-canvas" data-spectral aria-label="Illustrative spectral Doppler shape, mitral inflow E and A waves and LVOT ejection, no velocity scale"></canvas></div>' : ''}
         ${expanded}
@@ -5026,6 +5051,13 @@
         <button type="button" class="cu-quick-more" data-action="scroll-scenarios" title="Browse all 29 syndromes, vessel variants &amp; confounders">Library 29 ▾</button>
       </div>
 
+      <div class="cu-focus-bar" role="group" aria-label="Workspace focus layout">
+        <span class="cu-quick-lbl">Workspace lens</span>
+        <div class="cu-seg-track">
+          ${[['all', 'Full Lab'], ['together', 'ECG + Echo Sync'], ['heart-ecg', '3D & 12-Lead'], ['pocus', 'POCUS & 17-Seg']].map(([k, lbl]) => `<button type="button" class="cu-seg-btn" data-explore-focus-btn="${k}" aria-pressed="${state.exploreFocus === k}">${lbl}</button>`).join('')}
+        </div>
+      </div>
+
       <nav class="cu-mob-tabs" role="tablist" aria-label="Mobile sections">
         <button type="button" class="cu-mob-tab" role="tab" data-mob-tab="heart" aria-selected="${state.mobTab === 'heart'}">3D Heart</button>
         <button type="button" class="cu-mob-tab" role="tab" data-mob-tab="ecg" aria-selected="${state.mobTab === 'ecg'}">12-Lead${ecgAlertCount ? `<span class="cu-mob-badge">${ecgAlertCount}</span>` : ''}</button>
@@ -5060,7 +5092,7 @@
 
       <div class="cu-explore-grid is-workspace">
         <div class="cu-main-col">
-          <section class="cu-card" data-mob-sec="heart" aria-label="Interactive 3D living heart telemetry">
+          <section class="cu-card" data-mob-sec="heart" data-explore-sec="heart" aria-label="Interactive 3D living heart telemetry">
             <div class="cu-stage-toolbar" data-mob-stage="${state.mobStageOpen ? '1' : '0'}">
               <div class="cu-mob-stage-bar">
                 <button type="button" class="cu-mob-stage-toggle" data-action="toggle-mob-stage" aria-expanded="${state.mobStageOpen}">${esc(CAM_LABELS[state.activeCam] || 'Frontal')} · Views &amp; Layers (${activeLayers}) ${state.mobStageOpen ? '▴' : '▾'}</button>
@@ -5085,7 +5117,7 @@
             ${renderCycleDockHtml(model, ecg, cyc)}
           </section>
 
-          <section class="cu-card" data-mob-sec="ecg" aria-label="12-lead ECG workstation monitor">
+          <section class="cu-card" data-mob-sec="ecg" data-explore-sec="ecg" aria-label="12-lead ECG workstation monitor">
             <div class="cu-card-head">
               <div class="cu-card-title">
                 <h2>12-Lead Diagnostic ECG</h2>
@@ -5109,7 +5141,7 @@
 
           ${renderTogetherHtml(model, ecg, cyc)}
 
-          <section class="cu-card" data-mob-sec="map" aria-label="Curved B-Mode POCUS echo windows">
+          <section class="cu-card" data-mob-sec="map" data-explore-sec="pocus" aria-label="Curved B-Mode POCUS echo windows">
             <div class="cu-card-head">
               <div class="cu-card-title">
                 <h2>Bedside POCUS · TTE windows</h2>
@@ -5127,7 +5159,7 @@
             </div>
             <div class="cu-echo-body">
               <div class="cu-echo-views ${state.echoView !== 'all' ? 'is-single' : ''}">${(state.echoView === 'all' ? ['PLAX', 'PSAX', 'A4C', 'A2C'] : [state.echoView]).map(v => `<div class="cu-echo-tile"><span class="cu-echo-label">${ECHO_VIEW_LABELS[v]}</span><canvas class="cu-echo-canvas" data-echo="${v}" aria-label="Animated ${ECHO_VIEW_LABELS[v]} B-mode ultrasound loop"></canvas></div>`).join('')}</div>
-              ${renderEchoQualityHtml()}
+              ${renderEchoDrawerHtml(state.echoView, 'pocus', { includeLabels: false })}
               ${state.echoMmode ? '<div class="cu-mmode-wrap"><canvas class="cu-mmode-canvas" data-mmode aria-label="M-mode trace through LV and mitral valve, synchronized with the echo frame"></canvas></div>' : ''}
               ${state.echoSpectral ? '<div class="cu-mmode-wrap"><canvas class="cu-mmode-canvas" data-spectral aria-label="Illustrative spectral Doppler shape, mitral inflow E and A waves and LVOT ejection, no velocity scale"></canvas></div>' : ''}
               <div data-cu-rwma>${renderRwmaHtml(model)}</div>
@@ -5584,7 +5616,7 @@
       const m = computeModel(state);
       const ecg = ecgForState(state, m);
       const levelLbl = state.level === 'novice' ? 'Medic' : (state.level === 'fellow' ? 'Fellow' : 'Resident');
-      host.innerHTML = `<div class="culprit-studio" data-mob-tab="${state.mobTab}" data-mob-opts="${state.mobOptsOpen ? '1' : '0'}">
+      host.innerHTML = `<div class="culprit-studio" data-mob-tab="${state.mobTab}" data-mob-opts="${state.mobOptsOpen ? '1' : '0'}" data-explore-focus="${state.exploreFocus}">
         <header class="cu-top">
           <div class="cu-top-brand">
             <p class="cu-kicker">The EM Pocket · Emergent Cardiology Workstation</p>
@@ -5772,6 +5804,7 @@
         return;
       }
       if (btn.dataset.mobTab) { state.mobTab = btn.dataset.mobTab; renderAll(); return; }
+      if (btn.dataset.exploreFocusBtn) { state.exploreFocus = btn.dataset.exploreFocusBtn; renderAll(); return; }
       if (btn.dataset.preset) { applyPreset(btn.dataset.preset); return; }
       if (btn.dataset.rightTab) { state.rightTab = btn.dataset.rightTab; renderAll(); return; }
       if (btn.dataset.cam && CAMS[btn.dataset.cam]) {
@@ -6091,6 +6124,13 @@
         renderAll();
       }
     });
+    host.addEventListener('toggle', ev => {
+      const dr = ev.target;
+      if (dr && dr.dataset && dr.dataset.echoDrawer) {
+        if (dr.dataset.echoDrawer === 'pocus') state.pocusToolsOpen = !!dr.open;
+        else state.echoToolsOpen = !!dr.open;
+      }
+    }, true);
     host.addEventListener('beforematch', ev => {
       const panel = ev.target && ev.target.closest ? ev.target.closest('[data-tabpanel]') : null;
       if (panel && panel.dataset.tabpanel && state.rightTab !== panel.dataset.tabpanel) {
