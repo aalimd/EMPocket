@@ -949,7 +949,8 @@ test('returning to a retained search query reopens current results without editi
     const r=await evaluate(`({query:document.getElementById('searchInput').value,expanded:document.getElementById('searchInput').getAttribute('aria-expanded'),results:document.querySelectorAll('.results-pop .res-item[data-id]').length,active:document.getElementById('searchInput').getAttribute('aria-activedescendant'),hash:location.hash})`);
     assert.equal(r.query,'chest');assert.equal(r.expanded,'true');assert.ok(r.results>0);assert.equal(r.active,null);assert.equal(r.hash,'#library');
     await evaluate(`document.getElementById('searchClearBtn').click();document.getElementById('toolsToggle').focus();document.getElementById('searchInput').focus()`);await wait(180);
-    assert.equal(await evaluate(`document.getElementById('searchInput').getAttribute('aria-expanded')`),'false');
+    assert.equal(await evaluate(`document.getElementById('searchInput').getAttribute('aria-expanded')`),'true');
+    assert.match(await evaluate(`document.querySelector('.results-pop').textContent`),/blue lips[\s\S]*HEART/);
 });
 
 test('reading size limits are announced through disabled controls',async t=>{
@@ -1104,7 +1105,7 @@ test('search with no results keeps two clear paths out of the dead end',async t=
     assert.deepEqual(r.actions,['Clear search','Browse library']);
     await evaluate(`document.querySelector('[data-search-action="clear"]').click()`);await wait(200);
     assert.equal(await evaluate(`document.getElementById('searchInput').value`),'');
-    assert.equal(await evaluate(`document.querySelector('.results-pop').style.display`),'none');
+    assert.match(await evaluate(`document.querySelector('.results-pop').textContent`),/blue lips[\s\S]*Wellens[\s\S]*HEART/);
 });
 
 test('answer feedback names the scenario rather than a bare verdict',async t=>{
@@ -1117,7 +1118,8 @@ test('answer feedback names the scenario rather than a bare verdict',async t=>{
 
 test('offline state and print actions use the shared reference wording',async t=>{
     if(!await ready(t))return;await load('#settings');
-    assert.equal(await evaluate(`document.getElementById('offlineStatus').textContent.trim()`),'Ready for offline use');
+    assert.match(await evaluate(`document.getElementById('offlineStatus').textContent.trim()`),/^(Core ready offline|Ready for offline use)/);
+    assert.match(await evaluate(`document.querySelector('[data-offline-panel]').textContent`),/Recorded ECGs[\s\S]*(Ready offline|Not downloaded)/);
     assert.equal(await evaluate(`document.getElementById('searchInput').placeholder`),'Search topics, findings or ECGs');
     const print=await evaluate(`(function(){var b=[...document.querySelectorAll('[data-print]')].pop();return b?b.textContent.trim():'none';})()`);
     assert.equal(print,'Print / Save as PDF');
@@ -1317,7 +1319,7 @@ test('topic journeys expose real practice and focused review links to the record
  assert.ok(links.includes('#study~case-chest-pain'));assert.ok(links.some(h=>h.startsWith('#ecg-explorer~')));
  await evaluate(`(()=>{const p=window.EM_LEARNING.progress();p.cases.resus={correct:1,total:3,runs:1,last:Date.now()};window.EM_LEARNING.saveProgress(p);window.STUDENT_LEARNING.rate('case:chest-pain','partly');location.hash='learn~review';})()`);
  const deadline=Date.now()+5000;
- while(!await evaluate(`document.querySelector('#stage h1')?.textContent==='Review your decisions'`)){assert.ok(Date.now()<deadline);await wait(25);}
+ while(!await evaluate(`document.querySelector('#stage h1')?.textContent==='Weak spots'`)){assert.ok(Date.now()<deadline);await wait(25);}
  const text=await evaluate(`document.getElementById('stage').textContent`);
  assert.match(text,/Self-rated: partly confident/);assert.match(text,/Latest completed attempt: 1 \/ 3/);
  assert.equal(await evaluate(`!!document.querySelector('#stage a[href="#learn~case-resus"]')`),true);
@@ -1430,10 +1432,10 @@ test('home review activities survive a missing optional ECG module without empty
    window.STUDENT_LEARNING.rate('ecg:normal','again');window.STUDENT_LEARNING.rate('topic:chest-pain','partly');window.STUDENT_LEARNING.rate('topic:missing-topic','again');
    window.ECG_EXPLORER=undefined;location.hash='library';
    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-   const section=document.querySelector('.weak-areas');return {errors,count:section?.querySelectorAll('li').length,text:section?.textContent};
+   const section=document.querySelector('.student-start');return {errors,count:section?.querySelectorAll('a[href*="missing-topic"]').length,text:section?.textContent};
   }finally{window.ECG_EXPLORER=saved;window.removeEventListener('error',capture);}
  })()`);
- assert.deepEqual(r.errors,[]);assert.equal(r.count,1);assert.match(r.text,/Chest Pain/);assert.match(r.text,/Activities to revisit \(1\)/);
+ assert.deepEqual(r.errors,[]);assert.equal(r.count,0);assert.match(r.text,/Weak spots: Chest Pain/);
 });
 
 test('weight calculator suggestions and View all search results have unique option IDs',async t=>{

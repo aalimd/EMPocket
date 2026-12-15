@@ -129,14 +129,39 @@
  }
  function starterHtml(){
   const p=read(),last=/^(?:ecg(?:-explorer)?|[a-z-]+)(?:~[a-z0-9-]+)?$/.test(p.last)?p.last:'';
-  const weak=reviewItems().filter(item=>item.reason.startsWith('Self-rated:'));
+  const weak=reviewItems();
+  const ui=window.EM_POCKET_UI||{};
+  const due=typeof ui.dueIds==='function'?ui.dueIds().length:0;
+  const reviewed=typeof ui.reviewedIds==='function'?ui.reviewedIds().length:0;
+  const saved=typeof ui.savedIds==='function'?ui.savedIds().length:0;
+  const ratings=Object.keys(p.ratings||{}).length;
+  const completedCases=Object.keys(window.EM_LEARNING?.progress?.().cases||{}).length;
+  const resume=window.EM_LEARNING?.activeCase?.();
+  const activeCase=(window.EM_LEARNING_DATA?.cases||[]).find(c=>c.id===resume?.id);
   const id=last.split('~')[0],topic=(window.CP_DATA||[]).find(c=>c.id===id);
   const title=topic?topic.name:id==='ecg'?'ECG guide':id==='ecg-explorer'?'ECG cases':'Your previous session';
-  return '<section class="student-start" aria-label="Continue learning">'+
-   (last?'<div class="student-resume"><div><p class="study-kicker">CONTINUE LEARNING</p><h2>'+esc(title)+'</h2></div><a class="resume-link" href="#'+esc(last)+'">Resume <span aria-hidden="true">→</span></a></div>':'')+
-   '<details class="starter-track"><summary>New here? Try a 10-minute learning path</summary><p>Read an approach, inspect a normal ECG, then make your first decision.</p><div class="student-actions"><a href="#chest-pain">1 · Chest pain approach</a><a href="#ecg-explorer~normal">2 · Normal 12-lead ECG</a><a href="#study~case-chest-pain">3 · Chest pain case</a></div></details>'+
-   (weak.length?'<details class="weak-areas"><summary>Activities to revisit ('+weak.length+')</summary><ul>'+weak.map(item=>'<li><a href="'+esc(item.href)+'">'+esc(item.title)+'</a> · '+esc(item.reason)+'</li>').join('')+'</ul></details>':'')+'</section>';
-
+  const hasCompletion=ratings>0||reviewed>0||completedCases>0;
+  const isNew=!last&&!saved&&!due&&!hasCompletion&&!activeCase;
+  if(isNew){
+   return '<section class="student-start" aria-label="Start here"><div class="student-resume"><div><p class="study-kicker">START HERE</p><h2>New here? Start with one of these</h2></div></div>'+
+   '<div class="student-actions">'+
+   '<a href="#ecg">ECG from scratch · Beginner · ~15 min</a>'+
+   '<a href="#study~case-chest-pain">A 5-minute case</a>'+
+   '<a href="#shock">A high-risk topic: Shock</a>'+
+   '<a href="#shift">Quick tour: bedside cards &amp; calculators</a>'+
+   '</div></section>';
+  }
+  const continueLink=activeCase
+   ? '<a class="resume-link" href="#learn~case-'+esc(activeCase.id)+'">Continue case: '+esc(activeCase.title)+' <span aria-hidden="true">→</span></a>'
+   : last?'<a class="resume-link" href="#'+esc(last)+'">Continue: '+esc(title)+' <span aria-hidden="true">→</span></a>':'';
+  const dueLink='<a href="#study~due">Due today · '+due+'</a>';
+  const weakLink=weak.length?'<a href="'+esc(weak[0].href)+'">Weak spots: '+esc(weak[0].title)+'</a>':'';
+  if(hasCompletion){
+   /* After a first real completion the card shrinks to one compact row. */
+   return '<section class="student-start is-compact" aria-label="Continue"><div class="student-actions">'+continueLink+dueLink+weakLink+'</div></section>';
+  }
+  return '<section class="student-start" aria-label="Continue"><div class="student-resume"><div><p class="study-kicker">CONTINUE</p><h2>Pick up where you left off</h2></div>'+continueLink+'</div>'+
+   '<div class="student-actions">'+dueLink+weakLink+'<a href="#ecg">ECG from scratch</a><a href="#shift">Quick tour</a></div></section>';
  }
 
  // Learning depth changes prompts only; clinical content and progress stay available.
@@ -171,7 +196,7 @@
   const recall=stage.querySelector('.learning-loop');if(recall){const review=recall.querySelector('#reviewBtn');if(review)review.hidden=true;const panel=document.createElement('div');panel.className='recall-confidence';panel.hidden=true;panel.innerHTML='<p>After checking both answers, rate your recall.</p>'+ratingHtml('topic:'+route.split('~')[0]);recall.append(panel);recall.querySelectorAll('[data-reveal]').forEach(b=>b.addEventListener('click',()=>{b.dataset.attempted='true';if([...recall.querySelectorAll('[data-reveal]')].every(b=>b.dataset.attempted))panel.hidden=false;}));}
   stage.addEventListener('click',confidenceClick,{once:false});
  }
- function confidenceClick(e){const button=e.target.closest('[data-confidence]');if(!button)return;const box=button.closest('[data-rating-key]'),ok=rate(box.dataset.ratingKey,button.dataset.confidence);box.querySelectorAll('[data-confidence]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));box.querySelector('.confidence-status').textContent='Self-assessment saved'+(ok?' on this device.':' for this session only.');if(button.dataset.confidence==='got'&&box.dataset.ratingKey.startsWith('topic:')){const b=document.getElementById('reviewBtn');if(b&&(b.getAttribute('aria-pressed')!=='true'||b.textContent==='Complete review')&&!box.dataset.scheduled){b.click();box.dataset.scheduled='true';}}}
+ function confidenceClick(e){const button=e.target.closest('[data-confidence]');if(!button)return;const box=button.closest('[data-rating-key]'),ok=rate(box.dataset.ratingKey,button.dataset.confidence);box.querySelectorAll('[data-confidence]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));box.querySelector('.confidence-status').textContent='Self-assessment saved'+(ok?' on this device.':' for this session only.');if(ok&&window.EM_POCKET_UI?.maybeShowBackupReminder)window.EM_POCKET_UI.maybeShowBackupReminder();if(button.dataset.confidence==='got'&&box.dataset.ratingKey.startsWith('topic:')){const b=document.getElementById('reviewBtn');if(b&&(b.getAttribute('aria-pressed')!=='true'||b.textContent==='Complete review')&&!box.dataset.scheduled){b.click();box.dataset.scheduled='true';}}}
  // A single delegated listener survives route rendering; enhancement observes only root replacement.
  function rememberJump(e){const b=e.target.closest('[data-jump]');if(b){const id=location.hash.slice(1).split('~')[0];if(id)remember(id+'~'+b.dataset.jump);}}
  function libraryMenuClick(e){
@@ -198,6 +223,6 @@
   });
  }
  function start(){const stage=document.getElementById('stage');if(!stage)return;stage.addEventListener('click',rememberJump);document.addEventListener('click',libraryMenuClick);document.addEventListener('keydown',libraryMenuKey);document.addEventListener('toggle',fitFilterMenus,true);window.addEventListener('resize',fitFilterMenus,{passive:true});window.addEventListener('scroll',fitFilterMenus,{passive:true});new MutationObserver(()=>enhance(stage)).observe(stage,{childList:true});enhance(stage);}
- window.STUDENT_LEARNING={cases,render,bindPractice,shuffled,read,rate,remember,ratingHtml,getFocus,setFocus,guidedHtml,practiceFor,journeySteps,journeyHtml,reviewItems};
+ window.STUDENT_LEARNING={cases,render,bindPractice,shuffled,read,rate,remember,ratingHtml,getFocus,setFocus,guidedHtml,practiceFor,journeySteps,journeyHtml,reviewItems,starterHtml};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 }());
