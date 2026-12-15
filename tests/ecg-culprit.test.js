@@ -580,3 +580,62 @@ test('echo quality round 2: extra windows, spectral shape, per-segment speckle, 
     assert.match(src, /data-together-compare/, 'compare canvas renders the normal loop');
     assert.match(css, /\.cu-together-echo-grid\.is-compare/);
 });
+
+test('clinical ECG accuracy: ramus high-lateral STE, isolated South African flag, LV aneurysm QS/no reciprocal STD, LBBB continuity, J-dome accuracy, V1 P/T', () => {
+    const evalPreset = id => {
+        const p = Culprit.ALL_PRESETS.find(x => x.id === id);
+        const s = {
+            culprit: p?.culprit || 'none',
+            mimic: p?.mimic || 'none',
+            phase: p?.phase ?? 0.38,
+            reperfusion: p?.reperfusion || 'occluded',
+            conduction: p?.conduction || 'normal',
+            subendocardial: p?.subendocardial || 0,
+            deWinter: !!p?.deWinter,
+            swirl: !!p?.swirl,
+            anatomy: { dominance: p?.dominance || 'right', wraparound: p?.wraparound !== false, ramus: !!p?.ramus }
+        };
+        const m = Culprit.computeModel(s);
+        const e = Culprit.ecgForState(s, m);
+        return { s, m, e, o: Culprit.computeOmiMetrics(e, s), L: e.leads };
+    };
+
+    // 1. Ramus intermedius produces high-lateral STE + reciprocal inferior STD
+    const ram = evalPreset('ramus');
+    assert.ok(ram.L.I.stMm >= 0.8 && ram.L.aVL.stMm >= 0.8 && ram.L.V2.stMm >= 0.8, 'ramus shows high-lateral STE in I, aVL, V2');
+    assert.ok(ram.L.III.stMm <= -0.8, 'ramus produces reciprocal inferior III STD');
+
+    // 2. South African flag (D1) isolates high-lateral + V2 without contaminating V5-V6
+    const saf = evalPreset('south-african');
+    assert.ok(saf.L.I.stMm >= 0.8 && saf.L.aVL.stMm >= 0.8 && saf.L.V2.stMm >= 1.0 && saf.L.III.stMm <= -0.8);
+    assert.ok(saf.L.V5.stMm < 0.6 && saf.L.V6.stMm < 0.6, 'South African flag keeps V5-V6 near-isoelectric');
+
+    // 3. LV aneurysm: anterior QS complexes, persistent STE, T/QRS < 0.36, and NO reciprocal inferior STD
+    const an = evalPreset('aneurysm');
+    assert.equal(an.L.V2.rAmp, 0, 'LV aneurysm renders true anterior QS wave without initial R');
+    assert.ok(an.L.V2.sAmp <= -1.0 && an.L.V2.stMm >= 1.5, 'LV aneurysm has deep QS and persistent STE');
+    assert.ok(an.o.maxTQrs < 0.36 && an.o.sumTQrs < 0.22, 'LV aneurysm stays below acute Smith T/QRS thresholds');
+    assert.ok(Math.abs(an.L.III.stMm) <= 0.3, 'LV aneurysm has no reciprocal inferior STD');
+
+    // 4. LBBB renders broad V4 transition rS and II QRS complexes without dropping into normal 90ms spike
+    const lbbbBaseSt = { culprit: 'none', mimic: 'none', phase: 0.38, reperfusion: 'occluded', conduction: 'lbbb', subendocardial: 0, anatomy: { dominance: 'right', wraparound: true, ramus: false } };
+    const lbbbBaseEcg = Culprit.ecgForState(lbbbBaseSt, Culprit.computeModel(lbbbBaseSt));
+    const peakV4Qrs = [];
+    for (let t = 230; t <= 310; t += 10) peakV4Qrs.push(Culprit.leadWaveformSample(lbbbBaseEcg.leads.V4, t, lbbbBaseEcg, false));
+    assert.ok(peakV4Qrs.some(v => v < -0.5), 'LBBB V4 preserves deep broad S wave');
+    const lbbbOmi = evalPreset('lbbb-omi');
+    assert.ok(lbbbOmi.L.V4.sAmp <= -0.9, 'lbbb-omi V4 uses LBBB transition sAmp rather than narrow normal complex');
+
+    // 5. Convex STE segment does not overshoot >10% above nominal J-point amplitude
+    const lad = evalPreset('lad-prox');
+    const stMidV2 = Culprit.leadWaveformSample(lad.L.V2, lad.e.prMs + 40 + lad.e.qrsMs + 23, lad.e, false);
+    assert.ok(stMidV2 <= lad.L.V2.st * 1.15 + Math.abs(lad.L.V2.tAmp) * 0.2, 'convex ST segment stays anchored to nominal ST height');
+
+    // 6. Normal baseline V1 has flat/negative T-wave and biphasic P-wave
+    const base = { culprit: 'none', mimic: 'none', phase: 0.38, reperfusion: 'occluded', conduction: 'normal', subendocardial: 0, anatomy: { dominance: 'right', wraparound: true, ramus: false } };
+    const bEcg = Culprit.ecgForState(base, Culprit.computeModel(base));
+    assert.ok(bEcg.leads.V1.tAmp <= 0, 'normal baseline V1 T wave is flat or shallowly inverted');
+    const pPos = Culprit.leadWaveformSample(bEcg.leads.V1, 75, bEcg, false);
+    const pNeg = Culprit.leadWaveformSample(bEcg.leads.V1, 100, bEcg, false);
+    assert.ok(pPos > 0.01 && pNeg < -0.01, 'V1 P wave shows realistic biphasic (+/-) deflection');
+});

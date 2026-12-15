@@ -87,8 +87,8 @@
       else { s['lad-dist'] = 0.22; s.pda = 0.78; }
     }
     else if (segId === 16) { s['lad-dist'] = 0.62; s.d1 = 0.14; s.om1 = 0.24; }
-    else if (segId === 6) { s.d1 = ram ? 0.42 : 0.68; s.ramus = ram ? 0.38 : 0; s.om1 = 0.20; s['lcx-prox'] = ram ? 0 : 0.12; }
-    else if (segId === 12) { s.d1 = ram ? 0.45 : 0.60; s.ramus = ram ? 0.25 : 0; s.om1 = 0.30; }
+    else if (segId === 6) { s.d1 = ram ? 0.20 : 0.68; s.ramus = ram ? 0.68 : 0; s.om1 = ram ? 0.12 : 0.20; s['lcx-prox'] = ram ? 0 : 0.12; }
+    else if (segId === 12) { s.d1 = ram ? 0.24 : 0.60; s.ramus = ram ? 0.56 : 0; s.om1 = ram ? 0.20 : 0.30; }
     else if (segId === 5) {
       if (dom === 'left') { s['lcx-dist'] = 0.65; s.om1 = 0.35; }
       else if (dom === 'co') { s['lcx-dist'] = 0.45; s.om1 = 0.30; s['rca-dist'] = 0.25; }
@@ -492,7 +492,8 @@
     let lTI   = ux * tGain * tDir * limbScale * 1.15;
     let lTII  = (0.5 * ux - 0.8660254 * uy) * tGain * tDir * limbScale * 1.15;
     // LBBB limb discordance & isolated high-lateral D1/ramus tilt keep III/aVL/aVR/aVF Einthoven/Goldberger exact.
-    if (['d1', 'ramus'].includes(state.culprit) && repState === 'occluded') { lStI += 0.015; lStII += -0.025; }
+    if (state.culprit === 'd1' && repState === 'occluded') { lStI += 0.015; lStII += -0.025; }
+    else if (state.culprit === 'ramus' && repState === 'occluded') { lStI += 0.048; lStII += -0.045; }
     if (cond === 'lbbb') { lStI += -0.07; lStII += 0.02; lTI += -0.28; }
 
     // Mimics adjust limb base shifts while maintaining exact Einthoven identity
@@ -500,7 +501,7 @@
     if (mimic === 'pericarditis') { mStI = 0.15; mStII = 0.20; mTI = 0.14; mTII = 0.18; }
     else if (mimic === 'earlyrep') { mStI = 0.04; mStII = 0.08; mTI = 0.08; mTII = 0.14; }
     else if (mimic === 'lvh') { mStI = -0.09; mStII = -0.06; mTI = -0.26; mTII = -0.14; }
-    else if (mimic === 'aneurysm') { mStI = 0.05; mStII = -0.04; mTI = -0.10; mTII = -0.02; }
+    else if (mimic === 'aneurysm') { mStI = 0.02; mStII = 0.01; mTI = -0.06; mTII = -0.02; }
     else if (mimic === 'hyperk') { mStI = 0.01; mStII = 0.02; mTI = 0.16; mTII = 0.24; }
     else if (mimic === 'takotsubo') { mStI = 0.05; mStII = 0.13; mTI = -0.20; mTII = -0.26; }
 
@@ -515,7 +516,7 @@
     const allLeads = ['I', 'II', 'III', 'aVR', 'aVL', 'aVF', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6', 'V4R', 'V7', 'V8', 'V9'];
     const baseChestR = { V1: 0.22, V2: 0.42, V3: 0.72, V4: 1.15, V5: 1.40, V6: 1.12, V4R: 0.16, V7: 0.46, V8: 0.34, V9: 0.24 };
     const baseChestS = { V1: -0.92, V2: -0.82, V3: -0.45, V4: -0.22, V5: -0.12, V6: -0.08, V4R: -0.42, V7: -0.12, V8: -0.10, V9: -0.08 };
-    const baseChestT = { V1: 0.12, V2: 0.34, V3: 0.48, V4: 0.52, V5: 0.40, V6: 0.30, V4R: 0.12, V7: 0.26, V8: 0.22, V9: 0.18 };
+    const baseChestT = { V1: -0.04, V2: 0.34, V3: 0.48, V4: 0.52, V5: 0.40, V6: 0.30, V4R: 0.12, V7: 0.26, V8: 0.22, V9: 0.18 };
     const NORMAL_T_LIMB_I = 0.24, NORMAL_T_LIMB_II = 0.36;
     const axisDeg = cond === 'lbbb' ? -15 : 45;
     const limbR = l => {
@@ -556,6 +557,7 @@
           + rvLoss * cv.proxRV * 0.58
           + basalSeptLoss * cv.proxBasalSept * 0.56
           + d1Loss * latShift * (['d1', 'ramus'].includes(state.culprit) ? 0.68 : 0.44);
+        if (state.culprit === 'd1' && ['V3', 'V4', 'V5', 'V6'].includes(l)) proj *= 0.28;
         // Posterior OMI also increases R-wave amplitude in V1–V3
         if (postLoss > 0.35 && ['V1', 'V2', 'V3'].includes(l)) rAmp += postLoss * 0.45;
 
@@ -599,7 +601,7 @@
           st = ['V1', 'V2'].includes(l) ? 0.12 : 0.02;
           baseT = 0.15; tDelta = ['V2', 'V3', 'V4'].includes(l) ? 0.92 : 0.58; tShape = 'peaked';
         } else if (mimic === 'aneurysm') {
-          if (['V1', 'V2', 'V3', 'V4'].includes(l)) { rAmp = 0.10; sAmp = -0.95; st = 0.18; baseT = 0.12; tDelta = 0.04; }
+          if (['V1', 'V2', 'V3', 'V4'].includes(l)) { rAmp = 0; sAmp = -1.15; qDepth = 0; st = 0.18; baseT = 0.04; tDelta = -0.08; }
         } else if (mimic === 'takotsubo') {
           if (['V2', 'V3', 'V4', 'V5'].includes(l)) { st = 0.16; tDelta = -0.78; }
           else if (l === 'V6') { tDelta = -0.55; }
@@ -613,8 +615,11 @@
             sAmp = l === 'V3' ? -1.65 : -1.90;
             st = (l === 'V3' ? 0.12 : 0.14) + proj * stGain * 0.95;
             baseT = 0.24;
-          }
-          if (['V5', 'V6'].includes(l)) {
+          } else if (l === 'V4') {
+            rAmp = 0.42;
+            sAmp = -0.95;
+            st = 0.04 + proj * stGain * 0.90;
+          } else if (['V5', 'V6'].includes(l)) {
             rAmp = 1.60;
             sAmp = 0.0;
             st = -0.09 + proj * stGain * 0.90;
@@ -681,9 +686,8 @@
       const plateau = aj <= 68 ? (0.98 + 0.04 * Math.sin((aj / 68) * Math.PI)) : Math.exp(-0.5 * ((aj - 68) / 34) ** 2);
       return st * (aj < 10 ? lerp(1.0, plateau, aj / 10) : plateau);
     }
-    // Acute convex / coved STEMI Pardee dome starting cleanly at J-point
-    const sig = 48, atJ = Math.exp(-0.5 * (34 / sig) ** 2);
-    return (st / atJ) * gauss(dt, qrs + 34, sig);
+    // Acute convex / coved STEMI Pardee dome starting cleanly at J-point without amplitude overshoot
+    return st * (aj <= 46 ? 1 + 0.06 * Math.sin((aj / 46) * Math.PI) : Math.exp(-0.5 * ((aj - 46) / 36) ** 2));
   }
 
   function tWaveSample(tA, dtT, qt, qrs, tShape, baselineOnly) {
@@ -714,6 +718,8 @@
     const cond = baselineOnly ? 'normal' : ecgSpec.cond;
     if (cond === 'lbbb' && baseLead === 'I') {
       v += 0.96 * gauss(dt, qrs * 0.28, qrs * 0.105) + 0.90 * gauss(dt, qrs * 0.58, qrs * 0.105);
+    } else if (cond === 'lbbb' && baseLead === 'II') {
+      v += r * gauss(dt, qrs * 0.36, qrs * 0.14) + s * gauss(dt, qrs * 0.66, qrs * 0.13);
     } else {
       if (q) v += q * gauss(dt, 18, 8.5);
       v += r * gauss(dt, qrs * 0.42, Math.max(9, qrs * 0.11));
@@ -747,20 +753,24 @@
     const qOn = pr + 40;
     const dt = beatT - qOn;
 
-    const pAmp = (baselineOnly ? 1 : ecgSpec.pMult) * (leadSpec.lead === 'V1' ? 0.04 : 0.06);
-    let v = pAmp * gauss(dt, -pr + 42, 16);
+    const pMult = baselineOnly ? 1 : ecgSpec.pMult;
+    let v = leadSpec.lead === 'V1'
+      ? pMult * (0.05 * gauss(dt, -pr + 34, 12) - 0.04 * gauss(dt, -pr + 58, 12))
+      : pMult * 0.06 * gauss(dt, -pr + 42, 16);
     if (!baselineOnly && leadSpec.pr) v += leadSpec.pr * gauss(dt, -pr * 0.45, 22);
 
     const r = baselineOnly ? ({ V1: 0.22, V2: 0.42, V3: 0.72, V4: 1.15, V5: 1.40, V6: 1.12, V4R: 0.16, V7: 0.46, V8: 0.34, V9: 0.24 }[leadSpec.lead]) : leadSpec.rAmp;
     const s = baselineOnly ? ({ V1: -0.92, V2: -0.82, V3: -0.45, V4: -0.22, V5: -0.12, V6: -0.08, V4R: -0.42, V7: -0.12, V8: -0.10, V9: -0.08 }[leadSpec.lead]) : leadSpec.sAmp;
     const st = baselineOnly ? 0 : leadSpec.st;
-    const tA = baselineOnly ? 0.36 : leadSpec.tAmp;
+    const tA = baselineOnly ? (leadSpec.lead === 'V1' ? -0.04 : 0.36) : leadSpec.tAmp;
     const q = baselineOnly ? 0 : leadSpec.qDepth;
 
     // QRS depolarization wave
     const cond = baselineOnly ? 'normal' : ecgSpec.cond;
     if (cond === 'lbbb' && ['V1', 'V2', 'V3'].includes(leadSpec.lead)) {
       v += 0.12 * gauss(dt, 14, 6) + (s || -1.80) * gauss(dt, qrs * 0.44, qrs * 0.125);
+    } else if (cond === 'lbbb' && leadSpec.lead === 'V4') {
+      v += 0.38 * gauss(dt, qrs * 0.24, qrs * 0.10) + (s || -0.95) * gauss(dt, qrs * 0.56, qrs * 0.13);
     } else if (cond === 'lbbb' && ['V5', 'V6'].includes(leadSpec.lead)) {
       v += 0.96 * gauss(dt, qrs * 0.28, qrs * 0.105) + 0.90 * gauss(dt, qrs * 0.58, qrs * 0.105);
     } else if (cond === 'rbbb' && ['V1', 'V2'].includes(leadSpec.lead)) {
