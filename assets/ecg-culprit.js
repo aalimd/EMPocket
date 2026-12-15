@@ -1091,6 +1091,55 @@
     V4R: ['V5', 'V6'], V7: ['V1', 'V2', 'V3'], V8: ['V1', 'V2', 'V3'], V9: ['V1', 'V2', 'V3']
   };
 
+  /* Which AHA/RV segments each lead faces — drives the ECG + Echo together view
+   * (tap a lead, its wall lights up; tap a segment, its leads light up). */
+  const LEAD_SEGMENTS = {
+    I: [6, 12, 16], II: [4, 10, 15], III: [3, 4, 9, 10], aVR: [2, 18],
+    aVL: [6, 12, 16], aVF: [3, 4, 9, 10, 15],
+    V1: [2, 8, 18], V2: [2, 8, 14], V3: [7, 8, 13, 14], V4: [7, 13, 17],
+    V5: [12, 16], V6: [6, 12, 16], V4R: [18, 19], V7: [5, 11], V8: [5, 11], V9: [5, 11]
+  };
+  const SEGMENT_LEADS = {};
+  for (const [lead, segs] of Object.entries(LEAD_SEGMENTS)) {
+    for (const id of segs) (SEGMENT_LEADS[id] = SEGMENT_LEADS[id] || []).push(lead);
+  }
+  const TOGETHER_LEADS = ['I', 'II', 'III', 'aVR', 'aVL', 'aVF', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6'];
+  /* Calm default lead for the together view: the lead with the largest |ST| shift. */
+  function togetherLeadFor(ecg, preferred) {
+    if (preferred && ecg.leads[preferred]) return preferred;
+    let best = 'II', bestAbs = -1;
+    for (const l of TOGETHER_LEADS) {
+      const a = Math.abs(ecg.leads[l]?.stMm || 0);
+      if (a > bestAbs) { bestAbs = a; best = l; }
+    }
+    return best;
+  }
+  /* Calm default echo window: PLAX for inferior/posterior/RV territories, else A4C. */
+  const ECHO_VIEWS = ['PLAX', 'PSAX', 'A4C', 'A2C', 'SUBC', 'IVC', 'PSAX-B', 'PSAX-A'];
+  const ECHO_VIEW_LABELS = { PLAX: 'PLAX', PSAX: 'PSAX mid', A4C: 'A4C', A2C: 'A2C', SUBC: 'Subcostal', IVC: 'IVC', 'PSAX-B': 'PSAX base', 'PSAX-A': 'PSAX apex' };
+  function togetherViewFor(state, preferred) {
+    if (ECHO_VIEWS.includes(preferred)) return preferred;
+    return ['rca-prox', 'rca-mid', 'rca-dist', 'rv-branch', 'pda', 'lcx-prox', 'lcx-dist', 'om1'].includes(state.culprit) ? 'PLAX' : 'A4C';
+  }
+  /* Chamber label anchors (canvas 320x240) per echo window, where the chamber is in plane. */
+  const ECHO_CHAMBER_LABELS = {
+    PLAX: [['RV', 118, 64], ['LV', 118, 120], ['LA', 214, 136]],
+    PSAX: [['RV', 110, 120], ['LV', 173, 138]],
+    A4C: [['RV', 116, 112], ['RA', 116, 180], ['LV', 176, 108], ['LA', 176, 180]],
+    A2C: [['LV', 156, 112], ['LA', 156, 180]],
+    SUBC: [['Liver', 148, 27], ['RV', 116, 112], ['RA', 116, 180], ['LV', 176, 108], ['LA', 176, 180]],
+    IVC: [['Liver', 112, 70], ['IVC', 118, 136], ['RA', 254, 104]],
+    'PSAX-B': [['RV', 110, 120], ['LV', 173, 138], ['MV', 173, 116]],
+    'PSAX-A': [['RV', 118, 122], ['LV', 173, 138]]
+  };
+  /* Approximate canvas zones per segment per window, for lead->wall highlighting. */
+  const ECHO_SEG_ZONES = {
+    PLAX: { 18: [58, 40, 124, 24], 8: [58, 64, 62, 52], 2: [120, 64, 68, 52], 11: [58, 116, 62, 64], 5: [120, 116, 68, 64] },
+    A4C: { 19: [68, 56, 56, 62], 18: [68, 118, 56, 48], 14: [128, 62, 34, 34], 9: [128, 96, 34, 36], 3: [128, 132, 34, 32], 17: [114, 32, 74, 34], 16: [182, 62, 42, 34], 12: [182, 96, 42, 36], 6: [182, 132, 42, 32] },
+    A2C: { 15: [88, 62, 54, 34], 10: [88, 96, 54, 36], 4: [88, 132, 54, 32], 17: [118, 32, 76, 36], 13: [172, 62, 54, 34], 7: [172, 96, 54, 36], 1: [172, 132, 54, 32] }
+  };
+  ECHO_SEG_ZONES.SUBC = ECHO_SEG_ZONES.A4C; // subcostal 4-chamber cuts the same walls as A4C
+
   /* ── EM Pocket Clinical Triage: Fifth UDMI (2026) Cutoffs vs 2025 ACS / OMI Physics & Drug Guardrails ── */
   function evaluateClinicalAlert(state, model, ecg) {
     const L = ecg.leads;
@@ -2970,7 +3019,76 @@
     ctx.lineTo(last[0], last[1]);
   }
 
-  function drawEchoView(canvas, viewName, model, tPhase, state, rate = 74) {
+  /* Echo image-quality helpers (pure, unit-tested). Gain/depth are teaching
+   * display controls; Doppler below encodes flow DIRECTION and timing only —
+   * never a velocity or measurement. */
+  const echoGainClamp = g => clamp(Number.isFinite(+g) ? +g : 1, 0.55, 1.55);
+  const echoDepthClamp = d => clamp(Number.isFinite(+d) ? +d : 16, 11, 21);
+  const echoDepthScale = d => 16 / echoDepthClamp(d);
+  /* Speckle grains ride the wall: each quadrant's grain field is displaced
+   * toward the cavity centre in proportion to systolic fraction and mean
+   * segment excursion, so texture moves WITH the muscle instead of sliding
+   * over it. Zero at end-diastole, maximal at end-systole. */
+  function echoSpeckleOffset(qx, qy, sysFrac, meanExc) {
+    const amp = clamp(sysFrac, 0, 1) * clamp(meanExc, 0, 0.4) * 14;
+    return [(qx === 0 ? 1 : -1) * amp * 0.72, (qy === 0 ? 1 : -1) * amp * 0.55];
+  }
+  /* Valve-flow timing from the same phase clock as the B-mode frame:
+   * MV/TV inflow is diastolic (E then A), aortic ejection is systolic. */
+  function dopplerFlowAt(ph, rate = 74) {
+    const u = ((ph % 1) + 1) % 1;
+    const cut = systolicCutoff(rate);
+    const diast = Math.max(0.24, 1 - cut);
+    const fusion = clamp((rate - 90) / 55, 0, 1);
+    const eEnd = Math.min(0.95, cut + diast * lerp(0.46, 0.84, fusion));
+    const e = u >= cut && u < eEnd ? Math.sin(((u - cut) / Math.max(0.08, eEnd - cut)) * Math.PI) : 0;
+    const aStart = lerp(cut + diast * 0.65, cut + diast * 0.25, fusion);
+    const a = u >= aStart && u < 0.97 ? Math.sin(((u - aStart) / Math.max(0.06, 0.97 - aStart)) * Math.PI) * 0.72 : 0;
+    const aoEnd = Math.max(0.18, cut - 0.02);
+    const ao = u >= 0.04 && u < aoEnd ? Math.sin(((u - 0.04) / (aoEnd - 0.04)) * Math.PI) : 0;
+    return { mv: clamp(e + a * 0.8, 0, 1), tv: clamp((e + a * 0.8) * 0.85, 0, 1), ao: clamp(ao, 0, 1), e: clamp(e, 0, 1), a: clamp(a, 0, 1), fusion };
+  }
+  /* M-mode trace sample at cycle phase u: septal/posterior wall depth and
+   * mitral leaflet excursion, normalised 0..1, from the same timing model. */
+  function mmodeSample(u, rate = 74, meanExc = 0.25) {
+    const ph = ((u % 1) + 1) % 1;
+    const sys = systolicFraction(ph, rate);
+    const flow = dopplerFlowAt(ph, rate);
+    const excN = clamp(meanExc, 0, 0.4) / 0.25;
+    return {
+      septum: 0.34 + sys * 0.10 * excN,
+      posterior: 0.78 - sys * 0.12 * excN,
+      leaflet: 0.56 - flow.mv * 0.16 + sys * 0.05
+    };
+  }
+
+  /* Per-segment speckle: grain displacement follows the segment's own motion
+   * grade toward the cavity (dyskinetic moves outward, akinetic barely
+   * moves), so texture itself teaches the wall-motion grade. */
+  const ECHO_EXCURSION = { dyskinetic: -0.085, akinetic: 0.010, hypokinetic: 0.11, hyperkinetic: 0.34, normal: 0.25 };
+  function echoSpeckleSegmentOffset(motion, sysFrac, dirX, dirY) {
+    const len = Math.hypot(dirX, dirY) || 1;
+    const amp = clamp(sysFrac, 0, 1) * (ECHO_EXCURSION[motion] ?? 0.25) * 16;
+    return [(dirX / len) * amp, (dirY / len) * amp];
+  }
+  /* Spectral Doppler SHAPE sample (illustrative envelope only — no velocity
+   * scale exists in this model and none is displayed): MV inflow E/A above
+   * the baseline, LVOT ejection below it, from the same phase clock. */
+  function spectralDopplerSample(u, rate = 74) {
+    const f = dopplerFlowAt(u, rate);
+    return { e: f.e, a: f.a, mv: f.mv, lvot: f.ao, fusion: f.fusion };
+  }
+  /* IVC diameter factor over one breath: inspiratory collapse is a teaching
+   * dial (percent), plethoric states (effusion / RV strain / low EF) start
+   * wider and collapse less in the drawing. Illustrative, not a measurement. */
+  function ivcDiameterFactor(respPhase, collapsePct, plethoric) {
+    const resp = 0.5 - 0.5 * Math.cos((((respPhase % 1) + 1) % 1) * Math.PI * 2); // 0 end-exp, 1 peak inspiration
+    const dial = clamp(Number.isFinite(+collapsePct) ? +collapsePct : 45, 0, 90) / 100;
+    const eff = plethoric ? dial * 0.35 : dial;
+    return clamp((plethoric ? 1.18 : 1) * (1 - eff * resp), 0.25, 1.25);
+  }
+
+  function drawEchoView(canvas, viewName, model, tPhase, state, rate = 74, ecgSpec = null, opts = {}) {
     if (!canvas) return;
     const w = 320, h = 240;
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
@@ -2978,6 +3096,9 @@
     if (!ctx) return;
     const byId = Object.fromEntries(model.segStates.map(s => [s.seg.id, s]));
     const sp = getEchoSpeckleCanvas();
+    const gain = echoGainClamp(state.echoGain);
+    const depthCm = echoDepthClamp(state.echoDepth);
+    const depthScale = echoDepthScale(depthCm);
 
     // Realistic cardiac cycle mechanics adapting to heart rate: diastole compresses at higher HR causing physiological E/A fusion
     const ph = ((tPhase % 1) + 1) % 1;
@@ -3008,7 +3129,7 @@
       : m === 'dyskinetic' ? `rgba(192,132,252,${alpha})`
       : m === 'hypokinetic' ? `rgba(245,158,11,${alpha})`
       : m === 'hyperkinetic' ? `rgba(34,197,94,${alpha * 0.68})` : null;
-    const exc = m => m === 'dyskinetic' ? -0.085 : m === 'akinetic' ? 0.010 : m === 'hypokinetic' ? 0.11 : m === 'hyperkinetic' ? 0.34 : 0.25;
+    const exc = m => ECHO_EXCURSION[m] ?? 0.25;
     const segData = id => {
       const st = byId[id];
       return { motion: st?.motion || 'normal', loss: st?.loss || 0 };
@@ -3031,6 +3152,9 @@
     ctx.arc(cxP, cyP, Rcone, 0.66, Math.PI - 0.66);
     ctx.closePath();
     ctx.clip();
+    // Depth: deeper display depth shrinks the heart in the sector (and the
+    // reverse), exactly as on a real scanner; strip/telemetry stay unscaled.
+    ctx.translate(160, 122); ctx.scale(depthScale, depthScale); ctx.translate(-160, -122);
 
     // TGC blood pool background with delicate ultrasonic clutter
     const bgGrad = ctx.createRadialGradient(cxP, cyP + 16, 10, cxP, cyP + 126, Rcone);
@@ -3042,7 +3166,7 @@
     ctx.fillRect(0, 0, w, h);
 
     // Core continuous B-mode renderer: fills unified evenodd tissue geometry, clips high-contrast speckle inside muscle, & softens specular margins
-    const renderSpeckledTissue = (tracePathFn, baseGrad, strainZonesFn, endocardialStrokesFn) => {
+    const renderSpeckledTissue = (tracePathFn, baseGrad, strainZonesFn, endocardialStrokesFn, speckleZones) => {
       ctx.beginPath();
       tracePathFn();
       ctx.fillStyle = baseGrad;
@@ -3055,8 +3179,31 @@
       ctx.clip('evenodd');
       if (sp) {
         ctx.globalCompositeOperation = 'overlay';
-        ctx.globalAlpha = 0.72;
-        ctx.drawImage(sp, 0, 0, w, h);
+        ctx.globalAlpha = clamp(0.72 * gain, 0.3, 0.95);
+        // Quadrant-displaced grain: speckle rides the contracting wall
+        // (4 cached drawImage calls, no per-frame regeneration).
+        const meanExc = model.segStates.reduce((a, x) => a + Math.abs(exc(x.motion)), 0) / Math.max(1, model.segStates.length);
+        for (let qy = 0; qy < 2; qy++) for (let qx = 0; qx < 2; qx++) {
+          const [odx, ody] = echoSpeckleOffset(qx, qy, sys, meanExc);
+          ctx.save();
+          ctx.beginPath(); ctx.rect(qx * w / 2, qy * h / 2, w / 2, h / 2); ctx.clip();
+          ctx.drawImage(sp, odx, ody, w, h);
+          ctx.restore();
+        }
+        // Per-segment grain: each wall zone's texture is displaced by its own
+        // motion grade toward the cavity, over the quadrant base layer.
+        if (speckleZones && speckleZones.length) {
+          ctx.globalAlpha = clamp(0.55 * gain, 0.25, 0.8);
+          for (const z of speckleZones) {
+            const zcx = z[0] + z[2] / 2, zcy = z[1] + z[3] / 2;
+            const [sdx, sdy] = echoSpeckleSegmentOffset(z[4], sys, 160 - zcx, 124 - zcy);
+            ctx.save();
+            ctx.beginPath(); ctx.rect(z[0], z[1], z[2], z[3]); ctx.clip();
+            ctx.drawImage(sp, sdx, sdy, w, h);
+            ctx.restore();
+          }
+          ctx.globalAlpha = clamp(0.72 * gain, 0.3, 0.95);
+        }
       }
       if (state.highlightRwma && strainZonesFn) {
         ctx.globalCompositeOperation = 'source-over';
@@ -3077,6 +3224,11 @@
       ctx.lineCap = 'round';
       ctx.stroke();
     };
+
+    // Large effusion: the heart swings inside the fluid (illustrative sway,
+    // phase-locked so it reads as motion within an anechoic space).
+    ctx.save();
+    if (isEff && viewName !== 'IVC') ctx.translate(Math.sin(ph * Math.PI * 2) * 2.4, Math.cos(ph * Math.PI * 2) * 1.4);
 
     if (viewName === 'PLAX') {
       // PLAX cuts basal & mid anteroseptum (2, 8), basal & mid inferolateral (5, 11), and anterior RVOT (18)
@@ -3146,13 +3298,20 @@
         traceSmoothOpen(ctx, [[64, ySepBotMid], [116, lerp(ySepBotMid, ySepBotBas, 0.45) + 2], [178, ySepBotBas], [206, 80], [240, 74]]); ctx.stroke();
         traceSmoothOpen(ctx, [[64, yPostTopMid], [118, lerp(yPostTopMid, yPostTopBas, 0.45) - 2], [178, yPostTopBas - 4]]); ctx.stroke();
         ctx.restore();
-      });
+      }, [[58, 40, 124, 24, sRV.motion], [58, 64, 62, 52, sSepMid.motion], [120, 64, 68, 52, sSepBas.motion], [58, 116, 62, 64, sPostMid.motion], [120, 116, 68, 64, sPostBas.motion]]);
 
       // Coapting AoV leaflets (closed cusp coaptation at [217, 100], symmetric systolic opening) + E/A Mitral leaflets
       drawCurvedLeaflet([190, 82], [204, 94 - aoOpen * 10], [217, 100 - aoOpen * 15.5], 2.0);
       drawCurvedLeaflet([190, 118], [204, 106 + aoOpen * 10], [217, 100 + aoOpen * 15.5], 2.0);
-      drawCurvedLeaflet([180, 122], [164 - mvOpen * 9, 125 - mvOpen * 18], [148 - mvOpen * 14, 127 - mvOpen * 23], 2.2);
-      drawCurvedLeaflet([178, yPostTopBas - 4], [166 - mvOpen * 5, yPostTopBas - 9 + mvOpen * 5], [154 - mvOpen * 8, yPostTopBas - 13 + mvOpen * 10], 1.8);
+      const annDesc = sys * 4; // mitral annulus descends toward apex in systole
+      drawCurvedLeaflet([180, 122 + annDesc], [164 - mvOpen * 9, 125 - mvOpen * 18 + annDesc * 0.5], [148 - mvOpen * 14, 127 - mvOpen * 23], 2.2);
+      drawCurvedLeaflet([178, yPostTopBas - 4 + annDesc], [166 - mvOpen * 5, yPostTopBas - 9 + mvOpen * 5 + annDesc * 0.5], [154 - mvOpen * 8, yPostTopBas - 13 + mvOpen * 10], 1.8);
+      // Chordae tendineae fanning from leaflet tips to papillary muscle heads
+      ctx.save(); ctx.strokeStyle = 'rgba(214,232,245,0.5)'; ctx.lineWidth = 0.9;
+      for (const [tx, ty, px, py] of [[148 - mvOpen * 14, 127 - mvOpen * 23, 96, 108], [148 - mvOpen * 14, 127 - mvOpen * 23, 100, 142], [154 - mvOpen * 8, yPostTopBas - 13 + mvOpen * 10, 100, 142], [154 - mvOpen * 8, yPostTopBas - 13 + mvOpen * 10, 96, 108]]) {
+        ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo((tx + px) / 2, (ty + py) / 2 + 3, px, py); ctx.stroke();
+      }
+      ctx.restore();
 
       // Coronary Sinus dot at posterior AV groove + Descending Thoracic Aorta behind LA + Hyperechoic Pericardium
       ctx.beginPath(); ctx.arc(182, 160, 3.2, 0, Math.PI * 2);
@@ -3169,15 +3328,17 @@
       traceSmoothOpen(ctx, [[60, yPostBotMid + eff], [124, lerp(yPostBotMid, yPostBotBas, 0.5) - 2 + eff], [194, yPostBotBas - 3 + eff], [238, 152 + eff]]);
       ctx.strokeStyle = 'rgba(238,248,255,0.88)'; ctx.lineWidth = 2.4; ctx.stroke();
 
-    } else if (viewName === 'PSAX') {
-      // Mid-papillary PSAX: all 6 mid LV segments (7..12) + RV free/inferior (18, 19) + septal flattening D-sign
-      const cx = w * 0.54, cy = h * 0.56, R = 50;
-      const midIds = [7, 12, 11, 10, 9, 8];
+    } else if (viewName.startsWith('PSAX')) {
+      // PSAX levels: basal (1..6, mitral fish-mouth), mid-papillary (7..12),
+      // apical (13..16 + apex). RV free/inferior (18, 19) + D-sign at all levels.
+      const psaxLevel = viewName === 'PSAX-B' ? 'basal' : viewName === 'PSAX-A' ? 'apical' : 'mid';
+      const cx = w * 0.54, cy = h * 0.56, R = psaxLevel === 'basal' ? 54 : psaxLevel === 'apical' ? 34 : 50;
+      const midIds = psaxLevel === 'basal' ? [1, 6, 5, 4, 3, 2] : psaxLevel === 'apical' ? [13, 16, 15, 14] : [7, 12, 11, 10, 9, 8];
       const segAngleCtrs = midIds.map((id, i) => ({
         id,
         mot: segData(id).motion,
         loss: segData(id).loss,
-        ang: -Math.PI * 0.5 + (i * Math.PI) / 3
+        ang: -Math.PI * 0.5 + (i * Math.PI * 2) / midIds.length
       }));
       const sRV18 = segData(18), sRV19 = segData(19);
       const rvMot = (sRV18.loss >= sRV19.loss ? sRV18.motion : sRV19.motion);
@@ -3220,8 +3381,8 @@
         }
         const thLocal = thAcc / (wSum || 1);
         let rInLocal = Math.max(13, (R + 13) - thLocal - (R - rInAcc / (wSum || 1)));
-        const papAL = Math.exp(-0.5 * Math.pow(wrapAngleDiff(a, 0.68) / 0.24, 2));
-        const papPM = Math.exp(-0.5 * Math.pow(wrapAngleDiff(a, 2.28) / 0.26, 2));
+        const papAL = psaxLevel === 'mid' ? Math.exp(-0.5 * Math.pow(wrapAngleDiff(a, 0.68) / 0.24, 2)) : 0;
+        const papPM = psaxLevel === 'mid' ? Math.exp(-0.5 * Math.pow(wrapAngleDiff(a, 2.28) / 0.26, 2)) : 0;
         rInLocal -= (10.5 * papAL + 11.5 * papPM);
         // D-sign septal flattening under RV volume/pressure overload
         const sepFlat = rvStress > 0.3 ? Math.exp(-0.5 * Math.pow(wrapAngleDiff(a, Math.PI) / 0.58, 2)) * 9.5 * rvStress : 0;
@@ -3244,16 +3405,35 @@
         segAngleCtrs.forEach((seg, i) => {
           const sCol = strainColor(seg.mot, 0.34);
           if (!sCol) return;
-          const a0 = -Math.PI * 0.66 + (i * Math.PI) / 3, a1 = a0 + Math.PI / 3;
+          const stepA = (Math.PI * 2) / segAngleCtrs.length;
+          const a0 = -Math.PI * 0.5 + i * stepA - stepA / 2, a1 = a0 + stepA;
           ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R + 18, a0, a1); ctx.closePath();
           ctx.fillStyle = sCol; ctx.fill();
         });
       }, () => {
         traceSmoothClosed(ctx, inPts);
         ctx.strokeStyle = 'rgba(228,241,250,0.68)'; ctx.lineWidth = 1.4; ctx.stroke();
-      });
+      }, segAngleCtrs.map(seg => [cx + Math.cos(seg.ang) * (R - 6) - 23, cy + Math.sin(seg.ang) * (R - 6) - 23, 46, 46, seg.mot]));
+      if (psaxLevel === 'basal') {
+        // Mitral fish-mouth: leaflets part in diastole, coapt in systole
+        const openW = 4 + mvOpen * 30, openH = 3 + mvOpen * 13;
+        ctx.save();
+        ctx.beginPath(); ctx.ellipse(cx, cy, openW, openH, -0.35, 0, Math.PI * 2);
+        ctx.fillStyle = '#020508'; ctx.fill();
+        ctx.strokeStyle = 'rgba(232,243,252,0.9)'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx - openW * 0.92, cy + openW * 0.32); ctx.quadraticCurveTo(cx, cy + (1 - mvOpen) * 3, cx + openW * 0.92, cy - openW * 0.32);
+        ctx.strokeStyle = 'rgba(232,243,252,0.75)'; ctx.lineWidth = 1.6; ctx.stroke();
+        ctx.restore();
+      } else if (psaxLevel === 'apical') {
+        // Apical cap: near-obliteration in systole when the apex contracts
+        const sAp2 = segData(17);
+        const capR = Math.max(3, 15 - exc(sAp2.motion) * sys * 34);
+        ctx.beginPath(); ctx.arc(cx, cy, capR, 0, Math.PI * 2);
+        ctx.fillStyle = '#020508'; ctx.fill();
+        ctx.strokeStyle = 'rgba(228,241,250,0.6)'; ctx.lineWidth = 1.3; ctx.stroke();
+      }
 
-    } else if (viewName === 'A4C') {
+    } else if (viewName === 'A4C' || viewName === 'SUBC') {
       // A4C: RV (18 bas, 19 mid/inf), Septum (3 bas, 9 mid, 14 ap), Apex (17), Lateral (16 ap, 12 mid, 6 bas)
       const sRV18 = segData(18), sRV19 = segData(19);
       const sS3 = segData(3), sS9 = segData(9), sS14 = segData(14);
@@ -3314,14 +3494,14 @@
         addSmoothCurveSubpath(ctx, cavLV.slice().reverse());
       };
 
+      const zA4C = [
+        [68, 56, 56, 62, sRV19.motion], [68, 118, 56, 48, sRV18.motion],
+        [128, 62, 34, 34, sS14.motion], [128, 96, 34, 36, sS9.motion], [128, 132, 34, 32, sS3.motion],
+        [114, 32, 74, 34, sAp.motion],
+        [182, 62, 42, 34, sL16.motion], [182, 96, 42, 36, sL12.motion], [182, 132, 42, 32, sL6.motion]
+      ];
       renderSpeckledTissue(traceA4C, a4cGrad, () => {
-        const z = [
-          [sRV19.motion, 68, 56, 56, 62], [sRV18.motion, 68, 118, 56, 48],
-          [sS14.motion, 128, 62, 34, 34], [sS9.motion, 128, 96, 34, 36], [sS3.motion, 128, 132, 34, 32],
-          [sAp.motion, 114, 32, 74, 34],
-          [sL16.motion, 182, 62, 42, 34], [sL12.motion, 182, 96, 42, 36], [sL6.motion, 182, 132, 42, 32]
-        ];
-        for (const [mot, rx, ry, rw, rh] of z) {
+        for (const [rx, ry, rw, rh, mot] of zA4C) {
           const sc = strainColor(mot, 0.36);
           if (sc) { ctx.fillStyle = sc; ctx.fillRect(rx, ry, rw, rh); }
         }
@@ -3331,16 +3511,90 @@
         traceSmoothClosed(ctx, cavRV); ctx.stroke();
         traceSmoothClosed(ctx, cavLV); ctx.stroke();
         ctx.restore();
-      });
+      }, zA4C);
 
       // Oblique RV Moderator band + Apically displaced TV (146) vs basal MV (155)
       ctx.beginPath(); ctx.moveTo(100, 102); ctx.quadraticCurveTo(118, 94, 139, 86);
       ctx.strokeStyle = 'rgba(205,222,235,0.52)'; ctx.lineWidth = 1.7; ctx.stroke();
-      drawCurvedLeaflet([152, 155], [161, 147 - mvOpen * 14], [170, 151 - mvOpen * 22], 2.1);
-      drawCurvedLeaflet([200, 155], [192, 148 - mvOpen * 13], [184, 151 - mvOpen * 20], 2.1);
-      drawCurvedLeaflet([143, 146], [134, 138 - mvOpen * 12], [125, 141 - mvOpen * 18], 1.8);
-      drawCurvedLeaflet([91, 146], [100, 140 - mvOpen * 11], [110, 142 - mvOpen * 16], 1.8);
+      const annDesc4 = sys * 5;
+      drawCurvedLeaflet([152, 155 + annDesc4], [161, 147 - mvOpen * 14 + annDesc4 * 0.5], [170, 151 - mvOpen * 22], 2.1);
+      drawCurvedLeaflet([200, 155 + annDesc4], [192, 148 - mvOpen * 13 + annDesc4 * 0.5], [184, 151 - mvOpen * 20], 2.1);
+      drawCurvedLeaflet([143, 146 + annDesc4 * 0.8], [134, 138 - mvOpen * 12], [125, 141 - mvOpen * 18], 1.8);
+      drawCurvedLeaflet([91, 146 + annDesc4 * 0.8], [100, 140 - mvOpen * 11], [110, 142 - mvOpen * 16], 1.8);
+      // Chordae from MV/TV tips to papillary heads; fibrin strands in effusion
+      ctx.save(); ctx.strokeStyle = 'rgba(214,232,245,0.45)'; ctx.lineWidth = 0.9;
+      for (const [tx, ty, px, py] of [[170, 151 - mvOpen * 22, 190, 112], [184, 151 - mvOpen * 20, 190, 112], [170, 151 - mvOpen * 22, 164, 104], [125, 141 - mvOpen * 18, 104, 108], [110, 142 - mvOpen * 16, 104, 108]]) {
+        ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo((tx + px) / 2, (ty + py) / 2 + 2, px, py); ctx.stroke();
+      }
+      if (eff) {
+        ctx.strokeStyle = 'rgba(226,242,255,0.4)';
+        for (const [fx, fy] of [[86, 128], [214, 120], [120, 202], [188, 200]]) {
+          ctx.beginPath(); ctx.moveTo(fx, fy); ctx.quadraticCurveTo(fx + 6, fy + 8, fx + 2, fy + 15); ctx.stroke();
+        }
+      }
+      ctx.restore();
+      if (viewName === 'SUBC') {
+        // Liver window: homogeneous near-field liver above the diaphragm line
+        const livGrad = ctx.createLinearGradient(0, 0, 0, 40);
+        livGrad.addColorStop(0, '#7d8a84'); livGrad.addColorStop(1, '#5d6a64');
+        ctx.fillStyle = livGrad; ctx.fillRect(34, 6, 252, 31);
+        if (sp) { ctx.save(); ctx.globalAlpha = clamp(0.5 * gain, 0.2, 0.75); ctx.globalCompositeOperation = 'overlay'; ctx.beginPath(); ctx.rect(34, 6, 252, 31); ctx.clip(); ctx.drawImage(sp, 0, -60, w, h); ctx.restore(); }
+        ctx.beginPath(); ctx.moveTo(34, 37); ctx.quadraticCurveTo(160, 31, 286, 37);
+        ctx.strokeStyle = 'rgba(238,248,255,0.9)'; ctx.lineWidth = 2.2; ctx.stroke();
+      }
 
+    } else if (viewName === 'IVC') {
+      // Longitudinal IVC through liver into RA: respiratory collapse is a
+      // teaching dial; plethoric states (effusion, RV strain, low EF) draw
+      // wider and collapse less. Illustrative only — never a measurement.
+      const rvLossIvc = ((segData(18).loss || 0) + (segData(19).loss || 0)) / 2;
+      const plethoric = isEff || rvLossIvc > 0.35 || (model.lvef ?? 60) < 35;
+      const respPh = Number.isFinite(opts.respPhase) ? opts.respPhase : (ph * 0.25);
+      const diaF = ivcDiameterFactor(respPh, state.echoIvcCollapse, plethoric);
+      const halfW = 13.5 * diaF;
+      // Liver parenchyma fills the window
+      const livGrad2 = ctx.createLinearGradient(0, 30, 0, 210);
+      livGrad2.addColorStop(0, '#77837c'); livGrad2.addColorStop(0.6, '#5f6d66'); livGrad2.addColorStop(1, '#4c5852');
+      renderSpeckledTissue(() => { addSmoothCurveSubpath(ctx, [[38, 40], [282, 40], [282, 206], [38, 206]]); }, livGrad2, null, null, []);
+      // Hepatic vein tributary joining the IVC
+      ctx.save();
+      ctx.strokeStyle = '#020508'; ctx.lineCap = 'round';
+      ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(96, 66); ctx.quadraticCurveTo(122, 96, 138, 122); ctx.stroke();
+      ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(196, 58); ctx.quadraticCurveTo(190, 88, 186, 112); ctx.stroke();
+      ctx.restore();
+      // IVC lumen: gently curved tube from lower-left to the RA on the right
+      const ivcTop = [[44, 150 - halfW], [110, 138 - halfW], [176, 126 - halfW * 0.92], [228, 114 - halfW * 0.8]];
+      const ivcBot = [[228, 114 + halfW * 0.8], [176, 126 + halfW * 0.92], [110, 138 + halfW], [44, 150 + halfW]];
+      ctx.fillStyle = '#020508';
+      traceSmoothClosed(ctx, [...ivcTop, ...ivcBot]);
+      ctx.fill();
+      ctx.save();
+      ctx.strokeStyle = 'rgba(232,243,252,0.85)'; ctx.lineWidth = 1.8;
+      traceSmoothOpen(ctx, ivcTop); ctx.stroke();
+      traceSmoothOpen(ctx, ivcBot); ctx.stroke();
+      // Eustachian valve flap at the RA junction, fluttering with inflow
+      drawCurvedLeaflet([224, 114 + halfW * 0.7], [236, 108 + mvOpen * 4], [244, 100 + mvOpen * 7], 1.6);
+      ctx.restore();
+      // RA cavity with tricuspid leaflets; effusion ring + RA compression cue
+      if (isEff) {
+        ctx.fillStyle = '#010305';
+        ctx.beginPath(); ctx.ellipse(256, 104, 34, 44, 0.2, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(238,248,255,0.8)'; ctx.lineWidth = 1.8; ctx.stroke();
+      }
+      ctx.fillStyle = '#020508';
+      ctx.beginPath(); ctx.ellipse(254, 104, isEff ? 24 : 28, 36, 0.2, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(226,240,250,0.65)'; ctx.lineWidth = 1.4; ctx.stroke();
+      drawCurvedLeaflet([238, 128], [248, 118 - mvOpen * 8], [256, 112 - mvOpen * 12], 1.8);
+      drawCurvedLeaflet([272, 124], [264, 116 - mvOpen * 7], [258, 112 - mvOpen * 11], 1.8);
+      // Respiratory phase cue: sniff arrow grows toward peak inspiration
+      const respAmt = 0.5 - 0.5 * Math.cos((((respPh % 1) + 1) % 1) * Math.PI * 2);
+      ctx.save();
+      ctx.font = '700 10px monospace'; ctx.fillStyle = 'rgba(190,242,255,0.92)';
+      ctx.fillText(plethoric ? 'plethoric · little collapse (illustrative)' : 'inspiratory collapse ' + Math.round(clamp(state.echoIvcCollapse ?? 45, 0, 90)) + '% dial (illustrative)', 44, 196);
+      ctx.strokeStyle = 'rgba(94,234,212,0.9)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(52, 182); ctx.lineTo(52 + 10 + respAmt * 26, 182); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(62 + respAmt * 26, 177); ctx.lineTo(70 + respAmt * 26, 182); ctx.lineTo(62 + respAmt * 26, 187); ctx.stroke();
+      ctx.restore();
     } else { // A2C: Inferior [left] (4 bas, 10 mid, 15 ap) -> Apex (17) -> Anterior [right] (13 ap, 7 mid, 1 bas)
       const sI4 = segData(4), sI10 = segData(10), sI15 = segData(15);
       const sAp = segData(17);
@@ -3387,13 +3641,13 @@
         addSmoothCurveSubpath(ctx, cavA2C.slice().reverse());
       };
 
+      const zA2C = [
+        [88, 62, 54, 34, sI15.motion], [88, 96, 54, 36, sI10.motion], [88, 132, 54, 32, sI4.motion],
+        [118, 32, 76, 36, sAp.motion],
+        [172, 62, 54, 34, sA13.motion], [172, 96, 54, 36, sA7.motion], [172, 132, 54, 32, sA1.motion]
+      ];
       renderSpeckledTissue(traceA2C, a2cGrad, () => {
-        const z = [
-          [sI15.motion, 88, 62, 54, 34], [sI10.motion, 88, 96, 54, 36], [sI4.motion, 88, 132, 54, 32],
-          [sAp.motion, 118, 32, 76, 36],
-          [sA13.motion, 172, 62, 54, 34], [sA7.motion, 172, 96, 54, 36], [sA1.motion, 172, 132, 54, 32]
-        ];
-        for (const [mot, rx, ry, rw, rh] of z) {
+        for (const [rx, ry, rw, rh, mot] of zA2C) {
           const sc = strainColor(mot, 0.36);
           if (sc) { ctx.fillStyle = sc; ctx.fillRect(rx, ry, rw, rh); }
         }
@@ -3402,7 +3656,7 @@
         ctx.strokeStyle = 'rgba(226,240,250,0.64)'; ctx.lineWidth = 1.4;
         traceSmoothClosed(ctx, cavA2C); ctx.stroke();
         ctx.restore();
-      });
+      }, zA2C);
 
       // Circular coronary sinus below inferior AV groove + dynamic MV leaflets
       ctx.beginPath(); ctx.arc(100, 166, 4.2, 0, Math.PI * 2);
@@ -3412,19 +3666,96 @@
       drawCurvedLeaflet([199, 154], [184, 146 - mvOpen * 14], [170, 149 - mvOpen * 22], 2.1);
     }
 
+    ctx.restore(); // effusion sway
+
     // Subtle sector-wide intracavity ultrasonic speckle haze so blood pools feel alive
     if (sp) {
-      ctx.globalAlpha = 0.08;
+      ctx.globalAlpha = clamp(0.08 * gain, 0.02, 0.16);
       ctx.drawImage(sp, 0, 0, w, h);
       ctx.globalAlpha = 1;
     }
 
-    // Calibrated centimeter depth scale dots (5, 10, 15 cm)
+    // Colour Doppler (illustrative direction + timing only, no velocity):
+    // red = toward the probe, blue = away, gated by the phase clock.
+    if (state.echoDoppler) {
+      const flow = dopplerFlowAt(ph, rate);
+      const jet = (x0, y0, x1, y1, width, rgb, intensity, seed) => {
+        if (intensity <= 0.03) return;
+        const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len, ny = dx / len;
+        const grad = ctx.createLinearGradient(x0, y0, x1, y1);
+        grad.addColorStop(0, `rgba(${rgb},${0.55 * intensity})`);
+        grad.addColorStop(1, `rgba(${rgb},0)`);
+        ctx.beginPath();
+        ctx.moveTo(x0 + nx * width * 0.32, y0 + ny * width * 0.32);
+        ctx.lineTo(x1 + nx * width, y1 + ny * width);
+        ctx.lineTo(x1 - nx * width, y1 - ny * width);
+        ctx.lineTo(x0 - nx * width * 0.32, y0 - ny * width * 0.32);
+        ctx.closePath(); ctx.fillStyle = grad; ctx.fill();
+        // Moving colour speckles inside the jet, phase-advanced
+        for (let i = 0; i < 26; i++) {
+          const t = ((i * 0.618 + seed + ph * 1.7) % 1);
+          const spread = Math.sin(i * 12.9898 + seed * 40) * width * (0.25 + t * 0.7);
+          const px = x0 + dx * t + nx * spread, py = y0 + dy * t + ny * spread;
+          ctx.beginPath(); ctx.arc(px, py, 1.6, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${rgb},${0.75 * intensity * (1 - t * 0.6)})`; ctx.fill();
+        }
+      };
+      if (viewName === 'A4C' || viewName === 'SUBC') {
+        jet(176, 176, 172, 108, 17, '239,68,68', flow.mv, 0.13);   // MV inflow toward apex/probe
+        jet(116, 172, 116, 112, 15, '239,68,68', flow.tv, 0.47);   // TV inflow
+      } else if (viewName === 'A2C') {
+        jet(156, 176, 156, 106, 18, '239,68,68', flow.mv, 0.29);
+      } else if (viewName === 'PLAX') {
+        jet(182, 140, 150, 104, 15, '239,68,68', flow.mv, 0.61);   // MV inflow
+        jet(198, 100, 246, 92, 13, '59,130,246', flow.ao, 0.83);   // AoV ejection away
+      }
+      else if (viewName === 'PSAX-B') {
+        // Basal level cuts the mitral valve: diastolic inflow blob in plane.
+        if (flow.mv > 0.03) {
+          ctx.beginPath(); ctx.ellipse(173, 134, 26 * flow.mv + 6, 15 * flow.mv + 4, 0, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(239,68,68,${0.42 * flow.mv})`; ctx.fill();
+        }
+      }
+      // PSAX mid/apical levels have no valve in plane: no colour, by design.
+    }
+
+    // Hard acoustic window (opt-in teaching artefact): rib shadows, lung
+    // reverberation and a dropout wedge, directionally realistic, never on
+    // by default so the core lesson stays clean.
+    if (state.echoHardWindow) {
+      for (const sx of [86, 128, 206]) {
+        const sh = ctx.createLinearGradient(sx, 18, sx + 14, 230);
+        sh.addColorStop(0, 'rgba(2,6,10,0.88)');
+        sh.addColorStop(1, 'rgba(2,6,10,0.42)');
+        ctx.beginPath();
+        ctx.moveTo(sx, 16); ctx.lineTo(sx + 15, 16); ctx.lineTo(sx + 34, 232); ctx.lineTo(sx + 6, 232);
+        ctx.closePath(); ctx.fillStyle = sh; ctx.fill();
+      }
+      ctx.strokeStyle = 'rgba(226,242,255,0.20)'; ctx.lineWidth = 1.4;
+      for (let i = 0; i < 4; i++) {
+        const yy = 168 + i * 15;
+        ctx.beginPath(); ctx.moveTo(196, yy); ctx.quadraticCurveTo(240, yy + 5, 292, yy - 2); ctx.stroke();
+      }
+      const drop = ctx.createRadialGradient(252, 74, 4, 252, 74, 62);
+      drop.addColorStop(0, 'rgba(2,6,10,0.72)'); drop.addColorStop(1, 'rgba(2,6,10,0)');
+      ctx.fillStyle = drop; ctx.fillRect(186, 8, 134, 140);
+    }
+
+    // Gain wash: overall receiver gain brightens/darkens tissue and blood
+    // clutter together, as on a scanner (display control, not physiology).
+    if (gain > 1.01) { ctx.globalCompositeOperation = 'overlay'; ctx.fillStyle = `rgba(255,255,255,${(gain - 1) * 0.34})`; ctx.fillRect(0, 0, w, h); ctx.globalCompositeOperation = 'source-over'; }
+    else if (gain < 0.99) { ctx.fillStyle = `rgba(0,0,0,${(1 - gain) * 0.62})`; ctx.fillRect(0, 0, w, h); }
+
+    ctx.restore();
+
+    // Calibrated depth dots every 4 cm at the selected display depth
     ctx.fillStyle = 'rgba(186,230,253,0.72)';
-    for (const yDot of [56, 102, 148, 194]) {
+    for (const cm of [4, 8, 12, 16, 20]) {
+      if (cm >= depthCm) continue;
+      const yDot = cyP + (cm / depthCm) * (Rcone - 16);
       ctx.beginPath(); ctx.arc(cxP + (yDot - cyP) * 0.78, yDot, 1.5, 0, Math.PI * 2); ctx.fill();
     }
-    ctx.restore();
 
     // Sector arc outline & clinical telemetry
     ctx.beginPath();
@@ -3435,9 +3766,72 @@
     ctx.lineWidth = 1.2;
     ctx.stroke();
 
-    // Synchronized green ECG beat timing bar + white sweep playhead aligned to cardiac phase ph
+    // Chamber labels (toggleable) so a beginner can map the moving walls
+    ctx.save();
+    ctx.translate(160, 122); ctx.scale(depthScale, depthScale); ctx.translate(-160, -122);
+    if (state.showEchoLabels !== false && ECHO_CHAMBER_LABELS[viewName]) {
+      ctx.font = '800 11px sans-serif';
+      ctx.textAlign = 'center';
+      for (const [txt, lx, ly] of ECHO_CHAMBER_LABELS[viewName]) {
+        const pillW = Math.max(22, txt.length * 7.5 + 8);
+        ctx.fillStyle = 'rgba(3,10,16,0.72)';
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(lx - pillW / 2, ly - 12, pillW, 16, 8); else ctx.rect(lx - pillW / 2, ly - 12, pillW, 16);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(190,242,255,0.95)';
+        ctx.fillText(txt, lx, ly);
+      }
+      ctx.textAlign = 'left';
+    }
+
+    // Lead -> wall highlight zones (ECG + Echo together view)
+    const hlSegs = opts.highlightSegs && opts.highlightSegs.length ? opts.highlightSegs : null;
+    if (hlSegs) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(94,234,212,0.95)';
+      ctx.fillStyle = 'rgba(94,234,212,0.16)';
+      ctx.lineWidth = 1.8;
+      if (viewName.startsWith('PSAX')) {
+        const pcx = w * 0.54, pcy = h * 0.56;
+        const lvlIds = viewName === 'PSAX-B' ? [1, 6, 5, 4, 3, 2] : viewName === 'PSAX-A' ? [13, 16, 15, 14] : [7, 12, 11, 10, 9, 8];
+        const stepA = (Math.PI * 2) / lvlIds.length;
+        const rOutHl = viewName === 'PSAX-A' ? 50 : 66;
+        for (const id of hlSegs) {
+          const i = lvlIds.indexOf(id);
+          if (i >= 0) {
+            const a0 = -Math.PI * 0.5 + i * stepA - stepA / 2;
+            ctx.beginPath();
+            ctx.arc(pcx, pcy, rOutHl, a0, a0 + stepA);
+            ctx.arc(pcx, pcy, 30, a0 + stepA, a0, true);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+          } else if (id === 18 || id === 19) {
+            ctx.beginPath(); ctx.rect(84, id === 18 ? 82 : 134, 52, 52); ctx.fill(); ctx.stroke();
+          }
+        }
+      } else {
+        const zones = ECHO_SEG_ZONES[viewName] || {};
+        for (const id of hlSegs) {
+          const z = zones[id];
+          if (!z) continue;
+          ctx.beginPath(); ctx.rect(z[0], z[1], z[2], z[3]); ctx.fill(); ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+
+    // Synchronized ECG strip: the REAL waveform of the focused lead from the ECG
+    // engine (ST elevation / inverted T / wide QRS of this scenario), phase-aligned
+    // so the white playhead sits on the same cardiac phase as the echo frame.
     const ecgX0 = 10, ecgX1 = w - 10, ecgW = ecgX1 - ecgX0, ecgBaseY = h - 25;
+    const stripLead = (ecgSpec && ecgSpec.leads[opts.stripLead || state.focusedLead]) ? (opts.stripLead || state.focusedLead) : 'II';
     const ecgBeatOffset = u => {
+      if (ecgSpec && ecgSpec.leads[stripLead]) {
+        const rrMs = 60000 / Math.max(36, ecgSpec.rate || rate);
+        const qOnMs = (ecgSpec.prMs || 160) + 40;
+        const v = leadWaveformSample(ecgSpec.leads[stripLead], qOnMs + u * rrMs, ecgSpec, false);
+        return clamp(-v * 9, -15, 9);
+      }
       if (u >= 0.035 && u < 0.055) return 2.2 * Math.sin(((u - 0.035) / 0.02) * Math.PI);
       if (u >= 0.055 && u < 0.08) return -11.5 * Math.sin(((u - 0.055) / 0.025) * Math.PI);
       if (u >= 0.08 && u < 0.105) return 2.8 * Math.sin(((u - 0.08) / 0.025) * Math.PI);
@@ -3479,9 +3873,82 @@
     ctx.font = '700 10px monospace';
     ctx.fillStyle = state.echoPaused ? '#fbbf24' : 'rgba(134,239,172,0.88)';
     const spdTxt = state.echoPaused ? 'FROZEN' : (Number(state.echoSpeed || 1).toFixed(2).replace(/\.?0+$/, '') + 'x');
-    ctx.fillText(rate + ' bpm · ' + spdTxt + ' · MI 0.8', 10, h - 9);
+    ctx.fillText(rate + ' bpm · ' + spdTxt + ' · D ' + depthCm + 'cm · G ' + gain.toFixed(2), 10, h - 9);
     ctx.fillStyle = 'rgba(148,163,184,0.86)';
-    ctx.fillText(state.highlightRwma ? 'Strain RWMA' : 'Pure B-Mode', w - 76, h - 9);
+    ctx.fillText((ecgSpec ? stripLead + ' · ' : '') + (state.echoDoppler ? 'Doppler dir.' : state.echoHardWindow ? 'Hard window' : state.highlightRwma ? 'RWMA highlight' : 'Pure B-Mode'), w - 128, h - 9);
+  }
+
+  /* M-mode: one scan line through LV/MV swept over two beats, driven by the
+   * same phase clock; cursor marks the current echo frame. Teaching trace,
+   * not a measurement. */
+  function drawMMode(canvas, model, tPhase, state, rate = 74) {
+    if (!canvas) return;
+    const w = 320, h = 110;
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const meanExc = model.segStates.reduce((a, x) => a + Math.abs(x.motion === 'dyskinetic' ? -0.085 : x.motion === 'akinetic' ? 0.01 : x.motion === 'hypokinetic' ? 0.11 : x.motion === 'hyperkinetic' ? 0.34 : 0.25), 0) / Math.max(1, model.segStates.length);
+    ctx.fillStyle = '#020407'; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = 'rgba(148,197,225,0.14)'; ctx.lineWidth = 1;
+    for (let gx = 0; gx <= w; gx += 32) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke(); }
+    const trace = (key, color, width) => {
+      ctx.beginPath();
+      for (let i = 0; i <= 160; i++) {
+        const u = tPhase - 1 + (i / 160) * 2;
+        const y = mmodeSample(u, rate, meanExc)[key] * h;
+        if (i === 0) ctx.moveTo(0, y); else ctx.lineTo((i / 160) * w, y);
+      }
+      ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke();
+    };
+    trace('septum', 'rgba(226,242,255,0.92)', 1.8);
+    trace('posterior', 'rgba(226,242,255,0.92)', 1.8);
+    trace('leaflet', 'rgba(94,234,212,0.95)', 1.6);
+    ctx.beginPath(); ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h);
+    ctx.strokeStyle = 'rgba(251,191,36,0.8)'; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.font = '700 9px monospace'; ctx.fillStyle = 'rgba(190,242,255,0.9)';
+    ctx.fillText('M-mode · LV/MV (teaching)', 8, 12);
+    ctx.fillText('septum', 8, 42); ctx.fillText('MV leaflet', 8, 66); ctx.fillText('posterior', 8, 92);
+  }
+
+  /* Spectral Doppler shape: MV inflow E/A envelope above baseline and LVOT
+   * ejection below it, swept over two beats on the same phase clock.
+   * Illustrative shape only — this model has no velocity scale and the
+   * drawing deliberately shows none. */
+  function drawSpectralDoppler(canvas, model, tPhase, state, rate = 74) {
+    if (!canvas) return;
+    const w = 320, h = 110;
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.fillStyle = '#020407'; ctx.fillRect(0, 0, w, h);
+    const baseY = 62;
+    ctx.strokeStyle = 'rgba(148,197,225,0.35)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, baseY); ctx.lineTo(w, baseY); ctx.stroke();
+    ctx.strokeStyle = 'rgba(148,197,225,0.12)';
+    for (let gx = 0; gx <= w; gx += 32) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke(); }
+    const envelope = (key, sign, amp, fill, stroke) => {
+      ctx.beginPath(); ctx.moveTo(0, baseY);
+      for (let i = 0; i <= 200; i++) {
+        const u = tPhase - 1 + (i / 200) * 2;
+        const v = spectralDopplerSample(u, rate)[key];
+        ctx.lineTo((i / 200) * w, baseY + sign * v * amp);
+      }
+      ctx.lineTo(w, baseY); ctx.closePath();
+      ctx.fillStyle = fill; ctx.fill();
+      ctx.strokeStyle = stroke; ctx.lineWidth = 1.6; ctx.stroke();
+    };
+    envelope('mv', -1, 46, 'rgba(239,68,68,0.30)', 'rgba(248,113,113,0.95)');
+    envelope('lvot', 1, 34, 'rgba(59,130,246,0.30)', 'rgba(96,165,250,0.95)');
+    // E/A peak labels at their phase positions in the current beat (centre)
+    const f = spectralDopplerSample(tPhase, rate);
+    ctx.font = '800 10px sans-serif'; ctx.fillStyle = 'rgba(254,202,202,0.95)';
+    ctx.fillText(f.fusion > 0.55 ? 'E/A fused' : 'E   A', w / 2 + 26, 18);
+    ctx.fillStyle = 'rgba(191,219,254,0.95)';
+    ctx.fillText('LVOT', w / 2 + 8, h - 8);
+    ctx.beginPath(); ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h);
+    ctx.strokeStyle = 'rgba(251,191,36,0.8)'; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.font = '700 9px monospace'; ctx.fillStyle = 'rgba(190,242,255,0.9)';
+    ctx.fillText('Spectral shape · MV inflow (illustrative — no velocity scale)', 8, 12);
   }
 
   /* ── 7. SVG Renderers: 12-Lead Paper & Interactive 17-Segment AHA Bull's-Eye ── */
@@ -3534,7 +4001,7 @@
       '<path d="' + d + '" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/></svg>';
   }
 
-  function buildBullseyeSvg(model, state) {
+  function buildBullseyeSvg(model, state, highlightSegs = []) {
     const polar = (cx, cy, r, deg) => [cx + r * Math.cos((deg * Math.PI) / 180), cy + r * Math.sin((deg * Math.PI) / 180)];
     const arcWedge = (rIn, rOut, a0, a1) => {
       const [x1, y1] = polar(100, 100, rOut, a0), [x2, y2] = polar(100, 100, rOut, a1);
@@ -3551,8 +4018,9 @@
     for (const st of model.segStates) {
       const s = st.seg;
       const isSel = state.selectedSeg === s.id;
-      const strokeCol = isSel ? '#5eead4' : '#081519';
-      const strokeW = isSel ? '2.4' : '1.15';
+      const isLeadWall = highlightSegs.includes(s.id);
+      const strokeCol = isSel ? '#5eead4' : isLeadWall ? '#fbbf24' : '#081519';
+      const strokeW = isSel ? '2.4' : isLeadWall ? '2.1' : '1.15';
       if (s.ring === 'apex') {
         shapes += `<circle class="cu-seg-wedge" data-seg-inspect="${s.id}" cx="100" cy="100" r="13" fill="${fillFor(st.loss, st.motion)}" stroke="${strokeCol}" stroke-width="${strokeW}"><title>${esc(s.name)} · ${Math.round(st.loss * 100)}% loss (${st.motion})</title></circle><text x="100" y="103" text-anchor="middle" font-size="7.5" fill="#f8fafc" font-weight="700" pointer-events="none">17</text>`;
       } else {
@@ -3691,6 +4159,11 @@
       playingEvolution: false,
       echoView: 'all', // all | PLAX | PSAX | A4C | A2C
       highlightRwma: true,
+      showEchoLabels: true,
+      togetherView: null, // null = scenario-appropriate window
+      togetherLead: null, // null = largest |ST| lead
+      togetherExpanded: false,
+      echoGain: 1, echoDepth: 16, echoHardWindow: false, echoDoppler: false, echoMmode: false, echoSpectral: false, echoCompareNormal: false, echoIvcCollapse: 45,
       echoSpeed: 0.5,
       echoPaused: typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false,
       rateOverride: 60,
@@ -4061,6 +4534,9 @@
       deWinter: !!spec.deWinter,
       swirl: !!spec.swirl,
       highlightRwma: state.highlightRwma,
+      showEchoLabels: state.showEchoLabels,
+      echoGain: state.echoGain, echoDepth: state.echoDepth,
+      echoHardWindow: state.echoHardWindow, echoDoppler: state.echoDoppler,
       anatomy: {
         dominance: spec.dominance || 'right',
         wraparound: spec.wraparound !== undefined ? spec.wraparound : true,
@@ -4251,7 +4727,7 @@
           <div class="cu-risk-chips">${isIschemicView && model.territories.length ? model.territories.map(t => `<span class="cu-risk-chip">${esc(t.region)} ${t.pct}%</span>`).join('') : '<span class="cu-meta">Tap segments 1–19 or Cabrera spokes to inspect</span>'}</div>
         </div>
         <div class="cu-maps-dual">
-          ${state.predictMode && !state.predictChecked ? '<div class="cu-meta" style="text-align:center">AHA map masked until Blind Check</div>' : buildBullseyeSvg(model, state)}
+          ${state.predictMode && !state.predictChecked ? '<div class="cu-meta" style="text-align:center">AHA map masked until Blind Check</div>' : buildBullseyeSvg(model, state, state.focusedLead ? (LEAD_SEGMENTS[state.focusedLead] || []) : [])}
           ${state.predictMode && !state.predictChecked ? '<div class="cu-meta" style="text-align:center">Vector dial masked</div>' : buildVectorCompassSvg(ecg, state)}
         </div>
         ${segNoteHtml}
@@ -4315,6 +4791,12 @@
       if (hNode) hNode.textContent = fm.hemoTxt;
       const cNode = host.querySelector('[data-cyc-cor]');
       if (cNode) cNode.textContent = fm.corTxt;
+      const tCur = host.querySelector('[data-together-cursor]');
+      if (tCur) tCur.style.left = pct;
+      const tScrub = host.querySelector('[data-control="together-phase"]');
+      if (tScrub && document.activeElement !== tScrub) tScrub.value = cyc.ph.toFixed(3);
+      const tStage = host.querySelector('[data-together-stage]');
+      if (tStage) tStage.textContent = `${cyc.ecgWaveTag} · ${cyc.stageLabel}`;
     }
 
     function renderCycleDockHtml(model, ecg, cyc) {
@@ -4390,7 +4872,7 @@
       </div>`;
     }
 
-    function renderScenarioSelectHtml() {
+    function renderScenarioSelectHtml(idSuffix = '') {
       const q = String(state.scenFilter || '').trim().toLowerCase();
       const blocks = PRESET_GROUPS.map(g => {
         const items = g.items.filter(it => !q || it.id === state.activePreset ||
@@ -4401,9 +4883,113 @@
           return `<option value="${esc(item.id)}"${state.activePreset === item.id ? ' selected' : ''}>${esc(item.name)} — ${esc(item.sub)} (${esc(badge)})</option>`;
         }).join('')}</optgroup>`;
       }).join('');
-      return `<label class="sr-only" for="cu-scen-select">Clinical scenario</label><select id="cu-scen-select" class="cu-scen-select" data-control="scen-select">
+      return `<label class="sr-only" for="cu-scen-select${idSuffix}">Clinical scenario</label><select id="cu-scen-select${idSuffix}" class="cu-scen-select" data-control="scen-select">
         <option value="">Choose a clinical scenario…</option>${blocks || ''}
       </select>${blocks ? '' : '<p class="cu-meta" style="margin:6px 0">No matching clinical scenario. Try “LAD”, “Wellens”, “LBBB”, or “Pericarditis”.</p>'}`;
+    }
+
+    /* ECG + Echo together: one phase clock (echoPhase) drives the echo frame and
+     * the live rhythm strip cursor, so QRS/ST/T line up with wall motion. */
+    function renderEchoQualityHtml() {
+      const gain = echoGainClamp(state.echoGain), depth = echoDepthClamp(state.echoDepth);
+      return `<div class="cu-echo-quality" role="group" aria-label="Echo image controls">
+          <label class="cu-echo-slider">Gain <span data-echo-gain-val>${gain.toFixed(2)}</span>
+            <input type="range" min="0.55" max="1.55" step="0.05" value="${gain}" data-control="echo-gain" aria-label="Echo gain"></label>
+          <label class="cu-echo-slider">Depth <span data-echo-depth-val>${depth} cm</span>
+            <input type="range" min="11" max="21" step="1" value="${depth}" data-control="echo-depth" aria-label="Echo display depth in centimetres"></label>
+          <button type="button" class="cu-btn" data-overlay="echoDoppler" aria-pressed="${state.echoDoppler}"><span class="cu-toggle-dot" aria-hidden="true"></span>Colour Doppler</button>
+          <button type="button" class="cu-btn" data-overlay="echoHardWindow" aria-pressed="${state.echoHardWindow}"><span class="cu-toggle-dot" aria-hidden="true"></span>Hard window</button>
+          <button type="button" class="cu-btn" data-overlay="echoMmode" aria-pressed="${state.echoMmode}"><span class="cu-toggle-dot" aria-hidden="true"></span>M-mode</button>
+          <button type="button" class="cu-btn" data-overlay="echoSpectral" aria-pressed="${state.echoSpectral}"><span class="cu-toggle-dot" aria-hidden="true"></span>Spectral shape</button>
+          <label class="cu-echo-slider">IVC collapse <span data-echo-ivc-val>${Math.round(clamp(state.echoIvcCollapse ?? 45, 0, 90))}%</span>
+            <input type="range" min="0" max="90" step="5" value="${clamp(state.echoIvcCollapse ?? 45, 0, 90)}" data-control="echo-ivc-collapse" aria-label="IVC inspiratory collapse teaching dial in percent"></label>
+          <button type="button" class="cu-btn" data-action="reset-echo-quality">Reset image</button>
+          ${state.echoDoppler ? '<p class="cu-echo-note"><span class="cu-dop-red">■</span> toward probe · <span class="cu-dop-blue">■</span> away — illustrative flow direction only, no velocity measurement.</p>' : ''}
+          ${state.echoHardWindow ? '<p class="cu-echo-note">Simulated difficult acoustic window (rib shadow, lung reverberation, dropout) for teaching.</p>' : ''}
+          ${state.echoSpectral ? '<p class="cu-echo-note">Spectral Doppler shape is illustrative only — E/A and LVOT envelopes from the phase clock, with no velocity scale or measurement.</p>' : ''}
+        </div>`;
+    }
+    function renderTogetherHtml(model, ecg, cyc) {
+      const lead = togetherLeadFor(ecg, state.togetherLead || state.focusedLead);
+      const view = togetherViewFor(state, state.togetherView);
+      const segs = LEAD_SEGMENTS[lead] || [];
+      const mirrors = LEAD_MIRRORS[lead] || [];
+      const segNames = segs.map(id => SEGMENTS.find(x => x.id === id)?.name).filter(Boolean);
+      const motions = segs.map(id => model.segStates.find(x => x.seg.id === id)?.motion).filter(Boolean);
+      const worst = ['dyskinetic', 'akinetic', 'hypokinetic', 'hyperkinetic', 'normal'].find(mo => motions.includes(mo)) || 'normal';
+      const vessel = state.mimic !== 'none'
+        ? (presetsById[state.activePreset]?.name || state.mimic)
+        : (CULPRITS[state.culprit]?.short || 'Patent circulation');
+      const stMm = ecg.leads[lead]?.stMm ?? 0;
+      const rrMs = 60000 / Math.max(36, ecg.rate);
+      const qOnMs = ecg.prMs + 40;
+      const spec = ecg.leads[lead];
+      let pts = '';
+      for (let i = 0; i <= 120; i++) {
+        const u = i / 120;
+        const v = leadWaveformSample(spec, qOnMs + u * rrMs, ecg, false);
+        pts += (i === 0 ? 'M' : ' L') + (u * 640).toFixed(1) + ',' + clamp(46 - v * 30, 4, 86).toFixed(1);
+      }
+      const sysW = (systolicCutoff(ecg.rate) * 640).toFixed(1);
+      const facing = state.selectedSeg ? (SEGMENT_LEADS[state.selectedSeg] || []) : [];
+      const facingMirrors = [...new Set(facing.flatMap(l => LEAD_MIRRORS[l] || []))];
+      const leadChips = TOGETHER_LEADS.map(l => {
+        const cls = ['cu-together-lead', l === lead ? 'is-active' : '', facing.includes(l) ? 'is-seg-facing' : '', facingMirrors.includes(l) && !facing.includes(l) ? 'is-seg-mirror' : ''].filter(Boolean).join(' ');
+        return `<button type="button" class="${cls}" data-together-lead="${l}" aria-pressed="${l === lead}" title="Show lead ${l} and the wall it faces">${l}</button>`;
+      }).join('');
+      const expanded = state.togetherExpanded ? `<div class="cu-together-expand">
+          <div class="cu-ecg-grid cu-together-grid">${TOGETHER_LEADS.map(l => renderLeadCellHtml(l, ecg, { showSt: true, activeMirrors: mirrors, focusedLead: lead })).join('')}</div>
+          <div class="cu-together-bullseye">${buildBullseyeSvg(model, state, segs)}<p class="cu-meta">Amber segments face lead ${esc(lead)} · tap any segment to light its leads above.</p></div>
+        </div>` : '';
+      return `<section class="cu-card cu-together" data-mob-sec="together" aria-label="ECG and echo together, phase synchronized">
+        <div class="cu-card-head">
+          <div class="cu-card-title">
+            <h2>ECG + Echo Together</h2>
+            <span class="cu-sim-preset">Teaching simulation — not a patient image</span>
+          </div>
+          <div class="cu-ecg-tools">
+            <button type="button" class="cu-btn" data-overlay="showEchoLabels" aria-pressed="${state.showEchoLabels}"><span class="cu-toggle-dot" aria-hidden="true"></span>Chamber labels</button>
+            <button type="button" class="cu-btn" data-overlay="echoCompareNormal" aria-pressed="${state.echoCompareNormal}"><span class="cu-toggle-dot" aria-hidden="true"></span>Normal vs case</button>
+            <button type="button" class="cu-btn" data-action="toggle-together-expand" aria-expanded="${state.togetherExpanded}">${state.togetherExpanded ? 'Show less ▴' : 'Expand: 12 leads + map ▾'}</button>
+          </div>
+        </div>
+        <div class="cu-together-body">
+          <div class="cu-together-echo">
+            <div class="cu-together-echo-grid ${state.echoCompareNormal ? 'is-compare' : ''}">
+              <div class="cu-echo-tile"><span class="cu-echo-label">${ECHO_VIEW_LABELS[view]}${state.echoCompareNormal ? ' · case' : ''}</span><canvas class="cu-echo-canvas" data-echo="${view}" data-together-echo="1" aria-label="Animated ${ECHO_VIEW_LABELS[view]} B-mode ultrasound loop, synchronized with lead ${lead}"></canvas></div>
+              ${state.echoCompareNormal ? `<div class="cu-echo-tile is-normal"><span class="cu-echo-label">${ECHO_VIEW_LABELS[view]} · normal</span><canvas class="cu-echo-canvas" data-echo="${view}" data-together-compare="1" aria-label="Normal ${ECHO_VIEW_LABELS[view]} loop at the same cardiac phase for comparison"></canvas></div>` : ''}
+            </div>
+            <div class="cu-seg-track" role="group" aria-label="Echo window">
+              ${ECHO_VIEWS.map(v => `<button type="button" class="cu-seg-btn" data-together-view="${v}" aria-pressed="${view === v}">${ECHO_VIEW_LABELS[v]}</button>`).join('')}
+            </div>
+          </div>
+          <div class="cu-together-ecg">
+            <div class="cu-together-strip-wrap">
+              <svg class="cu-together-strip" viewBox="0 0 640 90" preserveAspectRatio="none" aria-hidden="true">
+                <rect x="0" y="0" width="${sysW}" height="90" class="cu-together-systole"/>
+                <path d="${pts}" fill="none" class="cu-together-wave"/>
+              </svg>
+              <div class="cu-together-cursor" data-together-cursor style="left:${(cyc.ph * 100).toFixed(2)}%"></div>
+              <span class="cu-together-lead-tag">${esc(lead)} · ${stMm >= 0 ? '+' : ''}${stMm} mm</span>
+              <span class="cu-together-stage" data-together-stage>${esc(cyc.ecgWaveTag + ' · ' + cyc.stageLabel)}</span>
+            </div>
+            <div class="cu-together-leads" role="group" aria-label="Choose lead">${leadChips}</div>
+            <p class="cu-together-explain"><strong>${esc(vessel)}</strong> → lead <strong>${esc(lead)}</strong> (${stMm >= 0 ? '+' : ''}${stMm} mm) faces <strong>${esc(segNames.join(', '))}</strong> — wall motion there: <strong>${esc(worst)}</strong>.${mirrors.length ? ' Mirror leads: ' + esc(mirrors.join(', ')) + '.' : ''}</p>
+          </div>
+        </div>
+        <div class="cu-together-controls" role="group" aria-label="Synchronized playback controls">
+          <button type="button" class="cu-play-circle is-sm" data-action="toggle-echo-pause" aria-pressed="${!state.echoPaused}" aria-label="${state.echoPaused ? 'Resume heartbeat cycle' : 'Pause heartbeat cycle'}">${state.echoPaused ? '▶' : '❚❚'}</button>
+          <input type="range" class="cu-cycle-scrub cu-together-scrub" min="0" max="1" step="0.005" value="${cyc.ph.toFixed(3)}" data-control="together-phase" aria-label="Scrub cardiac cycle phase — echo and ECG freeze together">
+          <div class="cu-seg-track is-compact" role="group" aria-label="Playback speed">
+            ${[[0.25, '0.25×'], [0.5, '0.5×'], [1, '1×'], [1.5, '1.5×']].map(([sp, lbl]) => `<button type="button" class="cu-seg-btn" data-echo-speed="${sp}" aria-pressed="${!state.echoPaused && state.echoSpeed === sp}">${lbl}</button>`).join('')}
+          </div>
+          <div class="cu-together-scen">${renderScenarioSelectHtml('-together')}</div>
+        </div>
+        ${renderEchoQualityHtml()}
+        ${state.echoMmode ? '<div class="cu-mmode-wrap"><canvas class="cu-mmode-canvas" data-mmode aria-label="M-mode trace through LV and mitral valve, synchronized with the echo frame"></canvas></div>' : ''}
+        ${state.echoSpectral ? '<div class="cu-mmode-wrap"><canvas class="cu-mmode-canvas" data-spectral aria-label="Illustrative spectral Doppler shape, mitral inflow E and A waves and LVOT ejection, no velocity scale"></canvas></div>' : ''}
+        ${expanded}
+      </section>`;
     }
 
     function renderExplore(model, ecg) {
@@ -4443,6 +5029,7 @@
       <nav class="cu-mob-tabs" role="tablist" aria-label="Mobile sections">
         <button type="button" class="cu-mob-tab" role="tab" data-mob-tab="heart" aria-selected="${state.mobTab === 'heart'}">3D Heart</button>
         <button type="button" class="cu-mob-tab" role="tab" data-mob-tab="ecg" aria-selected="${state.mobTab === 'ecg'}">12-Lead${ecgAlertCount ? `<span class="cu-mob-badge">${ecgAlertCount}</span>` : ''}</button>
+        <button type="button" class="cu-mob-tab" role="tab" data-mob-tab="together" aria-selected="${state.mobTab === 'together'}">ECG+Echo</button>
         <button type="button" class="cu-mob-tab" role="tab" data-mob-tab="map" aria-selected="${state.mobTab === 'map'}">Echo &amp; Map</button>
         <button type="button" class="cu-mob-tab" role="tab" data-mob-tab="library" aria-selected="${state.mobTab === 'library'}">Cases · 29</button>
       </nav>
@@ -4520,22 +5107,29 @@
             <div class="cu-ecg-body" data-cu-ecg-body>${renderEcgBodyHtml(model, ecg, ctx)}</div>
           </section>
 
+          ${renderTogetherHtml(model, ecg, cyc)}
+
           <section class="cu-card" data-mob-sec="map" aria-label="Curved B-Mode POCUS echo windows">
             <div class="cu-card-head">
               <div class="cu-card-title">
-                <h2>Bedside POCUS · 4-View TTE</h2>
+                <h2>Bedside POCUS · TTE windows</h2>
+                <span class="cu-sim-preset">Teaching simulation — not a patient image</span>
                 <span class="cu-mono-meta" data-echo-head-meta>LVEF ≈ ${model.lvef}% · WMSI ${model.wmsi} · ${ecg.rate} bpm (${Number(state.echoSpeed || 0.5)}×)</span>
               </div>
               <div class="cu-ecg-tools">
                 <div class="cu-seg-track" role="group" aria-label="Echo view filter">
-                  ${['all', 'PLAX', 'PSAX', 'A4C', 'A2C'].map(v => `<button type="button" class="cu-seg-btn" data-echo-view="${v}" aria-pressed="${state.echoView === v}">${v === 'all' ? 'All views' : v}</button>`).join('')}
+                  ${['all', ...ECHO_VIEWS].map(v => `<button type="button" class="cu-seg-btn" data-echo-view="${v}" aria-pressed="${state.echoView === v}">${v === 'all' ? 'Core 4 views' : ECHO_VIEW_LABELS[v]}</button>`).join('')}
                 </div>
+                <button type="button" class="cu-btn" data-overlay="showEchoLabels" aria-pressed="${state.showEchoLabels}"><span class="cu-toggle-dot" aria-hidden="true"></span>Chamber labels</button>
                 <button type="button" class="cu-btn" data-overlay="highlightRwma" aria-pressed="${state.highlightRwma}"><span class="cu-toggle-dot" aria-hidden="true"></span>Highlight RWMA</button>
                 <button type="button" class="cu-chip" data-action="toggle-echo-pause" aria-pressed="${state.echoPaused}">${state.echoPaused ? '▶ Live' : '❚❚ Freeze'}</button>
               </div>
             </div>
             <div class="cu-echo-body">
-              <div class="cu-echo-views ${state.echoView !== 'all' ? 'is-single' : ''}">${(state.echoView === 'all' ? ['PLAX', 'PSAX', 'A4C', 'A2C'] : [state.echoView]).map(v => `<div class="cu-echo-tile"><span class="cu-echo-label">${v}</span><canvas class="cu-echo-canvas" data-echo="${v}" aria-label="Animated ${v} B-mode ultrasound loop"></canvas></div>`).join('')}</div>
+              <div class="cu-echo-views ${state.echoView !== 'all' ? 'is-single' : ''}">${(state.echoView === 'all' ? ['PLAX', 'PSAX', 'A4C', 'A2C'] : [state.echoView]).map(v => `<div class="cu-echo-tile"><span class="cu-echo-label">${ECHO_VIEW_LABELS[v]}</span><canvas class="cu-echo-canvas" data-echo="${v}" aria-label="Animated ${ECHO_VIEW_LABELS[v]} B-mode ultrasound loop"></canvas></div>`).join('')}</div>
+              ${renderEchoQualityHtml()}
+              ${state.echoMmode ? '<div class="cu-mmode-wrap"><canvas class="cu-mmode-canvas" data-mmode aria-label="M-mode trace through LV and mitral valve, synchronized with the echo frame"></canvas></div>' : ''}
+              ${state.echoSpectral ? '<div class="cu-mmode-wrap"><canvas class="cu-mmode-canvas" data-spectral aria-label="Illustrative spectral Doppler shape, mitral inflow E and A waves and LVOT ejection, no velocity scale"></canvas></div>' : ''}
               <div data-cu-rwma>${renderRwmaHtml(model)}</div>
               <p class="cu-echo-callout">Regional wall-motion abnormality precedes surface ST shifts and traces the at-risk arterial territory directly on B-mode loops.</p>
             </div>
@@ -5030,18 +5624,35 @@
 
     function drawAllEchoes(m, ecgOpt) {
       if (state.mode === 'explore') {
-        const rate = ecgOpt ? ecgOpt.rate : ecgForState(state, m).rate;
-        host.querySelectorAll('.cu-echo-canvas').forEach(cv => drawEchoView(cv, cv.dataset.echo, m, echoPhase, state, rate));
+        const ecg = ecgOpt || ecgForState(state, m);
+        const rate = ecg.rate;
+        const respPhase = (performance.now() / 4200) % 1; // ~14 breaths/min teaching clock
+        host.querySelectorAll('.cu-echo-canvas:not([data-together-echo]):not([data-together-compare])').forEach(cv => drawEchoView(cv, cv.dataset.echo, m, echoPhase, state, rate, ecg, { respPhase }));
+        host.querySelectorAll('[data-mmode]').forEach(cv => drawMMode(cv, m, echoPhase, state, rate));
+        host.querySelectorAll('[data-spectral]').forEach(cv => drawSpectralDoppler(cv, m, echoPhase, state, rate));
+        const tCv = host.querySelector('[data-together-echo]');
+        if (tCv) {
+          const lead = togetherLeadFor(ecg, state.togetherLead || state.focusedLead);
+          const calm = Object.assign({}, state, { highlightRwma: state.togetherExpanded ? state.highlightRwma : false });
+          drawEchoView(tCv, tCv.dataset.echo, m, echoPhase, calm, rate, ecg, { stripLead: lead, highlightSegs: LEAD_SEGMENTS[lead] || [], respPhase });
+        }
+        const cmpCv = host.querySelector('[data-together-compare]');
+        if (cmpCv) {
+          const lead = togetherLeadFor(ecg, state.togetherLead || state.focusedLead);
+          const normalState = Object.assign({}, state, { culprit: 'none', mimic: 'none', conduction: 'normal', subendocardial: 0, highlightRwma: false });
+          const normalModel = computeModel(normalState);
+          drawEchoView(cmpCv, cmpCv.dataset.echo, normalModel, echoPhase, normalState, rate, ecg, { stripLead: lead, respPhase });
+        }
       } else if (state.mode === 'cases' && state.shiftActions.echo) {
         const c = SHIFT_CASES[state.shiftCaseIdx];
         const st = isolatedCaseState(state.shiftActions.repeat ? c.evolved : c.initial);
         const sm = computeModel(st), se = ecgForState(st, sm);
-        host.querySelectorAll('[data-shift-echo]').forEach(cv => drawEchoView(cv, cv.dataset.shiftEcho, sm, echoPhase, st, se.rate));
+        host.querySelectorAll('[data-shift-echo]').forEach(cv => drawEchoView(cv, cv.dataset.shiftEcho, sm, echoPhase, st, se.rate, se));
       } else if (state.mode === 'drill' && state.drill.deck === 'echo' && state.drill.current) {
         const chosen = state.drill.current.chosen;
         const st = isolatedCaseState(chosen);
         const dm = computeModel(st), de = ecgForState(st, dm);
-        host.querySelectorAll('[data-drill-echo]').forEach(cv => drawEchoView(cv, cv.dataset.drillEcho, dm, echoPhase, st, de.rate));
+        host.querySelectorAll('[data-drill-echo]').forEach(cv => drawEchoView(cv, cv.dataset.drillEcho, dm, echoPhase, st, de.rate, de));
       }
     }
 
@@ -5181,6 +5792,8 @@
       if (btn.dataset.focusLead) { focusLeadEye(btn.dataset.focusLead); return; }
       if (btn.dataset.predLead) { const l = btn.dataset.predLead; const nx = { flat: 'ste', ste: 'std', std: 'flat' }[state.predictions[l] || 'flat']; if (nx === 'flat') delete state.predictions[l]; else state.predictions[l] = nx; state.predictChecked = false; renderAll(); return; }
       if (btn.dataset.echoView) { state.echoView = btn.dataset.echoView; renderAll(); return; }
+      if (btn.dataset.togetherView) { state.togetherView = btn.dataset.togetherView; renderAll(); return; }
+      if (btn.dataset.togetherLead) { state.togetherLead = btn.dataset.togetherLead; state.focusedLead = btn.dataset.togetherLead; renderAll(); return; }
       if (btn.dataset.echoSpeed) {
         state.echoSpeed = Number(btn.dataset.echoSpeed) || 1;
         state.echoPaused = false;
@@ -5317,6 +5930,8 @@
         const dock = host.querySelector('#cu-scen-dock') || host.querySelector('.cu-mob-tabs');
         if (dock && typeof dock.scrollIntoView === 'function') dock.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
+      else if (act === 'toggle-together-expand') { state.togetherExpanded = !state.togetherExpanded; renderAll(); }
+      else if (act === 'reset-echo-quality') { state.echoGain = 1; state.echoDepth = 16; state.echoHardWindow = false; state.echoDoppler = false; state.echoMmode = false; state.echoSpectral = false; state.echoCompareNormal = false; state.echoIvcCollapse = 45; renderAll(); }
       else if (act === 'toggle-echo-pause') { state.echoPaused = !state.echoPaused; if (state.mode === 'explore') syncExploreLiveUI(); else renderAll(); }
       else if (act === 'rate-auto') { state.rateOverride = null; if (state.mode === 'explore') syncExploreLiveUI(); else renderAll(); }
       else if (act === 'clear-clot') { state.culprit = 'none'; state.mimic = 'none'; state.activePreset = ''; state.abComparePrev = null; renderAll(); }
@@ -5434,12 +6049,25 @@
       if (ev.target.dataset.control === 'phase') { state.phase = Number(ev.target.value); state.playingEvolution = false; syncExploreLiveUI(); }
       else if (ev.target.dataset.control === 'subendocardial') { state.subendocardial = Number(ev.target.value); syncExploreLiveUI(); }
       else if (ev.target.dataset.control === 'rate') { state.rateOverride = Number(ev.target.value); syncExploreLiveUI(); }
+      else if (ev.target.dataset.control === 'echo-gain' || ev.target.dataset.control === 'echo-depth' || ev.target.dataset.control === 'echo-ivc-collapse') {
+        if (ev.target.dataset.control === 'echo-gain') state.echoGain = echoGainClamp(ev.target.value);
+        else if (ev.target.dataset.control === 'echo-depth') state.echoDepth = echoDepthClamp(ev.target.value);
+        else state.echoIvcCollapse = clamp(Number(ev.target.value) || 0, 0, 90);
+        host.querySelectorAll('[data-echo-ivc-val]').forEach(el => { el.textContent = Math.round(state.echoIvcCollapse) + '%'; });
+        host.querySelectorAll('[data-control="echo-ivc-collapse"]').forEach(el => { if (el !== ev.target) el.value = String(state.echoIvcCollapse); });
+        host.querySelectorAll('[data-echo-gain-val]').forEach(el => { el.textContent = echoGainClamp(state.echoGain).toFixed(2); });
+        host.querySelectorAll('[data-echo-depth-val]').forEach(el => { el.textContent = echoDepthClamp(state.echoDepth) + ' cm'; });
+        host.querySelectorAll('[data-control="echo-gain"]').forEach(el => { if (el !== ev.target) el.value = String(state.echoGain); });
+        host.querySelectorAll('[data-control="echo-depth"]').forEach(el => { if (el !== ev.target) el.value = String(state.echoDepth); });
+        const m = computeModel(state);
+        drawAllEchoes(m, ecgForState(state, m));
+      }
       else if (ev.target.dataset.control === 'scen-filter') {
         state.scenFilter = ev.target.value || '';
         const listEl = host.querySelector('[data-cu-scen-list]');
         if (listEl) listEl.innerHTML = renderScenarioSelectHtml();
       }
-      else if (ev.target.dataset.control === 'cycle-phase') {
+      else if (ev.target.dataset.control === 'cycle-phase' || ev.target.dataset.control === 'together-phase') {
         echoPhase = clamp(Number(ev.target.value), 0, 0.999);
         state.echoPaused = true;
         const m = computeModel(state);
@@ -5541,7 +6169,7 @@
 
   window.ECG_CULPRIT = Object.freeze({
     SEGMENTS, CULPRITS, PRESET_GROUPS, ALL_PRESETS, NARRATIVES, COURSE_MODULES, SHIFT_CASES, LOOKALIKES,
-    PATIENT_PROFILES, CAM_GANTRY_NOTES, LEAD_MIRRORS,
-    computeModel, ecgForState, evaluateClinicalAlert, computeOmiMetrics, computeSalvageInfo, getTraineeLens, buildChallengeSet, leadWaveformSample, systolicCutoff, systolicFraction, computeCardiacCycleSnapshot, mount
+    PATIENT_PROFILES, CAM_GANTRY_NOTES, LEAD_MIRRORS, LEAD_SEGMENTS, SEGMENT_LEADS, ECHO_CHAMBER_LABELS, ECHO_VIEWS, ECHO_VIEW_LABELS, togetherLeadFor, togetherViewFor,
+    computeModel, ecgForState, evaluateClinicalAlert, computeOmiMetrics, computeSalvageInfo, getTraineeLens, buildChallengeSet, leadWaveformSample, systolicCutoff, systolicFraction, computeCardiacCycleSnapshot, echoGainClamp, echoDepthClamp, echoDepthScale, echoSpeckleOffset, echoSpeckleSegmentOffset, dopplerFlowAt, spectralDopplerSample, ivcDiameterFactor, mmodeSample, drawEchoView, drawSpectralDoppler, mount
   });
 })();
