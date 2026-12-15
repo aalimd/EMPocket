@@ -3128,3 +3128,11 @@
   .cu-echo-slider input[type="range"] { width: 88px; }
   .cu-echo-quality .cu-btn { min-height: 36px; }
 }
+
+/* Echo quality round 2: normal-vs-case compare grid */
+.cu-together-echo-grid { display: grid; gap: 8px; }
+.cu-together-echo-grid.is-compare { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cu-echo-tile.is-normal { border-color: rgba(52, 211, 153, 0.45); }
+@media (max-width: 860px) {
+  .cu-together-echo-grid.is-compare { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
