@@ -569,7 +569,21 @@
         const actual = new URL(worker.scriptURL), expected = new URL('./sw.js', location.href);
         return actual.origin === expected.origin && actual.pathname === expected.pathname;
     }
-    let offlineStatus = ('serviceWorker' in navigator && isAppWorker(navigator.serviceWorker.controller)) ? 'Ready for offline use' :
+    /* Honest offline scope: the worker precaches the core shell only. The
+       recorded ECGs, cardiac atlas and Vector/POCUS lab are LAZY_ASSETS in
+       sw.js and reach the cache only when visited online or downloaded with
+       the explicit control below, so the status never claims them early. */
+    const OFFLINE_SECTIONS = [
+        { id: 'recordings', label: 'Recorded ECGs', assets: ['./assets/ecg-recordings.js?v=20261215-atlas-v147'] },
+        { id: 'atlas', label: 'Cardiac 3D atlas', assets: ['./assets/cardiac-atlas.css?v=20261215-atlas-v147', './assets/cardiac-atlas.js?v=20261215-atlas-v147', './assets/cardiac-atlas-reference-data.js?v=20261215-atlas-v147', './assets/cardiac-cycle.js?v=20261215-atlas-v147', './assets/cardiac-atlas-model.js?v=20261215-atlas-v147'] },
+        { id: 'lab', label: 'Cardiac Vector & POCUS Lab', assets: ['./assets/ecg-culprit.css?v=20261215-atlas-v147', './assets/ecg-culprit.js?v=20261215-atlas-v147'] }
+    ];
+    /* Must match CACHE_VERSION in sw.js; a test pins the pair together. */
+    const OFFLINE_CACHE_VERSION = 'v346';
+    function offlineCacheName() {
+        return 'em-cps-scope-' + encodeURIComponent(new URL('./', location.href).pathname) + '-' + OFFLINE_CACHE_VERSION;
+    }
+    let offlineStatus = ('serviceWorker' in navigator && isAppWorker(navigator.serviceWorker.controller)) ? 'Core ready offline · extras not downloaded yet' :
         ('serviceWorker' in navigator ? 'Offline setup pending' : 'Offline setup unavailable');
     const PATIENT_CONTEXTS = {
         pediatric: ['pediatric-fever', 'pediatric-respiratory-distress', 'airway-stridor', 'fever', 'rash', 'seizures', 'abdominal-pain', 'headache'],
@@ -779,6 +793,163 @@
         const badge = document.getElementById('offlineStatus');
         if (badge) badge.textContent = status;
     }
+    async function offlineSectionStatus() {
+        const sections = OFFLINE_SECTIONS.map(section => ({ id: section.id, label: section.label, ready: false, cached: 0, total: section.assets.length }));
+        if (!('caches' in window)) return { supported: false, sections: sections, allReady: false };
+        try {
+            const cache = await caches.open(offlineCacheName());
+            for (let i = 0; i < OFFLINE_SECTIONS.length; i++) {
+                for (const asset of OFFLINE_SECTIONS[i].assets) {
+                    if (await cache.match(new URL(asset, location.href).href)) sections[i].cached++;
+                }
+                sections[i].ready = sections[i].cached === sections[i].total;
+            }
+        } catch (e) { return { supported: false, sections: sections, allReady: false }; }
+        return { supported: true, sections: sections, allReady: sections.every(section => section.ready) };
+    }
+    async function refreshOfflineStatus() {
+        if (!('serviceWorker' in navigator) || !isAppWorker(navigator.serviceWorker.controller)) return offlineStatus;
+        const status = await offlineSectionStatus();
+        setOfflineStatus(status.allReady
+            ? 'Ready for offline use — including recordings, atlas and lab'
+            : 'Core ready offline · recordings, atlas and lab not downloaded yet');
+        return offlineStatus;
+    }
+    let offlineDownloadController = null;
+    /* Downloads only the missing lazy assets, one by one. A failure keeps
+       every asset already cached and is reported for retry; cancelling stops
+       further downloads without touching the existing cache. */
+    async function downloadOfflineExtras(onProgress) {
+        const before = await offlineSectionStatus();
+        if (!before.supported) return { done: 0, total: 0, failed: ['offline cache unavailable'], cancelled: false };
+        const cache = await caches.open(offlineCacheName());
+        const missing = [];
+        for (const section of OFFLINE_SECTIONS) {
+            for (const asset of section.assets) {
+                const url = new URL(asset, location.href).href;
+                if (!(await cache.match(url))) missing.push(url);
+            }
+        }
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        offlineDownloadController = controller;
+        let done = 0;
+        const failed = [];
+        for (const url of missing) {
+            if (controller && controller.signal.aborted) break;
+            try {
+                const response = await fetch(url, controller ? { signal: controller.signal } : undefined);
+                const type = (response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
+                const typeOk = url.includes('.css?') ? type === 'text/css' : /^(application|text)\/(x-)?(java|ecma)script$/.test(type);
+                if (!response.ok || !typeOk) throw new Error('download failed');
+                await cache.put(url, response.clone());
+                done++;
+            } catch (e) {
+                if (controller && controller.signal.aborted) break;
+                failed.push(url);
+            }
+            if (onProgress) onProgress({ done: done, total: missing.length, failed: failed.length });
+        }
+        const cancelled = !!(controller && controller.signal.aborted);
+        if (offlineDownloadController === controller) offlineDownloadController = null;
+        await refreshOfflineStatus();
+        return { done: done, total: missing.length, failed: failed, cancelled: cancelled };
+    }
+    function cancelOfflineDownload() {
+        if (offlineDownloadController) offlineDownloadController.abort();
+    }
+    /* Shared Library/Settings panel: per-section truth, one download action,
+       visible progress, safe cancel and retry of only what is missing. */
+    function bindOfflinePanel(root) {
+        const panel = root && root.querySelector ? root.querySelector('[data-offline-panel]') : null;
+        if (!panel || panel.dataset.offlineBound) return;
+        panel.dataset.offlineBound = '1';
+        panel.innerHTML = '<div class="offline-panel"><p class="offline-panel-status" role="status">Checking offline downloads…</p>' +
+            '<ul class="offline-sections"></ul>' +
+            '<div class="offline-actions"><button type="button" class="design-action" data-offline-download>Download all for offline</button>' +
+            '<button type="button" class="design-action" data-offline-cancel hidden>Cancel download</button></div>' +
+            '<progress class="offline-progress" max="1" value="0" hidden aria-label="Offline download progress"></progress>' +
+            '<p class="offline-panel-note">The core library works offline after setup. Recorded ECGs, the cardiac atlas and the Vector/POCUS lab are larger extras: download them here while connected if you want them offline too. A partial download keeps what finished; retry only fetches what is missing.</p></div>';
+        const statusEl = panel.querySelector('.offline-panel-status');
+        const listEl = panel.querySelector('.offline-sections');
+        const downloadBtn = panel.querySelector('[data-offline-download]');
+        const cancelBtn = panel.querySelector('[data-offline-cancel]');
+        const progressEl = panel.querySelector('.offline-progress');
+        let attempted = false;
+        async function draw(message) {
+            const status = await offlineSectionStatus();
+            listEl.innerHTML = status.sections.map(section =>
+                '<li><span>' + esc(section.label) + '</span><strong>' + (section.ready ? 'Ready offline' : 'Not downloaded') + '</strong></li>').join('');
+            downloadBtn.hidden = status.allReady;
+            downloadBtn.textContent = attempted && !status.allReady ? 'Retry download' : 'Download all for offline';
+            statusEl.textContent = message || (!status.supported
+                ? 'Offline downloads are unavailable in this browser. Content stays available while connected.'
+                : status.allReady ? 'Everything is downloaded for offline use.'
+                : 'Some sections are not downloaded yet. They need a connection until you download them.');
+            return status;
+        }
+        downloadBtn.addEventListener('click', async () => {
+            attempted = true;
+            downloadBtn.disabled = true;
+            cancelBtn.hidden = false;
+            progressEl.hidden = false;
+            progressEl.value = 0;
+            statusEl.textContent = 'Downloading offline extras…';
+            const result = await downloadOfflineExtras(progress => {
+                progressEl.max = Math.max(1, progress.total);
+                progressEl.value = progress.done + progress.failed;
+                statusEl.textContent = 'Downloading offline extras… ' + progress.done + ' of ' + progress.total + ' files' + (progress.failed ? ' · ' + progress.failed + ' failed' : '');
+            });
+            cancelBtn.hidden = true;
+            progressEl.hidden = true;
+            downloadBtn.disabled = false;
+            await draw(result.cancelled
+                ? 'Download cancelled. Finished files stay available offline; download again to fetch the rest.'
+                : result.failed.length
+                    ? 'Download incomplete: ' + result.failed.length + ' file(s) could not be fetched. What finished stays cached — reconnect and retry.'
+                    : 'Everything is downloaded for offline use.');
+        });
+        cancelBtn.addEventListener('click', cancelOfflineDownload);
+        draw();
+    }
+    /* Progress lives only on this device. Warn at the first save/completion
+       and again after every ten further recorded items, always dismissible
+       and always with the export route one tap away. Reminder state is its
+       own small free-app key and is deliberately not part of the backup. */
+    const BACKUP_REMINDER_KEY = 'em-cps-backup-reminder-v1';
+    function backupReminderState() {
+        try {
+            const value = JSON.parse(localStorage.getItem(BACKUP_REMINDER_KEY) || '{}');
+            return { lastShownAt: Number(value.lastShownAt) || 0 };
+        } catch (e) { return { lastShownAt: 0 }; }
+    }
+    function progressItemCount() {
+        let count = reviewedIds().length + savedIds().length;
+        try {
+            const learning = learningStore && learningStore.loadLearning ? learningStore.loadLearning() : {};
+            count += Object.keys(learning.notes || {}).length;
+        } catch (e) {}
+        try { count += Object.keys((window.STUDENT_LEARNING && window.STUDENT_LEARNING.read().ratings) || {}).length; } catch (e) {}
+        try { count += Object.keys((window.EM_LEARNING && window.EM_LEARNING.progress().cases) || {}).length; } catch (e) {}
+        return count;
+    }
+    function maybeShowBackupReminder() {
+        const count = progressItemCount();
+        if (!count) return false;
+        const state = backupReminderState();
+        if (state.lastShownAt && count < state.lastShownAt + 10) return false;
+        try { localStorage.setItem(BACKUP_REMINDER_KEY, JSON.stringify({ lastShownAt: count })); } catch (e) {}
+        if (stage.querySelector('[data-backup-reminder]')) return true;
+        const banner = document.createElement('section');
+        banner.className = 'backup-reminder';
+        banner.setAttribute('data-backup-reminder', '1');
+        banner.setAttribute('role', 'status');
+        banner.innerHTML = '<p><strong>Your progress is on this device only.</strong> Saved, reviews and notes are not synced. Export a backup copy so changing or losing this device does not lose them.</p>' +
+            '<div class="offline-actions"><a class="design-action" href="#learn~progress">Export a backup</a>' +
+            '<button type="button" class="design-action" data-backup-dismiss>Dismiss</button></div>';
+        banner.querySelector('[data-backup-dismiss]').addEventListener('click', () => banner.remove());
+        stage.prepend(banner);
+        return true;
+    }
     function orderedIds() {
         const seen = {};
         const out = [];
@@ -839,6 +1010,7 @@
         if (status) status.textContent = persisted ? 'Saved on this device.' : 'Could not save on this device. Your draft is still here.';
         if (persisted) note.dispatchEvent(new Event('note-saved'));
         toast(persisted ? 'Learning note saved.' : 'Could not save your note. Keep this page open or copy your draft.');
+        if (persisted) maybeShowBackupReminder();
         return persisted;
     }
     function dueIds() { return learningStore ? learningStore.dueIds() : []; }
@@ -862,7 +1034,7 @@
             [['home','Library','home'],['study','Learn','references'],['ecg','ECG','ecg'],['shift','Quick','first-minutes']].map(([key,label,icon]) =>
                 '<button type="button" class="side-item" data-nav="'+key+'" title="'+label+'" aria-label="'+label+'"><i class="ico" aria-hidden="true">'+(key==='home'?GROUP_SVG.home:semanticSvg(SEMANTIC_ICONS[icon] || SEMANTIC_ICONS.generic))+'</i>'+label+'</button>').join('') +
             '<div class="side-divider"></div><div class="side-sec-head">Clinical tools</div><div class="side-secondary">' +
-            [['#calc','doses','Calculators &amp; scores'],['#library~saved','saved','Saved topics'],['#learn~progress','hypertrophy','Progress &amp; backup'],['#settings','ecg-how','Settings &amp; offline']].map(([href,ico,label]) =>
+            [['#calc','doses','Calculators &amp; scores'],['#library~saved','saved','Saved'],['#learn~progress','hypertrophy','Progress'],['#settings','ecg-how','Settings &amp; offline']].map(([href,ico,label]) =>
                 '<a class="side-btn" href="'+href+'">'+secIco(ico)+'<span>'+label+'</span></a>').join('') +
             '</div>';
     }
@@ -1194,9 +1366,10 @@
             '<span class="study-kicker">' + semanticSvg(SEMANTIC_ICONS['generic'], 'kicker-svg') + ' THE EM POCKET · CLINICAL REFERENCE</span>' +
             '<h1>Library</h1>' +
             '<p>Chief-complaint pathways and high-risk diagnosis guides organized for bedside scan and structured mastery.</p>' +
-            '<div class="home-meta"><span><span class="meta-dot' + (offlineStatus === 'Ready for offline use' ? ' online' : '') + '"></span><strong>' + DATA.length + '</strong> topics (' + presTotal + ' pathways · ' + dxTotal + ' dx)</span>' +
+            '<div class="home-meta"><span><span class="meta-dot' + (offlineStatus.indexOf('Ready for offline use') === 0 || offlineStatus.indexOf('Core ready offline') === 0 ? ' online' : '') + '"></span><strong>' + DATA.length + '</strong> topics (' + presTotal + ' pathways · ' + dxTotal + ' dx)</span>' +
             '<span class="lib-status-quiet" id="offlineStatus">' + esc(offlineStatus) + '</span>' +
             '<span class="lib-status-quiet" data-connection-status role="status">' + esc(connectionStatus()) + '</span></div>' +
+            '<div data-offline-panel></div>' +
             '</div></div></section>' +
             '<section class="presentation-library" id="presentationLibrary" aria-labelledby="presentationLibraryTitle" tabindex="-1">' +
             '<div class="library-head"><div><h2 id="presentationLibraryTitle"><span class="sec-inline-ico" aria-hidden="true">' + semanticSvg(SEMANTIC_ICONS['generic'], 'badge-svg') + '</span> Clinical index</h2><p>' + visibleCount + ' of ' + DATA.length + ' · ' + reviewedTotal + ' reviewed <span class="lib-prog" aria-hidden="true"><i style="width:' + pctReviewed + '%"></i></span></p></div>' +
@@ -1218,6 +1391,8 @@
             (groupsHtml || '<div class="empty-filter"><h3>No matching topics</h3><p>Clear the filters to return to the full library.</p></div>') +
             '</div></div></section>';
         bindCards(stage);
+        bindOfflinePanel(stage);
+        refreshOfflineStatus();
         stage.querySelectorAll('[data-browse-library]').forEach(btn => btn.addEventListener('click', (e) => {
             if (btn.tagName === 'A') e.preventDefault();
             const library = document.getElementById('presentationLibrary');
@@ -1317,17 +1492,17 @@
     function renderStudy(view, opts) {
         currentId = null;
         const nav = (opts && opts.nav) || 'study';
-        const title = (opts && opts.title) || 'Study';
+        const title = (opts && opts.title) || (view === 'saved' ? 'Saved' : view && view.indexOf('case') === 0 ? 'Short case' : 'Due today');
         if (nav === 'home') { recordBackContext('library', '#library~saved'); markActive(null); }
         else { recordBackContext('study', location.hash || '#study~due'); markActive('study'); }
         syncNav(nav); setTitle(title);
-        setStageContext((opts && opts.stageContext) || 'Personal study space');
+        setStageContext((opts && opts.stageContext) || 'Your learning');
         if(view&&view.indexOf('case-')===0){const i=window.STUDENT_LEARNING.cases.findIndex(c=>c.id===view.slice(5));if(i>=0)caseCursor=i;view='case';}
         const chosen = view === 'saved' ? 'saved' : view === 'case' ? 'case' : 'due';
         const body = chosen === 'case' ? caseHtml() :
-            '<section class="study-page"><div class="study-page-head">' + backButtonHtml('data-home="1"') + '<span class="study-kicker">PERSONAL STUDY SPACE</span><h1>' + (chosen === 'due' ? 'Review queue' : 'Saved topics') + '</h1><p>' + (chosen === 'due' ? 'Topics return after 1, 3, 7, and 14 days of review. Complete a review to move it to the next interval.' : 'Use saved topics for weak areas, upcoming rotations, or cases you want to discuss.') + '</p></div>' +
-            topicListHtml(chosen === 'due' ? dueIds() : savedIds(), chosen === 'due' ? 'Nothing is due yet. Mark a topic reviewed to start its spaced-review schedule.' : 'No saved topics yet. Save one from any presentation.') + '</section>';
-        const tabsHtml = nav === 'home' ? '' : '<nav class="study-tabs" aria-label="Personal study navigation"><a href="#learn~practice">Practice</a><a href="#learn~visuals">Visuals</a><a href="#learn~skills">Preparation</a><button type="button" data-study="due"' + (chosen === 'due' ? ' aria-current="page"' : '') + ' class="' + (chosen === 'due' ? 'active' : '') + '" aria-label="Review queue">Review <span>' + dueIds().length + '</span></button><button type="button" data-study="saved"' + (chosen === 'saved' ? ' aria-current="page"' : '') + ' class="' + (chosen === 'saved' ? 'active' : '') + '" aria-label="Saved topics">Saved</button><a href="#learn~progress">Progress</a></nav>';
+            '<section class="study-page"><div class="study-page-head">' + backButtonHtml('data-home="1"') + '<span class="study-kicker">YOUR LEARNING</span><h1>' + (chosen === 'due' ? 'Due today' : 'Saved') + '</h1><p>' + (chosen === 'due' ? 'Topics return after 1, 3, 7, and 14 days of review. Complete a review to move it to the next interval.' : 'Use Saved for weak spots, upcoming rotations, or cases you want to discuss.') + '</p></div>' +
+            topicListHtml(chosen === 'due' ? dueIds() : savedIds(), chosen === 'due' ? 'Nothing is due yet. Mark a topic reviewed to start its spaced-review schedule.' : 'Nothing in Saved yet. Save a topic from any presentation.') + '</section>';
+        const tabsHtml = nav === 'home' ? '' : '<nav class="study-tabs" aria-label="Learning navigation"><a href="#learn~practice">Practice</a><a href="#learn~visuals">Visuals</a><a href="#learn~skills">Preparation</a><button type="button" data-study="due"' + (chosen === 'due' ? ' aria-current="page"' : '') + ' class="' + (chosen === 'due' ? 'active' : '') + '" aria-label="Due today">Due today <span>' + dueIds().length + '</span></button><button type="button" data-study="saved"' + (chosen === 'saved' ? ' aria-current="page"' : '') + ' class="' + (chosen === 'saved' ? 'active' : '') + '" aria-label="Saved">Saved</button><a href="#learn~progress">Progress</a></nav>';
         stage.innerHTML = tabsHtml + body;
         stage.querySelectorAll('[data-home]').forEach(btn => btn.addEventListener('click', goBack));
         stage.querySelectorAll('[data-study]').forEach(btn => btn.addEventListener('click', () => showStudy(btn.dataset.study)));
@@ -1341,7 +1516,7 @@
         if(chooseCase)chooseCase.addEventListener('change',()=>{caseCursor=Number(chooseCase.value);renderStudy('case');});
         const retryCase=stage.querySelector('[data-retry-case]');
         if(retryCase)retryCase.addEventListener('click',()=>renderStudy('case'));
-        announce(nav === 'home' ? title : 'Study: ' + chosen);
+        announce(chosen === 'due' ? 'Due today' : chosen === 'saved' ? 'Saved' : 'Short case');
         window.scrollTo({ top: 0 });
         stage.focus({ preventScroll: true });
     }
@@ -2109,6 +2284,7 @@
             const days = result.plan ? REVIEW_INTERVALS[Math.max(0, Number(result.plan.stage) - 1)] : 1;
             const message = alreadyScheduled ? 'Review complete — next review in ' + days + ' days.' : 'Reviewed — it will return in 1 day.';
             toast(message + (result.persisted ? '' : ' Saved for this session only.'));
+            if (result.persisted) maybeShowBackupReminder();
         });
         const saveTopic = document.getElementById('saveTopic');
         if (saveTopic) saveTopic.addEventListener('click', () => {
@@ -2117,7 +2293,8 @@
             saveTopic.classList.toggle('active', saved);
             saveTopic.setAttribute('aria-pressed', String(saved));
             saveTopic.innerHTML = saveButtonContent(saved);
-            toast((saved ? 'Saved to your study list.' : 'Removed from saved topics.') + (persisted ? '' : ' This change lasts for this session only.'));
+            toast((saved ? 'Saved.' : 'Removed from Saved.') + (persisted ? '' : ' This change lasts for this session only.'));
+            if (saved && persisted) maybeShowBackupReminder();
         });
         const saveNote = document.getElementById('saveNote');
         if (saveNote) saveNote.addEventListener('click', saveCurrentNote);
@@ -2381,6 +2558,7 @@
             const days = result.plan ? REVIEW_INTERVALS[Math.max(0, Number(result.plan.stage) - 1)] : 1;
             const message = alreadyScheduled ? 'Review complete — next review in ' + days + ' days.' : 'Reviewed — it will return in 1 day.';
             toast(message + (result.persisted ? '' : ' Saved for this session only.'));
+            if (result.persisted) maybeShowBackupReminder();
         });
         const saveTopic = document.getElementById('saveTopic');
         if (saveTopic) saveTopic.addEventListener('click', function () {
@@ -2389,7 +2567,8 @@
             saveTopic.classList.toggle('active', saved);
             saveTopic.setAttribute('aria-pressed', String(saved));
             saveTopic.innerHTML = saveButtonContent(saved);
-            toast((saved ? 'Saved to your study list.' : 'Removed from saved topics.') + (persisted ? '' : ' This change lasts for this session only.'));
+            toast((saved ? 'Saved.' : 'Removed from Saved.') + (persisted ? '' : ' This change lasts for this session only.'));
+            if (saved && persisted) maybeShowBackupReminder();
         });
         const saveNote = document.getElementById('saveNote');
         if (saveNote) saveNote.addEventListener('click', saveCurrentNote);
@@ -2556,13 +2735,13 @@
             trigger.disabled = true;
             trigger.textContent = 'Loading atlas…';
             try {
-                await import('./cardiac-atlas-reference-data.js?v=20261214-atlas-v146');
-                await import('./cardiac-cycle.js?v=20261214-atlas-v146');
-                await import('./cardiac-atlas-model.js?v=20261214-atlas-v146');
-                await import('./cardiac-atlas.js?v=20261214-atlas-v146');
+                await import('./cardiac-atlas-reference-data.js?v=20261215-atlas-v147');
+                await import('./cardiac-cycle.js?v=20261215-atlas-v147');
+                await import('./cardiac-atlas-model.js?v=20261215-atlas-v147');
+                await import('./cardiac-atlas.js?v=20261215-atlas-v147');
                 if (!window.CARDIAC_ATLAS) throw new Error('Cardiac atlas unavailable');
                 if (trigger.isConnected) window.CARDIAC_ATLAS.open(trigger);
-            } catch (error) { toast('Cardiac atlas could not load. Refresh and try again.'); }
+            } catch (error) { toast('Cardiac atlas could not load. If you are offline it may not be downloaded yet: reconnect, use Download all for offline in Settings, then try again.'); }
             finally { trigger.disabled = false; trigger.textContent = 'Open atlas'; }
         });
         stage.querySelectorAll('[data-ecg-panel]').forEach(function (select) {
@@ -2666,7 +2845,7 @@
                 '<div style="max-width:360px;width:100%;text-align:center;padding:32px 24px">' +
                 '<p class="cu-kicker" style="margin-bottom:12px">THE EM POCKET · EMERGENT CARDIOLOGY WORKSTATION</p>' +
                 '<h1 style="font-size:1.35rem;margin:0 0 6px">Cardiac Vector &amp; POCUS Lab</h1>' +
-                '<p style="color:var(--ink-soft);margin:0 0 20px;font-size:.88rem">This section is under review. Enter the access code to continue.</p>' +
+                '<p style="color:var(--ink-soft);margin:0 0 20px;font-size:.88rem">This advanced lab is still under review, so it needs a session access code before it opens. The code unlocks it for this browser session only.</p>' +
                 '<form data-cu-gate autocomplete="off" style="display:flex;flex-direction:column;gap:12px;align-items:center">' +
                 '<label for="cu-gate-input" class="sr-only">Access code</label>' +
                 '<input id="cu-gate-input" type="password" inputmode="numeric" maxlength="6" placeholder="Access code" aria-label="Access code" ' +
@@ -2698,7 +2877,7 @@
         const host = stage.querySelector('.ecg-culprit-host');
         const requestedHash = location.hash;
         try {
-            await import('./ecg-culprit.js?v=20261214-atlas-v146');
+            await import('./ecg-culprit.js?v=20261215-atlas-v147');
             if (location.hash !== requestedHash || !host || !host.isConnected) return;
             if (!window.ECG_CULPRIT) throw new Error('Cardiac Vector & POCUS Lab unavailable');
             const modes = ['explore', 'course', 'cases', 'drill', 'challenge'];
@@ -2709,7 +2888,7 @@
         } catch (error) {
             if (location.hash !== requestedHash) return;
             console.error('Cardiac Vector & POCUS Lab could not open', error);
-            stage.innerHTML = '<section role="alert"><h1>Cardiac Vector &amp; POCUS Lab could not open</h1><p>Reload to try again. Your saved progress will be kept.</p><button type="button" data-culprit-reload>Reload Workstation</button><button type="button" data-culprit-home>Back to library</button></section>';
+            stage.innerHTML = '<section role="alert"><h1>Cardiac Vector &amp; POCUS Lab could not open</h1><p>If you are offline, the lab may not be downloaded yet. Reconnect, use Download all for offline in Settings, then reload. Your saved progress will be kept.</p><button type="button" data-culprit-reload>Reload Workstation</button><a href="#settings">Settings &amp; offline download</a><button type="button" data-culprit-home>Back to library</button></section>';
             stage.querySelector('[data-culprit-reload]').onclick = () => location.reload();
             stage.querySelector('[data-culprit-home]').onclick = showHome;
         }
@@ -2737,7 +2916,7 @@
             else window.EM_LEARNING.mount(stage,target||'practice');
             announce('Learning workspace');
         }
-        else if (id === 'library') { if (target === 'saved') { recordBackContext('library', '#library~saved'); renderStudy('saved', { nav: 'home', title: 'Saved topics', stageContext: 'Saved topics in your library' }); } else renderHome(preservePosition); }
+        else if (id === 'library') { if (target === 'saved') { recordBackContext('library', '#library~saved'); renderStudy('saved', { nav: 'home', title: 'Saved', stageContext: 'Saved in your library' }); } else renderHome(preservePosition); }
         else if (id === 'ecg-hub' && design) { recordBackContext('ecg'); currentId=null; syncNav('ecg'); setTitle('ECG'); setStageContext('ECG learning'); design.ecg(); }
         else if (id === 'study') renderStudy(target || 'due');
         else if (id === 'shift' || id === 'quick') renderShift(target);
@@ -2924,6 +3103,14 @@
             });
             pop.addEventListener('pointercancel', () => { pendingHit = null; });
             pop.addEventListener('click', (e) => {
+                const example = e.target.closest('[data-search-example]');
+                if (example) {
+                    const input = document.getElementById('searchInput');
+                    input.value = example.dataset.searchExample;
+                    runSearch(input.value);
+                    input.focus();
+                    return;
+                }
                 const btn = e.target.closest('.res-item[data-id]');
                 if (!btn || e.detail > 0) return; /* pointer taps handled above */
                 hideSearchResults(pop);
@@ -3005,6 +3192,16 @@
         return results.slice();
     }
 
+    const SEARCH_EXAMPLES = ['blue lips', 'Wellens', 'adrenaline dose', '12 kg', 'cannot breathe', 'HEART'];
+    function showSearchExamples(pop) {
+        pop.innerHTML = '<div class="res-item res-empty"><div class="r-sub">Try a symptom, finding, dose or score:</div>' +
+            '<div class="search-examples">' + SEARCH_EXAMPLES.map(example =>
+                '<button type="button" class="chip" data-search-example="' + esc(example) + '">' + esc(example) + '</button>').join('') + '</div></div>';
+        pop.style.display = 'block';
+        const input = document.getElementById('searchInput');
+        if (input) input.setAttribute('aria-expanded', 'true');
+        clearAnnouncement();
+    }
     function runSearch(q) {
         const pop = ensureResultsPop();
         searchCursor = -1;
@@ -3012,7 +3209,8 @@
         if (input) input.removeAttribute('aria-activedescendant');
         const clearBtn = document.getElementById('searchClearBtn');
         if (clearBtn) clearBtn.hidden = !q;
-        if (!q || q.length < 2) { hideSearchResults(pop); clearAnnouncement(); return; }
+        if (!q) { showSearchExamples(pop); return; }
+        if (q.length < 2) { hideSearchResults(pop); clearAnnouncement(); return; }
         const allHits=findSearchHits(q);
         const hits=allHits.slice(0,12);
         /* A query that carries a body weight ("12 kg") offers the weight-based
@@ -3724,7 +3922,9 @@
         let searchPending = false;
         input.addEventListener('focus', () => {
             const value = input.value.trim();
-            if (value.length < 2 || document.querySelector('dialog[open]')) return;
+            if (document.querySelector('dialog[open]')) return;
+            if (!value) { runSearch(''); return; }
+            if (value.length < 2) return;
             clearTimeout(searchTimer);
             searchPending = false;
             runSearch(value);
@@ -3855,9 +4055,9 @@
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 const hadController = isAppWorker(navigator.serviceWorker.controller);
-                navigator.serviceWorker.register('./sw.js?v=20261214-atlas-v146').then((registration) => {
+                navigator.serviceWorker.register('./sw.js?v=20261215-atlas-v147').then((registration) => {
                     navigator.serviceWorker.ready.then((ready) => {
-                        if (ready.scope === new URL('./', location.href).href) setOfflineStatus('Ready for offline use');
+                        if (ready.scope === new URL('./', location.href).href) refreshOfflineStatus();
                     });
                     const applyUpdate = () => {
                         if(window.POCKET_DESIGN && !window.POCKET_DESIGN.beforeRoute(() => window.location.reload()))return;
@@ -3882,7 +4082,7 @@
                     });
                     navigator.serviceWorker.addEventListener('controllerchange', () => {
                         if (!isAppWorker(navigator.serviceWorker.controller)) return;
-                        setOfflineStatus('Ready for offline use');
+                        refreshOfflineStatus();
                         if (hadController) toast('Offline content updated. Refresh to use the latest interface.');
                     });
                 }).catch(function () {
@@ -3893,7 +4093,7 @@
         }
     }
 
-    window.EM_POCKET_UI = { stage, esc, highlightMatch, dueIds, savedIds, reviewedIds, noteFor, saveCurrentNote, toast, findSearchHits, setStageContext, syncNav, showDisclaimer, openReadingPanel, closeReadingPanel, validateModuleContracts, reportBootContracts, MODULE_CONTRACTS, ROUTE_REGISTRY, safeApplyRoute, connectionStatus, get offlineStatus(){return offlineStatus;} };
+    window.EM_POCKET_UI = { stage, esc, highlightMatch, dueIds, savedIds, reviewedIds, noteFor, saveCurrentNote, toast, findSearchHits, setStageContext, syncNav, showDisclaimer, openReadingPanel, closeReadingPanel, validateModuleContracts, reportBootContracts, MODULE_CONTRACTS, ROUTE_REGISTRY, safeApplyRoute, connectionStatus, bindOfflinePanel, offlineSectionStatus, downloadOfflineExtras, maybeShowBackupReminder, get offlineStatus(){return offlineStatus;} };
     if (document.readyState !== 'complete') {
         document.addEventListener('DOMContentLoaded', init);
     } else {
