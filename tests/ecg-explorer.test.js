@@ -83,3 +83,25 @@ test('new Culprit OMI cases satisfy limb identities, anatomical signatures and P
  assert.equal(X.gradeStGrid({I:'up',II:'down',III:'down',aVL:'up',aVF:'down',V2:'up'},X.build('south-african-flag',true)).matched,12);
  assert.ok(X.gradeStGrid({V2:'down'},X.build('anterior-stemi',true)).matched<12);
 });
+test('old-inferior-q models deep inferior Q waves in II/III/aVF and bounds Finding 0 to Q wave',()=>{
+ const item=X.build('old-inferior-q',false),C=context.window.ECG_CURRICULUM,data=C.stripData('old-inferior-q');
+ assert.equal(item.findings[0].targets.length,3);
+ for(const [x,y,w,h]of item.findings[0].targets){
+  assert.ok(h>30&&h<90,'Inferior Q wave highlight should frame Q rather than tall R wave (got h='+h+')');
+ }
+ const minInQ=lead=>{
+  const lane=data.lanes.indexOf(lead),on=data.beats[0].on;
+  let lo=Infinity;for(let t=on;t<=on+48;t+=2)lo=Math.min(lo,C.voltage(t,data,lane));
+  return lo;
+ };
+ assert.ok(minInQ('II')<=-0.35,'lead II initial Q <= -0.35 mV');
+ assert.ok(minInQ('III')<=-0.35,'lead III initial Q <= -0.35 mV');
+ assert.ok(minInQ('aVF')<=-0.35,'lead aVF initial Q <= -0.35 mV');
+ for(let t=480;t<=620;t+=2){
+  const v=l=>C.voltage(t,data,data.lanes.indexOf(l));
+  assert.ok(Math.abs(v('II')-v('I')-v('III'))<1e-9,'Einthoven during inferior Q beat');
+  assert.ok(Math.abs(v('aVR')+(v('I')+v('II'))/2)<1e-9,'Goldberger aVR');
+  assert.ok(Math.abs(v('aVL')-(v('I')-v('II')/2))<1e-9,'Goldberger aVL');
+  assert.ok(Math.abs(v('aVF')-(v('II')-v('I')/2))<1e-9,'Goldberger aVF');
+ }
+});

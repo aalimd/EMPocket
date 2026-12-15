@@ -192,7 +192,7 @@
   coreLesson('Contiguous lateral changes','I/aVL/V4–V6 show depressed ST and inverted T. These findings support an ischemia differential but are not specific.','I aVL V4 V5 V6','st'),
   coreLesson('NSTEMI is not an ECG-only label','Symptoms, troponin and serial assessment determine the diagnosis. A normal ECG also cannot exclude ACS.','V4 V5 V6','t')],true,'acs');
  core('old-inferior-q','Inferior Q-wave pattern','Ischemia','Broad inferior Q waves without acute ST elevation in this synthetic comparison pattern.',[
-  coreLesson('Inferior Q waves','Initial negative deflections last about 40 ms in the inferior views; assess depth, duration and distribution together.','II III aVF','qrs'),
+  coreLesson('Inferior Q waves','Initial negative deflections last about 40 ms in the inferior views; assess depth, duration and distribution together.','II III aVF','q'),
   coreLesson('Age cannot be proven by ECG alone','This example has an isoelectric ST segment. Q waves do not establish infarct timing; compare prior ECGs and exclude mimics.','II III aVF','st')],true,'acs');
  core('limb-reversal','Right/left arm electrode reversal','Technical pitfalls','A normal underlying model displayed after swapping right- and left-arm electrodes.',[
   coreLesson('Unexpected limb polarities','I is inverted, II/III swap, and aVR/aVL swap. The transformed leads still obey their algebraic identities.','I II III aVR aVL','rhythm'),
@@ -440,7 +440,7 @@
    let shape=[[0,0],[w*.18,q],[w*.4,r],[w*.72,s],[w,0]];
    if(k==='lafb'||k==='lpfb')shape=[[0,0],[18,q],[56,r],[80,s],[w,0]];
    if(k==='old-inferior-q'&&limb){
-    const initial=project(.42,225,lead);
+    const initial=project(.44,270,lead);
     shape=[[0,0],[10,initial],[38,initial],[48,0],[66,r],[92,s],[w,0]];
    }
    if(b.paced){shape=[[0,0],[35,.25],[88,1.10],[125,.35],[160,0]];ta=-.3;}
@@ -483,6 +483,7 @@
    const b=data.beats.find(b=>b.on>=cell.start+220&&b.on+b.qt<cell.start+cell.duration);
    let a=b.on,z=b.on+b.qrs;
    if(f.part==='p'){a=b.on-160;z=b.on-20;}
+   if(f.part==='q'){a=b.on;z=b.on+48;}
    if(f.part==='st'){a=b.on+b.qrs;z=a+80;}
    if(f.part==='t'){a=b.on+b.qrs+70;z=b.on+b.qt;}
    if(f.part==='rhythm'){a=cell.start+20;z=cell.start+cell.duration-20;}

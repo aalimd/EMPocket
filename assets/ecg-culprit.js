@@ -4636,7 +4636,7 @@
       const legacyCol = alertInfo.cssClass === 'is-stemi' ? 'is-hit' : '';
       const legacyTxt = alertInfo.cssClass === 'is-stemi' ? 'Met (Contiguous STE)' : (state.mimic !== 'none' ? 'False-Pos Risk' : 'MISSED (False Neg)');
       const udmiCol = (alertInfo.cssClass === 'is-stemi' || isEquiv || alertInfo.cssClass === 'is-rep') ? 'is-hit' : (isSec ? 'is-warn' : '');
-      const udmiTxt = alertInfo.cssClass === 'is-stemi' ? 'Met (Primary MI)' : isEquiv ? '2025 STEMI-Equivalent' : alertInfo.cssClass === 'is-rep' ? 'High-Risk Reperfused' : isSec ? 'Secondary MI (Demand)' : 'Monitor / Non-OMI';
+      const udmiTxt = udmiBadgeLabel(alertInfo, ecg, model, state);
       const hasRwma = model.segStates.some(s => ['akinetic', 'dyskinetic', 'hypokinetic'].includes(s.motion));
       const pocusTxt = state.mimic === 'takotsubo' ? 'Global Apical Balloon' : hasRwma ? `Focal Deficit (${model.lvef}%)` : `Preserved (${model.lvef}%)`;
 
@@ -6221,9 +6221,18 @@
     };
   }
 
+  function udmiBadgeLabel(alertInfo, ecg, model, s) {
+    const isEquiv = alertInfo.cssClass === 'is-trap' && model.occ.size > 0 && s.reperfusion === 'occluded';
+    const isSec = s.mimic === 'none' && model.occ.size === 0 && s.subendocardial >= 0.45;
+    if (alertInfo.cssClass === 'is-stemi') return 'Met (Primary MI)';
+    if (isEquiv) return '2025 STEMI-Equivalent';
+    if (alertInfo.cssClass === 'is-rep') return ecg.repPhaseMode === 'completed' ? 'Completed / Evolved MI' : 'High-Risk Reperfused';
+    return isSec ? 'Secondary MI (Demand)' : 'Monitor / Non-OMI';
+  }
+
   window.ECG_CULPRIT = Object.freeze({
     SEGMENTS, CULPRITS, PRESET_GROUPS, ALL_PRESETS, NARRATIVES, COURSE_MODULES, SHIFT_CASES, LOOKALIKES,
     PATIENT_PROFILES, CAM_GANTRY_NOTES, LEAD_MIRRORS, LEAD_SEGMENTS, SEGMENT_LEADS, ECHO_CHAMBER_LABELS, ECHO_VIEWS, ECHO_VIEW_LABELS, togetherLeadFor, togetherViewFor,
-    computeModel, ecgForState, evaluateClinicalAlert, computeOmiMetrics, computeSalvageInfo, getTraineeLens, buildChallengeSet, leadWaveformSample, systolicCutoff, systolicFraction, computeCardiacCycleSnapshot, echoGainClamp, echoDepthClamp, echoDepthScale, echoSpeckleOffset, echoSpeckleSegmentOffset, dopplerFlowAt, spectralDopplerSample, ivcDiameterFactor, mmodeSample, drawEchoView, drawSpectralDoppler, mount
+    computeModel, ecgForState, evaluateClinicalAlert, udmiBadgeLabel, computeOmiMetrics, computeSalvageInfo, getTraineeLens, buildChallengeSet, leadWaveformSample, systolicCutoff, systolicFraction, computeCardiacCycleSnapshot, echoGainClamp, echoDepthClamp, echoDepthScale, echoSpeckleOffset, echoSpeckleSegmentOffset, dopplerFlowAt, spectralDopplerSample, ivcDiameterFactor, mmodeSample, drawEchoView, drawSpectralDoppler, mount
   });
 })();

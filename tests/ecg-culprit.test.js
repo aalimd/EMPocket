@@ -597,7 +597,8 @@ test('clinical ECG accuracy: ramus high-lateral STE, isolated South African flag
         };
         const m = Culprit.computeModel(s);
         const e = Culprit.ecgForState(s, m);
-        return { s, m, e, o: Culprit.computeOmiMetrics(e, s), L: e.leads };
+        const a = Culprit.evaluateClinicalAlert(s, m, e);
+        return { s, m, e, a, o: Culprit.computeOmiMetrics(e, s), L: e.leads };
     };
 
     // 1. Ramus intermedius produces high-lateral STE + reciprocal inferior STD
@@ -652,4 +653,14 @@ test('clinical ECG accuracy: ramus high-lateral STE, isolated South African flag
     assert.ok(lvh.L.V3.sAmp <= -1.1 && lvh.L.V4.rAmp >= 1.5, 'LVH models smooth V3 deep S and V4 tall R transition');
     assert.ok(lvh.L.V2.st > lvh.L.V3.st && lvh.L.V3.st > lvh.L.V4.st && lvh.L.V4.st > lvh.L.V5.st,
         'LVH ST progression transitions smoothly from V2 discordant STE to V5 strain STD');
+
+    // 9. Completed anterior MI preset renders "Completed / Evolved MI" rather than "High-Risk Reperfused"
+    const compFull = evalPreset('completed-ant');
+    assert.equal(compFull.e.repPhaseMode, 'completed', 'completed-ant enters completed repPhaseMode');
+    assert.equal(Culprit.udmiBadgeLabel(compFull.a, compFull.e, compFull.m, compFull.s), 'Completed / Evolved MI');
+    const reperfS = { ...compFull.s, phase: 0.45, reperfusion: 'reperfused' };
+    const reperfM = Culprit.computeModel(reperfS);
+    const reperfE = Culprit.ecgForState(reperfS, reperfM);
+    const reperfA = Culprit.evaluateClinicalAlert(reperfS, reperfM, reperfE);
+    assert.equal(Culprit.udmiBadgeLabel(reperfA, reperfE, reperfM, reperfS), 'High-Risk Reperfused');
 });
