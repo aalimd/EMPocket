@@ -4147,8 +4147,7 @@
       mobAlertOpen: false,
       exploreFocus: ['heart-ecg', 'together', 'anatomy'].includes(opts.focus) ? opts.focus : 'heart-ecg', // heart-ecg | together | anatomy
       controlsOpen: false,
-      summaryTab: 'clinical', // clinical | maps | differential
-      telemetryOpen: false,
+      summaryTab: 'clinical', // clinical | differential
       criteriaOpen: false,
       extraViewsOpen: false,
       echoToolsOpen: false,
@@ -4673,7 +4672,7 @@
         </div>
         <details class="cu-criteria-drawer" data-studio-drawer="criteria"${state.criteriaOpen || isEquiv || omiMath.sgarbossaMet ? ' open' : ''}>
           <summary class="cu-criteria-sum">
-            <span>Criteria &amp; OMI Measurements</span>
+            <span>Criteria &amp; POCUS Correlation</span>
             <span class="cu-criteria-hint">${esc(udmiTxt)} · ${esc(pocusTxt)} ▾</span>
           </summary>
           <div class="cu-ecg-criteria">
@@ -4682,16 +4681,10 @@
               <div class="cu-verdict-chip ${udmiCol}"><strong>2025 ACS / Fifth UDMI (2026)</strong><span>${esc(udmiTxt)}</span></div>
               <div class="cu-verdict-chip ${hasRwma ? 'is-warn' : ''}"><strong>Bedside POCUS Correlation</strong><span>${esc(pocusTxt)}</span></div>
             </div>
-            <div class="cu-omi-math" aria-label="Quantitative OMI criteria metrics">
-              <span class="cu-math-chip">Max V1–V4: <strong>${omiMath.maxV1V4 >= 0 ? '+' : ''}${omiMath.maxV1V4} mm</strong></span>
-              <span class="cu-math-chip">III/II: <strong>${esc(omiMath.iiiOverIi)}</strong></span>
-              <span class="cu-math-chip">aVL: <strong>${omiMath.avlSt >= 0 ? '+' : ''}${omiMath.avlSt} mm</strong></span>
-              <span class="cu-math-chip">V1/V2: <strong>${esc(omiMath.v1VsV2)} mm</strong></span>
-              <span class="cu-math-chip">Max T/QRS: <strong>${omiMath.maxTQrs}</strong></span>
-              <span class="cu-math-chip">ΣT/ΣQRS: <strong>${omiMath.sumTQrs}</strong></span>
-              ${omiMath.maxPost >= 0.3 ? `<span class="cu-math-chip" style="border-color:var(--cu-ste);color:var(--cu-ste)">V7–V9: +${omiMath.maxPost} mm</span>` : ''}
-              ${omiMath.sgarbossa !== null ? `<span class="cu-math-chip" style="border-color:${omiMath.sgarbossaMet ? 'var(--cu-ste)' : 'var(--cu-line)'};color:${omiMath.sgarbossaMet ? 'var(--cu-ste)' : 'inherit'}">Sgarbossa: ${omiMath.sgarbossaMet ? 'POS' : 'Neg'} (${omiMath.sgarbossa})</span>` : ''}
-            </div>
+            ${(omiMath.maxPost >= 0.3 || omiMath.sgarbossa !== null) ? `<div class="cu-omi-math" aria-label="High-stakes bedside criteria">
+              ${omiMath.maxPost >= 0.3 ? `<span class="cu-math-chip" style="border-color:var(--cu-ste);color:var(--cu-ste)">Posterior V7–V9: +${omiMath.maxPost} mm</span>` : ''}
+              ${omiMath.sgarbossa !== null ? `<span class="cu-math-chip" style="border-color:${omiMath.sgarbossaMet ? 'var(--cu-ste)' : 'var(--cu-line)'};color:${omiMath.sgarbossaMet ? 'var(--cu-ste)' : 'inherit'}">Modified Sgarbossa: ${omiMath.sgarbossaMet ? 'POSITIVE' : 'Negative'} (${omiMath.sgarbossa})</span>` : ''}
+            </div>` : ''}
           </div>
         </details>`;
     }
@@ -4699,7 +4692,7 @@
     function renderTriageBannerHtml(model, ecg, ctx) {
       const { alertInfo } = ctx;
       return `<div class="cu-triage-banner is-compact ${alertInfo.cssClass}" aria-live="polite">
-          <div class="cu-alert-head"><span class="cu-alert-pill">${esc(alertInfo.stemiLabel)}</span><strong class="cu-alert-title">${esc(alertInfo.stemiTitle)}</strong><span class="cu-mono-meta" data-triage-rate-meta>LVEF ${model.lvef}% · WMSI ${model.wmsi}</span><span class="cu-sim-preset">Simulation preset</span></div>
+          <div class="cu-alert-head"><span class="cu-alert-pill">${esc(alertInfo.stemiLabel)}</span><strong class="cu-alert-title">${esc(alertInfo.stemiTitle)}</strong><span class="cu-mono-meta" data-triage-rate-meta>LVEF ${model.lvef}%</span><span class="cu-sim-preset">Simulation preset</span></div>
         </div>`;
     }
 
@@ -4724,49 +4717,18 @@
     }
 
     function renderInspectorHtml(model, ecg, ctx) {
-      const { nar, phaseName, alertInfo, lookalike, traineeLens } = ctx;
+      const { nar, phaseName, alertInfo, lookalike } = ctx;
       const isIschemicView = state.mimic === 'none';
-      const tab = ['clinical', 'maps', 'differential'].includes(state.summaryTab) ? state.summaryTab : 'clinical';
-      let segNoteHtml = '';
-      if (state.selectedSeg) {
-        const selSt = model.segStates.find(x => x.seg.id === state.selectedSeg);
-        if (selSt) {
-          const shares = segmentSupplyShare(selSt.seg.id, state.anatomy);
-          const shareStr = Object.entries(shares)
-            .filter(([k, v]) => k !== 'pda' && v > 0.05)
-            .sort((a, b) => b[1] - a[1])
-            .map(([k, v]) => `${CULPRITS[k]?.tag || k} ${Math.round(v * 100)}%`)
-            .join(' · ') || 'Collateralized';
-          segNoteHtml = `<div class="cu-seg-note">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:3px">
-              <strong>Seg ${selSt.seg.id} · ${esc(selSt.seg.name)}</strong>
-              <button type="button" class="cu-chip" style="min-height:24px;padding:1px 7px;font-size:11px" data-seg-inspect="${selSt.seg.id}">Close</button>
-            </div>
-            <div>Loss: <strong>${Math.round(selSt.loss * 100)}%</strong> · Wall motion: <strong>${esc(selSt.motion)}</strong> · Supply: <strong>${esc(shareStr)}</strong></div>
-          </div>`;
-        }
-      }
+      const tab = state.summaryTab === 'differential' ? 'differential' : 'clinical';
       const tabBar = `<div class="cu-summary-bar">
-        <div class="cu-seg-track cu-summary-tabs" role="tablist" aria-label="Case insight tabs">
-          ${[['clinical', 'Clinical & Safety'], ['maps', 'Territory & Vector'], ['differential', 'Differential A/B & Pearls']].map(([k, lbl]) => `<button type="button" class="cu-seg-btn" role="tab" data-summary-tab="${k}" aria-pressed="${tab === k}" aria-selected="${tab === k}">${lbl}</button>`).join('')}
+        <div class="cu-seg-track cu-summary-tabs" role="tablist" aria-label="Emergency bedside summary tabs">
+          ${[['clinical', 'EM Action & Safety'], ['differential', 'Differential A/B & Pearls']].map(([k, lbl]) => `<button type="button" class="cu-seg-btn" role="tab" data-summary-tab="${k}" aria-pressed="${tab === k}" aria-selected="${tab === k}">${lbl}</button>`).join('')}
         </div>
         <div class="cu-risk-chips">
           <span class="cu-kicker" style="margin:0">${esc(phaseName)}</span>
           ${isIschemicView && model.territories.length ? model.territories.map(t => `<span class="cu-risk-chip">${esc(t.region)} ${t.pct}%</span>`).join('') : ''}
         </div>
       </div>`;
-
-      if (tab === 'maps') {
-        return `${tabBar}
-          <div class="cu-summary-panel cu-maps-panel">
-            <div class="cu-maps-dual">
-              ${state.predictMode && !state.predictChecked ? '<div class="cu-meta" style="text-align:center">AHA map masked until Blind Check</div>' : buildBullseyeSvg(model, state, state.focusedLead ? (LEAD_SEGMENTS[state.focusedLead] || []) : [])}
-              ${state.predictMode && !state.predictChecked ? '<div class="cu-meta" style="text-align:center">Vector dial masked</div>' : buildVectorCompassSvg(ecg, state)}
-            </div>
-            ${segNoteHtml || '<p class="cu-meta" style="margin:0">Tap any AHA segment (1–19) or Cabrera limb spoke to inspect coronary supply share and focus the ECG.</p>'}
-            <div class="cu-rwma-foot" data-cu-rwma>${renderRwmaHtml(model)}</div>
-          </div>`;
-      }
 
       if (tab === 'differential') {
         return `${tabBar}
@@ -4788,7 +4750,6 @@
           <div class="cu-clinical-copy">
             <p class="cu-narrative-callout">${esc(nar.summary)}</p>
             <p class="cu-ctrl-help">${esc(alertInfo.stemiDetail)}</p>
-            ${traineeLens ? `<div class="cu-seg-note" style="border-style:solid"><strong>${esc(traineeLens.title)}:</strong> ${esc(traineeLens.copy)}</div>` : ''}
           </div>
           <div class="cu-clinical-side">
             <div class="cu-drug-block">
@@ -4864,7 +4825,7 @@
       pWavePts += '320,28';
       const fm = formatCycleMetrics(cyc);
       const showLegend = state.showBloodFlow || state.showConduction;
-      return `<div class="cu-cycle-dock is-compact" aria-label="Live cardiac cycle electrical and hemodynamic synchronization">
+      return `<div class="cu-cycle-dock is-compact" aria-label="Live cardiac cycle synchronization">
         <div class="cu-cycle-top">
           <button type="button" class="cu-play-circle is-sm" data-action="toggle-echo-pause" aria-pressed="${!state.echoPaused}" aria-label="${state.echoPaused ? 'Resume heartbeat cycle' : 'Pause heartbeat cycle'}" title="${state.echoPaused ? 'Resume live heartbeat' : 'Freeze cardiac cycle'}">${state.echoPaused ? '▶' : '❚❚'}</button>
           <div class="cu-cycle-track-wrap">
@@ -4877,63 +4838,23 @@
           </div>
           <span class="cu-cycle-stage" data-cyc-stage>${esc(cyc.ecgWaveTag + ' · ' + cyc.stageLabel)}</span>
           <div class="cu-cycle-quick-hr" role="group" aria-label="Quick heart rate">
+            <button type="button" class="cu-chip is-compact" data-action="rate-auto" aria-pressed="${state.rateOverride === null}" title="Sync heart rate automatically to infarction physiology">Auto (${ecg.autoRate})</button>
             <button type="button" class="cu-step-btn" data-rate-step="-5" aria-label="Decrease heart rate by 5 bpm" title="−5 bpm">−</button>
             <strong class="cu-echo-hr-val" data-echo-hr-readout>${ecg.rate} bpm</strong>
             <button type="button" class="cu-step-btn" data-rate-step="5" aria-label="Increase heart rate by 5 bpm" title="+5 bpm">+</button>
           </div>
         </div>
-        <details class="cu-cycle-extra" data-studio-drawer="telemetry"${state.telemetryOpen ? ' open' : ''}>
-          <summary class="cu-cycle-extra-sum">
-            <span>Speed &amp; Live Physiology</span>
-            <span class="cu-meta">${Number(state.echoSpeed || 0.5)}× · Valves · Pressure · Flow ▾</span>
-          </summary>
-          <div class="cu-cycle-extra-body">
-            <div class="cu-cycle-ctrl-row" role="group" aria-label="Direct heart rate and animation speed controls">
-              <div class="cu-cycle-pulse-grp">
-                <span class="cu-cycle-ctrl-lbl">Pulse</span>
-                <button type="button" class="cu-chip is-compact" data-action="rate-auto" aria-pressed="${state.rateOverride === null}" title="Sync heart rate automatically to infarction physiology">Auto (${ecg.autoRate})</button>
-                <input type="range" class="cu-range is-accent cu-cycle-hr-slider" min="40" max="160" step="1" value="${ecg.rate}" style="--attr-min:40;--attr-max:160;--control-value:${ecg.rate}" data-control="rate" aria-label="Heart rate BPM">
-              </div>
-              <div class="cu-cycle-speed-grp" role="group" aria-label="Cardiac cycle playback speed">
-                <span class="cu-cycle-ctrl-lbl">Speed</span>
-                <div class="cu-seg-track is-compact">
-                  ${[[0.25, '0.25×'], [0.5, '0.5×'], [0.75, '0.75×'], [1, '1×'], [1.5, '1.5×']].map(([sp, lbl]) => `<button type="button" class="cu-seg-btn" data-echo-speed="${sp}" aria-pressed="${!state.echoPaused && state.echoSpeed === sp}">${lbl}</button>`).join('')}
-                </div>
-              </div>
-            </div>
-            <div class="cu-cycle-metrics">
-              <div class="cu-cyc-chip"><span>Electrical</span><strong data-cyc-elec>${esc(fm.condTag)}</strong></div>
-              <div class="cu-cyc-chip"><span>Valves</span><strong data-cyc-valves class="${fm.semiOpen ? 'is-ejection' : ''}">${esc(fm.valvesTxt)}</strong></div>
-              <div class="cu-cyc-chip"><span>Pressure · mmHg</span><strong data-cyc-hemo>${esc(fm.hemoTxt)}</strong></div>
-              <div class="cu-cyc-chip"><span>Coronary Flow</span><strong data-cyc-cor>${esc(fm.corTxt)}</strong></div>
-            </div>
-            ${showLegend ? `<div class="cu-cycle-legend">
-              ${state.showBloodFlow ? '<span><i style="background:#38bdf8"></i>Venous (RV→PA)</span><span><i style="background:#fb7185"></i>Arterial (LV→Ao &amp; LCA)</span>' : ''}
-              ${state.showConduction ? '<span><i style="background:#facc15"></i>Electrical (SA→AV→His→Purkinje)</span>' : ''}
-              <span><i style="background:#fde047"></i>Clot / Impulse</span>
-            </div>` : ''}
-          </div>
-        </details>
       </div>`;
     }
 
     const CAM_LABELS = { ap: 'Frontal', lao: 'LAO 45°', rao: 'RAO 30°', cranial: 'Cranial', spider: 'Spider', inf: 'Inferior', post: 'Posterior' };
     function renderCamBarHtml(withSpin = false) {
-      const coreCams = ['ap', 'inf', 'post'];
-      const angioCams = ['lao', 'rao', 'cranial', 'spider'];
-      const isAngioActive = angioCams.some(k => Math.abs(state.yaw - CAMS[k].yaw) < 0.08 && Math.abs(state.pitch - CAMS[k].pitch) < 0.08);
+      const emCams = ['ap', 'inf', 'post'];
       return `<div class="cu-cam-float">
-        <div class="cu-cam-bar" role="group" aria-label="Projection angles">${coreCams.map(k => {
+        <div class="cu-cam-bar" role="group" aria-label="3D view angles">${emCams.map(k => {
           const activeCam = Math.abs(state.yaw - CAMS[k].yaw) < 0.08 && Math.abs(state.pitch - CAMS[k].pitch) < 0.08;
           return `<button type="button" data-cam="${k}" aria-pressed="${activeCam}" title="${esc(CAM_GANTRY_NOTES[k] || k)}">${esc(CAM_LABELS[k] || k)}</button>`;
         }).join('')}</div>
-        <details class="cu-cam-more">
-          <summary class="cu-cam-more-sum${isAngioActive ? ' is-active' : ''}">Angio ▾</summary>
-          <div class="cu-cam-pop" role="group" aria-label="Coronary angiography gantry angles">${angioCams.map(k => {
-            const activeCam = Math.abs(state.yaw - CAMS[k].yaw) < 0.08 && Math.abs(state.pitch - CAMS[k].pitch) < 0.08;
-            return `<button type="button" data-cam="${k}" aria-pressed="${activeCam}" title="${esc(CAM_GANTRY_NOTES[k] || k)}">${esc(CAM_LABELS[k] || k)}</button>`;
-          }).join('')}</div>
-        </details>
         ${withSpin ? `<button type="button" class="cu-spin-btn" data-action="spin" aria-pressed="${state.spin}">Orbit</button>` : ''}
       </div>`;
     }
@@ -5042,13 +4963,13 @@
               ${state.echoCompareNormal ? `<div class="cu-echo-tile is-normal"><span class="cu-echo-label">${ECHO_VIEW_LABELS[view]} · normal</span><canvas class="cu-echo-canvas" data-echo="${view}" data-together-compare="1" aria-label="Normal ${ECHO_VIEW_LABELS[view]} loop at the same cardiac phase for comparison"></canvas></div>` : ''}
             </div>
             <div class="cu-together-views-bar">
-              <div class="cu-seg-track cu-together-views" role="group" aria-label="Core echo windows">
-                ${['PLAX', 'PSAX', 'A4C', 'A2C'].map(v => `<button type="button" class="cu-seg-btn" data-together-view="${v}" aria-pressed="${view === v}">${ECHO_VIEW_LABELS[v]}</button>`).join('')}
+              <div class="cu-seg-track cu-together-views" role="group" aria-label="Emergency bedside echo windows">
+                ${['PLAX', 'PSAX', 'A4C', 'A2C', 'SUBC', 'IVC'].map(v => `<button type="button" class="cu-seg-btn" data-together-view="${v}" aria-pressed="${view === v}">${ECHO_VIEW_LABELS[v]}</button>`).join('')}
               </div>
-              <details class="cu-extra-views" data-studio-drawer="extra-views"${state.extraViewsOpen || ['SUBC', 'IVC', 'PSAX-B', 'PSAX-A'].includes(view) ? ' open' : ''}>
-                <summary class="cu-btn">More views ▾</summary>
-                <div class="cu-seg-track is-compact" role="group" aria-label="Additional echo windows">
-                  ${['SUBC', 'IVC', 'PSAX-B', 'PSAX-A'].map(v => `<button type="button" class="cu-seg-btn" data-together-view="${v}" aria-pressed="${view === v}">${ECHO_VIEW_LABELS[v]}</button>`).join('')}
+              <details class="cu-extra-views" data-studio-drawer="extra-views"${state.extraViewsOpen || ['PSAX-B', 'PSAX-A'].includes(view) ? ' open' : ''}>
+                <summary class="cu-btn">PSAX levels ▾</summary>
+                <div class="cu-seg-track is-compact" role="group" aria-label="Additional short-axis levels">
+                  ${['PSAX-B', 'PSAX-A'].map(v => `<button type="button" class="cu-seg-btn" data-together-view="${v}" aria-pressed="${view === v}">${ECHO_VIEW_LABELS[v]}</button>`).join('')}
                 </div>
               </details>
             </div>
@@ -5088,6 +5009,30 @@
       </section>`;
     }
 
+    function renderPocusCardHtml(model, ecg) {
+      const emEchoViews = ['all', 'PLAX', 'PSAX', 'A4C', 'A2C', 'SUBC', 'IVC'];
+      return `<section class="cu-card cu-pocus-card" data-mob-sec="echo" aria-label="Bedside cardiac POCUS views">
+        <div class="cu-card-head">
+          <div class="cu-card-title">
+            <h2>Bedside Echo · TTE</h2>
+            <span class="cu-mono-meta" data-echo-head-meta>LVEF ≈ ${model.lvef}% · ${ecg.rate} bpm</span>
+            <span class="cu-sim-preset">Teaching simulation — not a patient image</span>
+          </div>
+          <div class="cu-ecg-tools">
+            <div class="cu-seg-track is-compact" role="group" aria-label="Echo view selector">
+              ${emEchoViews.map(v => `<button type="button" class="cu-seg-btn" data-echo-view="${v}" aria-pressed="${state.echoView === v}">${v === 'all' ? 'All 4 views' : ECHO_VIEW_LABELS[v]}</button>`).join('')}
+            </div>
+            <button type="button" class="cu-btn" data-overlay="highlightRwma" aria-pressed="${state.highlightRwma}"><span class="cu-toggle-dot" aria-hidden="true"></span>Highlight RWMA</button>
+            <button type="button" class="cu-btn" data-overlay="showEchoLabels" aria-pressed="${state.showEchoLabels}"><span class="cu-toggle-dot" aria-hidden="true"></span>Labels</button>
+          </div>
+        </div>
+        <div class="cu-echo-body">
+          <div class="cu-echo-views ${state.echoView !== 'all' ? 'is-single' : ''}">${(state.echoView === 'all' ? ['PLAX', 'PSAX', 'A4C', 'A2C'] : [state.echoView]).map(v => `<div class="cu-echo-tile"><span class="cu-echo-label">${ECHO_VIEW_LABELS[v]}</span><canvas class="cu-echo-canvas" data-echo="${v}" aria-label="Animated ${ECHO_VIEW_LABELS[v]} B-mode ultrasound loop"></canvas></div>`).join('')}</div>
+          <div class="cu-rwma-foot" data-cu-rwma>${renderRwmaHtml(model)}</div>
+        </div>
+      </section>`;
+    }
+
     function renderExplore(model, ecg) {
       const ctx = computeExploreContext(model, ecg);
       const { phaseName, salvage } = ctx;
@@ -5096,7 +5041,7 @@
 
       const isPatent = state.culprit === 'none' && state.mimic === 'none';
       const ecgAlertCount = ecg.ste.length ? (ecg.ste.length + '↑') : (ecg.std.length ? (ecg.std.length + '↓') : '');
-      const hasCustomControls = Math.abs(state.phase - 0.38) > 0.05 || state.reperfusion !== 'occluded' || state.conduction !== 'normal' || state.patientProfile !== 'male40' || state.mimic !== 'none' || state.subendocardial > 0 || state.deWinter || state.swirl || state.anatomy.dominance !== 'right' || !state.anatomy.wraparound || state.anatomy.ramus;
+      const hasCustomControls = Math.abs(state.phase - 0.38) > 0.05 || state.reperfusion !== 'occluded' || state.conduction !== 'normal' || state.patientProfile !== 'male40' || state.ecgTheme !== 'auto' || state.predictMode;
 
       const presetGroupsHtml = PRESET_GROUPS.map(g =>
         `<optgroup label="${esc(g.title)}">${g.items.map(item =>
@@ -5123,9 +5068,9 @@
         ${state.exploreFocus !== 'anatomy' ? `<button type="button" class="cu-btn cu-controls-btn${hasCustomControls ? ' has-active' : ''}" data-action="toggle-controls" aria-expanded="${state.controlsOpen}">Controls ${state.controlsOpen ? '▴' : '▾'}</button>` : ''}
       </div>`;
 
-      const controlsDrawer = state.exploreFocus !== 'anatomy' ? `<section class="cu-controls-drawer" ${state.controlsOpen ? '' : 'hidden'} aria-label="Studio customization controls">
+      const controlsDrawer = state.exploreFocus !== 'anatomy' ? `<section class="cu-controls-drawer is-em" ${state.controlsOpen ? '' : 'hidden'} aria-label="Emergency bedside studio controls">
         <div class="cu-ctrl-col">
-          <div class="cu-kicker">Time Course &amp; Reperfusion</div>
+          <div class="cu-kicker">Serial ECG &amp; Reperfusion</div>
           <div class="cu-timeline-row">
             <button type="button" class="cu-play-circle" data-action="play-time" aria-pressed="${state.playingEvolution}" aria-label="${state.playingEvolution ? 'Pause time course' : 'Play time course'}">${state.playingEvolution ? '❚❚' : '▶'}</button>
             <div class="cu-time-slider-wrap">
@@ -5143,7 +5088,7 @@
         </div>
 
         <div class="cu-ctrl-col">
-          <div class="cu-kicker">Patient &amp; Coronary Modifiers</div>
+          <div class="cu-kicker">ECG Confounders &amp; Display</div>
           <div class="cu-ctrl-row-wrap">
             <span class="cu-rep-label">QRS</span>
             <div class="cu-seg-track is-compact" role="group" aria-label="Quick conduction block">
@@ -5155,42 +5100,17 @@
             </div>
           </div>
           <div class="cu-ctrl-row-wrap">
-            <span class="cu-rep-label">Dominance</span>
-            <div class="cu-seg-track is-compact" role="group" aria-label="Coronary dominance">
-              ${[['right', 'Right · 70%'], ['co', 'Co · 20%'], ['left', 'Left · 10%']].map(([k, l]) => `<button type="button" class="cu-seg-btn" data-dom="${k}" aria-pressed="${state.anatomy.dominance === k}">${l}</button>`).join('')}
-            </div>
-          </div>
-          <div class="cu-pill-row">
-            <label class="cu-inline-chk"><input type="checkbox" data-anat="wraparound" ${state.anatomy.wraparound ? 'checked' : ''}> Wraparound LAD</label>
-            <label class="cu-inline-chk"><input type="checkbox" data-anat="ramus" ${state.anatomy.ramus ? 'checked' : ''}> Ramus branch</label>
-          </div>
-          <div class="cu-ctrl-row-wrap">
-            <label for="cu-subendo-range" class="cu-rep-label">Diffuse Ischemia <span class="cu-mono-meta" data-subendo-val>${state.subendocardial.toFixed(1)}</span></label>
-            <input id="cu-subendo-range" type="range" class="cu-range is-isch" min="0" max="1.5" step="0.1" value="${state.subendocardial}" style="--attr-min:0;--attr-max:1.5;--control-value:${state.subendocardial}" data-control="subendocardial">
-          </div>
-        </div>
-
-        <div class="cu-ctrl-col">
-          <div class="cu-kicker">3D Layers &amp; Depth</div>
-          <div class="cu-ctrl-row-wrap">
-            <span class="cu-rep-label">Depth</span>
-            <div class="cu-seg-track is-compact" role="group" aria-label="Trainee depth level">
-              ${[['novice', 'Medic'], ['resident', 'Resident'], ['fellow', 'Fellow']].map(([k, shortL]) => `<button type="button" class="cu-seg-btn" data-level="${k}" aria-pressed="${state.level === k}">${shortL}</button>`).join('')}
-            </div>
-            <span class="cu-rep-label">Paper</span>
+            <span class="cu-rep-label">Surface</span>
             <div class="cu-seg-track is-compact" role="group" aria-label="ECG display surface">
               <button type="button" class="cu-seg-btn" data-ecg-theme="auto" aria-pressed="${state.ecgTheme === 'auto'}">Auto</button>
               <button type="button" class="cu-seg-btn" data-ecg-theme="paper" aria-pressed="${state.ecgTheme === 'paper'}">Paper</button>
               <button type="button" class="cu-seg-btn" data-ecg-theme="scope" aria-pressed="${state.ecgTheme === 'scope'}">Scope</button>
             </div>
           </div>
-          <div class="cu-overlay-bar" role="group" aria-label="Physiological visualization layers">
+          <div class="cu-overlay-bar" role="group" aria-label="Bedside display toggles">
+            <button type="button" data-overlay="showLabels" aria-pressed="${state.showLabels}">Vessel Labels</button>
             <button type="button" data-overlay="showConduction" aria-pressed="${state.showConduction}"><span class="cu-ov-dot" style="--ov-col:#facc15" aria-hidden="true"></span>Conduction</button>
-            <button type="button" data-overlay="showBloodFlow" aria-pressed="${state.showBloodFlow}"><span class="cu-ov-dot" style="--ov-col:#38bdf8" aria-hidden="true"></span>Hemodynamics</button>
-            <button type="button" data-overlay="showVector" aria-pressed="${state.showVector}"><span class="cu-ov-dot" style="--ov-col:#fde047" aria-hidden="true"></span>Injury Vector</button>
-            <button type="button" data-overlay="showAxes" aria-pressed="${state.showAxes}">Lead Plane</button>
-            <button type="button" data-overlay="xray" aria-pressed="${state.xray}">Translucent</button>
-            <button type="button" data-overlay="showLabels" aria-pressed="${state.showLabels}">Vessel Tags</button>
+            <button type="button" data-action="predict" aria-pressed="${state.predictMode}">Blind Check</button>
           </div>
         </div>
       </section>` : '';
@@ -5204,29 +5124,17 @@
           </section>`;
       }
 
-      const summarySection = `<section class="cu-card cu-summary-strip" data-mob-sec="summary" aria-label="Clinical interpretation, territory and safety">
+      const pocusCard = renderPocusCardHtml(model, ecg);
+      const summarySection = `<section class="cu-card cu-summary-strip" data-mob-sec="summary" aria-label="Emergency bedside action and differential">
         <div class="cu-inspector" data-cu-inspector>${renderInspectorHtml(model, ecg, ctx)}</div>
       </section>`;
 
       if (state.exploreFocus === 'together') {
-        const multiPocus = `<details class="cu-card cu-echo-drawer cu-pocus-multi" data-echo-drawer="multi"${state.pocusMultiOpen ? ' open' : ''}>
-          <summary class="cu-echo-drawer-sum"><span>Compare all 4 core TTE windows (PLAX · PSAX · A4C · A2C)</span><span class="cu-echo-drawer-meta"><span class="cu-sim-preset">Teaching simulation — not a patient image</span><span class="cu-drawer-chev" aria-hidden="true">▾</span></span></summary>
-          <div class="cu-echo-body" style="padding:12px">
-            <div class="cu-ecg-tools" style="margin-bottom:10px">
-              <div class="cu-seg-track" role="group" aria-label="Echo view filter">
-                ${['all', ...ECHO_VIEWS].map(v => `<button type="button" class="cu-seg-btn" data-echo-view="${v}" aria-pressed="${state.echoView === v}">${v === 'all' ? 'Core 4 views' : ECHO_VIEW_LABELS[v]}</button>`).join('')}
-              </div>
-              <button type="button" class="cu-btn" data-overlay="showEchoLabels" aria-pressed="${state.showEchoLabels}"><span class="cu-toggle-dot" aria-hidden="true"></span>Chamber labels</button>
-              <button type="button" class="cu-btn" data-overlay="highlightRwma" aria-pressed="${state.highlightRwma}"><span class="cu-toggle-dot" aria-hidden="true"></span>Highlight RWMA</button>
-            </div>
-            <div class="cu-echo-views ${state.echoView !== 'all' ? 'is-single' : ''}">${(state.echoView === 'all' ? ['PLAX', 'PSAX', 'A4C', 'A2C'] : [state.echoView]).map(v => `<div class="cu-echo-tile"><span class="cu-echo-label">${ECHO_VIEW_LABELS[v]}</span><canvas class="cu-echo-canvas" data-echo="${v}" aria-label="Animated ${ECHO_VIEW_LABELS[v]} B-mode ultrasound loop"></canvas></div>`).join('')}</div>
-          </div>
-        </details>`;
         return `${studioBar}${controlsDrawer}
           <div class="cu-ribbon-triage" data-cu-triage-slot>${renderTriageBannerHtml(model, ecg, ctx)}</div>
           <div class="cu-studio-stack">
+            ${pocusCard}
             ${renderTogetherHtml(model, ecg, cyc)}
-            ${multiPocus}
             ${summarySection}
           </div>`;
       }
@@ -5235,7 +5143,8 @@
         <nav class="cu-mob-tabs" role="tablist" aria-label="Mobile sections">
           <button type="button" class="cu-mob-tab" role="tab" data-mob-tab="heart" aria-selected="${state.mobTab === 'heart'}">3D Heart</button>
           <button type="button" class="cu-mob-tab" role="tab" data-mob-tab="ecg" aria-selected="${state.mobTab === 'ecg'}">12-Lead${ecgAlertCount ? `<span class="cu-mob-badge">${ecgAlertCount}</span>` : ''}</button>
-          <button type="button" class="cu-mob-tab" role="tab" data-mob-tab="summary" aria-selected="${state.mobTab === 'summary'}">Summary</button>
+          <button type="button" class="cu-mob-tab" role="tab" data-mob-tab="echo" aria-selected="${state.mobTab === 'echo'}">Echo</button>
+          <button type="button" class="cu-mob-tab" role="tab" data-mob-tab="summary" aria-selected="${state.mobTab === 'summary'}">Action</button>
         </nav>
         <div class="cu-studio-split">
           <section class="cu-card" data-mob-sec="heart" aria-label="Interactive 3D living heart telemetry">
@@ -5261,19 +5170,13 @@
                 <button type="button" class="cu-btn" data-overlay="showStValues" aria-pressed="${state.showStValues}"><span class="cu-toggle-dot" aria-hidden="true"></span>J-mm</button>
                 <button type="button" class="cu-btn" data-overlay="showSupplemental" aria-pressed="${state.showSupplemental}"><span class="cu-toggle-dot" aria-hidden="true"></span>V4R · V7–V9</button>
                 <button type="button" class="cu-btn" data-overlay="showCompare" aria-pressed="${state.showCompare}">Baseline</button>
-                <details class="cu-ecg-more">
-                  <summary class="cu-btn">Tools ▾</summary>
-                  <div class="cu-ecg-more-pop" role="group" aria-label="Additional ECG tools">
-                    <button type="button" class="cu-btn" data-action="predict" aria-pressed="${state.predictMode}"><span class="cu-toggle-dot" aria-hidden="true"></span>Blind Check</button>
-                    <button type="button" class="cu-btn" data-action="lead-tour">Scan Leads</button>
-                  </div>
-                </details>
               </div>
             </div>
             <div class="cu-ribbon-triage is-inline" data-cu-triage-slot>${renderTriageBannerHtml(model, ecg, ctx)}</div>
             <div class="cu-ecg-body" data-cu-ecg-body>${renderEcgBodyHtml(model, ecg, ctx)}</div>
           </section>
         </div>
+        ${pocusCard}
         ${summarySection}`;
     }
 
@@ -6125,7 +6028,7 @@
       const ecgMeta = host.querySelector('[data-ecg-rate-meta]');
       if (ecgMeta) ecgMeta.textContent = `${ecg.rate} bpm · PR ${ecg.prMs} ms · QRS ${ecg.qrsMs} ms`;
       const echoMeta = host.querySelector('[data-echo-head-meta]');
-      if (echoMeta) echoMeta.textContent = `LVEF ≈ ${m.lvef}% · WMSI ${m.wmsi} · ${ecg.rate} bpm (${state.echoPaused ? 'Paused' : Number(state.echoSpeed || 0.5) + '×'})`;
+      if (echoMeta) echoMeta.textContent = `LVEF ≈ ${m.lvef}% · ${ecg.rate} bpm`;
       const rwmaEl = host.querySelector('[data-cu-rwma]');
       if (rwmaEl) rwmaEl.innerHTML = renderRwmaHtml(m);
       const subendoVal = host.querySelector('[data-subendo-val]');
@@ -6203,8 +6106,7 @@
         else if (dr.dataset.echoDrawer === 'multi') state.pocusMultiOpen = !!dr.open;
         else state.echoToolsOpen = !!dr.open;
       } else if (dr && dr.dataset && dr.dataset.studioDrawer) {
-        if (dr.dataset.studioDrawer === 'telemetry') state.telemetryOpen = !!dr.open;
-        else if (dr.dataset.studioDrawer === 'criteria') state.criteriaOpen = !!dr.open;
+        if (dr.dataset.studioDrawer === 'criteria') state.criteriaOpen = !!dr.open;
         else if (dr.dataset.studioDrawer === 'extra-views') state.extraViewsOpen = !!dr.open;
       }
     }, true);
