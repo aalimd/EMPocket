@@ -1154,6 +1154,73 @@
   };
   ECHO_SEG_ZONES.SUBC = ECHO_SEG_ZONES.A4C; // subcostal 4-chamber cuts the same walls as A4C
 
+  const ECHO_WINDOW_SEGMENTS = {
+    PLAX: { label: 'PLAX · Anteroseptal & Inferolateral', segs: [2, 8, 5, 11, 18] },
+    PSAX: { label: 'PSAX mid · Circumferential LV', segs: [7, 8, 9, 10, 11, 12] },
+    A4C: { label: 'A4C · Septum, Apex, Lateral & RV', segs: [3, 9, 14, 17, 16, 12, 6, 18, 19] },
+    A2C: { label: 'A2C · Anterior & Inferior Walls', segs: [1, 7, 13, 17, 15, 10, 4] },
+    SUBC: { label: 'Subcostal · 4-Chamber & Pericardium', segs: [3, 9, 14, 17, 16, 12, 6, 18, 19] },
+    IVC: { label: 'IVC · Preload & RV Screen', segs: [18, 19] }
+  };
+
+  function echoWindowCorrelation(view, model, ecg, opts = {}) {
+    const spec = ECHO_WINDOW_SEGMENTS[view] || ECHO_WINDOW_SEGMENTS.A4C;
+    const stdOrder = ['I', 'II', 'III', 'aVR', 'aVL', 'aVF', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6'];
+    const byId = Object.fromEntries((model?.segStates || []).map(s => [s.seg.id, s]));
+    const winStates = spec.segs.map(id => byId[id]).filter(Boolean);
+    const abnormalSegs = winStates.filter(s => ['dyskinetic', 'akinetic', 'hypokinetic'].includes(s.motion));
+    const hasDeficit = abnormalSegs.length > 0;
+    const sourceSegs = hasDeficit ? abnormalSegs : winStates;
+    const leadSet = new Set();
+    sourceSegs.forEach(s => (SEGMENT_LEADS[s.seg.id] || []).forEach(l => leadSet.add(l)));
+    const leads = stdOrder.filter(l => leadSet.has(l));
+    const hasRv = abnormalSegs.some(s => s.seg.id === 18 || s.seg.id === 19);
+    const hasPost = abnormalSegs.some(s => s.seg.id === 5 || s.seg.id === 11);
+    const extras = [];
+    if (hasRv) extras.push('V4R');
+    if (hasPost) extras.push('V7–V9');
+    const watchStr = leads.concat(extras).join(', ');
+    if (view === 'IVC') {
+      const note = hasRv
+        ? 'IVC / RV Screen: Dilated or poorly collapsing IVC fits RV/preload compromise → Record V4R & hold nitrates.'
+        : 'IVC / Preload Screen: Evaluate respiratory collapse alongside V4R & inferior leads (II, III, aVF) before preload reduction.';
+      return { view, viewLabel: spec.label, abnormalSegs, leads, hasDeficit, note };
+    }
+    if (opts.hideDx) {
+      const note = hasDeficit
+        ? `${ECHO_VIEW_LABELS[view] || view}: Regional wall deficit in this plane → Watch ${watchStr}`
+        : `${ECHO_VIEW_LABELS[view] || view}: Preserved wall thickening in this plane (${leads.join(', ')})`;
+      return { view, viewLabel: spec.label, abnormalSegs, leads, hasDeficit, note };
+    }
+    if (hasDeficit) {
+      const wallNames = abnormalSegs.slice(0, 3).map(s => s.seg.name).join(', ');
+      return {
+        view,
+        viewLabel: spec.label,
+        abnormalSegs,
+        leads,
+        hasDeficit,
+        note: `${ECHO_VIEW_LABELS[view] || view}: ${wallNames}${abnormalSegs.length > 3 ? '…' : ''} deficit → Watch ${watchStr}`
+      };
+    }
+    return {
+      view,
+      viewLabel: spec.label,
+      abnormalSegs,
+      leads,
+      hasDeficit,
+      note: `${spec.label}: Preserved contraction — correlates with ${leads.join(', ')}`
+    };
+  }
+
+  function expectedSelfCall(state, model, ecg, alertInfo) {
+    if (state.mimic && state.mimic !== 'none') return 'mimic';
+    if (model.occ.size === 0 && (state.subendocardial || 0) < 0.45) return 'mimic';
+    if (state.reperfusion !== 'occluded' || ecg?.repPhaseMode === 'completed' || state.phase >= 0.80) return 'serial';
+    if (model.occ.size === 0 && (state.subendocardial || 0) >= 0.45) return 'serial';
+    return 'cath';
+  }
+
   /* ── EM Pocket Clinical Triage: Fifth UDMI (2026) Cutoffs vs 2025 ACS / OMI Physics & Drug Guardrails ── */
   function evaluateClinicalAlert(state, model, ecg) {
     const L = ecg.leads;
@@ -4150,6 +4217,11 @@
       summaryTab: 'clinical', // clinical | differential
       criteriaOpen: false,
       extraViewsOpen: false,
+      hideDx: false,
+      selfCall: null,
+      serialSnap: null,
+      serialNote: '',
+      linkedEchoView: null,
       echoToolsOpen: false,
       pocusToolsOpen: false,
       pocusMultiOpen: false,
@@ -4401,6 +4473,10 @@
     function applyPreset(presetId) {
       if (!loadPresetCore(presetId)) return;
       state.abComparePrev = null;
+      state.serialSnap = null;
+      state.serialNote = '';
+      state.selfCall = null;
+      state.linkedEchoView = null;
       if (['lcx-prox', 'lcx-dist', 'om1', 'pda', 'rca-dist'].includes(state.culprit)) { state.yaw = 2.35; state.pitch = -0.04; state.activeCam = 'post'; }
       else if (['rca-prox', 'rv-branch', 'rca-mid'].includes(state.culprit)) { state.yaw = -1.15; state.pitch = 0.08; state.activeCam = 'rao'; }
       else { state.yaw = CAMS.ap.yaw; state.pitch = CAMS.ap.pitch; state.activeCam = 'ap'; }
@@ -4539,11 +4615,12 @@
       const showVal = showSt && (mm >= steThresh || mm <= stdThresh || Math.abs(mm) >= 0.4);
       const deltaTxt = showVal ? `${mm > 0 ? '+' : ''}${mm} mm` : '';
       const mirCls = activeMirrors.includes(l) ? ' is-mirror' : '';
+      const echoLinkCls = (opts.echoLinkedLeads || []).includes(l) ? ' is-echo-linked' : '';
       const head = `<span class="cu-lead-head"><span class="cu-lead-pill">${esc(l)}</span>${deltaTxt ? `<span class="cu-lead-delta ${badgeCls}">${esc(deltaTxt)}</span>` : ''}</span>`;
       const svg = buildLeadSvg(l, ecg, { showCompare });
       return interactive
-        ? `<button type="button" class="cu-lead-cell${mirCls}" data-focus-lead="${l}" aria-pressed="${focusedLead === l}">${head}${svg}</button>`
-        : `<div class="cu-lead-cell">${head}${svg}</div>`;
+        ? `<button type="button" class="cu-lead-cell${mirCls}${echoLinkCls}" data-focus-lead="${l}" aria-pressed="${focusedLead === l}">${head}${svg}</button>`
+        : `<div class="cu-lead-cell${echoLinkCls}">${head}${svg}</div>`;
     }
 
     const isolatedCaseState = spec => ({
@@ -4645,6 +4722,8 @@
       const hasRwma = model.segStates.some(s => ['akinetic', 'dyskinetic', 'hypokinetic'].includes(s.motion));
       const pocusTxt = state.mimic === 'takotsubo' ? 'Global Apical Balloon' : hasRwma ? `Focal Deficit (${model.lvef}%)` : `Preserved (${model.lvef}%)`;
 
+      const echoCorr = state.linkedEchoView ? echoWindowCorrelation(state.linkedEchoView, model, ecg, { hideDx: state.hideDx }) : null;
+      const echoLinkedLeads = echoCorr ? echoCorr.leads : [];
       const modBadges = [
         state.conduction !== 'normal' ? `<span class="cu-active-mod">${esc(state.conduction.toUpperCase())}</span>` : '',
         state.patientProfile !== 'male40' ? `<span class="cu-active-mod">${esc(PATIENT_PROFILES[state.patientProfile]?.label || '')} ≥${PATIENT_PROFILES[state.patientProfile]?.v23Mm || 2}</span>` : '',
@@ -4662,15 +4741,15 @@
           <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="cu-btn cu-primary" data-action="check-predict">Unmask &amp; score 12-lead</button><button type="button" class="cu-btn" data-action="clear-predict">Reset</button></div>
         </div>` : ''}
         <div class="cu-ecg-paper-wrap ${state.ecgTheme === 'paper' ? 'is-paper' : (state.ecgTheme === 'scope' ? 'is-scope' : 'is-auto')}" ${state.predictMode && !state.predictChecked ? 'hidden' : ''}>
-          <div class="cu-ecg-grid">${leadOrder.map(l => renderLeadCellHtml(l, ecg, { showSt: state.showStValues, showCompare: state.showCompare, activeMirrors, focusedLead: state.focusedLead })).join('')}</div>
-          <div class="cu-rhythm-cell"><button type="button" class="cu-lead-cell" style="width:100%" data-focus-lead="II"><span class="cu-lead-head"><span class="cu-lead-pill">II · rhythm strip</span></span>${buildRhythmStripSvg(ecg)}</button></div>
-          ${state.showSupplemental ? `<div class="cu-supp-row">${['V4R', 'V7', 'V8', 'V9'].map(l => renderLeadCellHtml(l, ecg, { showSt: state.showStValues, showCompare: state.showCompare, activeMirrors, focusedLead: state.focusedLead })).join('')}</div>` : ''}
+          <div class="cu-ecg-grid">${leadOrder.map(l => renderLeadCellHtml(l, ecg, { showSt: state.showStValues, showCompare: state.showCompare, activeMirrors, focusedLead: state.focusedLead, echoLinkedLeads })).join('')}</div>
+          <div class="cu-rhythm-cell"><button type="button" class="cu-lead-cell${echoLinkedLeads.includes('II') ? ' is-echo-linked' : ''}" style="width:100%" data-focus-lead="II"><span class="cu-lead-head"><span class="cu-lead-pill">II · rhythm strip</span></span>${buildRhythmStripSvg(ecg)}</button></div>
+          ${state.showSupplemental ? `<div class="cu-supp-row">${['V4R', 'V7', 'V8', 'V9'].map(l => renderLeadCellHtml(l, ecg, { showSt: state.showStValues, showCompare: state.showCompare, activeMirrors, focusedLead: state.focusedLead, echoLinkedLeads })).join('')}</div>` : ''}
         </div>
         <div class="cu-ecg-foot">
-          <span>Tap any lead to align 3D view &amp; mirror leads.</span>
+          ${state.serialSnap && state.serialNote ? `<span class="cu-serial-note">${esc(state.serialNote)}</span>` : '<span>Tap any lead to align 3D view &amp; mirror leads.</span>'}
           ${modBadges ? `<div class="cu-active-mods">${modBadges}</div>` : ''}
         </div>
-        <details class="cu-criteria-drawer" data-studio-drawer="criteria"${state.criteriaOpen || isEquiv || omiMath.sgarbossaMet ? ' open' : ''}>
+        ${state.hideDx ? '' : `<details class="cu-criteria-drawer" data-studio-drawer="criteria"${state.criteriaOpen || isEquiv || omiMath.sgarbossaMet ? ' open' : ''}>
           <summary class="cu-criteria-sum">
             <span>Criteria &amp; POCUS Correlation</span>
             <span class="cu-criteria-hint">${esc(udmiTxt)} · ${esc(pocusTxt)} ▾</span>
@@ -4686,23 +4765,39 @@
               ${omiMath.sgarbossa !== null ? `<span class="cu-math-chip" style="border-color:${omiMath.sgarbossaMet ? 'var(--cu-ste)' : 'var(--cu-line)'};color:${omiMath.sgarbossaMet ? 'var(--cu-ste)' : 'inherit'}">Modified Sgarbossa: ${omiMath.sgarbossaMet ? 'POSITIVE' : 'Negative'} (${omiMath.sgarbossa})</span>` : ''}
             </div>` : ''}
           </div>
-        </details>`;
+        </details>`}`;
     }
 
     function renderTriageBannerHtml(model, ecg, ctx) {
+      if (state.hideDx) {
+        return `<div class="cu-triage-banner is-compact is-quiz" aria-live="polite">
+          <div class="cu-alert-head">
+            <span class="cu-alert-pill">YOUR ED CALL</span>
+            <div class="cu-self-call-group" role="group" aria-label="Choose your emergency management call">
+              <button type="button" class="cu-btn cu-call-cath" data-self-call="cath">Cath Lab Now</button>
+              <button type="button" class="cu-btn" data-self-call="serial">Serial / Urgent</button>
+              <button type="button" class="cu-btn" data-self-call="mimic">Non-OMI / Mimic</button>
+            </div>
+            <span class="cu-sim-preset">Simulation preset</span>
+          </div>
+        </div>`;
+      }
       const { alertInfo } = ctx;
+      const scBadge = state.selfCall ? `<span class="cu-self-verdict ${state.selfCall.ok ? 'is-ok' : 'is-miss'}">${state.selfCall.ok ? '✓ Right call' : 'Review call'}</span>` : '';
       return `<div class="cu-triage-banner is-compact ${alertInfo.cssClass}" aria-live="polite">
-          <div class="cu-alert-head"><span class="cu-alert-pill">${esc(alertInfo.stemiLabel)}</span><strong class="cu-alert-title">${esc(alertInfo.stemiTitle)}</strong><span class="cu-mono-meta" data-triage-rate-meta>LVEF ${model.lvef}%</span><span class="cu-sim-preset">Simulation preset</span></div>
+          <div class="cu-alert-head">${scBadge}<span class="cu-alert-pill">${esc(alertInfo.stemiLabel)}</span><strong class="cu-alert-title">${esc(alertInfo.stemiTitle)}</strong><span class="cu-mono-meta" data-triage-rate-meta>LVEF ${model.lvef}%</span><span class="cu-sim-preset">Simulation preset</span></div>
         </div>`;
     }
 
     function renderLesionDockHtml(model) {
-      const locked = state.culprit === 'none' || state.mimic !== 'none';
-      const shortTitle = state.mimic !== 'none'
-        ? (presetsById[state.activePreset]?.name || state.mimic)
-        : state.culprit === 'none'
-          ? 'Patent vessels'
-          : (CULPRITS[state.culprit]?.short || CULPRITS[state.culprit]?.label || 'Lesion');
+      const locked = state.hideDx || state.culprit === 'none' || state.mimic !== 'none';
+      const shortTitle = state.hideDx
+        ? 'Culprit masked · read ECG & Echo'
+        : state.mimic !== 'none'
+          ? (presetsById[state.activePreset]?.name || state.mimic)
+          : state.culprit === 'none'
+            ? 'Patent vessels'
+            : (CULPRITS[state.culprit]?.short || CULPRITS[state.culprit]?.label || 'Lesion');
       return `<div class="cu-lesion-dock is-slim">
         <div class="cu-clot-info is-inline">
           <span class="cu-clot-dot-ring ${locked ? 'is-clear' : ''}" aria-hidden="true"></span>
@@ -4711,12 +4806,23 @@
         <div class="cu-clot-controls">
           <button type="button" data-step="-1" aria-label="Shift lesion proximally" title="Shift lesion proximally" ${locked ? 'disabled' : ''}>◀ Prox</button>
           <button type="button" data-step="1" aria-label="Shift lesion distally" title="Shift lesion distally" ${locked ? 'disabled' : ''}>Dist ▶</button>
-          <button type="button" data-action="clear-clot" aria-label="Clear active lesion" title="Clear active lesion">Clear</button>
+          ${state.hideDx
+            ? '<button type="button" data-action="toggle-hide-dx" aria-label="Reveal diagnosis">Reveal</button>'
+            : '<button type="button" data-action="clear-clot" aria-label="Clear active lesion" title="Clear active lesion">Clear</button>'}
         </div>
       </div>`;
     }
 
     function renderInspectorHtml(model, ecg, ctx) {
+      if (state.hideDx) {
+        return `<div class="cu-quiz-summary-mask">
+          <div>
+            <strong>Diagnosis, criteria &amp; ED pharmacology hidden</strong>
+            <p class="cu-ctrl-help" style="margin:4px 0 0">Read the 12-Lead ECG and Bedside Echo first, choose your ED call above, or reveal the answer.</p>
+          </div>
+          <button type="button" class="cu-btn cu-primary" data-action="toggle-hide-dx">Reveal Dx</button>
+        </div>`;
+      }
       const { nar, phaseName, alertInfo, lookalike } = ctx;
       const isIschemicView = state.mimic === 'none';
       const tab = state.summaryTab === 'differential' ? 'differential' : 'clinical';
@@ -5011,6 +5117,8 @@
 
     function renderPocusCardHtml(model, ecg) {
       const emEchoViews = ['all', 'PLAX', 'PSAX', 'A4C', 'A2C', 'SUBC', 'IVC'];
+      const displayViews = state.echoView === 'all' ? ['PLAX', 'PSAX', 'A4C', 'A2C'] : [state.echoView];
+      const echoCorr = state.linkedEchoView ? echoWindowCorrelation(state.linkedEchoView, model, ecg, { hideDx: state.hideDx }) : null;
       return `<section class="cu-card cu-pocus-card" data-mob-sec="echo" aria-label="Bedside cardiac POCUS views">
         <div class="cu-card-head">
           <div class="cu-card-title">
@@ -5027,7 +5135,10 @@
           </div>
         </div>
         <div class="cu-echo-body">
-          <div class="cu-echo-views ${state.echoView !== 'all' ? 'is-single' : ''}">${(state.echoView === 'all' ? ['PLAX', 'PSAX', 'A4C', 'A2C'] : [state.echoView]).map(v => `<div class="cu-echo-tile"><span class="cu-echo-label">${ECHO_VIEW_LABELS[v]}</span><canvas class="cu-echo-canvas" data-echo="${v}" aria-label="Animated ${ECHO_VIEW_LABELS[v]} B-mode ultrasound loop"></canvas></div>`).join('')}</div>
+          <div class="cu-echo-views ${state.echoView !== 'all' ? 'is-single' : ''}">${displayViews.map(v => `<div class="cu-echo-tile is-clickable${state.linkedEchoView === v ? ' is-linked' : ''}" data-echo-link="${v}" role="button" tabindex="0" aria-pressed="${state.linkedEchoView === v}" title="Tap to highlight matching ECG leads"><span class="cu-echo-label">${ECHO_VIEW_LABELS[v]}</span><canvas class="cu-echo-canvas" data-echo="${v}" aria-label="Animated ${ECHO_VIEW_LABELS[v]} B-mode ultrasound loop"></canvas></div>`).join('')}</div>
+          ${echoCorr
+            ? `<div class="cu-echo-link-bar" role="status"><span>${esc(echoCorr.note)}</span><button type="button" class="cu-chip is-compact" data-action="clear-echo-link">Clear</button></div>`
+            : '<p class="cu-echo-link-hint">Tap any echo window to highlight its facing ECG leads.</p>'}
           <div class="cu-rwma-foot" data-cu-rwma>${renderRwmaHtml(model)}</div>
         </div>
       </section>`;
@@ -5056,15 +5167,17 @@
         ${state.exploreFocus !== 'anatomy' ? `<div class="cu-studio-picker">
           <button type="button" class="cu-step-btn" data-action="preset-prev" aria-label="Previous syndrome" title="Previous syndrome">‹</button>
           <label class="sr-only" for="cu-preset-select">Syndrome or vessel preset</label>
-          <select id="cu-preset-select" class="cu-studio-select" data-control="preset-select">
+          <select id="cu-preset-select" class="cu-studio-select" data-control="preset-select"${state.hideDx ? ' hidden' : ''}>
             <option value="baseline"${isPatent ? ' selected' : ''}>Baseline (Normal patent vessels)</option>
             ${presetGroupsHtml}
           </select>
+          ${state.hideDx ? '<span class="cu-masked-case">Unknown Case · Read ECG &amp; Echo</span><button type="button" class="cu-step-btn" data-action="random-studio-case" aria-label="Load random unknown case" title="Load random unknown case">↻</button>' : ''}
           <button type="button" class="cu-step-btn" data-action="preset-next" aria-label="Next syndrome" title="Next syndrome">›</button>
         </div>` : `<div class="cu-studio-picker-note"><strong>3D Cardiac Anatomy &amp; Cycle</strong><span>Interactive chambers, valves, conduction &amp; 12-lead ECG</span></div>`}
         <div class="cu-seg-track cu-studio-lens" role="group" aria-label="Studio workspace view">
           ${[['heart-ecg', '3D + 12-Lead'], ['together', 'ECG + Echo'], ['anatomy', 'Anatomy & Cycle']].map(([k, lbl]) => `<button type="button" class="cu-seg-btn" data-explore-focus-btn="${k}" aria-pressed="${state.exploreFocus === k}">${lbl}</button>`).join('')}
         </div>
+        ${state.exploreFocus !== 'anatomy' ? `<button type="button" class="cu-btn cu-quiz-btn${state.hideDx ? ' is-active' : ''}" data-action="toggle-hide-dx" aria-pressed="${state.hideDx}">${state.hideDx ? 'Reveal Dx' : 'Hide Dx'}</button>` : ''}
         ${state.exploreFocus !== 'anatomy' ? `<button type="button" class="cu-btn cu-controls-btn${hasCustomControls ? ' has-active' : ''}" data-action="toggle-controls" aria-expanded="${state.controlsOpen}">Controls ${state.controlsOpen ? '▴' : '▾'}</button>` : ''}
       </div>`;
 
@@ -5154,6 +5267,7 @@
             <div class="cu-stage-wrap">
               <div class="cu-canvas-box" data-heart-slot></div>
               <div class="cu-stage-hint" data-cam-note>${esc(state.hoveredVessel ? 'Branch: ' + (CULPRITS[state.hoveredVessel]?.short || state.hoveredVessel) : (state.hoveredNote || 'Tap any coronary branch to simulate occlusion · Drag to rotate'))}</div>
+              ${state.hideDx ? '<div class="cu-heart-mask" role="region" aria-label="3D culprit masked"><strong>3D Culprit Masked</strong><p>Interpret the 12-Lead ECG &amp; Bedside Echo first, then make your ED call.</p><button type="button" class="cu-btn cu-primary" data-action="toggle-hide-dx">Reveal Dx</button></div>' : ''}
             </div>
             ${state.leadEye ? `<div class="cu-lead-eye-banner"><span><strong>Vector View · ${esc(state.leadEye.lead)}</strong> · J ${state.leadEye.val >= 0 ? '+' : ''}${state.leadEye.val} mm, T ${state.leadEye.tMm >= 0 ? '+' : ''}${state.leadEye.tMm} mm (T/QRS ${state.leadEye.tQrsRatio})${activeMirrors.length ? ' · Mirror: ' + esc(activeMirrors.join(', ')) : ''} — ${esc(state.leadEye.text)}</span><button type="button" data-action="close-lead-eye">Close</button></div>` : ''}
             <div data-cu-lesion-slot>${renderLesionDockHtml(model)}</div>
@@ -5170,6 +5284,7 @@
                 <button type="button" class="cu-btn" data-overlay="showStValues" aria-pressed="${state.showStValues}"><span class="cu-toggle-dot" aria-hidden="true"></span>J-mm</button>
                 <button type="button" class="cu-btn" data-overlay="showSupplemental" aria-pressed="${state.showSupplemental}"><span class="cu-toggle-dot" aria-hidden="true"></span>V4R · V7–V9</button>
                 <button type="button" class="cu-btn" data-overlay="showCompare" aria-pressed="${state.showCompare}">Baseline</button>
+                <button type="button" class="cu-btn" data-action="toggle-serial" aria-pressed="${!!state.serialSnap}"><span class="cu-toggle-dot" aria-hidden="true"></span>Serial +15m</button>
               </div>
             </div>
             <div class="cu-ribbon-triage is-inline" data-cu-triage-slot>${renderTriageBannerHtml(model, ecg, ctx)}</div>
@@ -5731,7 +5846,22 @@
         focusLeadEye(leadFocusEl.dataset.focusLead);
         return;
       }
+      const echoLinkEl = ev.target.closest('[data-echo-link]');
+      if (echoLinkEl) {
+        const v = echoLinkEl.dataset.echoLink;
+        state.linkedEchoView = state.linkedEchoView === v ? null : v;
+        renderAll();
+        return;
+      }
       const btn = ev.target.closest('button'); if (!btn) return;
+      if (btn.dataset.selfCall) {
+        const m = computeModel(state), ecg = ecgForState(state, m);
+        const exp = expectedSelfCall(state, m, ecg, evaluateClinicalAlert(state, m, ecg));
+        state.selfCall = { picked: btn.dataset.selfCall, expected: exp, ok: btn.dataset.selfCall === exp };
+        state.hideDx = false;
+        renderAll();
+        return;
+      }
       if (btn.dataset.mode) {
         if (state.mode === 'drill') state.drill.running = false;
         state.mode = btn.dataset.mode;
@@ -5921,6 +6051,39 @@
         if (pick) { state.shiftCaseIdx = pick.idx; state.shiftMinutes = 0; state.shiftActions = { repeat: false, supp: false, echo: false, trop: false, asa: false, gtn: false, fluid: false, calc: false }; state.shiftOutcome = null; renderAll(); }
       }
       else if (act === 'ab-compare') { toggleABCompare(); }
+      else if (act === 'toggle-hide-dx') { state.hideDx = !state.hideDx; if (state.hideDx) state.selfCall = null; renderAll(); }
+      else if (act === 'random-studio-case') {
+        const pool = ALL_PRESETS.filter(p => p.id !== state.activePreset);
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        if (pick) applyPreset(pick.id);
+      }
+      else if (act === 'clear-echo-link') { state.linkedEchoView = null; renderAll(); }
+      else if (act === 'toggle-serial') {
+        if (state.serialSnap) {
+          state.phase = state.serialSnap.phase;
+          state.reperfusion = state.serialSnap.reperfusion;
+          state.serialSnap = null;
+          state.serialNote = '';
+        } else {
+          state.serialSnap = { phase: state.phase, reperfusion: state.reperfusion };
+          if (state.mimic !== 'none' || state.culprit === 'none') {
+            state.serialNote = 'Serial +15m: Static ST/T morphology (no dynamic ischemic shift) — argues against acute OMI.';
+          } else if (state.reperfusion !== 'occluded') {
+            state.reperfusion = 'occluded'; state.phase = 0.38;
+            state.serialNote = 'Serial +15m: Re-occlusion shift (Wellens TWI pseudo-normalizing → recurrent STE).';
+          } else if (state.phase < 0.20) {
+            state.phase = 0.38;
+            state.serialNote = 'Serial +15m: Hyperacute T waves evolving into diagnostic acute STE.';
+          } else if (state.phase < 0.58) {
+            state.phase = 0.68;
+            state.serialNote = 'Serial +15m–3h: Ongoing ST evolution with deepening Q / T-wave inversion.';
+          } else {
+            state.phase = 0.12;
+            state.serialNote = 'Serial vs early arrival: Dynamic ST/T trajectory confirms active evolution.';
+          }
+        }
+        renderAll();
+      }
       else if (act === 'toggle-mob-opts') { state.mobOptsOpen = !state.mobOptsOpen; renderAll(); }
       else if (act === 'toggle-mob-evo') { state.mobEvoOpen = !state.mobEvoOpen; renderAll(); }
       else if (act === 'toggle-mob-stage') { state.mobStageOpen = !state.mobStageOpen; renderAll(); }
@@ -6125,6 +6288,14 @@
         focusLeadEye(vecHit.dataset.focusLead);
         return;
       }
+      const echoTile = ev.target && ev.target.closest ? ev.target.closest('[data-echo-link]') : null;
+      if (echoTile && (ev.key === 'Enter' || ev.key === ' ')) {
+        ev.preventDefault();
+        const v = echoTile.dataset.echoLink;
+        state.linkedEchoView = state.linkedEchoView === v ? null : v;
+        renderAll();
+        return;
+      }
       const tab = ev.target && ev.target.closest ? ev.target.closest('[role="tab"]') : null;
       if (!tab) return;
       const list = tab.closest('[role="tablist"]');
@@ -6199,7 +6370,7 @@
 
   window.ECG_CULPRIT = Object.freeze({
     SEGMENTS, CULPRITS, PRESET_GROUPS, ALL_PRESETS, NARRATIVES, COURSE_MODULES, SHIFT_CASES, LOOKALIKES,
-    PATIENT_PROFILES, CAM_GANTRY_NOTES, LEAD_MIRRORS, LEAD_SEGMENTS, SEGMENT_LEADS, ECHO_CHAMBER_LABELS, ECHO_VIEWS, ECHO_VIEW_LABELS, togetherLeadFor, togetherViewFor,
+    PATIENT_PROFILES, CAM_GANTRY_NOTES, LEAD_MIRRORS, LEAD_SEGMENTS, SEGMENT_LEADS, ECHO_CHAMBER_LABELS, ECHO_VIEWS, ECHO_VIEW_LABELS, ECHO_WINDOW_SEGMENTS, echoWindowCorrelation, expectedSelfCall, togetherLeadFor, togetherViewFor,
     computeModel, ecgForState, evaluateClinicalAlert, udmiBadgeLabel, computeOmiMetrics, computeSalvageInfo, getTraineeLens, buildChallengeSet, leadWaveformSample, systolicCutoff, systolicFraction, computeCardiacCycleSnapshot, echoGainClamp, echoDepthClamp, echoDepthScale, echoSpeckleOffset, echoSpeckleSegmentOffset, dopplerFlowAt, spectralDopplerSample, ivcDiameterFactor, mmodeSample, drawEchoView, drawSpectralDoppler, mount
   });
 })();

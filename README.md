@@ -55,7 +55,7 @@ See Cloudflare's official [Workers Builds configuration](https://developers.clou
 
 ## Release and offline updates
 
-The current asset token is `20261215-atlas-v156`; `CACHE_VERSION` is `v355` in `sw.js`. When changing shipped assets, update the token in `index.html`, `manifest.json`, `sw.js`, the registration in `assets/app.js`, and local preview references, then increment the worker cache version. Upload the release together. Configuration-only header changes do not need a worker version bump.
+The current asset token is `20261215-atlas-v157`; `CACHE_VERSION` is `v356` in `sw.js`. When changing shipped assets, update the token in `index.html`, `manifest.json`, `sw.js`, the registration in `assets/app.js`, and local preview references, then increment the worker cache version. Upload the release together. Configuration-only header changes do not need a worker version bump.
 
 The worker precaches the core shell and core assets only. The larger lazy extras — recorded ECGs, the cardiac atlas and the Vector/POCUS lab (`LAZY_ASSETS` in `sw.js`) — are not precached: they reach the cache when visited online or when the user chooses **Download all for offline** in Library or Settings, which shows per-section Ready/Not downloaded state, progress, safe cancel and retry of only the missing files. The in-app status says "Core ready offline" until those extras are downloaded, and only then "Ready for offline use — including recordings, atlas and lab". Opening a not-downloaded extra while offline shows a reconnect-and-download message instead of a broken screen. A new release uses a new cache, so extras are downloaded again after an update.
 

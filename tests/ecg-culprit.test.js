@@ -687,3 +687,61 @@ test('unified ECG Studio opens directly with EM-focused controls and visible 4-w
     assert.match(css, /\.cu-controls-drawer\.is-em \{/);
     assert.match(css, /\.cu-pocus-card \.cu-echo-body \{/);
 });
+
+test('EM shift workflows: Hide Dx self-call, Serial +15m progression, and Echo -> ECG wall correlation', () => {
+    const css = fs.readFileSync(path.join(root, 'assets/ecg-culprit.css'), 'utf8');
+    const mk = patch => {
+        const s = Object.assign({
+            culprit: 'lad-prox', mimic: 'none', phase: 0.38, reperfusion: 'occluded',
+            conduction: 'normal', subendocardial: 0, deWinter: false, swirl: false,
+            anatomy: { dominance: 'right', wraparound: true, ramus: false }
+        }, patch);
+        const m = Culprit.computeModel(s), e = Culprit.ecgForState(s, m);
+        return { s, m, e, a: Culprit.evaluateClinicalAlert(s, m, e) };
+    };
+
+    // 1. expectedSelfCall accuracy across acute OMI, Wellens/completed/demand, and mimics
+    const lad = mk({});
+    const d1 = mk({ culprit: 'd1' });
+    const lcx = mk({ culprit: 'lcx-prox' });
+    const wellens = mk({ culprit: 'lad-mid', reperfusion: 'rep-early' });
+    const comp = mk({ culprit: 'lad-prox', phase: 0.90 });
+    const subendo = mk({ culprit: 'none', subendocardial: 0.8 });
+    const peri = mk({ culprit: 'none', mimic: 'pericarditis' });
+    const normal = mk({ culprit: 'none' });
+
+    assert.equal(Culprit.expectedSelfCall(lad.s, lad.m, lad.e, lad.a), 'cath');
+    assert.equal(Culprit.expectedSelfCall(d1.s, d1.m, d1.e, d1.a), 'cath');
+    assert.equal(Culprit.expectedSelfCall(lcx.s, lcx.m, lcx.e, lcx.a), 'cath');
+    assert.equal(Culprit.expectedSelfCall(wellens.s, wellens.m, wellens.e, wellens.a), 'serial');
+    assert.equal(Culprit.expectedSelfCall(comp.s, comp.m, comp.e, comp.a), 'serial');
+    assert.equal(Culprit.expectedSelfCall(subendo.s, subendo.m, subendo.e, subendo.a), 'serial');
+    assert.equal(Culprit.expectedSelfCall(peri.s, peri.m, peri.e, peri.a), 'mimic');
+    assert.equal(Culprit.expectedSelfCall(normal.s, normal.m, normal.e, normal.a), 'mimic');
+
+    // 2. echoWindowCorrelation maps POCUS window abnormalities -> facing ECG leads & respects hideDx
+    const ladA4c = Culprit.echoWindowCorrelation('A4C', lad.m, lad.e, { hideDx: false });
+    assert.equal(ladA4c.hasDeficit, true);
+    assert.ok(ladA4c.leads.includes('V2') && ladA4c.leads.includes('V3') && ladA4c.leads.includes('V4'));
+    const maskedA4c = Culprit.echoWindowCorrelation('A4C', lad.m, lad.e, { hideDx: true });
+    assert.doesNotMatch(maskedA4c.note, /LAD|S1|D1/i, 'hideDx correlation note does not leak culprit');
+
+    const rca = mk({ culprit: 'rca-prox' });
+    const rcaA2c = Culprit.echoWindowCorrelation('A2C', rca.m, rca.e, {});
+    assert.ok(rcaA2c.leads.includes('II') && rcaA2c.leads.includes('III') && rcaA2c.leads.includes('aVF'));
+    const rcaIvc = Culprit.echoWindowCorrelation('IVC', rca.m, rca.e, {});
+    assert.match(rcaIvc.note, /V4R.*nitrate|hold nitrate/i);
+
+    const lcxPlax = Culprit.echoWindowCorrelation('PLAX', lcx.m, lcx.e, {});
+    assert.match(lcxPlax.note, /V7–V9/);
+
+    // 3. Markup & CSS hooks wired for all 3 interactions
+    assert.match(src, /data-action="toggle-hide-dx"/);
+    assert.match(src, /data-self-call="cath"/);
+    assert.match(src, /data-action="toggle-serial"/);
+    assert.match(src, /data-echo-link=/);
+    assert.match(src, /is-echo-linked/);
+    assert.match(css, /\.cu-heart-mask \{/);
+    assert.match(css, /\.cu-lead-cell\.is-echo-linked \{/);
+    assert.match(css, /\.cu-echo-tile\.is-linked \{/);
+});
