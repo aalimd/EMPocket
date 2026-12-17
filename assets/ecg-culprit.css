@@ -4106,3 +4106,264 @@
     margin-inline-start: 0;
   }
 }
+
+/* ── Interactive 3D Occlusion Chain & Electrical Conduction Controls (v159) ── */
+.cu-cam-float {
+  flex-wrap: wrap;
+}
+
+.cu-stage-pill {
+  min-height: 28px;
+  padding: 3px 9px;
+  border: 1px solid var(--cu-line);
+  border-radius: 999px;
+  background: var(--cu-bg);
+  color: var(--cu-muted);
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 750;
+  cursor: pointer;
+  white-space: nowrap;
+  flex: none;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.cu-stage-pill:hover {
+  color: var(--cu-ink);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--cu-line));
+}
+
+.cu-stage-pill[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--accent) 14%, var(--cu-bg));
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.cu-lesion-dock.is-interactive {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+  padding: 8px 11px;
+}
+
+.cu-lesion-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 8px;
+  min-width: 0;
+}
+
+.cu-trunk-pills {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  max-width: 100%;
+}
+
+.cu-trunk-btn,
+.cu-trunk-pills button[data-action] {
+  min-height: 24px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--cu-line);
+  background: var(--cu-bg);
+  color: var(--cu-muted);
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 750;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.cu-trunk-btn:hover {
+  color: var(--cu-ink);
+  border-color: color-mix(in srgb, var(--cu-ste) 45%, var(--cu-line));
+}
+
+.cu-trunk-btn[aria-pressed="true"] {
+  background: var(--cu-ste-bg);
+  border-color: var(--cu-ste);
+  color: var(--cu-ste);
+}
+
+.cu-trunk-btn[data-artery-trunk="none"][aria-pressed="true"] {
+  background: var(--cu-ok-bg);
+  border-color: var(--cu-ok);
+  color: var(--cu-ok);
+}
+
+.cu-chain-rail {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.cu-chain-step {
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0 5px;
+  border-radius: 6px;
+  border: 1px solid var(--cu-line);
+  background: var(--cu-bg);
+  color: var(--cu-ink);
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  flex: none;
+}
+
+.cu-chain-step:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.cu-chain-step:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.cu-chain-nodes {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.cu-chain-sep {
+  font-size: 10px;
+  color: var(--cu-muted);
+  opacity: 0.65;
+  user-select: none;
+}
+
+.cu-chain-node {
+  min-height: 24px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--cu-line);
+  background: var(--cu-bg);
+  color: var(--cu-muted);
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 750;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.cu-chain-node:hover {
+  color: var(--cu-ink);
+  border-color: color-mix(in srgb, var(--cu-ste) 50%, var(--cu-line));
+}
+
+.cu-chain-node.is-downstream {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--cu-ste) 45%, var(--cu-line));
+  color: var(--cu-ste);
+  opacity: 0.85;
+}
+
+.cu-chain-node.is-active {
+  background: var(--cu-ste-bg);
+  border-color: var(--cu-ste);
+  color: var(--cu-ste);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--cu-ste) 28%, transparent);
+}
+
+.cu-elec-dock {
+  display: grid;
+  gap: 5px;
+  padding: 8px 11px;
+  background: var(--cu-card);
+  border-bottom: 1px solid var(--cu-line);
+  color: var(--cu-ink);
+}
+
+.cu-elec-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  min-width: 0;
+}
+
+.cu-elec-title {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: var(--cu-ink);
+  white-space: nowrap;
+}
+
+.cu-elec-dock .cu-seg-track {
+  max-width: 100%;
+}
+
+.cu-elec-dock .cu-seg-btn.is-auto-delay {
+  border-color: var(--cu-minor);
+  background: var(--cu-minor-bg);
+  color: var(--cu-minor);
+}
+
+.cu-elec-badge {
+  margin-inline-start: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 750;
+  white-space: nowrap;
+  border: 1px solid var(--cu-line);
+  background: var(--cu-surface-2);
+  color: var(--cu-muted);
+}
+
+.cu-elec-badge.is-ok {
+  border-color: color-mix(in srgb, var(--cu-ok) 45%, var(--cu-line));
+  background: var(--cu-ok-bg);
+  color: var(--cu-ok);
+}
+
+.cu-elec-badge.is-warn {
+  border-color: color-mix(in srgb, var(--cu-minor) 55%, var(--cu-line));
+  background: var(--cu-minor-bg);
+  color: var(--cu-minor);
+}
+
+.cu-elec-badge.is-danger {
+  border-color: color-mix(in srgb, var(--cu-ste) 55%, var(--cu-line));
+  background: var(--cu-ste-bg);
+  color: var(--cu-ste);
+}
+
+.cu-elec-cue {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--cu-muted);
+}
+
+@media (max-width: 760px) {
+  .cu-cam-float {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .cu-elec-badge {
+    margin-inline-start: 0;
+  }
+  .cu-chain-nodes {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .cu-chain-nodes::-webkit-scrollbar {
+    display: none;
+  }
+}

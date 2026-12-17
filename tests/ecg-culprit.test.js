@@ -814,3 +814,76 @@ test('3-way ECG, Echo, and 3D Heart physiological concordance across all 29 pres
     assert.match(css, /\.cu-ab-bar \{/);
     assert.match(css, /\.cu-lead-zoom-card \{/);
 });
+
+test('interactive occlusion chain and electrical conduction sites (SA, AV Delay, RBBB, LBBB)', () => {
+    const css = fs.readFileSync(path.join(root, 'assets/ecg-culprit.css'), 'utf8');
+    const mk = patch => {
+        const s = Object.assign({
+            culprit: 'lad-prox', mimic: 'none', phase: 0.38, reperfusion: 'occluded',
+            conduction: 'normal', subendocardial: 0, deWinter: false, swirl: false,
+            anatomy: { dominance: 'right', wraparound: true, ramus: false }
+        }, patch);
+        const m = Culprit.computeModel(s), e = Culprit.ecgForState(s, m);
+        return { s, m, e };
+    };
+
+    // 1. AV-delay prolongation across ECG, cycle snapshot, safety flag, and strict Einthoven invariance
+    const av = mk({ culprit: 'none', conduction: 'av-delay' });
+    assert.ok(av.e.prMs >= 280, `av-delay sets PR >= 280 ms (got ${av.e.prMs})`);
+    assert.equal(av.e.qrsMs, 90, 'isolated AV delay keeps narrow QRS');
+    const cycAv = Culprit.computeCardiacCycleSnapshot(0.92, av.s, av.m, av.e);
+    assert.equal(cycAv.avStalled, true);
+    assert.match(Culprit.criticalSafetyFlag(av.s, av.m, av.e, {}).label, /AV Nodal Block Risk/);
+
+    for (const cond of ['av-delay', 'rbbb', 'lbbb']) {
+        const res = mk({ culprit: 'lad-prox', conduction: cond });
+        for (const t of [120, 260, 420]) {
+            const sI = Culprit.leadWaveformSample(res.e.leads.I, t, res.e, false);
+            const sII = Culprit.leadWaveformSample(res.e.leads.II, t, res.e, false);
+            const sIII = Culprit.leadWaveformSample(res.e.leads.III, t, res.e, false);
+            assert.ok(Math.abs(sIII - (sII - sI)) < 1e-9, `Einthoven violated under ${cond} at t=${t}`);
+        }
+    }
+
+    // 2. conductionClinicalSummary returns clear bedside telemetry for every state
+    const sumNorm = Culprit.conductionClinicalSummary(mk({ culprit: 'none' }).s, mk({ culprit: 'none' }).m, mk({ culprit: 'none' }).e);
+    assert.equal(sumNorm.activeId, 'normal');
+    assert.equal(sumNorm.badgeTone, 'ok');
+    const rcaAuto = mk({ culprit: 'rca-prox', conduction: 'normal' });
+    const sumRcaAv = Culprit.conductionClinicalSummary(rcaAuto.s, rcaAuto.m, rcaAuto.e);
+    assert.equal(sumRcaAv.activeId, 'av-delay');
+    assert.equal(sumRcaAv.badgeTone, 'warn');
+    assert.match(sumRcaAv.cue, /AV nodal artery/);
+    const sumRbbb = Culprit.conductionClinicalSummary(mk({ culprit: 'lad-prox', conduction: 'rbbb' }).s, mk({ culprit: 'lad-prox', conduction: 'rbbb' }).m, mk({ culprit: 'lad-prox', conduction: 'rbbb' }).e);
+    assert.equal(sumRbbb.activeId, 'rbbb');
+    assert.equal(sumRbbb.badgeTone, 'danger');
+    const sumLbbb = Culprit.conductionClinicalSummary(mk({ culprit: 'lad-prox', conduction: 'lbbb' }).s, mk({ culprit: 'lad-prox', conduction: 'lbbb' }).m, mk({ culprit: 'lad-prox', conduction: 'lbbb' }).e);
+    assert.equal(sumLbbb.activeId, 'lbbb');
+    assert.match(sumLbbb.cue, /Sgarbossa/);
+
+    // 3. arteryChainFor builds ordered proximal-to-distal arterial steps
+    const chLad = Culprit.arteryChainFor('lad-prox', { ramus: false });
+    assert.equal(chLad.trunk, 'lad');
+    assert.deepEqual([...chLad.steps], ['lm', 'lad-prox', 'lad-mid-s1', 'lad-mid', 'lad-dist', 's1', 'd1']);
+    const chLcx = Culprit.arteryChainFor('om1', { ramus: false });
+    assert.equal(chLcx.trunk, 'lcx');
+    assert.ok(chLcx.steps.includes('om1') && chLcx.steps.includes('lcx-prox'));
+    const chRca = Culprit.arteryChainFor('pda', { ramus: false });
+    assert.equal(chRca.trunk, 'rca');
+    assert.equal(chRca.steps[0], 'rca-prox');
+    assert.equal(chRca.steps[chRca.steps.length - 1], 'pda');
+    assert.equal(Culprit.arteryChainFor('none', {}).steps.length, 0);
+
+    // 4. Interactive DOM hooks & CSS rules exist
+    assert.match(src, /hitConductionAt/);
+    assert.match(src, /data-artery-trunk=/);
+    assert.match(src, /data-pick-culprit=/);
+    assert.match(src, /AV Delay/);
+    assert.match(src, /cu-elec-dock/);
+    assert.match(src, /cu-chain-rail/);
+    assert.match(src, /BLOCKED · /);
+    assert.match(src, /X-Ray/);
+    assert.match(css, /\.cu-elec-dock \{/);
+    assert.match(css, /\.cu-chain-rail \{/);
+    assert.match(css, /\.cu-stage-pill \{/);
+});

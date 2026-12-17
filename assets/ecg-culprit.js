@@ -66,6 +66,24 @@
     pda: ['rca-dist', 'pda']
   };
 
+  function arteryChainFor(culpritId, anatomy) {
+    const id = culpritId || 'none';
+    if (id === 'none' || !CULPRITS[id]) return { trunk: 'none', steps: [] };
+    const v = CULPRITS[id].vessel;
+    if (v === 'lm' || v === 'lad' || v === 'd1' || v === 's1' || v === 'ramus') {
+      const steps = ['lm', 'lad-prox', 'lad-mid-s1', 'lad-mid', 'lad-dist', 's1', 'd1'];
+      if (anatomy?.ramus || id === 'ramus') steps.push('ramus');
+      return { trunk: 'lad', steps };
+    }
+    if (v === 'lcx' || v === 'om1') {
+      return { trunk: 'lcx', steps: ['lm', 'lcx-prox', 'om1', 'lcx-dist'] };
+    }
+    if (v === 'rca' || v === 'rv' || v === 'pda') {
+      return { trunk: 'rca', steps: ['rca-prox', 'rv-branch', 'rca-mid', 'rca-dist', 'pda'] };
+    }
+    return { trunk: 'none', steps: [] };
+  }
+
   function segmentSupplyShare(segId, anatomy) {
     const dom = anatomy.dominance || 'right';
     const wrap = anatomy.wraparound !== false;
@@ -355,10 +373,11 @@
       ? clamp((ph - (pStart - 0.01)) / Math.max(0.05, pWin * 1.15), 0, 1)
       : -1;
     const avStart = pPeakT;
-    const avGlow = (ph >= avStart && ph < 0.025 + (prMs > 200 ? 0.015 : 0)) || ph >= avStart
-      ? Math.exp(-0.5 * Math.pow(((ph < 0.25 ? ph + 1 : ph) - (avStart + (1 - avStart) * 0.58)) / clamp(prMs / rrMs * 0.46, 0.03, 0.16), 2))
+    const avStalled = prMs >= 210 || cond === 'av-delay';
+    const avGlow = (ph >= avStart && ph < 0.025 + (avStalled ? 0.025 : 0)) || ph >= avStart
+      ? Math.exp(-0.5 * Math.pow(((ph < 0.25 ? ph + 1 : ph) - (avStart + (1 - avStart) * (avStalled ? 0.52 : 0.58))) / clamp(prMs / rrMs * (avStalled ? 0.62 : 0.46), 0.03, 0.22), 2))
       : 0;
-    const condScale = isHyperK ? 1.42 : (cond !== 'normal' ? 1.25 : 1.0);
+    const condScale = isHyperK ? 1.42 : (cond === 'lbbb' || cond === 'rbbb' ? 1.25 : 1.0);
     const hisGlow = ph < 0.055 * condScale ? Math.sin(clamp(ph / (0.055 * condScale), 0, 1) * Math.PI) : 0;
     const bbWin = 0.085 * condScale;
     const rawBB = ph >= 0.018 && ph <= 0.018 + bbWin * 1.4 ? clamp((ph - 0.018) / bbWin, 0, 1) : -1;
@@ -380,7 +399,7 @@
       stageLabel = 'Atrial Kick (LA/RA Contraction)';
       ecgWaveTag = 'P wave';
     } else if (ph >= avStart + 0.02 && ph <= 0.995) {
-      stageLabel = prMs >= 210 ? 'Prolonged AV Nodal Delay' : 'AV Nodal Delay';
+      stageLabel = avStalled ? 'Prolonged AV Nodal Delay' : 'AV Nodal Delay';
       ecgWaveTag = `PR (${prMs} ms)`;
     } else if (ph < ivcEnd) {
       stageLabel = 'Isovolumetric Contraction (S1)';
@@ -415,7 +434,7 @@
       aortaPulse, paPulse,
       corFlowLeft, corFlowRight,
       sysBP, diaBP, lvPressure, rvPressure,
-      saGlow, atrialSweep, avGlow, hisGlow, lbbSweep, rbbSweep,
+      saGlow, atrialSweep, avGlow, avStalled, hisGlow, lbbSweep, rbbSweep,
       lbbStalled, rbbStalled, purkGlow, repolGlow,
       stageLabel, ecgWaveTag, corStatus
     };
@@ -435,6 +454,10 @@
     let repPhaseMode = 'normal'; // 'normal' | 'hyperacute' | 'acute' | 'evolving' | 'completed' | 'wellens-a' | 'wellens-b'
     if (cond === 'rbbb') qrsMs = 140;
     if (cond === 'lbbb') qrsMs = 150;
+    if (cond === 'av-delay') {
+      prMs = 280;
+      if (model.totalLoss === 0 && mimic === 'none') rate = 58;
+    }
 
     if (mimic !== 'none') {
       if (mimic === 'pericarditis') { rate = 102; prShift = -0.055; }
@@ -489,6 +512,7 @@
         }
       }
     }
+    if (cond === 'av-delay') prMs = Math.max(prMs, 280);
 
     // Limb injury field synthesized solely in I and II -> derived across III, aVR, aVL, aVF
     const normDiv = Math.max(1.2, model.totalLoss * 0.48 + subendo * 0.65);
@@ -1228,6 +1252,48 @@
     return 'cath';
   }
 
+  function conductionClinicalSummary(state, model, ecg) {
+    const cond = (state && state.conduction) || 'normal';
+    const prMs = ecg?.prMs || 160;
+    const qrsMs = ecg?.qrsMs || 90;
+    if (cond === 'lbbb') {
+      return {
+        activeId: 'lbbb',
+        statusLabel: `LBB Blocked · QRS ${qrsMs} ms`,
+        badgeTone: 'danger',
+        cue: 'RV fires first (septal flash) · Classic STE masked — apply Modified Sgarbossa',
+        arterialLink: 'Dual supply (LAD septal + RCA AV nodal)'
+      };
+    }
+    if (cond === 'rbbb') {
+      return {
+        activeId: 'rbbb',
+        statusLabel: `RBB Blocked · QRS ${qrsMs} ms`,
+        badgeTone: 'danger',
+        cue: 'RV activation delayed (rsR′ V1) · New RBBB + anterior STE = proximal LAD (pre-S1)',
+        arterialLink: 'Proximal LAD (1st septal perforator S1)'
+      };
+    }
+    if (cond === 'av-delay' || prMs >= 210) {
+      return {
+        activeId: 'av-delay',
+        statusLabel: `AV Nodal Delay · PR ${prMs} ms`,
+        badgeTone: 'warn',
+        cue: state?.mimic === 'hyperk'
+          ? 'Hyperkalaemia slows AV & His-Purkinje conduction · Give IV Calcium first'
+          : 'Impulse stalls at AV node · RCA supplies AV nodal artery (~85%) — watch for 2°/3° AVB',
+        arterialLink: 'AV nodal artery (RCA in ~85%, LCx in ~15%)'
+      };
+    }
+    return {
+      activeId: 'normal',
+      statusLabel: `Normal Sinus · PR ${prMs} · QRS ${qrsMs} ms`,
+      badgeTone: 'ok',
+      cue: 'SA → AV → His → RBB/LBB intact · Tap SA, AV, RBB or LBB on the 3D heart to test blocks',
+      arterialLink: ''
+    };
+  }
+
   function criticalSafetyFlag(state, model, ecg, alertInfo) {
     const mimic = state.mimic || 'none';
     if (mimic === 'hyperk') return { label: '⚠ IV Calcium First', tone: 'danger' };
@@ -1239,6 +1305,9 @@
     if (rvAtRisk) return { label: '⚠ Hold Nitrates · Check V4R', tone: 'danger' };
     if (['lm', 'lad-prox'].includes(state.culprit) && model.totalLoss >= 4 && state.reperfusion === 'occluded' && state.phase < 0.80) {
       return { label: '⚠ Shock Risk · Defib Pads', tone: 'danger' };
+    }
+    if (state.conduction === 'av-delay' || (ecg?.prMs || 160) >= 240) {
+      return { label: '⚠ AV Nodal Block Risk · Pads Ready', tone: 'warn' };
     }
     return null;
   }
@@ -2413,6 +2482,8 @@
     let lastModel = null;
     let lastCyc = null;
     let flowClock = 0;
+    let lastCondTargets = [];
+    let lastVesselPills = [];
 
     // Anatomically anchored 3D cardiac landmarks + conduction pathways + circulatory streamlines
     const COND_NET = {
@@ -2552,9 +2623,38 @@
       const proj = p => projectWithMVP(p, mvpObj, cssW, cssH);
       const projDef = (p, zone = 'vent') => proj(deformPoint3D(p, c, zone));
       const hudPlaced = [];
-      if (geo && state.mimic === 'none' && geo.anchors[state.culprit]) {
+      lastCondTargets = [];
+      lastVesselPills = [];
+
+      const collides = (x, y, w, h) => hudPlaced.some(p => x < p.x + p.w + 4 && x + w + 4 > p.x && y < p.y + p.h + 3 && y + h + 3 > p.y);
+      const placeHudBox = (ax, ay, w, h, prefLeft = false) => {
+        const candidates = prefLeft
+          ? [[-w - 14, -h * 0.5], [-w - 18, -h - 8], [-w - 18, 8], [-w - 30, -h * 0.5], [14, -h * 0.5], [16, -h - 8], [16, 8], [-w * 0.5, -h - 18], [-w * 0.5, 18]]
+          : [[14, -h * 0.5], [18, -h - 8], [18, 8], [30, -h * 0.5], [-w - 14, -h * 0.5], [-w - 16, -h - 8], [-w - 16, 8], [-w * 0.5, -h - 18], [-w * 0.5, 18]];
+        let bx = clamp(ax + (prefLeft ? -w - 14 : 14), 4, cssW - w - 4);
+        const maxY = Math.max(8, cssH - h - 22);
+        let by = clamp(ay - h * 0.5, 4, maxY);
+        let found = false;
+        for (const [ox, oy] of candidates) {
+          const tx = clamp(ax + ox, 4, cssW - w - 4);
+          const ty = clamp(ay + oy, 4, maxY);
+          if (!collides(tx, ty, w, h)) { bx = tx; by = ty; found = true; break; }
+        }
+        if (!found) {
+          for (let step = 1; step <= 8 && collides(bx, by, w, h); step++) {
+            const tyUp = clamp(by - step * 16, 4, maxY);
+            const tyDn = clamp(by + step * 16, 4, maxY);
+            if (!collides(bx, tyUp, w, h)) { by = tyUp; break; }
+            if (!collides(bx, tyDn, w, h)) { by = tyDn; break; }
+          }
+        }
+        hudPlaced.push({ x: bx, y: by, w, h });
+        return { bx, by };
+      };
+
+      if (geo && state.mimic === 'none' && !state.hideDx && geo.anchors[state.culprit]) {
         const cp = projDef(geo.anchors[state.culprit], 'vent');
-        hudPlaced.push({ x: cp[0] - 12, y: cp[1] - 12, w: 24, h: 24 });
+        hudPlaced.push({ x: cp[0] - 13, y: cp[1] - 13, w: 26, h: 26 });
       }
 
       // 1) Streamlined Hemodynamic Circulation (Venous Cyan/Blue + Arterial Ruby/Red + Gentle Directional Chevrons)
@@ -2633,32 +2733,103 @@
           ctx.fillStyle = isOcc ? '#fbbf24' : '#fda4af';
           ctx.fill();
         }
-        if (state.mimic === 'none' && state.culprit !== 'none' && (!state.reperfusion || state.reperfusion === 'occluded')) {
-          const cPts = geo.nodes[state.culprit];
-          if (cPts && cPts.length >= 2) {
-            const tStall = (flowClock * 0.52) % 1;
-            const pt = projDef(samplePolyline(cPts.slice(0, 2), Math.min(0.26, tStall * 0.26)), 'vent');
-            ctx.beginPath(); ctx.arc(pt[0], pt[1], 2.5, 0, Math.PI * 2);
-            ctx.fillStyle = '#fde047'; ctx.fill();
-          }
-        }
       }
 
-      // 2) Serene Electrical Conduction System (Ghost resting paths -> vivid traveling depolarization spark)
+      // 1b) High-Clarity Coronary Occlusion / Reperfusion Target Beacon
+      let beaconDrawnFor = '';
+      if (geo && state.mimic === 'none' && state.culprit !== 'none' && !state.hideDx && geo.anchors[state.culprit]) {
+        const isOccluded = !state.reperfusion || state.reperfusion === 'occluded';
+        const cPts = geo.nodes[state.culprit];
+        if (isOccluded && cPts && cPts.length >= 2) {
+          ctx.save();
+          ctx.beginPath();
+          cPts.forEach((pt, idx) => {
+            const pr = projDef(pt, 'vent');
+            if (idx === 0) ctx.moveTo(pr[0], pr[1]);
+            else ctx.lineTo(pr[0], pr[1]);
+          });
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = 'rgba(248, 113, 113, 0.58)';
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+          ctx.restore();
+        }
+        const cp = projDef(geo.anchors[state.culprit], 'vent');
+        ctx.save();
+        if (isOccluded) {
+          for (const off of [0, 0.5]) {
+            const p = (flowClock * 0.95 + off) % 1;
+            ctx.beginPath();
+            ctx.arc(cp[0], cp[1], 8 + p * 16, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(239, 68, 68, ${((1 - p) * 0.72).toFixed(2)})`;
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+          }
+          ctx.beginPath();
+          ctx.arc(cp[0], cp[1], 6.4, 0, Math.PI * 2);
+          ctx.fillStyle = '#dc2626';
+          ctx.fill();
+          ctx.lineWidth = 1.6;
+          ctx.strokeStyle = '#fde047';
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(cp[0] - 2.6, cp[1] - 2.6); ctx.lineTo(cp[0] + 2.6, cp[1] + 2.6);
+          ctx.moveTo(cp[0] + 2.6, cp[1] - 2.6); ctx.lineTo(cp[0] - 2.6, cp[1] + 2.6);
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.arc(cp[0], cp[1], 8.5, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(16, 185, 129, 0.85)';
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+        }
+        const culTag = CULPRITS[state.culprit]?.tag || state.culprit;
+        const callout = isOccluded ? `BLOCKED · ${culTag} · TIMI 0` : `REPERFUSED · ${culTag} · TIMI 3`;
+        ctx.font = '800 9.5px sans-serif';
+        const tw = ctx.measureText(callout).width + 12;
+        const th = 17;
+        const { bx, by } = placeHudBox(cp[0], cp[1], tw, th, cp[0] < cssW * 0.48);
+        const ax = clamp(cp[0], bx, bx + tw);
+        const ay = clamp(cp[1], by, by + th);
+        ctx.beginPath();
+        ctx.moveTo(cp[0], cp[1]);
+        ctx.lineTo(ax, ay);
+        ctx.strokeStyle = isOccluded ? 'rgba(253, 224, 71, 0.9)' : 'rgba(52, 211, 153, 0.9)';
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+        ctx.fillStyle = isOccluded ? 'rgba(153, 27, 27, 0.94)' : 'rgba(6, 78, 59, 0.92)';
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(bx, by, tw, th, 5) : ctx.rect(bx, by, tw, th);
+        ctx.fill();
+        ctx.strokeStyle = isOccluded ? '#fde047' : '#34d399';
+        ctx.lineWidth = 1.3;
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(callout, bx + 6, by + 11.8);
+        lastVesselPills.push({ key: state.culprit, x: bx, y: by, w: tw, h: th, cx: cp[0], cy: cp[1] });
+        beaconDrawnFor = state.culprit;
+        ctx.restore();
+      }
+
+      // 2) Interactive Electrical Conduction System (SA -> AV -> His -> RBB/LBB -> Purkinje)
       if (state.showConduction) {
-        const drawCondWire = (pts, zone, baseCol, activeFrac, width = 1.15, pulseCol = '#fef08a') => {
+        const drawCondWire = (pts, zone, baseCol, activeFrac, width = 1.25, pulseCol = '#fef08a', stalled = false) => {
           const p2 = pts.map(pt => projDef(pt, zone));
           ctx.save();
           ctx.beginPath();
           p2.forEach(([x, y], i) => i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
-          ctx.strokeStyle = baseCol;
-          ctx.lineWidth = width;
+          ctx.strokeStyle = stalled ? 'rgba(248, 113, 113, 0.56)' : baseCol;
+          ctx.lineWidth = stalled ? width + 0.5 : width;
           ctx.lineCap = 'round';
+          if (stalled) ctx.setLineDash([3, 3]);
           ctx.stroke();
+          ctx.setLineDash([]);
 
           if (activeFrac >= 0 && activeFrac <= 1) {
             const headPt = projDef(samplePolyline(pts, activeFrac), zone);
-            const tailPt = projDef(samplePolyline(pts, Math.max(0, activeFrac - 0.32)), zone);
+            const tailPt = projDef(samplePolyline(pts, Math.max(0, activeFrac - 0.34)), zone);
             const g = ctx.createLinearGradient(tailPt[0], tailPt[1], headPt[0], headPt[1]);
             g.addColorStop(0, 'rgba(254, 240, 138, 0)');
             g.addColorStop(1, pulseCol);
@@ -2666,86 +2837,161 @@
             ctx.moveTo(tailPt[0], tailPt[1]);
             ctx.lineTo(headPt[0], headPt[1]);
             ctx.strokeStyle = g;
-            ctx.lineWidth = width + 2.4;
+            ctx.lineWidth = width + 2.8;
             ctx.stroke();
             ctx.beginPath();
-            ctx.arc(headPt[0], headPt[1], 3.2, 0, Math.PI * 2);
+            ctx.arc(headPt[0], headPt[1], 3.5, 0, Math.PI * 2);
             ctx.fillStyle = '#ffffff';
             ctx.fill();
           }
           ctx.restore();
         };
 
-        const purkCol = (c.purkGlow || 0) > 0.1 ? `rgba(250, 204, 21, ${(0.18 + c.purkGlow * 0.72).toFixed(2)})` : 'rgba(250, 204, 21, 0.11)';
-        drawCondWire(COND_NET.bachmann, 'atria', 'rgba(251, 191, 36, 0.14)', c.atrialSweep, 1.05);
-        drawCondWire(COND_NET.internodal1, 'atria', 'rgba(251, 191, 36, 0.16)', c.atrialSweep, 1.1);
-        drawCondWire(COND_NET.his, 'vent', 'rgba(250, 204, 21, 0.24)', (c.hisGlow || 0) > 0.05 ? clamp(c.hisGlow, 0, 1) : -1, 1.45);
-        drawCondWire(COND_NET.rbb, 'vent', c.rbbStalled ? 'rgba(248, 113, 113, 0.26)' : 'rgba(56, 189, 248, 0.20)', c.rbbSweep, 1.35, '#7dd3fc');
-        drawCondWire(COND_NET.lbbTrunk, 'vent', c.lbbStalled ? 'rgba(248, 113, 113, 0.26)' : 'rgba(250, 204, 21, 0.24)', c.lbbSweep >= 0 ? Math.min(1, c.lbbSweep * 3) : -1, 1.45);
-        drawCondWire(COND_NET.laf, 'vent', c.lbbStalled ? 'rgba(248, 113, 113, 0.18)' : purkCol, c.lbbStalled ? -1 : c.lbbSweep, 1.15);
-        drawCondWire(COND_NET.lpf, 'vent', c.lbbStalled ? 'rgba(248, 113, 113, 0.18)' : purkCol, c.lbbStalled ? -1 : c.lbbSweep, 1.15);
-        drawCondWire(COND_NET.purkLV1, 'vent', c.lbbStalled ? 'rgba(251, 146, 60, 0.15)' : purkCol, -1, 0.95);
-        drawCondWire(COND_NET.purkLV2, 'vent', c.lbbStalled ? 'rgba(251, 146, 60, 0.15)' : purkCol, -1, 0.95);
-        drawCondWire(COND_NET.purkRV, 'vent', c.rbbStalled ? 'rgba(251, 146, 60, 0.15)' : 'rgba(56, 189, 248, 0.16)', -1, 0.95);
+        const purkCol = (c.purkGlow || 0) > 0.1 ? `rgba(250, 204, 21, ${(0.22 + c.purkGlow * 0.72).toFixed(2)})` : 'rgba(250, 204, 21, 0.14)';
+        drawCondWire(COND_NET.bachmann, 'atria', 'rgba(251, 191, 36, 0.16)', c.atrialSweep, 1.1);
+        drawCondWire(COND_NET.internodal1, 'atria', 'rgba(251, 191, 36, 0.18)', c.atrialSweep, 1.15);
+        drawCondWire(COND_NET.his, 'vent', 'rgba(250, 204, 21, 0.28)', (c.hisGlow || 0) > 0.05 ? clamp(c.hisGlow, 0, 1) : -1, 1.55);
+        drawCondWire(COND_NET.rbb, 'vent', 'rgba(56, 189, 248, 0.24)', c.rbbSweep, 1.4, '#7dd3fc', !!c.rbbStalled);
+        drawCondWire(COND_NET.lbbTrunk, 'vent', 'rgba(250, 204, 21, 0.28)', c.lbbSweep >= 0 ? Math.min(1, c.lbbSweep * 3) : -1, 1.55, '#fef08a', !!c.lbbStalled);
+        drawCondWire(COND_NET.laf, 'vent', purkCol, c.lbbStalled ? -1 : c.lbbSweep, 1.2, '#fef08a', !!c.lbbStalled);
+        drawCondWire(COND_NET.lpf, 'vent', purkCol, c.lbbStalled ? -1 : c.lbbSweep, 1.2, '#fef08a', !!c.lbbStalled);
+        drawCondWire(COND_NET.purkLV1, 'vent', purkCol, -1, 1.0, '#fef08a', !!c.lbbStalled);
+        drawCondWire(COND_NET.purkLV2, 'vent', purkCol, -1, 1.0, '#fef08a', !!c.lbbStalled);
+        drawCondWire(COND_NET.purkRV, 'vent', 'rgba(56, 189, 248, 0.18)', -1, 1.0, '#7dd3fc', !!c.rbbStalled);
 
-        // Glowing SA & AV Nodal Pacemaker Cores + Block Indicators
-        const drawNode = (pt3d, zone, glow, radius, coreCol, tag) => {
+        const drawInteractiveCondNode = (id, pt3d, zone, opts = {}) => {
           const pr = projDef(pt3d, zone);
-          hudPlaced.push({ x: pr[0] - 8, y: pr[1] - 8, w: 16, h: 16 });
+          hudPlaced.push({ x: pr[0] - 9, y: pr[1] - 9, w: 18, h: 18 });
+          const isHov = state.hoveredCond === id;
+          const isBlocked = !!opts.blocked;
+          const isDelayed = !!opts.delayed;
           ctx.save();
-          if (glow > 0.08) {
+          if (isBlocked || isDelayed) {
+            const p = (flowClock * 0.9 + (id === 'rbb' ? 0.35 : 0)) % 1;
             ctx.beginPath();
-            ctx.arc(pr[0], pr[1], radius + glow * 8, 0, Math.PI * 2);
-            ctx.fillStyle = coreCol.replace('1)', `${(0.24 * glow).toFixed(2)})`);
+            ctx.arc(pr[0], pr[1], 7 + p * 13, 0, Math.PI * 2);
+            ctx.strokeStyle = isBlocked
+              ? `rgba(239, 68, 68, ${((1 - p) * 0.78).toFixed(2)})`
+              : `rgba(249, 115, 22, ${((1 - p) * 0.78).toFixed(2)})`;
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+          }
+          if ((opts.glow || 0) > 0.08 && !isBlocked) {
+            ctx.beginPath();
+            ctx.arc(pr[0], pr[1], opts.radius + opts.glow * 8, 0, Math.PI * 2);
+            ctx.fillStyle = opts.coreCol.replace('1)', `${(0.26 * opts.glow).toFixed(2)})`);
             ctx.fill();
           }
-          ctx.beginPath();
-          ctx.arc(pr[0], pr[1], radius + glow * 1.8, 0, Math.PI * 2);
-          ctx.fillStyle = glow > 0.25 ? '#ffffff' : coreCol;
-          ctx.fill();
-          ctx.lineWidth = 1.3;
-          ctx.strokeStyle = coreCol;
-          ctx.stroke();
-          if (state.showLabels && tag) {
-            ctx.font = '800 8.5px sans-serif';
-            const tw = ctx.measureText(tag).width + 6;
-            const bx = clamp(pr[0] + 6, 4, cssW - tw - 4);
-            const by = clamp(pr[1] - 6, 4, cssH - 14);
-            hudPlaced.push({ x: bx, y: by, w: tw, h: 11 });
-            ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+          if (isHov) {
             ctx.beginPath();
-            ctx.roundRect ? ctx.roundRect(bx, by, tw, 11, 3) : ctx.rect(bx, by, tw, 11);
+            ctx.arc(pr[0], pr[1], (isBlocked ? 10 : opts.radius + 4), 0, Math.PI * 2);
+            ctx.strokeStyle = '#5eead4';
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+          }
+          if (isBlocked) {
+            ctx.beginPath();
+            ctx.arc(pr[0], pr[1], 7.4, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(220, 38, 38, 0.95)';
             ctx.fill();
-            ctx.fillStyle = '#fde047';
-            ctx.fillText(tag, bx + 3, by + 8.5);
+            ctx.strokeStyle = '#fecaca';
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.9;
+            ctx.beginPath();
+            ctx.moveTo(pr[0] - 3, pr[1] - 3); ctx.lineTo(pr[0] + 3, pr[1] + 3);
+            ctx.moveTo(pr[0] + 3, pr[1] - 3); ctx.lineTo(pr[0] - 3, pr[1] + 3);
+            ctx.stroke();
+          } else {
+            ctx.beginPath();
+            ctx.arc(pr[0], pr[1], opts.radius + (opts.glow || 0) * 1.6, 0, Math.PI * 2);
+            ctx.fillStyle = (opts.glow || 0) > 0.25 ? '#ffffff' : opts.coreCol;
+            ctx.fill();
+            ctx.lineWidth = 1.4;
+            ctx.strokeStyle = isDelayed ? '#fed7aa' : opts.coreCol;
+            ctx.stroke();
+          }
+
+          let pillBox = null;
+          if ((state.showLabels || isBlocked || isDelayed || isHov) && opts.tag) {
+            ctx.font = (isBlocked || isDelayed) ? '800 9px sans-serif' : '800 8.5px sans-serif';
+            const tw = ctx.measureText(opts.tag).width + (isBlocked || isDelayed ? 10 : 7);
+            const th = (isBlocked || isDelayed) ? 14 : 12;
+            const { bx, by } = placeHudBox(pr[0], pr[1], tw, th, !!opts.preferLeft);
+            pillBox = { x: bx, y: by, w: tw, h: th };
+            ctx.fillStyle = isBlocked ? 'rgba(185, 28, 28, 0.92)'
+              : isDelayed ? 'rgba(194, 65, 12, 0.92)'
+              : isHov ? 'rgba(15, 118, 110, 0.92)'
+              : 'rgba(15, 23, 42, 0.78)';
+            ctx.beginPath();
+            ctx.roundRect ? ctx.roundRect(bx, by, tw, th, 4) : ctx.rect(bx, by, tw, th);
+            ctx.fill();
+            ctx.strokeStyle = isBlocked ? '#fecaca' : isDelayed ? '#fed7aa' : (isHov ? '#5eead4' : 'rgba(250, 204, 21, 0.35)');
+            ctx.lineWidth = (isBlocked || isDelayed || isHov) ? 1.1 : 0.75;
+            ctx.stroke();
+            ctx.fillStyle = (isBlocked || isDelayed || isHov) ? '#ffffff' : (opts.tagCol || '#fde047');
+            ctx.fillText(opts.tag, bx + ((isBlocked || isDelayed) ? 5 : 3.5), by + (th === 14 ? 10 : 9));
           }
           ctx.restore();
+
+          if (!state.hideDx) {
+            lastCondTargets.push({
+              id,
+              x: pr[0],
+              y: pr[1],
+              r: 18,
+              box: pillBox,
+              label: opts.tag,
+              actionHint: opts.actionHint
+            });
+          }
         };
 
-        drawNode(COND_NET.sa, 'atria', c.saGlow || 0, 4.0, 'rgba(250, 204, 21, 1)', 'SA');
-        const avWarn = (c.prMs || 160) >= 210;
-        drawNode(COND_NET.av, 'atria', c.avGlow || 0, 3.8, avWarn ? 'rgba(249, 115, 22, 1)' : 'rgba(251, 191, 36, 1)', avWarn ? 'AV (delay)' : 'AV');
-
-        const drawBlockX = (pt3d, label) => {
-          const p = projDef(pt3d, 'vent');
-          ctx.save();
-          ctx.font = '800 8.5px sans-serif';
-          const tw = ctx.measureText(label).width;
-          hudPlaced.push({ x: p[0] - 8, y: p[1] - 8, w: tw + 22, h: 16 });
-          ctx.beginPath(); ctx.arc(p[0], p[1], 7, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(220, 38, 38, 0.92)'; ctx.fill();
-          ctx.strokeStyle = '#fecaca'; ctx.lineWidth = 1.2; ctx.stroke();
-          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.8;
-          ctx.beginPath();
-          ctx.moveTo(p[0] - 3, p[1] - 3); ctx.lineTo(p[0] + 3, p[1] + 3);
-          ctx.moveTo(p[0] + 3, p[1] - 3); ctx.lineTo(p[0] - 3, p[1] + 3);
-          ctx.stroke();
-          ctx.fillStyle = '#fecaca';
-          ctx.fillText(label, p[0] + 10, p[1] + 3);
-          ctx.restore();
-        };
-        if (c.lbbStalled) drawBlockX([0.05, 0.22, 0.06], 'LBBB block');
-        if (c.rbbStalled) drawBlockX([-0.08, 0.12, 0.18], 'RBBB block');
+        drawInteractiveCondNode('sa', COND_NET.sa, 'atria', {
+          glow: c.saGlow || 0,
+          radius: 4.3,
+          coreCol: 'rgba(250, 204, 21, 1)',
+          tag: 'SA',
+          preferLeft: true,
+          actionHint: `SA Node (${ecgRateForHint(lastState, lastModel)} bpm) · Click to restore normal sinus conduction`
+        });
+        const avWarn = !!c.avStalled;
+        drawInteractiveCondNode('av', COND_NET.av, 'atria', {
+          glow: c.avGlow || 0,
+          radius: 4.2,
+          coreCol: avWarn ? 'rgba(249, 115, 22, 1)' : 'rgba(251, 191, 36, 1)',
+          delayed: avWarn,
+          tag: avWarn ? `AV DELAY · ${c.prMs}ms` : 'AV',
+          preferLeft: true,
+          actionHint: avWarn
+            ? `AV Node DELAYED (PR ${c.prMs} ms) · Click to clear AV nodal block`
+            : 'AV Node · Click to simulate 1° AV Nodal Delay (PR 280 ms)'
+        });
+        drawInteractiveCondNode('rbb', COND_NET.rbb[1], 'vent', {
+          glow: c.rbbSweep >= 0 ? 0.55 : 0,
+          radius: 3.6,
+          coreCol: 'rgba(56, 189, 248, 1)',
+          tagCol: '#7dd3fc',
+          blocked: !!c.rbbStalled,
+          tag: c.rbbStalled ? '✕ RBBB BLOCK' : 'RBB',
+          preferLeft: true,
+          actionHint: c.rbbStalled
+            ? 'RBB BLOCKED (RBBB, QRS 140 ms) · Click to restore RBB conduction'
+            : 'Right Bundle (RBB) · Click to simulate RBBB block'
+        });
+        drawInteractiveCondNode('lbb', COND_NET.lbbTrunk[1], 'vent', {
+          glow: c.lbbSweep >= 0 && !c.lbbStalled ? 0.55 : 0,
+          radius: 3.6,
+          coreCol: 'rgba(250, 204, 21, 1)',
+          tagCol: '#fde047',
+          blocked: !!c.lbbStalled,
+          tag: c.lbbStalled ? '✕ LBBB BLOCK' : 'LBB',
+          preferLeft: false,
+          actionHint: c.lbbStalled
+            ? 'LBB BLOCKED (LBBB dyssynchrony, QRS 150 ms) · Click to restore LBB'
+            : 'Left Bundle (LBB) · Click to simulate LBBB block'
+        });
       }
 
       // 3) Subtle 4-Chamber Anatomical Watermarks in Cutaway Modes + Hexaxial Lead Compass
@@ -2804,9 +3050,8 @@
       // 4) Focused, minimal AABB coronary labels (key trunks + active culprit + hover; full tree under X-ray)
       if (state.showLabels && geo) {
         const coreLabels = new Set(['lm', 'lad-prox', 'lcx-prox', 'rca-prox', 'pda']);
-        const placed = hudPlaced.slice();
         const items = geo.vesselList
-          .filter(([k]) => (k !== 'ramus' || state.anatomy?.ramus) && (state.xray || k === state.culprit || k === state.hoveredVessel || coreLabels.has(k)))
+          .filter(([k]) => (k !== 'ramus' || state.anatomy?.ramus) && k !== beaconDrawnFor && (state.xray || k === state.culprit || k === state.hoveredVessel || coreLabels.has(k)))
           .map(([key]) => {
             const pt = geo.midPts[key];
             const pr = projDef(pt, 'vent');
@@ -2815,7 +3060,6 @@
           .filter(it => state.xray || it.key === state.culprit || it.key === state.hoveredVessel || it.pr[2] > 0.02)
           .sort((a, b) => (b.key === state.culprit ? 1 : 0) - (a.key === state.culprit ? 1 : 0) || b.pr[2] - a.pr[2]);
 
-        const collides = (x, y, w, h) => placed.some(p => x < p.x + p.w + 4 && x + w + 4 > p.x && y < p.y + p.h + 3 && y + h + 3 > p.y);
         ctx.font = '700 9px sans-serif';
         for (const it of items) {
           const isCul = state.culprit === it.key;
@@ -2823,27 +3067,7 @@
           const tag = CULPRITS[it.key]?.tag || it.key;
           const tw = ctx.measureText(tag).width + 9;
           const th = 14;
-          const preferLeft = it.pr[0] < cssW * 0.48;
-          const candidates = preferLeft
-            ? [[-tw - 14, -10], [-tw - 18, -24], [-tw - 18, 10], [-tw - 30, -10], [-tw - 14, -38], [-tw - 14, 24], [14, -10], [16, -24], [16, 10], [-tw - 26, -38], [6, 38], [6, -52]]
-            : [[14, -10], [18, -24], [18, 10], [30, -10], [14, -38], [14, 24], [-tw - 14, -10], [-tw - 16, -24], [-tw - 16, 10], [26, -38], [6, 38], [6, -52]];
-          let bx = clamp(it.pr[0] + (preferLeft ? -tw - 14 : 14), 4, cssW - tw - 4);
-          let by = clamp(it.pr[1] - 10, 4, cssH - th - 4);
-          let found = false;
-          for (const [ox, oy] of candidates) {
-            const tx = clamp(it.pr[0] + ox, 4, cssW - tw - 4);
-            const ty = clamp(it.pr[1] + oy, 4, cssH - th - 4);
-            if (!collides(tx, ty, tw, th)) { bx = tx; by = ty; found = true; break; }
-          }
-          if (!found) {
-            for (let step = 1; step <= 8 && collides(bx, by, tw, th); step++) {
-              const tyUp = clamp(by - step * 16, 4, cssH - th - 4);
-              const tyDn = clamp(by + step * 16, 4, cssH - th - 4);
-              if (!collides(bx, tyUp, tw, th)) { by = tyUp; break; }
-              if (!collides(bx, tyDn, tw, th)) { by = tyDn; break; }
-            }
-          }
-          placed.push({ x: bx, y: by, w: tw, h: th });
+          const { bx, by } = placeHudBox(it.pr[0], it.pr[1], tw, th, it.pr[0] < cssW * 0.48);
 
           const anchorX = clamp(it.pr[0], bx, bx + tw);
           const anchorY = clamp(it.pr[1], by, by + th);
@@ -2869,6 +3093,7 @@
           ctx.stroke();
           ctx.fillStyle = '#f8fafc';
           ctx.fillText(tag, bx + 4.5, by + 10.5);
+          lastVesselPills.push({ key: it.key, x: bx, y: by, w: tw, h: th, cx: it.pr[0], cy: it.pr[1] });
         }
       }
 
@@ -2947,8 +3172,34 @@
       drawHudOverlay(state, model, cyc, mvpObj, w, h, dpr);
     }
 
-    function pickAt(cssX, cssY) {
+    function ecgRateForHint(st, mdl) {
+      if (!st || !mdl) return 60;
+      const rateOv = st.rateOverride;
+      if (rateOv !== null && rateOv !== undefined && Number.isFinite(Number(rateOv))) return clamp(Math.round(Number(rateOv)), 40, 160);
+      return ecgForState(st, mdl).rate;
+    }
+
+    function hitConductionAt(cssX, cssY) {
+      if (!lastCondTargets.length) return null;
+      let best = null, bestD = Infinity;
+      for (const t of lastCondTargets) {
+        if (t.box && cssX >= t.box.x - 4 && cssX <= t.box.x + t.box.w + 4 && cssY >= t.box.y - 4 && cssY <= t.box.y + t.box.h + 4) {
+          return t;
+        }
+        const d = Math.hypot(cssX - t.x, cssY - t.y);
+        if (d <= t.r && d < bestD) { bestD = d; best = t; }
+      }
+      return best;
+    }
+
+    function pickAt(cssX, cssY, opts = {}) {
       if (!geo || !lastState || !lastModel) return null;
+      if (!lastState.hideDx) {
+        for (let i = lastVesselPills.length - 1; i >= 0; i--) {
+          const p = lastVesselPills[i];
+          if (cssX >= p.x - 3 && cssX <= p.x + p.w + 3 && cssY >= p.y - 3 && cssY <= p.y + p.h + 3) return p.key;
+        }
+      }
       const rect = canvas.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const px = Math.round(cssX * dpr);
@@ -2969,14 +3220,25 @@
       bindAttribs();
       gl.drawElements(gl.TRIANGLES, geo.tris.length, gl.UNSIGNED_SHORT, 0);
 
-      const buf = new Uint8Array(4);
-      gl.readPixels(px, py, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+      const readKeyAt = (rx, ry) => {
+        if (rx < 0 || ry < 0 || rx >= canvas.width || ry >= canvas.height) return null;
+        const b = new Uint8Array(4);
+        gl.readPixels(rx, ry, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b);
+        const id = b[0] < 10 ? 0 : Math.floor((b[0] + 2) / 12);
+        return (id > 0 && id <= geo.vesselList.length) ? geo.vesselList[id - 1][0] : null;
+      };
+      let picked = readKeyAt(px, py);
+      if (!picked && opts.generous) {
+        const step = Math.max(2, Math.round(4 * dpr));
+        for (const [dx, dy] of [[step, 0], [-step, 0], [0, step], [0, -step]]) {
+          picked = readKeyAt(px + dx, py + dy);
+          if (picked) break;
+        }
+      }
       gl.enable(gl.DITHER);
       // Immediately restore normal color frame
       draw(lastState, lastModel, lastCyc, 0);
-      const idx = buf[0] < 10 ? 0 : Math.floor((buf[0] + 2) / 12);
-      if (idx > 0 && idx <= geo.vesselList.length) return geo.vesselList[idx - 1][0];
-      return null;
+      return picked;
     }
 
     function hitPhysiologyAt(cssX, cssY) {
@@ -3015,6 +3277,7 @@
     return {
       draw,
       pickAt,
+      hitConductionAt,
       hitPhysiologyAt,
       isWebGL: true,
       getProjectedVesselHits: () => []
@@ -4308,6 +4571,7 @@
       focusedLead: null,
       selectedSeg: null,
       hoveredVessel: null,
+      hoveredCond: null,
       hoveredNote: '',
       abComparePrev: null,
       playingEvolution: false,
@@ -4414,11 +4678,11 @@
       const noteEl = host.querySelector('[data-cam-note]');
       if (!noteEl) return;
       noteEl.textContent = state.hoveredVessel
-        ? 'Branch: ' + (CULPRITS[state.hoveredVessel]?.short || state.hoveredVessel)
-        : (state.hoveredNote || 'Click an arterial branch to simulate occlusion · Drag viewport to rotate · Scroll to zoom');
+        ? 'Occlusion target: ' + (CULPRITS[state.hoveredVessel]?.short || state.hoveredVessel) + ' — click to occlude'
+        : (state.hoveredNote || 'Click any coronary branch or SA / AV / RBB / LBB on the heart · Drag to rotate');
     };
 
-    // Bind pointer orbit, hover GPU picking, click vessel occlusion, and wheel zoom ONCE
+    // Bind pointer orbit, hover GPU picking, click vessel occlusion or conduction block, and wheel zoom ONCE
     let drag = null, lastHoverCheck = 0;
     heartCanvas.onpointerdown = ev => {
       drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, ox: ev.clientX, oy: ev.clientY, moved: false };
@@ -4440,14 +4704,17 @@
         lastHoverCheck = now;
         const r = heartCanvas.getBoundingClientRect();
         const lx = ev.clientX - r.left, ly = ev.clientY - r.top;
-        const hit = heartEngine.pickAt(lx, ly);
+        const condHit = (!state.hideDx && state.mode !== 'challenge' && heartEngine.hitConductionAt) ? heartEngine.hitConductionAt(lx, ly) : null;
+        const hit = condHit ? null : heartEngine.pickAt(lx, ly);
+        const nextCond = condHit ? condHit.id : null;
         const nextHov = (hit && (hit !== 'ramus' || state.anatomy.ramus)) ? hit : null;
-        const nextNote = nextHov ? '' : (heartEngine.hitPhysiologyAt ? heartEngine.hitPhysiologyAt(lx, ly) : '');
-        const vesselChanged = nextHov !== state.hoveredVessel;
+        const nextNote = condHit ? condHit.actionHint : (nextHov ? '' : (heartEngine.hitPhysiologyAt ? heartEngine.hitPhysiologyAt(lx, ly) : ''));
+        const vesselChanged = nextHov !== state.hoveredVessel || nextCond !== state.hoveredCond;
         if (vesselChanged || nextNote !== state.hoveredNote) {
           state.hoveredVessel = nextHov;
+          state.hoveredCond = nextCond;
           state.hoveredNote = nextNote;
-          heartCanvas.style.cursor = nextHov ? 'pointer' : (nextNote ? 'help' : 'grab');
+          heartCanvas.style.cursor = (nextHov || nextCond) ? 'pointer' : (nextNote ? 'help' : 'grab');
           syncStageNote();
           if (vesselChanged) renderHeartStage();
         }
@@ -4457,7 +4724,21 @@
       if (!drag || drag.id !== ev.pointerId) return;
       if (!drag.moved) {
         const r = heartCanvas.getBoundingClientRect(), px = ev.clientX - r.left, py = ev.clientY - r.top;
-        let picked = heartEngine ? heartEngine.pickAt(px, py) : null;
+        if (!state.hideDx && state.mode !== 'challenge' && heartEngine && heartEngine.hitConductionAt) {
+          const condHit = heartEngine.hitConductionAt(px, py);
+          if (condHit) {
+            if (condHit.id === 'sa') state.conduction = 'normal';
+            else if (condHit.id === 'av') state.conduction = state.conduction === 'av-delay' ? 'normal' : 'av-delay';
+            else if (condHit.id === 'rbb') state.conduction = state.conduction === 'rbbb' ? 'normal' : 'rbbb';
+            else if (condHit.id === 'lbb') state.conduction = state.conduction === 'lbbb' ? 'normal' : 'lbbb';
+            state.hoveredCond = null;
+            state.abComparePrev = null;
+            renderAll();
+            drag = null;
+            return;
+          }
+        }
+        let picked = heartEngine ? heartEngine.pickAt(px, py, { generous: true }) : null;
         if (picked === 'ramus' && !state.anatomy.ramus) picked = null;
         if (!picked && !heartEngine) {
           let bestD = 18;
@@ -4494,9 +4775,10 @@
       drag = null;
     };
     heartCanvas.onpointerleave = () => {
-      const hadV = !!state.hoveredVessel;
-      if (state.hoveredVessel || state.hoveredNote) {
+      const hadV = !!(state.hoveredVessel || state.hoveredCond);
+      if (state.hoveredVessel || state.hoveredCond || state.hoveredNote) {
         state.hoveredVessel = null;
+        state.hoveredCond = null;
         state.hoveredNote = '';
         heartCanvas.style.cursor = 'grab';
         syncStageNote();
@@ -4809,7 +5091,7 @@
       const echoCorr = state.linkedEchoView ? echoWindowCorrelation(state.linkedEchoView, model, ecg, { hideDx: state.hideDx }) : null;
       const echoLinkedLeads = echoCorr ? echoCorr.leads : [];
       const modBadges = [
-        state.conduction !== 'normal' ? `<span class="cu-active-mod">${esc(state.conduction.toUpperCase())}</span>` : '',
+        state.conduction !== 'normal' ? `<span class="cu-active-mod">${esc(state.conduction === 'av-delay' ? 'AV DELAY' : state.conduction.toUpperCase())}</span>` : '',
         state.patientProfile !== 'male40' ? `<span class="cu-active-mod">${esc(PATIENT_PROFILES[state.patientProfile]?.label || '')} ≥${PATIENT_PROFILES[state.patientProfile]?.v23Mm || 2}</span>` : '',
         ecg.terminalQrsDistortion ? '<strong style="color:var(--cu-ste)">Terminal QRS distortion (V2–V3)</strong>' : ''
       ].filter(Boolean).join('');
@@ -4911,20 +5193,73 @@
         : state.mimic !== 'none'
           ? (presetsById[state.activePreset]?.name || state.mimic)
           : state.culprit === 'none'
-            ? 'Patent vessels'
-            : (CULPRITS[state.culprit]?.short || CULPRITS[state.culprit]?.label || 'Lesion');
-      return `<div class="cu-lesion-dock is-slim">
-        <div class="cu-clot-info is-inline">
-          <span class="cu-clot-dot-ring ${locked ? 'is-clear' : ''}" aria-hidden="true"></span>
-          <span class="cu-clot-name">${esc(shortTitle)}</span>
+            ? 'Patent vessels · tap any trunk or 3D artery to occlude'
+            : (CULPRITS[state.culprit]?.label || CULPRITS[state.culprit]?.short || 'Lesion');
+      const chain = (!state.hideDx && state.mimic === 'none') ? arteryChainFor(state.culprit, state.anatomy) : { trunk: 'none', steps: [] };
+      const curVessel = state.mimic === 'none' ? (CULPRITS[state.culprit]?.vessel || 'none') : 'none';
+      const activeTrunk = state.mimic !== 'none' ? 'none'
+        : (curVessel === 'lm' ? 'lm'
+          : (['lad', 'd1', 's1', 'ramus'].includes(curVessel) ? 'lad'
+            : (['lcx', 'om1'].includes(curVessel) ? 'lcx'
+              : (['rca', 'rv', 'pda'].includes(curVessel) ? 'rca' : 'none'))));
+      const trunks = [['lm', 'LM', 'lm'], ['lad', 'LAD', 'lad-prox'], ['lcx', 'LCx', 'lcx-prox'], ['rca', 'RCA', 'rca-prox'], ['none', 'Patent', 'none']];
+      const trunkPills = state.hideDx
+        ? '<button type="button" data-action="toggle-hide-dx" aria-label="Reveal diagnosis">Reveal</button>'
+        : trunks.map(([tk, lbl, targetId]) =>
+          `<button type="button" class="cu-trunk-btn" data-artery-trunk="${targetId}" aria-pressed="${activeTrunk === tk}">${lbl}</button>`
+        ).join('');
+      const activeIdx = chain.steps.indexOf(state.culprit);
+      const chainHtml = chain.steps.length
+        ? `<div class="cu-chain-rail" role="group" aria-label="Coronary occlusion site along ${esc(chain.trunk.toUpperCase())}">
+            <button type="button" class="cu-chain-step" data-step="-1" aria-label="Shift occlusion proximally" title="Move occlusion proximally" ${locked ? 'disabled' : ''}>◀</button>
+            <div class="cu-chain-nodes">${chain.steps.map((id, i) => {
+              const isCur = id === state.culprit;
+              const isDown = !isCur && (activeIdx >= 0 && i > activeIdx && !['s1', 'd1', 'ramus', 'om1', 'rv-branch'].includes(id));
+              const cls = ['cu-chain-node', isCur ? 'is-active' : '', isDown ? 'is-downstream' : ''].filter(Boolean).join(' ');
+              return `<button type="button" class="${cls}" data-pick-culprit="${id}" aria-pressed="${isCur}" title="${esc(CULPRITS[id]?.label || id)}">${esc(CULPRITS[id]?.tag || id)}</button>`;
+            }).join('<span class="cu-chain-sep" aria-hidden="true">›</span>')}</div>
+            <button type="button" class="cu-chain-step" data-step="1" aria-label="Shift occlusion distally" title="Move occlusion distally" ${locked ? 'disabled' : ''}>▶</button>
+          </div>`
+        : '';
+      return `<div class="cu-lesion-dock is-slim is-interactive">
+        <div class="cu-lesion-top">
+          <div class="cu-clot-info is-inline">
+            <span class="cu-clot-dot-ring ${locked ? 'is-clear' : ''}" aria-hidden="true"></span>
+            <span class="cu-clot-name">${esc(shortTitle)}</span>
+          </div>
+          <div class="cu-trunk-pills" role="group" aria-label="Quick coronary trunk selector">${trunkPills}</div>
         </div>
-        <div class="cu-clot-controls">
-          <button type="button" data-step="-1" aria-label="Shift lesion proximally" title="Shift lesion proximally" ${locked ? 'disabled' : ''}>◀ Prox</button>
-          <button type="button" data-step="1" aria-label="Shift lesion distally" title="Shift lesion distally" ${locked ? 'disabled' : ''}>Dist ▶</button>
-          ${state.hideDx
-            ? '<button type="button" data-action="toggle-hide-dx" aria-label="Reveal diagnosis">Reveal</button>'
-            : '<button type="button" data-action="clear-clot" aria-label="Clear active lesion" title="Clear active lesion">Clear</button>'}
+        ${chainHtml}
+      </div>`;
+    }
+
+    function renderConductionDockHtml(model, ecg) {
+      const sum = conductionClinicalSummary(state, model, ecg);
+      const masked = !!state.hideDx;
+      const cueText = masked
+        ? `PR ${ecg.prMs} ms · QRS ${ecg.qrsMs} ms · Tap Normal / AV Delay / RBBB / LBBB to inspect waveform effect`
+        : sum.cue;
+      const badgeTxt = masked
+        ? (state.conduction === 'normal' ? `Sinus · PR ${ecg.prMs} · QRS ${ecg.qrsMs}` : sum.statusLabel)
+        : sum.statusLabel;
+      const opts = [
+        ['normal', 'Normal'],
+        ['av-delay', 'AV Delay'],
+        ['rbbb', 'RBBB'],
+        ['lbbb', 'LBBB']
+      ];
+      return `<div class="cu-elec-dock" role="region" aria-label="Cardiac electrical conduction site selector">
+        <div class="cu-elec-top">
+          <span class="cu-elec-title">⚡ Conduction</span>
+          <div class="cu-seg-track is-compact" role="group" aria-label="Electrical block sites">${opts.map(([k, lbl]) => {
+            const active = state.conduction === k;
+            const autoAv = k === 'av-delay' && !active && ecg.prMs >= 210;
+            const cls = ['cu-seg-btn', autoAv ? 'is-auto-delay' : ''].filter(Boolean).join(' ');
+            return `<button type="button" class="${cls}" data-cond="${k}" aria-pressed="${active}">${lbl}</button>`;
+          }).join('')}</div>
+          <span class="cu-elec-badge is-${sum.badgeTone}">${esc(badgeTxt)}</span>
         </div>
+        <p class="cu-elec-cue">${esc(cueText)}</p>
       </div>`;
     }
 
@@ -5077,7 +5412,7 @@
           const activeCam = Math.abs(state.yaw - CAMS[k].yaw) < 0.08 && Math.abs(state.pitch - CAMS[k].pitch) < 0.08;
           return `<button type="button" data-cam="${k}" aria-pressed="${activeCam}" title="${esc(CAM_GANTRY_NOTES[k] || k)}">${esc(CAM_LABELS[k] || k)}</button>`;
         }).join('')}</div>
-        ${withSpin ? `<button type="button" class="cu-spin-btn" data-action="spin" aria-pressed="${state.spin}">Orbit</button>` : ''}
+        ${withSpin ? `<button type="button" class="cu-stage-pill" data-overlay="showConduction" aria-pressed="${state.showConduction}" title="Show/hide interactive SA, AV, RBB & LBB electrical pathways">⚡ Pathways</button><button type="button" class="cu-stage-pill" data-overlay="xray" aria-pressed="${state.xray}" title="Translucent X-ray view of coronary tree & conduction">X-Ray</button><button type="button" class="cu-spin-btn" data-action="spin" aria-pressed="${state.spin}">Orbit</button>` : ''}
       </div>`;
     }
 
@@ -5321,7 +5656,7 @@
           <div class="cu-ctrl-row-wrap">
             <span class="cu-rep-label">QRS</span>
             <div class="cu-seg-track is-compact" role="group" aria-label="Quick conduction block">
-              ${[['normal', 'Normal'], ['rbbb', 'RBBB'], ['lbbb', 'LBBB']].map(([k, lbl]) => `<button type="button" class="cu-seg-btn" data-cond="${k}" aria-pressed="${state.conduction === k}">${lbl}</button>`).join('')}
+              ${[['normal', 'Normal'], ['av-delay', 'AV Delay'], ['rbbb', 'RBBB'], ['lbbb', 'LBBB']].map(([k, lbl]) => `<button type="button" class="cu-seg-btn" data-cond="${k}" aria-pressed="${state.conduction === k}">${lbl}</button>`).join('')}
             </div>
             <span class="cu-rep-label">V2–V3</span>
             <div class="cu-seg-track is-compact" role="group" aria-label="Fifth UDMI V2-V3 patient threshold">
@@ -5382,10 +5717,11 @@
             </div>
             <div class="cu-stage-wrap">
               <div class="cu-canvas-box" data-heart-slot></div>
-              <div class="cu-stage-hint" data-cam-note>${esc(state.hoveredVessel ? 'Branch: ' + (CULPRITS[state.hoveredVessel]?.short || state.hoveredVessel) : (state.hoveredNote || 'Tap any coronary branch to simulate occlusion · Drag to rotate'))}</div>
+              <div class="cu-stage-hint" data-cam-note>${esc(state.hoveredVessel ? 'Occlusion target: ' + (CULPRITS[state.hoveredVessel]?.short || state.hoveredVessel) + ' — click to occlude' : (state.hoveredNote || 'Tap any coronary branch or SA / AV / RBB / LBB on the heart · Drag to rotate'))}</div>
               ${state.hideDx ? '<div class="cu-heart-mask" role="region" aria-label="3D culprit masked"><strong>3D Culprit Masked</strong><p>Interpret the 12-Lead ECG &amp; Bedside Echo first, then make your ED call.</p><button type="button" class="cu-btn cu-primary" data-action="toggle-hide-dx">Reveal Dx</button></div>' : ''}
             </div>
             <div data-cu-lesion-slot>${renderLesionDockHtml(model)}</div>
+            <div data-cu-elec-slot>${renderConductionDockHtml(model, ecg)}</div>
             ${renderCycleDockHtml(model, ecg, cyc)}
           </section>
 
@@ -6028,6 +6364,26 @@
       if (btn.dataset.overlay) { state[btn.dataset.overlay] = !state[btn.dataset.overlay]; renderAll(); return; }
       if (btn.dataset.ecgTheme) { state.ecgTheme = ['auto', 'paper', 'scope'].includes(btn.dataset.ecgTheme) ? btn.dataset.ecgTheme : 'auto'; renderAll(); return; }
       if (btn.dataset.step) { state.abComparePrev = null; stepProxDist(Number(btn.dataset.step)); return; }
+      if (btn.dataset.arteryTrunk) {
+        const targetCulprit = btn.dataset.arteryTrunk;
+        state.culprit = targetCulprit;
+        state.mimic = 'none';
+        state.activePreset = '';
+        state.abComparePrev = null;
+        if (targetCulprit === 'lcx-prox') { state.yaw = 2.35; state.pitch = -0.04; state.activeCam = 'post'; }
+        else if (targetCulprit === 'rca-prox') { state.yaw = -1.15; state.pitch = 0.08; state.activeCam = 'rao'; }
+        else { state.yaw = CAMS.ap.yaw; state.pitch = CAMS.ap.pitch; state.activeCam = 'ap'; }
+        renderAll();
+        return;
+      }
+      if (btn.dataset.pickCulprit) {
+        state.culprit = btn.dataset.pickCulprit;
+        state.mimic = 'none';
+        state.activePreset = '';
+        state.abComparePrev = null;
+        renderAll();
+        return;
+      }
       if (btn.dataset.rep) { state.reperfusion = btn.dataset.rep; state.abComparePrev = null; renderAll(); return; }
       if (btn.dataset.phaseJump) { state.phase = Number(btn.dataset.phaseJump); state.playingEvolution = false; renderAll(); return; }
       if (btn.dataset.focusLead) { focusLeadEye(btn.dataset.focusLead); return; }
@@ -6300,6 +6656,8 @@
       if (triageSlot) triageSlot.innerHTML = renderTriageBannerHtml(m, ecg, ctx);
       const lesionSlot = host.querySelector('[data-cu-lesion-slot]');
       if (lesionSlot) lesionSlot.innerHTML = renderLesionDockHtml(m);
+      const elecSlot = host.querySelector('[data-cu-elec-slot]');
+      if (elecSlot) elecSlot.innerHTML = renderConductionDockHtml(m, ecg);
 
       host.querySelectorAll('[data-control="rate"]').forEach(el => {
         el.value = String(ecg.rate);
@@ -6495,7 +6853,7 @@
 
   window.ECG_CULPRIT = Object.freeze({
     SEGMENTS, CULPRITS, PRESET_GROUPS, ALL_PRESETS, NARRATIVES, COURSE_MODULES, SHIFT_CASES, LOOKALIKES,
-    PATIENT_PROFILES, CAM_GANTRY_NOTES, LEAD_MIRRORS, LEAD_SEGMENTS, SEGMENT_LEADS, ECHO_CHAMBER_LABELS, ECHO_VIEWS, ECHO_VIEW_LABELS, ECHO_WINDOW_SEGMENTS, echoWindowCorrelation, expectedSelfCall, criticalSafetyFlag, togetherLeadFor, togetherViewFor,
+    PATIENT_PROFILES, CAM_GANTRY_NOTES, LEAD_MIRRORS, LEAD_SEGMENTS, SEGMENT_LEADS, ECHO_CHAMBER_LABELS, ECHO_VIEWS, ECHO_VIEW_LABELS, ECHO_WINDOW_SEGMENTS, echoWindowCorrelation, expectedSelfCall, criticalSafetyFlag, conductionClinicalSummary, arteryChainFor, togetherLeadFor, togetherViewFor,
     computeModel, ecgForState, evaluateClinicalAlert, udmiBadgeLabel, computeOmiMetrics, computeSalvageInfo, getTraineeLens, buildChallengeSet, buildLeadZoomSvg, leadWaveformSample, systolicCutoff, systolicFraction, computeCardiacCycleSnapshot, echoGainClamp, echoDepthClamp, echoDepthScale, echoSpeckleOffset, echoSpeckleSegmentOffset, dopplerFlowAt, spectralDopplerSample, ivcDiameterFactor, mmodeSample, drawEchoView, drawSpectralDoppler, mount
   });
 })();
