@@ -667,9 +667,20 @@ test('clinical ECG accuracy: ramus high-lateral STE, isolated South African flag
 
 test('unified ECG Studio opens directly with default 3D + 12-Lead focus and collapsed Controls drawer', () => {
     const appJs = fs.readFileSync(path.join(root, 'assets/app.js'), 'utf8');
+    const css = fs.readFileSync(path.join(root, 'assets/ecg-culprit.css'), 'utf8');
     assert.doesNotMatch(appJs, /cu-gate|1252|culpritUnlocked/, 'temporary passcode wall removed from ECG Studio');
     assert.match(src, /exploreFocus:\s*\['heart-ecg',\s*'together',\s*'anatomy'\]\.includes\(opts\.focus\)\s*\?\s*opts\.focus\s*:\s*'heart-ecg'/);
     assert.match(src, /controlsOpen:\s*false/);
+    assert.match(src, /telemetryOpen:\s*false/);
+    assert.match(src, /criteriaOpen:\s*false/);
+    assert.match(src, /summaryTab:\s*'clinical'/);
     assert.match(src, /data-atlas-slot/);
     assert.match(src, /data-control="preset-select"/);
+    assert.match(src, /data-summary-tab=/);
+    assert.match(src, /cu-triage-banner is-compact/);
+    assert.match(src, /cu-cam-more/);
+    assert.match(src, /cu-ecg-more/);
+    assert.match(src, /cu-extra-views/);
+    assert.doesNotMatch(src, /cu-mimic-seg/, 'duplicate mimic selector removed from Controls drawer');
+    assert.match(css, /\.cu-studio-split > \.cu-card \{/);
 });

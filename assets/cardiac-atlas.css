@@ -399,7 +399,8 @@ html[data-theme=light] .ca-atlas .cc-panel,
 html[data-theme=light] .ca-atlas .ca-live-ecg,
 html[data-theme=light] .ca-atlas .ca-live-ladder{background:#0e222f;border-color:var(--line)}
 .ca-atlas.ca-inline{width:100%;max-width:100%;height:auto;max-height:none;margin:0;overflow:visible;border-radius:16px}
-.ca-atlas.ca-inline .ca-top,.ca-atlas.ca-inline .ca-intro{display:none}
+.ca-atlas.ca-inline .ca-top,.ca-atlas.ca-inline .ca-intro,.ca-atlas.ca-inline .ca-tabs [data-mode="ischemia"],.ca-atlas.ca-inline .ca-abnormal{display:none}
+.ca-atlas.ca-inline .ca-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
 .ca-atlas.ca-inline .ca-content{max-width:none;padding:12px}
 .ca-atlas.ca-inline .ca-traces{margin-top:12px;border:1px solid var(--ca-line);border-radius:16px;background:var(--ca-panel);padding:12px}
 @media(max-width:850px){.ca-atlas.ca-inline .ca-content{padding:10px}}
