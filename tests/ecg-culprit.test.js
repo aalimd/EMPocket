@@ -745,3 +745,72 @@ test('EM shift workflows: Hide Dx self-call, Serial +15m progression, and Echo -
     assert.match(css, /\.cu-lead-cell\.is-echo-linked \{/);
     assert.match(css, /\.cu-echo-tile\.is-linked \{/);
 });
+
+test('3-way ECG, Echo, and 3D Heart physiological concordance across all 29 presets + baseline', () => {
+    const css = fs.readFileSync(path.join(root, 'assets/ecg-culprit.css'), 'utf8');
+    const mk = patch => {
+        const s = Object.assign({
+            culprit: 'lad-prox', mimic: 'none', phase: 0.38, reperfusion: 'occluded',
+            conduction: 'normal', subendocardial: 0, deWinter: false, swirl: false,
+            anatomy: { dominance: 'right', wraparound: true, ramus: false }
+        }, patch);
+        const m = Culprit.computeModel(s), e = Culprit.ecgForState(s, m);
+        return { s, m, e, a: Culprit.evaluateClinicalAlert(s, m, e) };
+    };
+
+    // 1. Every preset & baseline stays within ASE/EACVI LVEF bounds (<= 64%)
+    for (const p of [{ id: 'baseline', culprit: 'none', mimic: 'none' }, ...Culprit.ALL_PRESETS]) {
+        const { m, s } = mk({
+            culprit: p.culprit || 'none',
+            mimic: p.mimic || 'none',
+            phase: p.phase ?? 0.38,
+            reperfusion: p.reperfusion || 'occluded',
+            conduction: p.conduction || 'normal',
+            subendocardial: p.subendocardial || 0,
+            deWinter: !!p.deWinter,
+            swirl: !!p.swirl,
+            anatomy: { dominance: p.dominance || 'right', wraparound: p.wraparound !== false, ramus: !!p.ramus }
+        });
+        assert.ok(m.lvef >= 15 && m.lvef <= 64, `${p.id} LVEF ${m.lvef}% stays within physiological 15–64% bounds`);
+        if (s.mimic === 'none' && s.culprit !== 'none') {
+            const abn = m.segStates.filter(x => ['akinetic', 'dyskinetic', 'hypokinetic'].includes(x.motion));
+            assert.ok(abn.length >= 1, `${p.id} acute/reperfused culprit has >=1 abnormal 3D & Echo wall segment`);
+        }
+    }
+
+    // 2. Aslanger combines focal inferior akinesis with diffuse multivessel hypokinesis (no hyperkinetic LV)
+    const asl = mk({ culprit: 'pda', subendocardial: 0.75 });
+    assert.ok([3, 4, 9, 10].every(id => asl.m.segStates.find(x => x.seg.id === id).motion === 'akinetic'), 'Aslanger focal inferior wall akinetic');
+    assert.equal(asl.m.segStates.filter(x => x.motion === 'hyperkinetic').length, 0, 'Aslanger suppresses remote hyperkinesis due to multivessel demand ischemia');
+
+    // 3. Takotsubo shows dyskinetic apical ballooning + hyperkinetic basal segments
+    const tako = mk({ culprit: 'none', mimic: 'takotsubo' });
+    assert.ok([13, 14, 15, 16, 17].every(id => tako.m.segStates.find(x => x.seg.id === id).motion === 'dyskinetic'), 'Takotsubo balloons apex dyskinetically');
+    assert.ok([1, 2, 3, 4, 5, 6].every(id => tako.m.segStates.find(x => x.seg.id === id).motion === 'hyperkinetic'), 'Takotsubo basal ring contracts hyperkinetically');
+
+    // 4. Non-ischemic mimics keep preserved global LVEF 64%
+    for (const mimic of ['pericarditis', 'earlyrep', 'lvh', 'hyperk']) {
+        const res = mk({ culprit: 'none', mimic });
+        assert.equal(res.m.lvef, 64, `${mimic} preserves LVEF 64%`);
+    }
+
+    // 5. Conditional Safety Flags
+    assert.match(Culprit.criticalSafetyFlag(mk({ culprit: 'rca-prox' }).s, mk({ culprit: 'rca-prox' }).m, mk({ culprit: 'rca-prox' }).e, {}).label, /Hold Nitrates.*V4R/);
+    assert.match(Culprit.criticalSafetyFlag(mk({ culprit: 'none', mimic: 'hyperk' }).s, mk({ culprit: 'none', mimic: 'hyperk' }).m, mk({ culprit: 'none', mimic: 'hyperk' }).e, {}).label, /IV Calcium/);
+    assert.match(Culprit.criticalSafetyFlag(mk({ culprit: 'lad-prox' }).s, mk({ culprit: 'lad-prox' }).m, mk({ culprit: 'lad-prox' }).e, {}).label, /Shock Risk/);
+    assert.equal(Culprit.criticalSafetyFlag(mk({ culprit: 'none', mimic: 'earlyrep' }).s, mk({ culprit: 'none', mimic: 'earlyrep' }).m, mk({ culprit: 'none', mimic: 'earlyrep' }).e, {}), null);
+
+    // 6. Lead Zoom caliper SVG + Sgarbossa ST/S readout + 3D LVH shader uniform + A/B Flip + Streak markup
+    const lbbb = mk({ culprit: 'lad-prox', conduction: 'lbbb' });
+    const zoomV2 = Culprit.buildLeadZoomSvg('V2', lbbb.e, lbbb.s);
+    assert.match(zoomV2, /TP 0 mV/);
+    assert.match(zoomV2, /ST\/S /);
+    assert.match(src, /uniform float uLvh;/);
+    assert.match(src, /data-action="ab-flip"/);
+    assert.match(src, /data-action="next-unknown-case"/);
+    assert.match(src, /cu-safety-flag/);
+    assert.match(src, /cu-lead-zoom-card/);
+    assert.match(css, /\.cu-safety-flag\.is-danger \{/);
+    assert.match(css, /\.cu-ab-bar \{/);
+    assert.match(css, /\.cu-lead-zoom-card \{/);
+});

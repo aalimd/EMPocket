@@ -170,13 +170,20 @@
       }
       // RWMA grade: 'normal' | 'hyperkinetic' | 'hypokinetic' | 'akinetic' | 'dyskinetic'
       let motion = 'normal';
-      if (mimic === 'none' && occ.size === 0 && subendo >= 0.45 && seg.id <= 17) motion = 'hypokinetic';
-      else if (loss >= 0.65) {
+      if (mimic === 'takotsubo') {
+        if (['apical', 'apex'].includes(seg.ring)) motion = 'dyskinetic';
+        else if (loss >= 0.65) motion = 'akinetic';
+        else if (seg.id <= 17 && loss < 0.05) motion = 'hyperkinetic';
+      } else if (mimic === 'none' && occ.size === 0 && subendo >= 0.45 && seg.id <= 17) {
+        motion = 'hypokinetic';
+      } else if (loss >= 0.65) {
         motion = (mimic === 'aneurysm' || (phase >= 0.78 && repState === 'occluded' && ['apical', 'apex'].includes(seg.ring))) ? 'dyskinetic'
           : (repState === 'occluded' ? (phase >= 0.18 ? 'akinetic' : 'hypokinetic') : 'hypokinetic');
       } else if (loss >= 0.22) {
         motion = 'hypokinetic';
-      } else if (occ.size > 0 || mimic === 'takotsubo') {
+      } else if (mimic === 'none' && subendo >= 0.45 && seg.id <= 17) {
+        motion = 'hypokinetic';
+      } else if (occ.size > 0) {
         motion = (seg.id <= 17 && loss < 0.05) ? 'hyperkinetic' : 'normal';
       }
       return { seg, loss, motion };
@@ -195,11 +202,11 @@
       .filter(t => t.pct >= 10)
       .sort((a, b) => b.pct - a.pct);
 
-    // WMSI & LVEF across 17 LV segments
+    // WMSI & LVEF across 17 LV segments (ASE/EACVI: normal & hyperkinetic = 1)
     const lvSegs = segStates.slice(0, 17);
-    const scoreOf = m => m === 'dyskinetic' ? 4 : m === 'akinetic' ? 3 : m === 'hypokinetic' ? 2 : m === 'hyperkinetic' ? 0.5 : 1;
+    const scoreOf = m => m === 'dyskinetic' ? 4 : m === 'akinetic' ? 3 : m === 'hypokinetic' ? 2 : 1;
     const wmsi = lvSegs.reduce((acc, s) => acc + scoreOf(s.motion), 0) / 17;
-    const lvef = clamp(Math.round(64 - (wmsi - 1) * 26), 15, 68);
+    const lvef = clamp(Math.round(64 - (wmsi - 1) * 26), 15, 64);
 
     // Injury vector across ischemic segments
     let vx = 0, vy = 0, vz = 0, totalLoss = 0;
@@ -1221,6 +1228,21 @@
     return 'cath';
   }
 
+  function criticalSafetyFlag(state, model, ecg, alertInfo) {
+    const mimic = state.mimic || 'none';
+    if (mimic === 'hyperk') return { label: '⚠ IV Calcium First', tone: 'danger' };
+    if (mimic === 'pericarditis') return { label: '⚠ Avoid Lysis · Screen Effusion', tone: 'warn' };
+    if (mimic === 'takotsubo') return { label: '⚠ Angio Required · Caution Inotropes', tone: 'warn' };
+    if (mimic !== 'none') return null;
+    const lossMap = Object.fromEntries((model?.segStates || []).map(s => [s.seg.id, s.loss]));
+    const rvAtRisk = ((lossMap[18] || 0) + (lossMap[19] || 0)) / 2 >= 0.35;
+    if (rvAtRisk) return { label: '⚠ Hold Nitrates · Check V4R', tone: 'danger' };
+    if (['lm', 'lad-prox'].includes(state.culprit) && model.totalLoss >= 4 && state.reperfusion === 'occluded' && state.phase < 0.80) {
+      return { label: '⚠ Shock Risk · Defib Pads', tone: 'danger' };
+    }
+    return null;
+  }
+
   /* ── EM Pocket Clinical Triage: Fifth UDMI (2026) Cutoffs vs 2025 ACS / OMI Physics & Drug Guardrails ── */
   function evaluateClinicalAlert(state, model, ecg) {
     const L = ecg.leads;
@@ -2081,6 +2103,7 @@
       uniform float uPaPulse;
       uniform vec4 uValveOpen;   // TV, PV, MV, AoV
       uniform float uEffusion;
+      uniform float uLvh;
       uniform mediump float uPickMode;
       uniform float uShowRamus;
       uniform float uSelectedSeg;
@@ -2130,6 +2153,7 @@
         if (aPart < 0.5 || (aPart > 4.5 && aPart < 5.5)) {
           vec3 dir = normalize(p - ctr);
           rvMix = smoothstep(-0.22, 0.32, -dir.x);
+          if (aPart < 0.5 && uLvh > 0.5) p += n * (0.042 * uLvh * (1.0 - rvMix));
           for (int i = 0; i < 19; i++) {
             float d = dot(dir, normalize(uSegInfo[i].xyz));
             float w = pow(max(0.0001, d + 0.18), 8.0);
@@ -2474,6 +2498,7 @@
       gl.uniform1f(loc('uPaPulse'), c.paPulse || 0);
       gl.uniform4f(loc('uValveOpen'), c.tvOpen || 0, c.pvOpen || 0, c.mvOpen || 0, c.aoOpen || 0);
       gl.uniform1f(loc('uEffusion'), state.mimic === 'pericarditis' ? 1 : 0);
+      gl.uniform1f(loc('uLvh'), state.mimic === 'lvh' ? 1 : 0);
       gl.uniform1f(loc('uBodyAlpha'), state.xray ? 0.20 : (isTranslucentView(state) ? 0.26 : 1.0));
       gl.uniform1f(loc('uPickMode'), pickMode ? 1 : 0);
       gl.uniform1f(loc('uShowRamus'), state.anatomy?.ramus ? 1 : 0);
@@ -2485,7 +2510,8 @@
       for (let i = 0; i < 19; i++) {
         const st = model.segStates[i];
         const mIdx = !st ? 3 : (st.motion === 'hyperkinetic' ? 4 : st.motion === 'normal' ? 3 : st.motion === 'hypokinetic' ? 2 : st.motion === 'akinetic' ? 1 : 0);
-        const lss = st ? clamp(st.loss, 0, 0.999) : 0;
+        let lss = st ? clamp(st.loss, 0, 0.999) : 0;
+        if (st && st.motion === 'hypokinetic' && lss < 0.30 && (state.subendocardial || 0) >= 0.45 && i < 17) lss = 0.36;
         segFlat[i * 4] = SEGMENTS[i].dir[0];
         segFlat[i * 4 + 1] = SEGMENTS[i].dir[1];
         segFlat[i * 4 + 2] = SEGMENTS[i].dir[2];
@@ -4066,6 +4092,39 @@
       '<path d="' + pathMain + '" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/></svg>';
   }
 
+  function buildLeadZoomSvg(lead, ecgSpec, state = {}) {
+    const W = 360, H = 112, base = 60, uy = 28;
+    const spec = ecgSpec.leads[lead] || ecgSpec.leads.II;
+    const qOnMs = (ecgSpec.prMs || 160) + 40;
+    const tStart = Math.max(0, qOnMs - 140), tEnd = qOnMs + 420;
+    const pxPerMs = (W - 28) / Math.max(1, tEnd - tStart);
+    const jMs = qOnMs + (ecgSpec.qrsMs || 90);
+    const jX = 14 + (jMs - tStart) * pxPerMs;
+    const jVal = leadWaveformSample(spec, jMs, ecgSpec, false);
+    const jY = clamp(base - jVal * uy, 8, H - 10);
+    const stMm = spec.stMm ?? 0;
+    let d = '';
+    for (let t = tStart; t <= tEnd; t += 3) {
+      const x = 14 + (t - tStart) * pxPerMs;
+      const y = clamp(base - leadWaveformSample(spec, t, ecgSpec, false) * uy, 6, H - 8);
+      d += (t === tStart ? 'M' : ' L') + x.toFixed(1) + ',' + y.toFixed(1);
+    }
+    const isLbbb = state.conduction === 'lbbb';
+    const sDepth = Math.abs(spec.sAmp || 0);
+    const sgarRatio = isLbbb && sDepth >= 0.25 ? (Math.abs(spec.st || 0) / sDepth) : null;
+    const jCol = stMm >= 1.0 ? '#ef4444' : stMm <= -0.8 ? '#3b82f6' : 'var(--accent, #34d399)';
+    const pat = ecgPaperPattern('cuGrid-zoom-' + lead) + '<rect width="' + W + '" height="' + H + '" fill="url(#cuGrid-zoom-' + lead + ')"/>';
+    return '<svg class="cu-lead-zoom-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Magnified ' + lead + ' J-point caliper">' +
+      pat +
+      '<line x1="12" y1="' + base + '" x2="' + (W - 12) + '" y2="' + base + '" stroke="currentColor" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="4 3"/>' +
+      '<text x="16" y="' + (base - 4) + '" font-size="9" font-weight="700" fill="currentColor" opacity="0.72">TP 0 mV</text>' +
+      '<path d="' + d + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '<line x1="' + jX.toFixed(1) + '" y1="' + base + '" x2="' + jX.toFixed(1) + '" y2="' + jY.toFixed(1) + '" stroke="' + jCol + '" stroke-width="2"/>' +
+      '<circle cx="' + jX.toFixed(1) + '" cy="' + jY.toFixed(1) + '" r="3.6" fill="' + jCol + '"/>' +
+      '<text x="' + Math.min(W - 92, jX + 7).toFixed(1) + '" y="' + Math.max(14, Math.min(base - 6, jY - 5)).toFixed(1) + '" font-size="10" font-weight="800" fill="' + jCol + '">J ' + (stMm >= 0 ? '+' : '') + stMm + ' mm' + (sgarRatio !== null ? ' · ST/S ' + sgarRatio.toFixed(2) : '') + '</text>' +
+      '</svg>';
+  }
+
   function buildRhythmStripSvg(ecgSpec) {
     // 4x column width (960 px) so 5 mm = 15x15 paper grid matches 12-lead grid 1:1
     const W = 960, H = 90, base = 60, uy = 30, pxPerMs = 0.075, x0 = 36;
@@ -4219,6 +4278,7 @@
       extraViewsOpen: false,
       hideDx: false,
       selfCall: null,
+      quizScore: { ok: 0, total: 0 },
       serialSnap: null,
       serialNote: '',
       linkedEchoView: null,
@@ -4485,10 +4545,12 @@
     }
 
     function toggleABCompare() {
+      const keepLead = state.focusedLead;
       if (state.abComparePrev) {
         const prev = state.abComparePrev;
         state.abComparePrev = null;
         Object.assign(state, prev, { anatomy: Object.assign({}, prev.anatomy) });
+        if (keepLead) focusLeadEye(keepLead, { render: false });
         renderAll();
         return;
       }
@@ -4505,8 +4567,30 @@
       };
       if (loadPresetCore(lk.targetId)) {
         state.abComparePrev = snap;
+        if (keepLead) focusLeadEye(keepLead, { render: false });
         renderAll();
       }
+    }
+
+    function flipABCompare() {
+      if (!state.abComparePrev) return;
+      const keepLead = state.focusedLead;
+      const prev = state.abComparePrev;
+      const curLabel = state.mimic !== 'none'
+        ? (presetsById[state.activePreset]?.name || state.mimic)
+        : (CULPRITS[state.culprit]?.short || state.culprit);
+      const curSnap = {
+        culprit: state.culprit, mimic: state.mimic, phase: state.phase,
+        reperfusion: state.reperfusion, conduction: state.conduction,
+        subendocardial: state.subendocardial, deWinter: state.deWinter,
+        swirl: state.swirl, activePreset: state.activePreset,
+        rateOverride: state.rateOverride,
+        label: curLabel,
+        anatomy: Object.assign({}, state.anatomy)
+      };
+      Object.assign(state, prev, { anatomy: Object.assign({}, prev.anatomy), abComparePrev: curSnap });
+      if (keepLead) focusLeadEye(keepLead, { render: false });
+      renderAll();
     }
 
     function stepProxDist(dir) {
@@ -4519,7 +4603,7 @@
       if (next !== state.culprit) { state.culprit = next; state.activePreset = ''; state.mimic = 'none'; renderAll(); }
     }
 
-    function focusLeadEye(lead) {
+    function focusLeadEye(lead, opts = {}) {
       state.focusedLead = lead;
       const dir = CHEST_LEADS_VECTORS[lead] || ({ I: { x: 1, y: 0, z: 0 }, II: { x: 0.5, y: -0.866, z: 0 }, III: { x: -0.5, y: -0.866, z: 0 }, aVR: { x: -0.866, y: 0.5, z: 0 }, aVL: { x: 0.866, y: 0.5, z: 0 }, aVF: { x: 0, y: -1, z: 0 } }[lead]);
       if (dir) {
@@ -4537,7 +4621,7 @@
           : val <= -0.5 ? lead + ' looks away from the injured wall and shows reciprocal ST depression (' + val + ' mm).'
           : lead + ' is roughly perpendicular to the net ST vector (near isoelectric ' + val + ' mm).'
       };
-      renderAll();
+      if (opts.render !== false) renderAll();
     }
 
     function gradePredictions(ecg, preds = state.predictions) {
@@ -4730,7 +4814,31 @@
         ecg.terminalQrsDistortion ? '<strong style="color:var(--cu-ste)">Terminal QRS distortion (V2–V3)</strong>' : ''
       ].filter(Boolean).join('');
 
-      return `${state.predictMode ? `<div class="cu-predict-box">
+      const curLabel = state.mimic !== 'none'
+        ? (presetsById[state.activePreset]?.name || state.mimic)
+        : (CULPRITS[state.culprit]?.short || 'Baseline');
+      const abBarHtml = (state.abComparePrev && !state.hideDx)
+        ? `<div class="cu-ab-bar" role="region" aria-label="Head-to-head mimic comparison">
+            <span>Comparing: <strong>${esc(curLabel)}</strong> vs <span>${esc(state.abComparePrev.label)}</span></span>
+            <div class="cu-ab-actions">
+              <button type="button" class="cu-btn cu-primary" data-action="ab-flip">Flip A ↔ B</button>
+              <button type="button" class="cu-btn" data-action="ab-compare">Exit</button>
+            </div>
+          </div>`
+        : '';
+      const zoomLead = state.leadEye?.lead;
+      const zoomCardHtml = zoomLead && ecg.leads[zoomLead]
+        ? `<div class="cu-lead-zoom-card" role="region" aria-label="Magnified ${esc(zoomLead)} J-point caliper">
+            <div class="cu-lead-zoom-head">
+              <strong>Lead ${esc(zoomLead)} Caliper</strong>
+              <span class="cu-mono-meta">J ${ecg.leads[zoomLead].stMm >= 0 ? '+' : ''}${ecg.leads[zoomLead].stMm} mm · QRS ${ecg.qrsMs} ms${activeMirrors.length ? ' · Mirror: ' + esc(activeMirrors.join(', ')) : ''}</span>
+              <button type="button" class="cu-chip is-compact" data-action="close-lead-eye">Close</button>
+            </div>
+            <div class="cu-ecg-paper-wrap ${state.ecgTheme === 'paper' ? 'is-paper' : (state.ecgTheme === 'scope' ? 'is-scope' : 'is-auto')}">${buildLeadZoomSvg(zoomLead, ecg, state)}</div>
+          </div>`
+        : '';
+
+      return `${abBarHtml}${state.predictMode ? `<div class="cu-predict-box">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><strong>Blind Interpretation · Score ST Polarity First</strong><span class="cu-meta">${state.predictChecked ? `${predGrade.correct} / 12 leads match (borderline 0.4–1.0 mm accepts either)` : 'Cycle each lead: Flat — → ▲ STE → ▼ STD'}</span></div>
           <div class="cu-predict-grid">${leadOrder.map(l => {
             const cur = state.predictions[l] || 'flat';
@@ -4745,8 +4853,9 @@
           <div class="cu-rhythm-cell"><button type="button" class="cu-lead-cell${echoLinkedLeads.includes('II') ? ' is-echo-linked' : ''}" style="width:100%" data-focus-lead="II"><span class="cu-lead-head"><span class="cu-lead-pill">II · rhythm strip</span></span>${buildRhythmStripSvg(ecg)}</button></div>
           ${state.showSupplemental ? `<div class="cu-supp-row">${['V4R', 'V7', 'V8', 'V9'].map(l => renderLeadCellHtml(l, ecg, { showSt: state.showStValues, showCompare: state.showCompare, activeMirrors, focusedLead: state.focusedLead, echoLinkedLeads })).join('')}</div>` : ''}
         </div>
+        ${zoomCardHtml}
         <div class="cu-ecg-foot">
-          ${state.serialSnap && state.serialNote ? `<span class="cu-serial-note">${esc(state.serialNote)}</span>` : '<span>Tap any lead to align 3D view &amp; mirror leads.</span>'}
+          ${state.serialSnap && state.serialNote ? `<span class="cu-serial-note">${esc(state.serialNote)}</span>` : '<span>Tap any lead to zoom J-point caliper &amp; align 3D view.</span>'}
           ${modBadges ? `<div class="cu-active-mods">${modBadges}</div>` : ''}
         </div>
         ${state.hideDx ? '' : `<details class="cu-criteria-drawer" data-studio-drawer="criteria"${state.criteriaOpen || isEquiv || omiMath.sgarbossaMet ? ' open' : ''}>
@@ -4769,6 +4878,9 @@
     }
 
     function renderTriageBannerHtml(model, ecg, ctx) {
+      const scoreChip = state.quizScore.total > 0
+        ? `<span class="cu-quiz-streak" aria-label="Shift quiz streak">${state.quizScore.ok}/${state.quizScore.total} ✓</span>`
+        : '';
       if (state.hideDx) {
         return `<div class="cu-triage-banner is-compact is-quiz" aria-live="polite">
           <div class="cu-alert-head">
@@ -4778,14 +4890,17 @@
               <button type="button" class="cu-btn" data-self-call="serial">Serial / Urgent</button>
               <button type="button" class="cu-btn" data-self-call="mimic">Non-OMI / Mimic</button>
             </div>
+            ${scoreChip}
             <span class="cu-sim-preset">Simulation preset</span>
           </div>
         </div>`;
       }
       const { alertInfo } = ctx;
-      const scBadge = state.selfCall ? `<span class="cu-self-verdict ${state.selfCall.ok ? 'is-ok' : 'is-miss'}">${state.selfCall.ok ? '✓ Right call' : 'Review call'}</span>` : '';
+      const safetyFlag = criticalSafetyFlag(state, model, ecg, alertInfo);
+      const safetyHtml = safetyFlag ? `<span class="cu-safety-flag is-${safetyFlag.tone}">${esc(safetyFlag.label)}</span>` : '';
+      const scBadge = state.selfCall ? `<span class="cu-self-verdict ${state.selfCall.ok ? 'is-ok' : 'is-miss'}">${state.selfCall.ok ? '✓ Right call' : 'Review call'} · ${state.quizScore.ok}/${state.quizScore.total}</span><button type="button" class="cu-btn cu-primary cu-next-quiz-btn" data-action="next-unknown-case">Next Unknown Case →</button>` : '';
       return `<div class="cu-triage-banner is-compact ${alertInfo.cssClass}" aria-live="polite">
-          <div class="cu-alert-head">${scBadge}<span class="cu-alert-pill">${esc(alertInfo.stemiLabel)}</span><strong class="cu-alert-title">${esc(alertInfo.stemiTitle)}</strong><span class="cu-mono-meta" data-triage-rate-meta>LVEF ${model.lvef}%</span><span class="cu-sim-preset">Simulation preset</span></div>
+          <div class="cu-alert-head">${scBadge}<span class="cu-alert-pill">${esc(alertInfo.stemiLabel)}</span><strong class="cu-alert-title">${esc(alertInfo.stemiTitle)}</strong>${safetyHtml}<span class="cu-mono-meta" data-triage-rate-meta>LVEF ${model.lvef}%</span><span class="cu-sim-preset">Simulation preset</span></div>
         </div>`;
     }
 
@@ -4831,6 +4946,7 @@
           ${[['clinical', 'EM Action & Safety'], ['differential', 'Differential A/B & Pearls']].map(([k, lbl]) => `<button type="button" class="cu-seg-btn" role="tab" data-summary-tab="${k}" aria-pressed="${tab === k}" aria-selected="${tab === k}">${lbl}</button>`).join('')}
         </div>
         <div class="cu-risk-chips">
+          ${(!state.abComparePrev && lookalike?.targetId) ? `<button type="button" class="cu-btn" data-action="ab-compare">A/B vs ${esc(lookalike.title)} →</button>` : ''}
           <span class="cu-kicker" style="margin:0">${esc(phaseName)}</span>
           ${isIschemicView && model.territories.length ? model.territories.map(t => `<span class="cu-risk-chip">${esc(t.region)} ${t.pct}%</span>`).join('') : ''}
         </div>
@@ -5269,7 +5385,6 @@
               <div class="cu-stage-hint" data-cam-note>${esc(state.hoveredVessel ? 'Branch: ' + (CULPRITS[state.hoveredVessel]?.short || state.hoveredVessel) : (state.hoveredNote || 'Tap any coronary branch to simulate occlusion · Drag to rotate'))}</div>
               ${state.hideDx ? '<div class="cu-heart-mask" role="region" aria-label="3D culprit masked"><strong>3D Culprit Masked</strong><p>Interpret the 12-Lead ECG &amp; Bedside Echo first, then make your ED call.</p><button type="button" class="cu-btn cu-primary" data-action="toggle-hide-dx">Reveal Dx</button></div>' : ''}
             </div>
-            ${state.leadEye ? `<div class="cu-lead-eye-banner"><span><strong>Vector View · ${esc(state.leadEye.lead)}</strong> · J ${state.leadEye.val >= 0 ? '+' : ''}${state.leadEye.val} mm, T ${state.leadEye.tMm >= 0 ? '+' : ''}${state.leadEye.tMm} mm (T/QRS ${state.leadEye.tQrsRatio})${activeMirrors.length ? ' · Mirror: ' + esc(activeMirrors.join(', ')) : ''} — ${esc(state.leadEye.text)}</span><button type="button" data-action="close-lead-eye">Close</button></div>` : ''}
             <div data-cu-lesion-slot>${renderLesionDockHtml(model)}</div>
             ${renderCycleDockHtml(model, ecg, cyc)}
           </section>
@@ -5857,7 +5972,10 @@
       if (btn.dataset.selfCall) {
         const m = computeModel(state), ecg = ecgForState(state, m);
         const exp = expectedSelfCall(state, m, ecg, evaluateClinicalAlert(state, m, ecg));
-        state.selfCall = { picked: btn.dataset.selfCall, expected: exp, ok: btn.dataset.selfCall === exp };
+        const ok = btn.dataset.selfCall === exp;
+        state.quizScore.total += 1;
+        if (ok) state.quizScore.ok += 1;
+        state.selfCall = { picked: btn.dataset.selfCall, expected: exp, ok };
         state.hideDx = false;
         renderAll();
         return;
@@ -6051,6 +6169,13 @@
         if (pick) { state.shiftCaseIdx = pick.idx; state.shiftMinutes = 0; state.shiftActions = { repeat: false, supp: false, echo: false, trop: false, asa: false, gtn: false, fluid: false, calc: false }; state.shiftOutcome = null; renderAll(); }
       }
       else if (act === 'ab-compare') { toggleABCompare(); }
+      else if (act === 'ab-flip') { flipABCompare(); }
+      else if (act === 'next-unknown-case') {
+        const pool = ALL_PRESETS.filter(p => p.id !== state.activePreset);
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        state.hideDx = true;
+        if (pick) applyPreset(pick.id);
+      }
       else if (act === 'toggle-hide-dx') { state.hideDx = !state.hideDx; if (state.hideDx) state.selfCall = null; renderAll(); }
       else if (act === 'random-studio-case') {
         const pool = ALL_PRESETS.filter(p => p.id !== state.activePreset);
@@ -6370,7 +6495,7 @@
 
   window.ECG_CULPRIT = Object.freeze({
     SEGMENTS, CULPRITS, PRESET_GROUPS, ALL_PRESETS, NARRATIVES, COURSE_MODULES, SHIFT_CASES, LOOKALIKES,
-    PATIENT_PROFILES, CAM_GANTRY_NOTES, LEAD_MIRRORS, LEAD_SEGMENTS, SEGMENT_LEADS, ECHO_CHAMBER_LABELS, ECHO_VIEWS, ECHO_VIEW_LABELS, ECHO_WINDOW_SEGMENTS, echoWindowCorrelation, expectedSelfCall, togetherLeadFor, togetherViewFor,
-    computeModel, ecgForState, evaluateClinicalAlert, udmiBadgeLabel, computeOmiMetrics, computeSalvageInfo, getTraineeLens, buildChallengeSet, leadWaveformSample, systolicCutoff, systolicFraction, computeCardiacCycleSnapshot, echoGainClamp, echoDepthClamp, echoDepthScale, echoSpeckleOffset, echoSpeckleSegmentOffset, dopplerFlowAt, spectralDopplerSample, ivcDiameterFactor, mmodeSample, drawEchoView, drawSpectralDoppler, mount
+    PATIENT_PROFILES, CAM_GANTRY_NOTES, LEAD_MIRRORS, LEAD_SEGMENTS, SEGMENT_LEADS, ECHO_CHAMBER_LABELS, ECHO_VIEWS, ECHO_VIEW_LABELS, ECHO_WINDOW_SEGMENTS, echoWindowCorrelation, expectedSelfCall, criticalSafetyFlag, togetherLeadFor, togetherViewFor,
+    computeModel, ecgForState, evaluateClinicalAlert, udmiBadgeLabel, computeOmiMetrics, computeSalvageInfo, getTraineeLens, buildChallengeSet, buildLeadZoomSvg, leadWaveformSample, systolicCutoff, systolicFraction, computeCardiacCycleSnapshot, echoGainClamp, echoDepthClamp, echoDepthScale, echoSpeckleOffset, echoSpeckleSegmentOffset, dopplerFlowAt, spectralDopplerSample, ivcDiameterFactor, mmodeSample, drawEchoView, drawSpectralDoppler, mount
   });
 })();
