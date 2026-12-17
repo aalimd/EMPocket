@@ -878,6 +878,7 @@ test('interactive occlusion chain and electrical conduction sites (SA, AV Delay,
     assert.match(src, /hitConductionAt/);
     assert.match(src, /data-artery-trunk=/);
     assert.match(src, /data-pick-culprit=/);
+    assert.match(src, /data-heart-layer="electrical"/);
     assert.match(src, /AV Delay/);
     assert.match(src, /cu-elec-dock/);
     assert.match(src, /cu-chain-rail/);
@@ -886,4 +887,45 @@ test('interactive occlusion chain and electrical conduction sites (SA, AV Delay,
     assert.match(css, /\.cu-elec-dock \{/);
     assert.match(css, /\.cu-chain-rail \{/);
     assert.match(css, /\.cu-stage-pill \{/);
+    assert.match(css, /\.cu-layer-track \{/);
+
+    // 5. 3° Complete AV Block (av-complete), Bifascicular Block (bifasc), and territoryConductionLink
+    const chbSt = Object.assign({
+        culprit: 'rca-prox', mimic: 'none', phase: 0.38, reperfusion: 'occluded',
+        conduction: 'av-complete', subendocardial: 0, deWinter: false, swirl: false,
+        anatomy: { dominance: 'right', wraparound: true, ramus: false }
+    });
+    const chbM = Culprit.computeModel(chbSt);
+    const chbE = Culprit.ecgForState(chbSt, chbM);
+    assert.equal(chbE.avDissociated, true);
+    assert.equal(chbE.autoRate, 38);
+    assert.equal(chbE.atrialRate, 76);
+    const cycChb = Culprit.computeCardiacCycleSnapshot(0.25, chbSt, chbM, chbE);
+    assert.equal(cycChb.avCompleteBlock, true);
+    assert.match(Culprit.criticalSafetyFlag(chbSt, chbM, chbE, {}).label, /3° AV Block/);
+    for (const t of [90, 210, 440, 790, 1180]) {
+        const sI = Culprit.leadWaveformSample(chbE.leads.I, t, chbE, false);
+        const sII = Culprit.leadWaveformSample(chbE.leads.II, t, chbE, false);
+        const sIII = Culprit.leadWaveformSample(chbE.leads.III, t, chbE, false);
+        assert.ok(Math.abs(sIII - (sII - sI)) < 1e-9, `Einthoven violated under av-complete at t=${t}`);
+    }
+
+    const bifSt = Object.assign({}, chbSt, { culprit: 'lad-prox', conduction: 'bifasc' });
+    const bifM = Culprit.computeModel(bifSt);
+    const bifE = Culprit.ecgForState(bifSt, bifM);
+    assert.ok(bifE.qrsMs >= 140, 'bifascicular block widens QRS >= 140 ms');
+    assert.ok(bifE.leads.I.rAmp > 0 && bifE.leads.aVF.rAmp < 0, 'bifascicular block shifts QRS axis extreme left (LAFB)');
+    const cycBif = Culprit.computeCardiacCycleSnapshot(0.05, bifSt, bifM, bifE);
+    assert.equal(cycBif.rbbStalled, true);
+    assert.equal(cycBif.lafStalled, true);
+    assert.match(Culprit.conductionClinicalSummary(bifSt, bifM, bifE).cue, /LPF/);
+    for (const t of [120, 240, 420]) {
+        const sI = Culprit.leadWaveformSample(bifE.leads.I, t, bifE, false);
+        const sII = Culprit.leadWaveformSample(bifE.leads.II, t, bifE, false);
+        const sIII = Culprit.leadWaveformSample(bifE.leads.III, t, bifE, false);
+        assert.ok(Math.abs(sIII - (sII - sI)) < 1e-9, `Einthoven violated under bifasc at t=${t}`);
+    }
+
+    assert.match(Culprit.territoryConductionLink('lad-prox', { dominance: 'right' }), /RBB & LAF/);
+    assert.match(Culprit.territoryConductionLink('rca-prox', { dominance: 'right' }), /AV Node/);
 });
