@@ -131,7 +131,7 @@ test('sidebar secondary navigation surfaces Calculators & scores directly with i
     assert.match(syncFn, /onCalcRoute/);
 });
 
-test('ECG hub maps each tool card to a distinct icon and local nav highlights 3D Atlas exclusively', () => {
+test('ECG hub maps each unified pillar card to a distinct icon and local nav highlights Live Studio on #ecg~atlas', () => {
     const vm = require('node:vm');
     const designSrc = fs.readFileSync(path.join(root, 'assets/design.js'), 'utf8');
     let prepended = null;
@@ -146,7 +146,7 @@ test('ECG hub maps each tool card to a distinct icon and local nav highlights 3D
         createElement: () => ({ className: '', innerHTML: '', setAttribute() {} })
     };
     const icons = {};
-    for (const k of ['ischemia-map', 'hypertrophy', 'ecg', 'rhythm-axis', 'intervals', 'cardio', 'generic']) icons[k] = `<path data-k="${k}"/>`;
+    for (const k of ['ischemia-map', 'practice', 'ecg', 'rhythm-axis', 'cardio', 'generic']) icons[k] = `<path data-k="${k}"/>`;
     const sandbox = vm.createContext({
         window: {
             EM_POCKET_UI: { stage: fakeStage, esc: s => String(s || ''), closeReadingPanel() {}, syncNav() {} },
@@ -165,14 +165,13 @@ test('ECG hub maps each tool card to a distinct icon and local nav highlights 3D
     const iconCtx = vm.createContext({ window: sandbox.window });
     vm.runInContext(designSrc.slice(hubStart, hubEnd), iconCtx);
     const rendered = [
-        iconCtx.getCardIcon('Read the guide', '#ecg'),
-        iconCtx.getCardIcon('Cardiac Vector & POCUS Lab', '#ecg-culprit'),
-        iconCtx.getCardIcon('Cardiac 3D atlas', '#ecg~atlas'),
-        iconCtx.getCardIcon('Explore cases', '#ecg-explorer'),
-        iconCtx.getCardIcon('Read recorded ECGs', '#learn~visual-recordings')
+        iconCtx.getCardIcon('Live 3D & Echo Studio', '#ecg-culprit'),
+        iconCtx.getCardIcon('Cases & Real Recordings', '#ecg-explorer'),
+        iconCtx.getCardIcon('7-Step ECG Guide', '#ecg'),
+        iconCtx.getCardIcon('Practice & OSCE Drills', '#ecg-culprit~practice')
     ];
-    assert.equal(new Set(rendered).size, 5, 'each ECG hub card must resolve to a unique icon');
+    assert.equal(new Set(rendered).size, 4, 'each unified ECG hub card must resolve to a unique icon');
     sandbox.window.POCKET_DESIGN.afterRoute();
-    assert.ok(prepended && prepended.innerHTML.includes('href="#ecg~atlas" aria-current="page">3D Atlas</a>'), '3D Atlas must be active on #ecg~atlas');
-    assert.ok(!prepended.innerHTML.includes('href="#ecg" aria-current="page">Guide</a>'), 'Guide must not be marked active on #ecg~atlas');
+    assert.ok(prepended && prepended.innerHTML.includes('href="#ecg-culprit" aria-current="page">Live Studio</a>'), 'Live Studio must be active on #ecg~atlas');
+    assert.ok(!prepended.innerHTML.includes('href="#ecg" aria-current="page">7-Step Guide</a>'), '7-Step Guide must not be marked active on #ecg~atlas');
 });

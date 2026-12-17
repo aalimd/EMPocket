@@ -28,8 +28,8 @@ test('1.1 offline extras are an explicit download with per-section state, progre
     assert.match(app, /AbortController/);
     // Not-downloaded sections explain the next step instead of breaking.
     assert.match(read('assets/em-learning.js'), /Download all for offline in Settings, then reload/);
-    assert.match(app, /Cardiac atlas could not load\. If you are offline it may not be downloaded yet/);
-    assert.match(app, /the lab may not be downloaded yet\. Reconnect, use Download all for offline in Settings/);
+    assert.match(read('assets/ecg-culprit.js'), /3D Cardiac Anatomy could not load[\s\S]*Download all for offline in Settings/);
+    assert.match(app, /the studio may not be downloaded yet\. Reconnect, use Download all for offline in Settings/);
     // Docs match reality.
     assert.match(read('README.md'), /not precached/);
     assert.match(read('docs/PERF.md'), /lazy asset, not part of the service-worker/);
@@ -69,20 +69,16 @@ test('1.2 Library start card serves new users and shrinks to continue after a re
     assert.doesNotMatch(cont, /START HERE/);
 });
 
-test('1.3 ECG hub follows teaching order with level, time and the session-code explanation up front', () => {
+test('1.3 ECG hub and local nav reflect the 4 unified Studio pillars without passcode copy', () => {
     const design = read('assets/design.js');
     const ecg = design.slice(design.indexOf('function ecg()'), design.indexOf('function search(query)'));
-    const order = ['Read the guide', 'Explore cases', 'Read recorded ECGs', 'Cardiac 3D atlas', 'Cardiac Vector & POCUS Lab']
+    const order = ['Live 3D & Echo Studio', 'Cases & Real Recordings', '7-Step ECG Guide', 'Practice & OSCE Drills']
         .map(title => ecg.indexOf(title));
-    assert.ok(order.every((pos, i) => pos >= 0 && (i === 0 || pos > order[i - 1])), 'teaching order ' + order);
-    for (const text of ['Beginner · ~15 min', 'Beginner–intermediate · ~10 min', 'Intermediate · ~10 min',
-        'Advanced · ~20 min · Session access code required', 'still under review, so it asks for a session access code before it opens']) {
-        assert.ok(ecg.includes(text), text);
-    }
+    assert.ok(order.every((pos, i) => pos >= 0 && (i === 0 || pos > order[i - 1])), 'unified ECG hub order ' + order);
     const nav = design.slice(design.indexOf('ecg-local-nav'));
-    const navOrder = ["'Guide'", "'Cases'", "'Recordings'", "'3D Atlas'", "'Vector Lab'"].map(x => nav.indexOf(x));
+    const navOrder = ["'Live Studio'", "'Cases & Recordings'", "'7-Step Guide'", "'Practice'"].map(x => nav.indexOf(x));
     assert.ok(navOrder.every((pos, i) => pos >= 0 && (i === 0 || pos > navOrder[i - 1])));
-    assert.match(read('assets/app.js'), /needs a session access code before it opens\. The code unlocks it for this browser session only/);
+    assert.doesNotMatch(read('assets/app.js') + design, /needs a session access code|Session access code required|1252/);
 });
 
 test('1.4 empty search offers examples and review names are unified', () => {

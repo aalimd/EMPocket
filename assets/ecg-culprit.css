@@ -2953,8 +2953,8 @@
 
   .cu-mob-tabs {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 4px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
     padding: 4px;
     border-radius: 13px;
     background: var(--cu-bg);
@@ -2962,6 +2962,7 @@
     position: sticky;
     top: 4px;
     z-index: 6;
+    margin-bottom: 8px;
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
   }
 
@@ -3121,11 +3122,22 @@
     max-width: 100%;
     min-width: 0;
     width: 100%;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
   }
 
   .cu-cam-bar {
     flex: 1 1 auto;
     min-width: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .cu-cam-bar::-webkit-scrollbar {
+    display: none;
   }
 
   .cu-overlay-bar {
@@ -3204,11 +3216,12 @@
     font-size: 10px;
   }
 
-  .culprit-studio[data-mob-tab="heart"] [data-mob-sec]:not([data-mob-sec="heart"]),
-  .culprit-studio[data-mob-tab="ecg"] [data-mob-sec]:not([data-mob-sec="ecg"]),
-  .culprit-studio[data-mob-tab="together"] [data-mob-sec]:not([data-mob-sec="together"]),
-  .culprit-studio[data-mob-tab="map"] [data-mob-sec]:not([data-mob-sec="map"]),
-  .culprit-studio[data-mob-tab="library"] [data-mob-sec]:not([data-mob-sec="library"]) {
+  .culprit-studio[data-explore-focus="heart-ecg"][data-mob-tab="heart"] [data-mob-sec]:not([data-mob-sec="heart"]),
+  .culprit-studio[data-explore-focus="heart-ecg"][data-mob-tab="ecg"] [data-mob-sec]:not([data-mob-sec="ecg"]),
+  .culprit-studio[data-explore-focus="heart-ecg"][data-mob-tab="summary"] [data-mob-sec]:not([data-mob-sec="summary"]),
+  .culprit-studio[data-explore-focus="heart-ecg"][data-mob-tab="together"] [data-mob-sec]:not([data-mob-sec="together"]),
+  .culprit-studio[data-explore-focus="heart-ecg"][data-mob-tab="map"] [data-mob-sec]:not([data-mob-sec="map"]),
+  .culprit-studio[data-explore-focus="heart-ecg"][data-mob-tab="library"] [data-mob-sec]:not([data-mob-sec="library"]) {
     display: none;
   }
 
@@ -3268,29 +3281,13 @@
 }
 
 @media (max-width: 420px) {
-  .cu-cam-float {
-    flex-wrap: wrap;
-    gap: 4px;
-  }
-
-  .cu-cam-bar {
-    flex-wrap: wrap;
-    border-radius: 12px;
-    gap: 1px;
-    padding: 2px;
-  }
-
   .cu-cam-bar button,
   .cu-spin-btn {
-    min-height: 26px;
-    padding: 2px 6px;
-    font-size: 10px;
+    min-height: 28px;
+    padding: 3px 7px;
+    font-size: 10.5px;
     letter-spacing: 0.01em;
-  }
-
-  .cu-spin-btn {
-    min-height: 30px;
-    padding: 3px 8px;
+    flex: none;
   }
 }
 
@@ -3331,4 +3328,252 @@
 .cu-echo-tile.is-normal { border-color: rgba(52, 211, 153, 0.45); }
 @media (max-width: 860px) {
   .cu-together-echo-grid.is-compare { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ── Unified ECG Studio Shell (Calm Single Bar + Side-by-Side Hero + Drawer) ── */
+.cu-studio-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  border: 1px solid var(--cu-line);
+  border-top: 2.5px solid var(--accent);
+  border-radius: var(--cu-radius);
+  background: var(--cu-card);
+  min-width: 0;
+}
+
+.cu-studio-head {
+  flex: none;
+  min-width: 0;
+}
+
+.cu-studio-h1 {
+  margin: 0;
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.cu-studio-picker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 250px;
+  min-width: 0;
+  max-width: 460px;
+}
+
+.cu-studio-select {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--control-line, var(--cu-line));
+  background: var(--cu-bg);
+  color: var(--cu-ink);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+}
+
+.cu-studio-picker-note {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.cu-studio-picker-note strong {
+  font-size: 0.94rem;
+  line-height: 1.2;
+}
+
+.cu-studio-picker-note span {
+  font-size: 0.78rem;
+  color: var(--cu-muted);
+}
+
+.cu-studio-lens {
+  flex: 0 1 auto;
+  max-width: 100%;
+}
+
+.cu-controls-btn.has-active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.cu-controls-drawer {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  padding: 14px;
+  margin-bottom: 12px;
+  border: 1px solid var(--cu-line);
+  border-radius: var(--cu-radius);
+  background: var(--cu-card);
+}
+
+.cu-controls-drawer[hidden] {
+  display: none;
+}
+
+.cu-ctrl-col {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  min-width: 0;
+}
+
+.cu-controls-drawer .cu-time-labels {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.cu-ctrl-row-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  min-width: 0;
+}
+
+.cu-inline-chk {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--cu-ink);
+  cursor: pointer;
+}
+
+.cu-inline-chk input {
+  accent-color: var(--accent);
+}
+
+.cu-studio-split {
+  display: grid;
+  grid-template-columns: minmax(320px, 0.94fr) minmax(0, 1.38fr);
+  gap: 12px;
+  align-items: start;
+  margin-bottom: 12px;
+}
+
+.cu-studio-split > *,
+.cu-studio-stack > * {
+  min-width: 0;
+}
+
+.cu-studio-stack {
+  display: grid;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.cu-ribbon-triage.is-inline {
+  padding: 0 12px 10px;
+}
+
+.cu-summary-strip {
+  padding: 14px 16px;
+  min-width: 0;
+}
+
+.cu-inspector-cols {
+  display: grid;
+  grid-template-columns: minmax(250px, 0.85fr) minmax(0, 1.45fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.cu-inspector-col {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.cu-rwma-foot {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--cu-line);
+}
+
+.cu-practice-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  border: 1px solid var(--cu-line);
+  border-top: 2.5px solid var(--accent);
+  border-radius: var(--cu-radius);
+  background: var(--cu-card);
+}
+
+.cu-practice-bar h1 {
+  font-size: clamp(1.12rem, 1.8vw, 1.38rem);
+  margin: 0;
+  line-height: 1.2;
+}
+
+.cu-mode-link {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.cu-atlas-card {
+  padding: 0;
+  overflow: visible;
+  min-width: 0;
+}
+
+.cu-atlas-slot {
+  min-width: 0;
+}
+
+@media (max-width: 1060px) {
+  .cu-controls-drawer {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cu-studio-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .cu-studio-bar {
+    padding: 8px 9px;
+    gap: 7px;
+  }
+  .cu-studio-picker {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+  .cu-studio-lens {
+    flex: 1 1 auto;
+  }
+  .cu-studio-lens .cu-seg-btn {
+    padding: 5px 8px;
+    font-size: 0.74rem;
+  }
+  .cu-controls-drawer {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 10px;
+  }
+  .cu-inspector-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

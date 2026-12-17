@@ -402,15 +402,15 @@ test('unified Depth drives the trainee lens and the OSCE question pools', () => 
     assert.equal(Culprit.buildChallengeSet('advanced').length, 10);
 });
 
-test('the syndrome strip stays visible on mobile and the preset is labelled a simulation', () => {
+test('the syndrome selector stays visible on mobile and the preset is labelled a simulation', () => {
     const css = fs.readFileSync(path.join(root, 'assets/ecg-culprit.css'), 'utf8');
-    const scroll = css.replace(/\/\*[\s\S]*?\*\//g, '').match(/\.cu-quick-scroll \{([^}]*)\}/g) || [];
-    assert.ok(scroll.length >= 2, 'desktop and mobile quick-strip rules exist');
-    for (const rule of scroll) assert.doesNotMatch(rule, /mask-image/,
-        'mask fade over the overflow scroller hid the syndrome buttons on mobile browsers');
+    const picker = css.replace(/\/\*[\s\S]*?\*\//g, '').match(/\.cu-studio-picker \{([^}]*)\}/g) || [];
+    assert.ok(picker.length >= 2, 'desktop and mobile studio-picker rules exist');
+    for (const rule of picker) assert.doesNotMatch(rule, /mask-image|display:\s*none/,
+        'syndrome picker remains visible and unmasked across desktop and mobile');
     assert.match(src, /<span class="cu-sim-preset">Simulation preset<\/span>/,
         'the triage banner names the alarming default state as a simulation preset');
-    assert.match(src, /aria-label="Simulation preset — quick clinical syndromes"/);
+    assert.match(src, /data-control="preset-select"/);
     assert.match(css, /\.cu-sim-preset \{/);
 });
 
@@ -445,14 +445,14 @@ test('ECG + Echo together: lead-segment map, calm defaults, real strip, labels, 
 
     // Together view wiring: shared phase cursor, scrub freezes both, expand behind a button
     assert.match(src, /data-mob-sec="together"/);
-    assert.match(src, /data-mob-tab="together"/);
+    assert.match(src, /data-explore-focus-btn="\$\{k\}"/);
     assert.match(src, /data-together-cursor/);
     assert.match(src, /data-control="together-phase"/);
     assert.match(src, /toggle-together-expand/);
     assert.match(src, /highlightRwma: state\.togetherExpanded \? state\.highlightRwma : false/,
         'together echo is calm (no RWMA colour) until expanded');
     assert.match(css, /\.cu-together-body \{/);
-    assert.match(css, /data-mob-tab="together"/);
+    assert.match(css, /cu-pocus-multi|cu-together-views|cu-studio-lens/);
 
     // Echo strip draws the real focused-lead waveform, not the generic sine beat
     assert.match(src, /leadWaveformSample\(ecgSpec\.leads\[stripLead\]/,
@@ -663,4 +663,13 @@ test('clinical ECG accuracy: ramus high-lateral STE, isolated South African flag
     const reperfE = Culprit.ecgForState(reperfS, reperfM);
     const reperfA = Culprit.evaluateClinicalAlert(reperfS, reperfM, reperfE);
     assert.equal(Culprit.udmiBadgeLabel(reperfA, reperfE, reperfM, reperfS), 'High-Risk Reperfused');
+});
+
+test('unified ECG Studio opens directly with default 3D + 12-Lead focus and collapsed Controls drawer', () => {
+    const appJs = fs.readFileSync(path.join(root, 'assets/app.js'), 'utf8');
+    assert.doesNotMatch(appJs, /cu-gate|1252|culpritUnlocked/, 'temporary passcode wall removed from ECG Studio');
+    assert.match(src, /exploreFocus:\s*\['heart-ecg',\s*'together',\s*'anatomy'\]\.includes\(opts\.focus\)\s*\?\s*opts\.focus\s*:\s*'heart-ecg'/);
+    assert.match(src, /controlsOpen:\s*false/);
+    assert.match(src, /data-atlas-slot/);
+    assert.match(src, /data-control="preset-select"/);
 });

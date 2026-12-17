@@ -68,15 +68,15 @@ test('verified BodyParts3D reference retains all 11 original indexed structures 
 });
 test('atlas is lazy loaded with matching release tokens, uses local assets, and is included in the app scope precache',()=>{
  const app=read('assets/app.js'),sw=read('sw.js'),html=read('index.html');const release=html.match(/assets\/app\.js\?v=([^"']+)/)[1];
- assert.match(app,/id="openCardiacAtlas"/);
+ assert.match(app,/id="openCardiacAtlas"|openCardiacAtlas/);
  for(const f of ['cardiac-atlas-reference-data.js','cardiac-cycle.js','cardiac-atlas.js','cardiac-atlas-model.js']){assert.ok(app.includes(`import('./${f}?v=${release}')`));assert.ok(sw.includes(`'./assets/${f}?v=${release}'`));assert.ok(!html.includes(`src="assets/${f}`));}
  assert.ok(html.includes(`href="assets/cardiac-atlas.css?v=${release}"`));assert.ok(sw.includes(`'./assets/cardiac-atlas.css?v=${release}'`));
  for(const f of ['assets/cardiac-atlas.js','assets/cardiac-atlas-model.js'])assert.doesNotMatch(read(f),/\b(fetch|XMLHttpRequest|localStorage|sessionStorage)\s*\(/);
 });
-test('ECG hub provides a direct atlas link and atlas route skips section jumping',()=>{
+test('ECG hub and routes route #ecg~atlas directly into the unified inline Studio view',()=>{
  const app=read('assets/app.js'),design=read('assets/design.js'),preview=read('dev/cardiac-atlas-preview.html');
- assert.match(design,/'#ecg~atlas','Open cardiac atlas'/);
- assert.match(app,/if \(!target \|\| target === 'atlas'\) \{[\s\S]*?if \(target === 'atlas'\) document\.getElementById\('openCardiacAtlas'\)\.click\(\);/);
+ assert.match(design,/'#ecg-culprit','Open Live Studio'/);
+ assert.match(app,/if \(target === 'atlas'\) \{\s*renderCulprit\('anatomy'\);/);
  assert.match(preview,/http:\/\/localhost\/EM-CPs\/#ecg~atlas/);
 });
 
@@ -464,19 +464,11 @@ test('every abnormality has an ECG line and a heart finding, and the lab is hone
  assert.ok(a.includes('Illustrative teaching patterns, not a diagnostic model'),'the lab must state its limit');
 });
 
-test('the atlas is gated by a passcode and the gate is honest about being a deterrent only',()=>{
- const a=read('assets/cardiac-atlas.js'),c=read('assets/cardiac-atlas.css');
- // The exported entry point is the guard, not the raw open, so the route and the
- // in-app button both go through it.
- assert.ok(a.includes('window.CARDIAC_ATLAS=Object.freeze({open:guardedOpen'),'the exported open must be guarded');
- assert.ok(a.includes('function guardedOpen(trigger){if(atlasUnlocked()){open(trigger);return;}promptForPasscode(trigger);}'),'the guard must open directly only when already unlocked');
- assert.ok(a.includes("const ATLAS_PASSCODE='1252'"),'the atlas passcode must be set');
- // A wrong code is rejected and a correct one unlocks for the session.
- assert.ok(a.includes("if(input.value.trim()!==ATLAS_PASSCODE){fail();return;}")&&a.includes('rememberUnlock();gate.close();open(trigger);'),'the gate must reject a wrong code and open on the right one');
- assert.ok(a.includes("sessionStorage.getItem(ATLAS_UNLOCK_KEY)==='1'")&&a.includes("sessionStorage.setItem(ATLAS_UNLOCK_KEY,'1')"),'the unlock must persist for the browser session only');
- // The source says plainly that this is not real security, so nobody mistakes it for one.
- assert.ok(a.includes('It is a deterrent, not real security'),'the gate must be documented as a deterrent');
- assert.ok(c.includes('.ca-gate .ca-gate-input')&&c.includes('.ca-gate .ca-gate-submit'),'the gate must be styled');
+test('the atlas opens directly without any session passcode gate and supports inline mounting',()=>{
+ const a=read('assets/cardiac-atlas.js');
+ assert.ok(a.includes('window.CARDIAC_ATLAS=Object.freeze({open,mount,createCase'),'open and mount must both be exported');
+ assert.ok(!a.includes('ATLAS_PASSCODE')&&!a.includes('guardedOpen')&&!a.includes('promptForPasscode'),'temporary passcode gate must be removed');
+ assert.ok(a.includes("wrap.className='ca-atlas ca-inline'"),'mount must support inline container rendering');
 });
 
 test('the ECG can be tapped to learn what that part of the beat does, and the heart follows',()=>{

@@ -585,14 +585,12 @@ test('clinical notice uses the native modal top layer and cannot be dismissed wi
     assert.equal(await evaluate(`document.querySelector('.main').inert`),false);
 });
 
-test('cardiac atlas switches verified reference anatomy and teaching scenarios without losing ECG controls',async t=>{
+test('cardiac atlas switches verified reference anatomy and teaching scenarios inline without passcode gate',async t=>{
     if(!await ready(t))return;await load('#ecg');
     await evaluate(`document.getElementById('openCardiacAtlas').click()`);
-    // The atlas is passcode-gated, so satisfy the gate before asserting on the atlas.
-    const deadline=Date.now()+10000;while(!await evaluate(`!!document.querySelector('.ca-gate')`)){assert.ok(Date.now()<deadline,'the atlas gate did not appear');await wait(100);}
-    await evaluate(`(()=>{document.getElementById('ca-gate-input').value='1252';document.querySelector('.ca-gate-submit').click();})()`);
-    const openDeadline=Date.now()+10000;while(!await evaluate(`!!document.querySelector('.ca-atlas[open] #ca-reference')`)){assert.ok(Date.now()<openDeadline,'atlas did not open');await wait(100);}
-    const r=await evaluate(`(()=>{const q=s=>document.querySelector(s),press=s=>q(s).getAttribute('aria-pressed'),name=()=>q('#ca-structure-name').textContent;const out={initial:press('#ca-reference'),wall:name()};q('#ca-cavities').click();out.cavity=name();out.cavityCoronariesDisabled=q('#ca-coronaries').disabled;q('#ca-cavities').click();q('[data-mode="electrical"]').click();q('[data-phase="qrs"]').click();out.phase=q('#ca-phase-name').value;out.qrsWall=name();q('#ca-teaching').click();out.teaching=press('#ca-teaching');out.path=name();q('[data-mode="ischemia"]').click();q('#ca-reference').click();q('#ca-occlude').click();out.injuryReference=press('#ca-reference');out.tree=name();out.siteDisabled=q('#ca-site').disabled;out.lead=q('#ca-focus-caption').textContent;q('#ca-teaching').click();out.siteRestored=!q('#ca-site').disabled;out.namedArtery=name();q('.ca-close').click();return out;})()`);
+    const openDeadline=Date.now()+10000;while(!await evaluate(`!!document.querySelector('.ca-atlas.ca-inline #ca-reference')`)){assert.ok(Date.now()<openDeadline,'inline atlas did not mount');await wait(100);}
+    assert.equal(await evaluate(`!!document.querySelector('.ca-gate')`),false);
+    const r=await evaluate(`(()=>{const q=s=>document.querySelector(s),press=s=>q(s).getAttribute('aria-pressed'),name=()=>q('#ca-structure-name').textContent;const out={initial:press('#ca-reference'),wall:name()};q('#ca-cavities').click();out.cavity=name();out.cavityCoronariesDisabled=q('#ca-coronaries').disabled;q('#ca-cavities').click();q('[data-mode="electrical"]').click();q('[data-phase="qrs"]').click();out.phase=q('#ca-phase-name').value;out.qrsWall=name();q('#ca-teaching').click();out.teaching=press('#ca-teaching');out.path=name();q('[data-mode="ischemia"]').click();q('#ca-reference').click();q('#ca-occlude').click();out.injuryReference=press('#ca-reference');out.tree=name();out.siteDisabled=q('#ca-site').disabled;out.lead=q('#ca-focus-caption').textContent;q('#ca-teaching').click();out.siteRestored=!q('#ca-site').disabled;out.namedArtery=name();return out;})()`);
     assert.equal(r.initial,'true');assert.equal(r.wall,'Combined ventricular wall');assert.equal(r.cavity,'Left ventricular cavity');assert.equal(r.cavityCoronariesDisabled,true);assert.equal(r.phase,'QRS');assert.equal(r.qrsWall,'Combined ventricular wall');assert.equal(r.teaching,'true');assert.equal(r.path,'Purkinje network');assert.equal(r.injuryReference,'true');assert.equal(r.tree,'Left coronary arterial tree');assert.equal(r.siteDisabled,true);assert.match(r.lead,/V3/);assert.equal(r.siteRestored,true);assert.match(r.namedArtery,/LAD/);
 });
 
@@ -915,7 +913,7 @@ test('preparation and recorded ECG headings match their navigation destinations'
     assert.equal(await evaluate(`document.querySelector('h1').textContent`),'Recorded ECGs');
     assert.equal(await evaluate(`document.title`),'Recorded ECGs · The EM Pocket');
     assert.equal(await evaluate(`!!document.querySelector('.workspace-tabs')`),false);
-    assert.equal(await evaluate(`document.querySelector('.ecg-local-nav [aria-current="page"]').textContent`),'Recordings');
+    assert.equal(await evaluate(`document.querySelector('.ecg-local-nav [aria-current="page"]').textContent`),'Cases & Recordings');
 });
 
 test('severity changes wait for the note decision and cancellation preserves the filter',async t=>{
@@ -1078,7 +1076,7 @@ test('enlarged bold text fits the complete reading and learning flows at 320px',
 
 test('every route names itself in the document title',async t=>{
     if(!await ready(t))return;
-    for(const [route,title] of [['#library','Library · The EM Pocket'],['#learn~home','Learn · The EM Pocket'],['#ecg-hub','ECG · The EM Pocket'],['#ecg-culprit','Cardiac Vector & POCUS Lab · The EM Pocket'],['#shift','Quick · The EM Pocket'],['#settings','Settings · The EM Pocket'],['#chest-pain','Chest Pain · The EM Pocket']]){
+    for(const [route,title] of [['#library','Library · The EM Pocket'],['#learn~home','Learn · The EM Pocket'],['#ecg-hub','ECG · The EM Pocket'],['#ecg-culprit','ECG Studio · The EM Pocket'],['#shift','Quick · The EM Pocket'],['#settings','Settings · The EM Pocket'],['#chest-pain','Chest Pain · The EM Pocket']]){
         await load(route,300);
         assert.equal(await evaluate(`document.title`),title,route);
     }
